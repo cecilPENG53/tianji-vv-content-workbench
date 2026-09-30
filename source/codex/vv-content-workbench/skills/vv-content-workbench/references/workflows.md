@@ -11,6 +11,7 @@
 - [文案与口播](modules/writing.md)：按这个简报写65秒口播
 - [分镜与拍摄](modules/storyboard.md)：给我能用单机位拍摄的版本
 - [单篇与账号拆解](modules/benchmark.md)：拆解这一篇，再说明哪些机制适合我
+- [学习库](modules/learning.md)：收藏这条视频，学完以后写稿时用上
 - [同行/跨行业仿写](modules/imitation.md)：把商业原作的表达机制迁移到留学申请
 - [实质二创](modules/secondary-creation.md)：围绕同一问题加一个新观点进行二创
 - [润色与格式适配](modules/rewrite.md)：只让这篇更口语化，不加观点

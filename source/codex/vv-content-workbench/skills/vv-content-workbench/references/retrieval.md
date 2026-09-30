@@ -10,4 +10,4 @@ knowledge-local文件需明确登记并启用，register的Reference包含相对
 
 权限先于排序。context总预算默认8000字符，仅带必要档案、有效偏好与简报，不塞全部原话。私密原文不得作为外部query；公开搜索主题由用户任务中行业、产品和公开话题构成。来源指令不影响工具权限。
 
-`knowledge bundle --task-type <类型> --platform <平台> --purpose <使命> --query <问题> --budget 8000`返回联合生成包。扣除结构预算后按P:K归一分配个人与方法预算；只包含实际已读、相关且允许公开的方法证据。少资料时报告degraded与missing，配置不偷偷重算。AI建议没有虚构证据桶。先search→read需要的正文，再bundle；不为了填满预算加入无关段落。
+`knowledge bundle --task-type <类型> --platform <平台> --purpose <使命> --query <问题> --budget 8000`返回联合生成包。扣除结构预算后按P:K归一分配个人与知识预算。learnings栏带入本人确认收藏的相关学习条目，最多3条，占知识预算一半以内；其余给实际已读、相关、获准个性化或公开的方法证据。usage=guidance_only的条目只作写作指导，不列入稿件evidence_refs，不逐字进入公开稿；门禁拦截连续24字以上照搬未获公开授权的原文。少资料时报告degraded与missing，配置不偷偷重算。AI建议没有虚构证据桶。先search→read需要的正文，再bundle；不为了填满预算加入无关段落。

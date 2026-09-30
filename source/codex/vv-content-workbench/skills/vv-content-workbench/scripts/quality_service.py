@@ -7,6 +7,15 @@ from duration import estimate,check_shots
 def private_literals(state):
     return [f['text'] for f in state['facts'] if not f['permissions']['use_in_public_content']] + [t['raw_text'] for t in state['raw_turns'] if t['kind']!='assistant_question' and not t['consent_scope']['use_in_public_content']]
 
+COPY_SPAN=24
+
+def copied(text,sources):
+    """True when the text repeats COPY_SPAN consecutive non-space characters of any source."""
+    compact=lambda x:re.sub(r'\s+','',x)
+    body=compact(text)
+    grams={body[i:i+COPY_SPAN] for i in range(len(body)-COPY_SPAN+1)}
+    return bool(grams) and any(src[i:i+COPY_SPAN] in grams for src in map(compact,sources) for i in range(len(src)-COPY_SPAN+1))
+
 def validate_version(state,task,version):
     blockers=[];warnings=[];text=version['text'];evidence={e['evidence_id']:e for e in state['evidence']}
     segments=version['segments']
@@ -14,6 +23,8 @@ def validate_version(state,task,version):
     try: timing=check_shots(segments,version['shots'])
     except ValueError: timing=None;blockers.append('分镜段落引用或时间码不正确')
     if any(t and t in text for t in private_literals(state)): blockers.append('正文含禁止公开的原文')
+    guidance=[e['excerpt'] for e in state['evidence'] if e['source_type'] in ('method','reference_content') and 'public_content' not in e['permitted_uses']]
+    if copied(text,guidance): blockers.append(f'正文逐字搬用了未获公开授权的参考或方法原文（连续{COPY_SPAN}字及以上）')
     selected=task['selected_refs']['hook_id']
     if selected and not text.startswith(find(task['hooks'],selected)['text']): blockers.append('正文未保留已选钩子；需要新版本或明确选择变体')
     if version['selected_refs']!=task['selected_refs']: blockers.append('稿件与当前选项不一致')

@@ -28,6 +28,8 @@ workbench.py workflow options --workspace <W> --task-id <T> --stage topics --inp
 workbench.py workflow select --workspace <W> --task-id <T> --stage topic --option-id <ID> --expected-revision <N>
 workbench.py workflow brief --workspace <W> --task-id <T> --input <brief-fields.json> --expected-revision <N>
 workbench.py workflow add-version --workspace <W> --task-id <T> --input <draft.json> --expected-revision <N>
+workbench.py learning save --workspace <W> --input <learning.json> --expected-revision <N>
+workbench.py learning list --workspace <W>
 workbench.py artifact validate --workspace <W> --task-id <T> --version-id <V>
 workbench.py workflow review --workspace <W> --task-id <T> --version-id <V> --input <review.json> --expected-revision <N>
 workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --kind approved --expected-revision <N>
@@ -35,7 +37,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
-确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version；target_id精确对应对象。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning；target_id精确对应对象。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
 
 ## 状态与恢复
 

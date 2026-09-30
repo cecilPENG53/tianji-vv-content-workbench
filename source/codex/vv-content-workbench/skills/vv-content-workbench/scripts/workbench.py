@@ -41,7 +41,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','workflow','knowledge','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
@@ -67,6 +67,8 @@ def parser():
         if name=='search':c.add_argument('--task-type',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
         if name=='bundle':
             c.add_argument('--task-type',required=True);c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int,default=8000)
+    c=cmd('save',groups['learning'],True);c.add_argument('--input',required=True)
+    cmd('list',groups['learning'])
     for name in ('validate','export'):
         c=cmd(name,groups['artifact'],name=='export');c.add_argument('--task-id',required=True);c.add_argument('--version-id',required=True)
         if name=='export':c.add_argument('--kind',choices=['draft','approved'],default='draft')
@@ -130,6 +132,9 @@ def run(a):
         if a.action=='read':return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
         if a.action=='bundle':return m.bundle(a.workspace,a.task_type,a.platform,a.purpose,a.query,a.task,a.budget)
         return getattr(m,a.action)(a.workspace,a.expected,read_json(a.input))
+    if a.command=='learning':
+        import learning_service as m
+        return m.save(a.workspace,a.expected,read_json(a.input)) if a.action=='save' else m.listing(a.workspace)
     if a.command=='artifact':
         import quality_service as m
         if a.action=='validate':return m.validate_artifact(a.workspace,a.task_id,a.version_id)

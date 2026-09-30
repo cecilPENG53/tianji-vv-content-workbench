@@ -106,7 +106,11 @@ def validate(state):
             confirmation(state,p['confirmation_ref'],'preference',p['id'])
         if p['replaces']: find(state['preferences'],p['replaces']); require(p['replaces']!=p['id'],'不能替代自身')
         if p['reference_id']: find(state['references'],p['reference_id'])
-    for r in state['references']: require(r['permissions']['store_allowed'],'资料未获准存储',4)
+    for r in state['references']:
+        require(r['permissions']['store_allowed'],'资料未获准存储',4)
+        if 'VV-LEARNING' in r['topic_tags']:
+            require(r['permissions']['consent_event_id'],'学习条目缺少本人收藏确认',6)
+            confirmation(state,r['permissions']['consent_event_id'],'save_learning',r['id'])
     for row in state['facts']+state['preferences']+state['references']:
         perm=row['permissions']
         if perm['use_for_personalization'] or perm['use_in_public_content']:

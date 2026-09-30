@@ -175,7 +175,8 @@ def context(path,platform,purpose,task_id=None,query='',budget=None):
     return personal_context(s,platform,purpose,task_id,query,budget)
 
 def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
-    """Budget authorized personal data and already-read method evidence separately."""
+    """Budget authorized personal data, confirmed learnings and already-read method evidence separately."""
+    from learning_service import relevant,GUIDANCE_ONLY
     require(budget>=4000,'联合检索包预算至少4000字符')
     root,_,s=workspace(path)
     registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
@@ -183,13 +184,17 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     require(module is not None,'模块未注册')
     w=weights(module['weight_preset']);available=budget-1200
     personal_budget=max(1024,int(available*w['personal']/(w['personal']+w['knowledge'])))
-    method_budget=max(0,available-personal_budget)
+    knowledge_budget=max(0,available-personal_budget)
     personal=personal_context(s,platform,purpose,task_id,query,personal_budget)
+    # Confirmed learnings take at most half of the knowledge share; read methods fill the rest.
+    learnings,learning_chars=relevant(root,s,task_type,platform,query,knowledge_budget//2)
+    method_budget=knowledge_budget-learning_chars
     candidate_ids={c['source_id'] for c in search(task_type,platform,query,30,path)['candidates']}
-    result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,method_evidence=[],target_budgets=dict(personal=personal_budget,knowledge=method_budget),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),knowledge=0),degraded=False,missing=[],read_ids=[])
+    result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,learnings=learnings,method_evidence=[],guidance_only_rule=GUIDANCE_ONLY,target_budgets=dict(personal=personal_budget,knowledge=knowledge_budget,learnings=knowledge_budget//2),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),learnings=learning_chars,knowledge=0),degraded=False,missing=[],read_ids=[])
     for e in s['evidence']:
-        if e['source_type']!='method' or e['source_id'] not in candidate_ids or 'public_content' not in e['permitted_uses']:continue
+        if e['source_type']!='method' or e['source_id'] not in candidate_ids or not {'public_content','personalization'}&set(e['permitted_uses']):continue
         row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}
+        row['usage']='citable' if 'public_content' in e['permitted_uses'] else 'guidance_only'
         if e['source_id'].startswith('REF-FEISHU-'):
             # Keep an actually-read contiguous excerpt that fits the retrieval budget.
             text=e['excerpt'];term=next((q for q in sorted(tokens(query),key=len,reverse=True) if q in text),'')

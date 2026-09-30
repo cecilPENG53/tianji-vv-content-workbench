@@ -89,7 +89,7 @@ class LibrarySync(unittest.TestCase):
 
     @covers('SYNC06')
     def test_non_public_sync_is_searchable_with_honest_uses(self):
-        """A library synced without public consent is searchable, labelled non-public, and still kept out of the public bundle."""
+        """A library synced without public consent is searchable, labelled non-public, and enters the bundle as guidance only."""
         consent=self.f.turn('将指定知识库同步至本地用于内容创作，不公开整库。',public=False)
         self.assertTrue(sync.sync(self.path,consent_ref=consent['id'])['ready'])
         result=rt.search('writing','douyin','选题受众',30,self.path)
@@ -99,7 +99,8 @@ class LibrarySync(unittest.TestCase):
         self.assertFalse(result['retrieval_receipt']['filters']['public_only'])
         source=next(iter(synced));rt.read(self.path,self.f.rev,source,'全文','当前选题方法')
         bundle=rt.bundle(self.path,'writing','douyin','trust','选题受众')
-        self.assertNotIn(source,{e['source_id'] for e in bundle['method_evidence']})
+        row=next(e for e in bundle['method_evidence'] if e['source_id']==source)
+        self.assertEqual(row['usage'],'guidance_only')
         body='选题受众合成资料，只允许存储。';(self.path/'knowledge-local/store-only.txt').write_text(body,encoding='utf-8')
         perm=dict(store_allowed=True,use_for_personalization=False,use_in_public_content=False,consent_event_id=consent['id'])
         row=dict(id=uid('KN'),title='仅存储',path='knowledge-local/store-only.txt',origin=None,author_or_owner='合成作者',permission_basis='合成测试',platform='*',topic_tags=[],source_version=digest(body),created_at=now(),enabled=True,permissions=perm,extensions={})
