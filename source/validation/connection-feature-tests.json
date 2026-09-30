@@ -1,0 +1,215 @@
+{
+  "package_version": "0.2.2",
+  "tests": [
+    {
+      "test": "test_connection.Connection.test_auth_resource_and_transport_failures_clear_old_success",
+      "acceptance_ids": [
+        "CON03"
+      ],
+      "status": "PASS",
+      "expected": "Missing login, expired token, resource denial and unavailable tool remain distinct.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.374609,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_cli_json_envelopes_and_timeout",
+      "acceptance_ids": [
+        "CON08"
+      ],
+      "status": "PASS",
+      "expected": "Runner reads success stdout/error stderr and fails closed on timeouts or inconsistent envelopes.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.068216,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_cross_workspace_or_manual_connected_marker_rejected",
+      "acceptance_ids": [
+        "CON07"
+      ],
+      "status": "PASS",
+      "expected": "Copying another workspace connection or hand-writing success cannot bypass the receipt.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.131001,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_exact_page_body_and_doctor",
+      "acceptance_ids": [
+        "CON02"
+      ],
+      "status": "PASS",
+      "expected": "Real-format successful CLI envelopes require both node and matching nonempty document.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.278656,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_first_use_and_defer_survive_setup",
+      "acceptance_ids": [
+        "CON01"
+      ],
+      "status": "PASS",
+      "expected": "Setup pins supplied link without network; repeated setup preserves explicit defer and data.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.158771,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_host_body_receipt_is_bound_to_fixed_entry",
+      "acceptance_ids": [
+        "CON06"
+      ],
+      "status": "PASS",
+      "expected": "Host fallback rejects user-pasted and unrelated evidence, accepts an actual registered body.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.648423,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_isolated_process_does_not_erase_success_or_request_login",
+      "acceptance_ids": [
+        "CON09"
+      ],
+      "status": "PASS",
+      "expected": "Codex isolated identity fails before network/lock, preserving prior real-user verification.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.134641,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_metadata_wrong_identity_wrong_document_cannot_connect",
+      "acceptance_ids": [
+        "CON04"
+      ],
+      "status": "PASS",
+      "expected": "Node metadata, title-only body, bot access or unrelated page cannot pass verification.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.221007,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_preflight_before_workspace_exists",
+      "acceptance_ids": [
+        "CON10"
+      ],
+      "status": "PASS",
+      "expected": "First-run preflight works without creating the proposed workspace.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.076164,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_verification_expires_without_claiming_oauth_expiry",
+      "acceptance_ids": [
+        "CON05"
+      ],
+      "status": "PASS",
+      "expected": "An old successful sample is not displayed as a currently verified connection.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.110037,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_catalog_incomplete_or_outside_subtree_is_not_success",
+      "acceptance_ids": [
+        "SYNC04"
+      ],
+      "status": "PASS",
+      "expected": "Failed child enumeration is explicitly incomplete; foreign subtree injection is rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.334561,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_landing_page_and_sibling_collections",
+      "acceptance_ids": [
+        "SYNC05"
+      ],
+      "status": "PASS",
+      "expected": "A childless landing page still syncs explicitly pinned sibling collections in the same space.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.341532,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_partial_permissions_never_report_full_sync",
+      "acceptance_ids": [
+        "SYNC02"
+      ],
+      "status": "PASS",
+      "expected": "One inaccessible descendant is counted as pending and retried after access is restored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.518641,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_refresh_resumes_without_overwriting_history",
+      "acceptance_ids": [
+        "SYNC03"
+      ],
+      "status": "PASS",
+      "expected": "Refresh creates immutable versions and subsequent batches finish the remaining pages.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.798811,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_resume_and_actual_remote_methods_are_retrievable",
+      "acceptance_ids": [
+        "SYNC01"
+      ],
+      "status": "PASS",
+      "expected": "Batches resume, full child bodies enter local search and a real read enters bounded context.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.007405,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    }
+  ],
+  "live": {
+    "total": 113,
+    "available": 113,
+    "pending": 0,
+    "catalog_complete": true,
+    "ready": true,
+    "failures": [],
+    "credential_context_reproduction": "sandbox token_missing; same-machine user session succeeds",
+    "library_structure": "childless entry + five sibling collections in the same space"
+  },
+  "limitations": [
+    "New-user OAuth and WorkBuddy native UI not tested",
+    "Text only; images/attachments/embedded resources not downloaded",
+    "No credentials or remote bodies in distribution"
+  ]
+}

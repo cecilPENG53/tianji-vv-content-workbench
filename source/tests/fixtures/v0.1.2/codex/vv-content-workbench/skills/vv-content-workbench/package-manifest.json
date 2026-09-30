@@ -1,0 +1,104 @@
+{
+  "name": "vv-content-workbench",
+  "version": "0.1.2",
+  "learner_data_included": false,
+  "remote_knowledge_included": false,
+  "files": [
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "c17b8bb67809e4391909c07af4379dad8afb58edae9e118e1d8ad79da8f58f0c"
+    },
+    {
+      "path": "assets/blank-record.json",
+      "sha256": "7cdf8ffd17baabf084ec4e503d2ab3d45abe2bacddb69e2c9209320743b6a449"
+    },
+    {
+      "path": "assets/workspace-AGENTS.md",
+      "sha256": "cd15acfc2066df8c9c848b227e468d40a4e4fb8673b66beaa3d9a1b188508154"
+    },
+    {
+      "path": "knowledge/00_阅读导航.md",
+      "sha256": "767ad31585559083476c8696d73f1aa7b12f259c907fbd9fad5b33d595ede2f9"
+    },
+    {
+      "path": "knowledge/01_定位与受众.md",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "path": "knowledge/02_小红书内容方法.md",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "path": "knowledge/03_选题与内容素材.md",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "path": "knowledge/04_抖音短视频方法.md",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "path": "knowledge/05_视频脚本与制作.md",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "path": "knowledge/06_朋友圈与私域内容.md",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "path": "knowledge/index.json",
+      "sha256": "d3b9916970b75878cbecccce450a2b6223e8dca632b29fd0a1c6463886e22734"
+    },
+    {
+      "path": "knowledge/remote-library.json",
+      "sha256": "259355397083b59487da94a86703a4746c407b0e13ee32bc093495793d734e0b"
+    },
+    {
+      "path": "knowledge/routes.json",
+      "sha256": "c978d980b666beed674700e1d45c818a25380c8ddeaa60402011e372ce91b8df"
+    },
+    {
+      "path": "references/architecture.md",
+      "sha256": "43ef05fb13a5eae5b21c876516bd82f4d8a17a4473a3afbd705479de08a0b94d"
+    },
+    {
+      "path": "references/connection-onboarding.md",
+      "sha256": "be7d22cbb3c248accf7d80139ef4ba1cbc0f5cb2878bfbeeede1cde652690d05"
+    },
+    {
+      "path": "references/core-policy.md",
+      "sha256": "4e74a58aa2c933498adc79100f6793ca13e977cd4ee1f20be4ff1f519db97104"
+    },
+    {
+      "path": "references/feishu.md",
+      "sha256": "50fdee8a9afab3e8fbc2f870535e8e44b5cbd14ed4d5b1caa84ac7f51910158a"
+    },
+    {
+      "path": "references/interview.md",
+      "sha256": "5fb3a64b5951d733144c778b51b859120ba0994ce118cb4d67b05f7937954949"
+    },
+    {
+      "path": "references/retrieval.md",
+      "sha256": "3e86e57b5d07b1ce04624fa29211b09885099d78a107597af862a8684171f7b5"
+    },
+    {
+      "path": "references/storage.md",
+      "sha256": "43af9c31a2398c73746f3eede3739e6ecc1704d6cbc4b241b99de23642fa2705"
+    },
+    {
+      "path": "references/workflows.md",
+      "sha256": "0a5b2e87b70cf03b4b2873a595b17a87ee207f19e0501a5170394a301fe137f5"
+    },
+    {
+      "path": "scripts/record_store.py",
+      "sha256": "c025f9bbd11fb36b598afba47513e9cac696992adde826d2f7cc8655d888ef8d"
+    },
+    {
+      "path": "scripts/workbench.py",
+      "sha256": "1ec3476a5245773dfd67e493151d5de7fa1cc3e0b02be4e2641492cf4a8f4f65"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "1f5b88bd5ba5cd9ae1e96f37738095669d53fd0ed16363e8a131a40328a3177d"
+    }
+  ]
+}

@@ -1,0 +1,885 @@
+{
+  "tasks": [
+    {
+      "task_id": "C01",
+      "title": "锁定原包与复现基线",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS",
+      "acceptance_ids": [],
+      "changed_paths": [
+        {
+          "path": "install.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/record_store.py",
+          "exists": true
+        },
+        {
+          "path": "tests/",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "在临时目录复现 audit/reproduce_audit.py，保存原包SHA和结果。",
+        "建立不访问真实HOME、不联网、不调用付费模型的测试夹具；保留B01—B10行为。",
+        "后续变更逐项链接本次G编号，不把旧审计脚本的预期直接改成伪通过。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": null
+    },
+    {
+      "task_id": "C02",
+      "title": "v0.2结构契约与业务字段校验",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS",
+      "acceptance_ids": [
+        "A08",
+        "A11",
+        "A19",
+        "A32",
+        "A42"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/blank-record.json",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/schemas/",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/schemas.py",
+          "exists": true
+        },
+        {
+          "path": "contracts/",
+          "exists": true,
+          "note": "共享规范契约位于外层；运行时配置在Skill/assets"
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "实现第10节结构，required/类型/枚举/日期/唯一性/跨引用分层校验。",
+        "保留旧ID与未知字段迁移策略；普通输入不允许任意扩展绕过保护。",
+        "将权重和模块registry作为可验证配置，不凭模型自由填字段。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": null
+    },
+    {
+      "task_id": "C03",
+      "title": "唯一写入服务和恢复",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS",
+      "acceptance_ids": [
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A09",
+        "A10",
+        "A12",
+        "A13",
+        "A19",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A33"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/state_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/record_store.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/repair.py",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "统一业务校验与CAS提交，底层公开CLI不可绕过。",
+        "保护全部旧对象/稿件嵌套字段，修正事实用新ID；保留原始日志。",
+        "修复锁/初始化半状态/文件名编号，保持损坏显式失败；写回执只来自真实读回。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": null
+    },
+    {
+      "task_id": "C04",
+      "title": "权限过滤、隐私清除与边界",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A06",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A31"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/privacy.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/retrieval_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/core-policy.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "三维授权分离；禁止公开的原文不进公开生成上下文或外部搜索。",
+        "停用和显式清除分开，清理受控快照/索引/视图/备份并列未控制范围。",
+        "统一路径边界与低信任源规则；不存密钥，不向外上传无授权材料。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C05",
+      "title": "记者采访与人物报告",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/interview_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/interview.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/interview.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "保存原始事件、问题计数、session状态与八维覆盖；初次最多30问保留确认。",
+        "自适应追问、续访、早停与补充session；已有信息不反复询问。",
+        "报告区分事实/目标/推断/未知；MBTI可选，不强制贴标签。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C06",
+      "title": "个人档案、偏好和定位原子回写",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A08",
+        "A19",
+        "A20",
+        "A21",
+        "A33",
+        "A34",
+        "A35"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/profile_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/positioning.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/storage.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "2—3候选定位及证据；显式选择后原子更新active_positioning_id。",
+        "观点/目标/事实分开，生成稿不得反向成为本人证据。",
+        "新事实/定位使下游待重验；视图可重建，长期偏好与本轮要求分开。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C07",
+      "title": "个人与方法正文检索",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A04",
+        "A22",
+        "A25",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A42",
+        "A43"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/retrieval_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/index.json",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/routes.json",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/retrieval.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "--workspace支持授权knowledge-local；正文检索、权限/版本过滤、上下文预算。",
+        "修复douyin cover/writing路由；新模块全覆盖；无匹配返回明确状态。",
+        "保留method ID/版本，记录实际检索证据与25/55/20配置，不凑无关材料。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C08",
+      "title": "实际读取证据与宿主能力适配",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A24",
+        "A39",
+        "A40",
+        "A41",
+        "A55",
+        "A56"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/retrieval_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/connection-onboarding.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/feishu.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "检索计划与已读取回执分离；外部链接存在不等于已读/支持结论。",
+        "能力按运行时发现，不编造工具；connected只代表实际验证范围。",
+        "取消/到期/正文失败可降级，适配器回执区分verified/user_supplied/host_reported。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C09",
+      "title": "声明证据检查与导出门禁",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A20",
+        "A24",
+        "A40",
+        "A43",
+        "A55"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/quality_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/quality.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "本人事实/公开事实关联相应来源；方法不能证明新闻，稿件不能证明本人经历。",
+        "结构检查与语义核对分层，允许带警告草稿但不伪称核验通过。",
+        "添加来源注入/权限/空证据反例；最终保留用户审阅及模型局限。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C10",
+      "title": "创作简报与任务状态",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A07",
+        "A21",
+        "A30",
+        "A34",
+        "A35",
+        "A45",
+        "A46"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/workflow_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/workflows.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/workflow-registry.json",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "选题/钩子/简报/正文/分镜使用稳定ID，用户选择不可无声覆盖。",
+        "任务状态与质量状态分开，追加版本、下游过期、断点恢复。",
+        "明确输入完整可直接执行，只有重大长期更改强制确认。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C11",
+      "title": "选题和独立钩子模块",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A38",
+        "A42",
+        "A44",
+        "A45"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/topics.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/hooks.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/source-weights.json",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "使命/题型/钩子/语气/格式分轴；默认10选题且有真差异。",
+        "选定topic再给3—5钩子，用户数量要求优先；保留原钩子。",
+        "每项带依据、适配、未知和取舍；分数不叫爆款概率。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C12",
+      "title": "文案、时长、分镜及导出",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A38",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/duration.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/quality_service.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/writing.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/storyboard.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "复用brief和已选hook，正文/字幕共用segment；不编本人资历。",
+        "时长算法/口播单位/暂停可配置，超时需压缩或确认长版；试读优先。",
+        "提供单机位/轻Broll/完整分镜模式；导出附非公开证据sidecar。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C13",
+      "title": "对标、同行跨行仿写和二创",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A50",
+        "A51",
+        "A52",
+        "A53"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/benchmark.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/imitation.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/secondary-creation.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "单篇与账号样本分开，未知指标null且不下无样本整号结论。",
+        "两种仿写有抽象机制/新素材/不适配说明，不继承原作者经历。",
+        "secondary_creation独立，有实质增量；润色不得强行加观点，不作版权安全保证。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C14",
+      "title": "热点检索、事件卡和创作",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A54",
+        "A55",
+        "A56"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/hotspots.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/workflow_service.py",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "按需调用获准搜索/读取工具，事件/发布/检索时间独立。",
+        "转载去重和来源独立性，个人资料不外泄；先相关性筛选再成稿。",
+        "无网/摘要/旧闻分支诚实降级；不做未授权后台监控。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C15",
+      "title": "起号计划和复盘闭环",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A57",
+        "A58"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/launch.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/review.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "资源驱动7/14/30天可配置计划，任务与素材关联。",
+        "人工导入指标带窗口/版本/分母；未知不填0。",
+        "结果仅形成待验证假设，长期定位变更需确认，不保证流量。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C16",
+      "title": "宿主入口、模块手册与低阻力引导",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A15",
+        "A16",
+        "A41",
+        "A43",
+        "A56",
+        "A63",
+        "A64"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/SKILL.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/agents/openai.yaml",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/workspace-AGENTS.md",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/modules/",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "显式调用优先；渐进加载；不影响未选择的其他项目任务。",
+        "接入失败给清楚选择，用户暂缓不循环催促；chat_only不假报保存。",
+        "每模块含用法/流程/真实来源/选择/保存示例，宿主差异可见。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C17",
+      "title": "0.1到0.2迁移与安全升级",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A23",
+        "A29",
+        "A59",
+        "A61",
+        "A63"
+      ],
+      "changed_paths": [
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/migration.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/repair.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/storage.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "默认dry-run，备份后apply；保留ID/原稿/偏好和未知来源。",
+        "不能补编旧原话或默认公开，legacy_unverified可识别。",
+        "失败可恢复旧版本；受控备份恢复不能复活已清除资料。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C18",
+      "title": "统一构建、安装和分发校验",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A60",
+        "A61",
+        "A62",
+        "A63"
+      ],
+      "changed_paths": [
+        {
+          "path": "install.py",
+          "exists": true
+        },
+        {
+          "path": "Install-Codex.ps1",
+          "exists": true
+        },
+        {
+          "path": "build_release.py",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/package-manifest.json",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/.codex-plugin/plugin.json",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "白名单构建/复制拒绝未知文件，私有数据与密钥不进入包。",
+        "一处版本生成两份ZIP及完整包；暂存安装与失败回滚。",
+        "两包逐文件一致；报告与校验文件真实存在，中文空格路径测试。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C19",
+      "title": "全场景回归、生成评估和原生验收",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A63",
+        "A64"
+      ],
+      "changed_paths": [
+        {
+          "path": "tests/",
+          "exists": true
+        },
+        {
+          "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/demo-fixtures/",
+          "exists": true
+        },
+        {
+          "path": "validation/",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "执行A01—A64，分别报告确定性/模型/原生测试，失败与未测不可混淆。",
+        "至少五类合成创作者与资料不足/隐私/跨行业/无网条件。",
+        "记录宿主版本、生成次数、人工改动；不只挑最好一次宣称成功率。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    },
+    {
+      "task_id": "C20",
+      "title": "发布文档、演示和剩余风险交付",
+      "implementation": "DELIVERED",
+      "validation": "LOCAL_PASS_HOST_NOT_TESTED",
+      "acceptance_ids": [
+        "A62",
+        "A64"
+      ],
+      "changed_paths": [
+        {
+          "path": "00_安装与开始使用.md",
+          "exists": true
+        },
+        {
+          "path": "01_第一次使用与验收.md",
+          "exists": true
+        },
+        {
+          "path": "02_兼容性与来源.md",
+          "exists": true
+        },
+        {
+          "path": "CHANGELOG.md",
+          "exists": true
+        },
+        {
+          "path": "validation/release-report.md",
+          "exists": true
+        }
+      ],
+      "commands": [
+        "python -B tests/run_tests.py",
+        "python -B tools/run_demo.py --output <new-directory>"
+      ],
+      "requirements": [
+        "按C任务/A验收逐项链接修改、命令、日志和状态。",
+        "完成报告17节连续演示，说明模块操作与保存位置。",
+        "保留当前未测能力/来源权限/模型局限；不得宣称零幻觉或全自动爆款。"
+      ],
+      "evidence": [
+        "validation/automated-tests.json",
+        "validation/acceptance-matrix.json",
+        "validation/demo-results.json"
+      ],
+      "remaining": "需完成原生宿主/语义验收"
+    }
+  ]
+}

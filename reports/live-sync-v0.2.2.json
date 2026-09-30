@@ -1,0 +1,86 @@
+{
+  "batches": [
+    {
+      "available": 20,
+      "batch": 1,
+      "batch_failures": [],
+      "batch_fetched": 20,
+      "pending": 93,
+      "ready": false,
+      "status": "partial",
+      "total": 113
+    },
+    {
+      "available": 40,
+      "batch": 2,
+      "batch_failures": [],
+      "batch_fetched": 20,
+      "pending": 73,
+      "ready": false,
+      "status": "partial",
+      "total": 113
+    },
+    {
+      "available": 60,
+      "batch": 3,
+      "batch_failures": [],
+      "batch_fetched": 20,
+      "pending": 53,
+      "ready": false,
+      "status": "partial",
+      "total": 113
+    },
+    {
+      "available": 80,
+      "batch": 4,
+      "batch_failures": [],
+      "batch_fetched": 20,
+      "pending": 33,
+      "ready": false,
+      "status": "partial",
+      "total": 113
+    },
+    {
+      "available": 100,
+      "batch": 5,
+      "batch_failures": [],
+      "batch_fetched": 20,
+      "pending": 13,
+      "ready": false,
+      "status": "partial",
+      "total": 113
+    },
+    {
+      "available": 113,
+      "batch": 6,
+      "batch_failures": [],
+      "batch_fetched": 13,
+      "pending": 0,
+      "ready": true,
+      "status": "synced",
+      "total": 113
+    }
+  ],
+  "final": {
+    "available": 113,
+    "batch_failures": [],
+    "batch_fetched": 13,
+    "catalog_complete": true,
+    "failed": [],
+    "next_action": "本地正文索引可用",
+    "pending": 0,
+    "pending_node_tokens": [],
+    "persistence_receipt": {
+      "committed_revision": 12,
+      "created_at": "2026-09-26T07:46:41.867090+00:00",
+      "previous_revision": 11,
+      "readback_ok": true,
+      "state_hash": "bee8a05cc098813134899f33ed8e0d649c3113049a63ea9029f818a0fe772bf7",
+      "workspace_id": "learner-eae9abb40ec64fd9"
+    },
+    "ready": true,
+    "scope": "cached text in selected subtree; images, attachments and embedded resources are not downloaded",
+    "status": "synced",
+    "total": 113
+  }
+}

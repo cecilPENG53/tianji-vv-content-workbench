@@ -1,0 +1,123 @@
+"""Regression for transaction, evidence, privacy and legacy interoperability edges."""
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from test_acceptance import Fixture,covers,permission,SKILL
+from common import *
+import state_service as st
+import profile_service as pf
+import retrieval_service as rt
+import workflow_service as wf
+import quality_service as qa
+import privacy
+import migration
+import schemas
+
+class Edges(unittest.TestCase):
+    def setUp(self):self.tmp=tempfile.TemporaryDirectory(prefix='vv-edge-');self.f=Fixture(Path(self.tmp.name)/'workspace')
+    def tearDown(self):self.tmp.cleanup()
+
+    @covers('A29','A40')
+    def test_forged_local_read_and_quality_receipt(self):
+        """A fabricated local evidence receipt and claimed quality pass are rejected."""
+        state=self.f.state
+        rt.materialize(self.f.path,state,'https://example.invalid/not-read','伪造正文','method','段落','冒充方法','local',['public_content'],'fake')
+        with self.assertRaises(WorkbenchError):st.commit(self.f.path,state,self.f.rev)
+        t,_,h,_=self.f.chain();v=self.f.version(t,h)
+        state=self.f.state;version=copy.deepcopy(state['tasks'][0]['versions'][0]);version['id']=uid('V');version['parent_version_id']=v['version_id'];version['validation_receipt']['status']='verified'
+        state['tasks'][0]['versions'].append(version)
+        with self.assertRaises(WorkbenchError):st.commit(self.f.path,state,self.f.rev)
+
+    @covers('A29','A34')
+    def test_commit_cannot_clear_revalidation(self):
+        """Full-state commit cannot fake approved state or clear stale profile flag."""
+        t,_,h,_=self.f.chain();v=self.f.version(t,h);self.f.fact('现在服务范围变化。')
+        state=self.f.state;state['tasks'][0]['requires_revalidation']=False
+        st.event(state,'task',t['id'],'transition',details={'state':'drafting'})
+        with self.assertRaises(WorkbenchError):st.commit(self.f.path,state,self.f.rev)
+        state=self.f.state;state['tasks'][0]['state']='approved';st.event(state,'task',t['id'],'transition')
+        with self.assertRaises(WorkbenchError):st.commit(self.f.path,state,self.f.rev)
+
+    @covers('A23','A31')
+    def test_purge_evidence_upstream_and_resume(self):
+        """Purge traverses an evidence-backed paraphrase to raw source and resumes fault."""
+        secret='从证据反向追溯的私人原话UNIQUE7744';raw=self.f.turn(secret,False);e=self.f.evidence(raw['id'])
+        perm=permission(False);perm['consent_event_id']=raw['id']
+        fact=dict(id=uid('F'),kind='experience',section='经历与能力',text='这段经历只允许个性化理解。',status='self_reported',source_refs=[e['evidence_id']],valid_from=None,valid_to=None,permissions=perm,previous_id=None,extensions={})
+        pf.append(self.f.path,self.f.rev,'facts',fact)
+        original=privacy.write_json;fired=[False]
+        def interrupted(path,value,*args,**kwargs):
+            result=original(path,value,*args,**kwargs)
+            if Path(path).parent.name=='records' and not fired[0]:fired[0]=True;raise OSError('synthetic purge interruption')
+            return result
+        with patch.object(privacy,'write_json',side_effect=interrupted):
+            with self.assertRaises(OSError):privacy.purge(self.f.path,fact['id'],True)
+        with self.assertRaises(WorkbenchError):st.workspace(self.f.path)
+        result=privacy.purge(self.f.path,confirm=True,resume=True);self.assertIn(raw['id'],result['object_ids'])
+        for path in self.f.path.rglob('*'):
+            if path.is_file():self.assertNotIn(secret.encode(),path.read_bytes())
+
+    @covers('A33')
+    def test_position_commit_failure_is_atomic(self):
+        """Failure before snapshot commit leaves positioning pointer/profile unchanged."""
+        p=self.f.position();c=self.f.confirm('positioning',p['id']);before=self.f.state
+        original=st.write_json
+        def fail(path,*args,**kwargs):
+            if Path(path).parent.name=='records':raise OSError('synthetic commit failure')
+            return original(path,*args,**kwargs)
+        with patch.object(st,'write_json',side_effect=fail):
+            with self.assertRaises(OSError):pf.confirm_positioning(self.f.path,self.f.rev,p['id'],c['id'])
+        self.assertEqual(self.f.state,before)
+
+    @covers('A42')
+    def test_weighted_retrieval_budget(self):
+        """Weighted bundle uses only actually read evidence and reports empty buckets."""
+        empty=rt.bundle(self.f.path,'topics','douyin','trust',budget=4000)
+        self.assertTrue(empty['degraded']);self.assertFalse(empty['method_evidence'])
+        self.f.fact();self.f.evidence()
+        result=rt.bundle(self.f.path,'positioning','douyin','trust',budget=8000)
+        self.assertEqual(result['source_weights']['personal'],.3)
+        self.assertLessEqual(len(json.dumps(result,ensure_ascii=False)),8000)
+        self.assertTrue(all(row['evidence_id'] in result['read_ids'] for row in result['method_evidence']))
+
+    @covers('A22','A48')
+    def test_private_export_and_impossible_shot_timing(self):
+        """Draft export still blocks private text; timecodes cannot hide fast narration."""
+        secret='不公开的合成经历QX9900';self.f.fact(secret,False)
+        t,_,h,_=self.f.chain();v=self.f.version(t,h,text=h['text']+secret)
+        with self.assertRaises(WorkbenchError):qa.export(self.f.path,self.f.rev,t['id'],v['version_id'],'draft')
+        self.assertFalse(list((self.f.path/'outputs').glob('*')))
+        text=h['text']+'请先把需要确认的问题写下来。'
+        segment=dict(id='SEG-fast',text=text);shot=dict(segment_id='SEG-fast',subtitle_segment_id='SEG-fast',start=0,end=1,visual='口播',camera='固定',material_source='本人拍摄',alternative='无')
+        v=self.f.version(t,h,text=text,segments=[segment],shots=[shot]);self.assertTrue(any('朗读' in x for x in v['validation']['blockers']))
+
+    @covers('A51')
+    def test_reference_cannot_support_my_experience(self):
+        """Reference-content evidence cannot prove the creator's first-person results."""
+        e=rt.ingest(self.f.path,self.f.rev,dict(source_id='synthetic-author',body='原作者自述帮助过一百位客户。',source_type='reference_content',locator='原文1段',used_for='学习结构',access_mode='user_supplied',permitted_uses=['public_content','analysis'],read_scope='body',store_allowed=True))['result']
+        t,_,h,_=self.f.chain();text=h['text']+'我帮助过一百位客户。'
+        claim=dict(id=uid('CLAIM'),version_id='V-placeholder',text_span='我帮助过一百位客户。',claim_type='personal_fact',evidence_refs=[e['evidence_id']],support_status='supported',review_note='故意错误引用参考作者')
+        v=self.f.version(t,h,text=text,claims=[claim],evidence_refs=[e['evidence_id']])
+        self.assertTrue(any('事实声明' in msg for msg in v['validation']['blockers']))
+
+    @covers('A59')
+    def test_legacy_duplicate_and_nonascii_ids(self):
+        """Legacy IDs preserved when valid, incompatible IDs mapped without data loss."""
+        old=dict(schema_version='0.1',learner_id='旧学员编号',revision=0,synthetic=True,facts=[dict(id='事实一',text='原话摘要',source='用户自述',status='confirmed')],preferences=[],references=[dict(id='R-old',name='旧参考',url='https://example.invalid/source')],tasks=[])
+        for i in range(2):old['tasks'].append(dict(id=f'T{i}',content_id=f'C{i}',platform='douyin',purpose='trust',versions=[dict(id='V001',text=f'原稿{i}',task_override={})],selected_version='V001'))
+        new=migration.convert(old);self.assertEqual(new['learner_id'],old['learner_id']);self.assertEqual(new['extensions']['legacy_v01'],old)
+        self.assertTrue(new['extensions']['migration_id_map']);self.assertEqual(new['tasks'][0]['versions'][0]['id'],'V001');self.assertNotEqual(new['tasks'][1]['versions'][0]['id'],'V001')
+        self.assertFalse(new['references'][0]['enabled']);self.assertEqual(new['references'][0]['id'],'R-old')
+
+    @covers('A32','A38')
+    def test_schema_parity_and_module_start(self):
+        """Emitted JSON schema equals runtime structure; every declared mode starts."""
+        emitted=read_json(SKILL/'schemas/record.schema.json');emitted.pop('$schema');emitted.pop('$id')
+        self.assertEqual(emitted,schemas.SCHEMA)
+        for row in read_json(SKILL/'assets/workflow-registry.json')['modules']:
+            t=wf.start(self.f.path,self.f.rev,dict(task_type=row['task_type'],mode=row['mode'],platform='douyin',purpose='trust'))['result'];self.assertEqual(t['task_type'],row['task_type'])
+
+if __name__=='__main__':unittest.main(verbosity=2)

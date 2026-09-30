@@ -1,0 +1,251 @@
+{
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "18c0f4fcf88499231cd8e7751c26db970854e7d0b0802fdf4c566e3ce6bda030"
+    },
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "889813e70b13f481ef7e7d198fd0c3e6c359abe131a4953a3646b13f933a9fd3"
+    },
+    {
+      "path": "assets/blank-record.json",
+      "sha256": "1638c3c8b6aa5eb439ce0e4c53e6e7f219fb9afb24aba8b5c60ae47c411e4fe6"
+    },
+    {
+      "path": "assets/demo-fixtures/creators.json",
+      "sha256": "a019d7889fdf990d5ee0008f617c93d082c76a96173e6edbe014c532b7fb5909"
+    },
+    {
+      "path": "assets/demo-fixtures/timing-counterexample.json",
+      "sha256": "af3e7bb02a8db6b2ec197220781e172228985c78d86af018a5c53735eccc69e6"
+    },
+    {
+      "path": "assets/source-weights.json",
+      "sha256": "26b58e9b1a00c88d5895d84ef67c9c2ff6751f2cfc35be120af125aaa1ed6acd"
+    },
+    {
+      "path": "assets/workflow-registry.json",
+      "sha256": "c7580408992353b5b0bad7a1ab76300a11be13958011ecdbfdce02fd690302be"
+    },
+    {
+      "path": "assets/workspace-AGENTS.md",
+      "sha256": "63b8825c8e044e90369bfa085dc7a0799b020b913716a8f4c19b1904e3787966"
+    },
+    {
+      "path": "knowledge/00_阅读导航.md",
+      "sha256": "767ad31585559083476c8696d73f1aa7b12f259c907fbd9fad5b33d595ede2f9"
+    },
+    {
+      "path": "knowledge/01_定位与受众.md",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "path": "knowledge/02_小红书内容方法.md",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "path": "knowledge/03_选题与内容素材.md",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "path": "knowledge/04_抖音短视频方法.md",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "path": "knowledge/05_视频脚本与制作.md",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "path": "knowledge/06_朋友圈与私域内容.md",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "path": "knowledge/index.json",
+      "sha256": "43b196fb539c5ecf3c1416bff147ca5cbbec2d097e80924e67b170d57b8c7181"
+    },
+    {
+      "path": "knowledge/remote-library.json",
+      "sha256": "e4e48bb4771295d09741de043e0f38383a078ebcea45f36025c63bb677e1e1cc"
+    },
+    {
+      "path": "knowledge/routes.json",
+      "sha256": "f1f90681086e1cc48d4e6ffe44b0e7306e6f72a4fe73c94816ffa07ed11af726"
+    },
+    {
+      "path": "knowledge/source-ownership.json",
+      "sha256": "bde7ada818ec534b2d456e4e8fe76b98a78cee9b8a184c0f7fb0c927a06fb1e6"
+    },
+    {
+      "path": "references/architecture.md",
+      "sha256": "292f896a26ce1c5f50bd5f8c646b823c06bf091b663503f3cb0f066997d9bd84"
+    },
+    {
+      "path": "references/connection-onboarding.md",
+      "sha256": "bb724f1d77df070fa2dfe1d867efc586317cac2de098e8e2da32e7322d18bc12"
+    },
+    {
+      "path": "references/core-policy.md",
+      "sha256": "d8a8371fb8ab94b4e44b60c59ceb57ddc745d8f7779199a1399c380abe9c66e9"
+    },
+    {
+      "path": "references/demo.md",
+      "sha256": "3709647e4f83d3449fde2e8ab9d64030e9e6d0718abd68aa804136edb4ac0b3d"
+    },
+    {
+      "path": "references/feishu.md",
+      "sha256": "35ad110f6ccd95837e86ffdd1668945faa772d351028fdfb6c8e589d624e4044"
+    },
+    {
+      "path": "references/interview.md",
+      "sha256": "bc3d640ccab8acae305224f4e90fcfe51486a27b38efe9276298c3af9c2e8165"
+    },
+    {
+      "path": "references/modules/benchmark.md",
+      "sha256": "95e160b5333dd170cd6fef72a04070b3076bc48249865ba7f2dc8798ea561966"
+    },
+    {
+      "path": "references/modules/content-brief.md",
+      "sha256": "fdf52848c23db00ff34f818849336b455f154504cb8ac1549e441c8ce3c5d809"
+    },
+    {
+      "path": "references/modules/hooks.md",
+      "sha256": "4e5e1a3818d1a5bfc82f929801d9a53ac59597c74c0679159b2fbd133be71e82"
+    },
+    {
+      "path": "references/modules/hotspots.md",
+      "sha256": "0c72e913c14fb2de11e76fc1d22665f9310c95f0eec7546c36da1d62ddce164b"
+    },
+    {
+      "path": "references/modules/imitation.md",
+      "sha256": "4f9810358e8f40bc77da7e8bac217d9a502f9246fd8dd7bedde880f6f957a055"
+    },
+    {
+      "path": "references/modules/interview.md",
+      "sha256": "5e7da68467554c0b197c0019c61fb5c86168c8f2b9150c1ad140e3dfc0d2bc2a"
+    },
+    {
+      "path": "references/modules/launch.md",
+      "sha256": "83c0e4771da7e92677cb7b2c0b4cb369d461218cc1bfd82dc31d0b984de0253d"
+    },
+    {
+      "path": "references/modules/positioning.md",
+      "sha256": "5b5f01f1318ab739a08eed6f32f49242b09e00c555617a4e4de8e1415fd422d5"
+    },
+    {
+      "path": "references/modules/profile-report.md",
+      "sha256": "1290d3b345242288226107ad5fa7a9f4d7791c8f9dc6784f44f12819dbcfd79f"
+    },
+    {
+      "path": "references/modules/quality.md",
+      "sha256": "84ad0448ca00ba1550dbb8088fbd0da3be53f8cd83e7c9a2d0928e13c485a7f6"
+    },
+    {
+      "path": "references/modules/review.md",
+      "sha256": "2999ebf9448837c00c89b7a29c806253fa0ed3e221566f35d60bd3ec69705f7c"
+    },
+    {
+      "path": "references/modules/rewrite.md",
+      "sha256": "195065fff96aab6cf7c7cf5c69ed9d93aedcd2f14b609ff56448d0d7fe66fcce"
+    },
+    {
+      "path": "references/modules/secondary-creation.md",
+      "sha256": "6fffee3f41b422ebb51d882b8361788ba5d662e2d71418f9252474728731cf60"
+    },
+    {
+      "path": "references/modules/storyboard.md",
+      "sha256": "ad80c3d35acb800508408d31b036933bf71ac4a1001a010d7d7d897a1e2b2488"
+    },
+    {
+      "path": "references/modules/topics.md",
+      "sha256": "a1492a65bc2bf0a060df04898f723f8b6ef96ed7b0fd030f81853ad3ba291063"
+    },
+    {
+      "path": "references/modules/writing.md",
+      "sha256": "a9c8979054f92b133ae14d215a263352de042297db1654d14fdb732f82e1bc52"
+    },
+    {
+      "path": "references/retrieval.md",
+      "sha256": "66a53e8face5f4261c5d4e331add745353fe651bbc21a694e7b78349b73eee0a"
+    },
+    {
+      "path": "references/storage.md",
+      "sha256": "276852a2faa816d395dc5c0e2f5397f4f124c53131f5d32152de69b37b0fda08"
+    },
+    {
+      "path": "references/workflows.md",
+      "sha256": "5c00d86f632e2db5139a6b2ec543a2c5e64391b35e1ffbf991fdfa531df1f3a4"
+    },
+    {
+      "path": "schemas/record.schema.json",
+      "sha256": "bdf2fa7317b8bde64e0f5401017423866b441d99fbc0fb0267ae1a737cb4884c"
+    },
+    {
+      "path": "scripts/common.py",
+      "sha256": "5ff47359c047de4b1db6078d0ac03973ec1c4b028f91af2e1195686a565a5368"
+    },
+    {
+      "path": "scripts/connection_service.py",
+      "sha256": "b8d4002e0836bb7ea291b679de5b3c493ebcbda35e54e4507bb32b96384d11e0"
+    },
+    {
+      "path": "scripts/duration.py",
+      "sha256": "633d277249a9945ce786684b3b7b5e522a185fd4077d588f6fa84f8b6ae83f70"
+    },
+    {
+      "path": "scripts/interview_service.py",
+      "sha256": "739e2e0a87d67a52d22d5b8352d0141bd3899885e39d2f6f3f6e6346f0214389"
+    },
+    {
+      "path": "scripts/library_sync.py",
+      "sha256": "f4a17f824da59e9cdf2893bc04b3b85d8097f5db004ce4c56436a1e0fb2dc645"
+    },
+    {
+      "path": "scripts/migration.py",
+      "sha256": "227eea2dc2274f55d67c633dc5ac2b33400995069418ac19b1302e78c7257153"
+    },
+    {
+      "path": "scripts/privacy.py",
+      "sha256": "2eca54fcc9e256150029405d2cd435203b0dd068d56dd42894c872795b484d0c"
+    },
+    {
+      "path": "scripts/profile_service.py",
+      "sha256": "62413cb116c3d2c7e795a55b948de3081e54289ed757e80ee7ca41b2d7b22286"
+    },
+    {
+      "path": "scripts/quality_service.py",
+      "sha256": "5652269525ea3c2f7a766b631eaa4a20c08f873fb77c3923cb783971244656cd"
+    },
+    {
+      "path": "scripts/record_store.py",
+      "sha256": "c300cfd91b191ad000726976e53d7c4b553469b0bb9e8d7b351a1eaf8f164d94"
+    },
+    {
+      "path": "scripts/repair.py",
+      "sha256": "7129618613a12e9b370b1eb370401350f931666b6fad1c547704d251347d7e6a"
+    },
+    {
+      "path": "scripts/retrieval_service.py",
+      "sha256": "697ac43ad8cecf42387d772383479a32336ead2e98e60aa81abc4740a205103f"
+    },
+    {
+      "path": "scripts/schemas.py",
+      "sha256": "cd077e03de4dd8c5ea72a163693ec1d712ba3378341ef9d002453e7590851e1c"
+    },
+    {
+      "path": "scripts/state_service.py",
+      "sha256": "119dfd52806c888f5f2103c5db1ffe6f188389183fa3187c5a107227b455b516"
+    },
+    {
+      "path": "scripts/workbench.py",
+      "sha256": "3b7d80ad28ddf008c2892e7c23e8308bc9535d158932b7c7e05cc537b6e45b9d"
+    },
+    {
+      "path": "scripts/workflow_service.py",
+      "sha256": "53f0fe30259d5c45342171ec0593760fa8276463740adf0a2df4ccd27baebea0"
+    }
+  ],
+  "name": "vv-content-workbench",
+  "schema_version": "0.2",
+  "version": "0.2.2"
+}

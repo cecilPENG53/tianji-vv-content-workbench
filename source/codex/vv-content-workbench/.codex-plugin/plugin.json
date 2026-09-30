@@ -1,0 +1,25 @@
+{
+  "author": {
+    "name": "VV"
+  },
+  "description": "结合个人资料、方法库与模型建议的内容创作工作台",
+  "interface": {
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "category": "Productivity",
+    "defaultPrompt": [
+      "初始化我的个人内容工作台",
+      "先采访我，建立个人资料",
+      "用我的素材开始做内容"
+    ],
+    "developerName": "VV",
+    "displayName": "VV 个人内容工作台",
+    "longDescription": "统一内容 Agent，内含六份通用方法、任务流程、个人记录模板、检索与版本保存工具。飞书连接需使用学员本人获准的访问方式。",
+    "shortDescription": "采访建档、内容创作、个人偏好与多平台成果接续"
+  },
+  "name": "vv-content-workbench",
+  "skills": "./skills/",
+  "version": "0.2.2"
+}

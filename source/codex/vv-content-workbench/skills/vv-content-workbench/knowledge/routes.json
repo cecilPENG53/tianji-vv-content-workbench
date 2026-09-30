@@ -1,0 +1,155 @@
+{
+  "benchmark": {
+    "documents": [
+      "M02",
+      "M03",
+      "M05"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "content_brief": {
+    "documents": [
+      "M01",
+      "M03",
+      "M05"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "cover": {
+    "documents": [
+      "M02",
+      "M03",
+      "M04"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "hooks": {
+    "documents": [
+      "M03",
+      "M04"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "hotspot": {
+    "documents": [
+      "M03"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "hotspots": {
+    "documents": [
+      "M03"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "imitation": {
+    "documents": [
+      "M03"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "interview": {
+    "documents": [
+      "M01"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "launch": {
+    "documents": [
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M06"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "positioning": {
+    "documents": [
+      "M01"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "profile_report": {
+    "documents": [
+      "M01",
+      "M03"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "review": {
+    "documents": [
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M06"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "rewrite": {
+    "documents": [
+      "M02",
+      "M03",
+      "M06"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "script": {
+    "documents": [
+      "M04",
+      "M05"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "secondary_creation": {
+    "documents": [
+      "M03",
+      "M05"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "shoot": {
+    "documents": [
+      "M05"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "storyboard": {
+    "documents": [
+      "M05"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "supplement": {
+    "documents": [
+      "M03"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "title": {
+    "documents": [
+      "M02",
+      "M03",
+      "M04"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "topics": {
+    "documents": [
+      "M03",
+      "M04"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "writing": {
+    "documents": [
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M06"
+    ],
+    "workflow": "references/workflows.md"
+  }
+}

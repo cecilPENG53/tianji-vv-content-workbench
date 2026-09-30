@@ -1,0 +1,201 @@
+"""Permission-first lexical retrieval and materialized read receipts."""
+from __future__ import annotations
+import copy
+import re
+from common import *
+from state_service import workspace,mutate,active
+
+def methods(): return read_json(SKILL/'knowledge/index.json')['methods']
+
+def read_method(mid):
+    row=next((x for x in methods() if x['id']==mid),None)
+    require(row is not None,'方法ID不存在')
+    data=child(SKILL,row['file']).read_bytes()
+    require(digest(data)==row['sha256'],'方法正文与索引哈希不符；请重新构建版本',5)
+    parts=re.split(r'(?=^## )',data.decode('utf-8-sig'),flags=re.MULTILINE)
+    body=next((s for s in parts if s.splitlines() and s.splitlines()[0]=='## '+row['heading']),None)
+    require(body is not None,'方法章节不存在',5)
+    return {**row,'body':body.strip()}
+
+def tokens(text):
+    terms=re.findall(r'[a-z0-9]+|[\u4e00-\u9fff]',text.lower())
+    for part in re.findall(r'[\u4e00-\u9fff]+',text): terms += [part[i:i+2] for i in range(len(part)-1)]
+    return set(terms)
+
+def weights(preset='general'):
+    config=read_json(SKILL/'assets/source-weights.json')
+    for row in config['presets'].values():
+        require(abs(sum(row.values())-1)<1e-9,'权重之和须为1')
+        for k,v in row.items(): require(config['ranges'][k][0]<=v<=config['ranges'][k][1],'权重越界')
+    require(preset in config['presets'],'未知权重preset')
+    return config['presets'][preset]
+
+def register(path,expected,data):
+    def op(root,s):
+        row=copy.deepcopy(data)
+        require(row['path'] is not None and Path(row['path']).parts[0]=='knowledge-local','知识源必须在knowledge-local内',4)
+        body=child(root,row['path']).read_text(encoding='utf-8-sig')
+        reject_secrets(body)
+        require(row['source_version']==digest(body),'知识版本必须等于正文哈希')
+        s['references'].append(row)
+        return dict(source_id=row['id'],chars=len(body))
+    return mutate(path,expected,op)
+
+def permitted(state,row,public=True):
+    perm=row['permissions']
+    return active(state,'references' if 'path' in row else 'facts',row) and perm['store_allowed'] and perm['use_for_personalization'] and (not public or perm['use_in_public_content'])
+
+def local_sources(root,state,public=True):
+    out=[]
+    for r in state['references']:
+        if not r['enabled'] or not permitted(state,r,public) or not r['path']: continue
+        body=child(root,r['path']).read_text(encoding='utf-8-sig')
+        require(digest(body)==r['source_version'],'本地知识已修改；请以新ID重新登记版本',5)
+        out.append((r,body))
+    return out
+
+def index(path):
+    root,_,s=workspace(path)
+    rows=[dict(source_id=r['id'],source_version=r['source_version'],terms=sorted(tokens(body))) for r,body in local_sources(root,s)]
+    value=dict(state_revision=s['revision'],documents=rows)
+    write_json(child(root,'indexes/knowledge.json'),value)
+    return dict(indexed=len(rows),state_changed=False)
+
+def search(task,platform='',query='',limit=5,path=None):
+    require(type(limit) is int and 1<=limit<=30,'limit范围1—30')
+    routes=read_json(SKILL/'knowledge/routes.json')
+    require(task in routes,'任务未注册')
+    terms=tokens(query); ranked=[]
+    for m in methods():
+        if m['document_id'] not in routes[task]['documents'] or (platform and m['platform'] not in ('*',platform)): continue
+        data=read_method(m['id']); body=data['body']; matched=terms & tokens(m['heading']+' '+ ' '.join(m['keywords'])+' '+body)
+        score=len(matched)+2*len(terms & tokens(m['heading']))
+        if score or not terms:
+            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=m['heading'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',read=False))
+    if path:
+        root,_,s=workspace(path)
+        for r,body in local_sources(root,s):
+            if platform and r['platform'] not in ('*',platform): continue
+            matched=terms & tokens(body)
+            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',read=False))
+    ranked.sort(key=lambda x:(-x['score'],x['source_id']))
+    status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
+    remote=read_json(SKILL/'knowledge/remote-library.json')
+    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=True),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、无公开授权或不匹配平台的源不入候选'],degraded=not ranked,created_at=now())
+    return dict(status=status,candidates=ranked[:limit],retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
+
+def materialize(root,state,source_id,body,source_type,locator,used_for,mode,permitted_uses,version,origin=None,published_at=None):
+    require(body.strip() and locator.strip() and used_for.strip(),'正文、定位与用途不能为空')
+    reject_secrets(body)
+    eid=uid('E'); content_hash=digest(body)
+    e=dict(evidence_id=eid,source_type=source_type,source_id=source_id,snapshot_ref='evidence/'+eid+'.txt',locator=locator,excerpt=body,content_hash=content_hash,accessed_at=now(),access_mode=mode,verification_state={'local':'verified_local','user_supplied':'user_supplied','host_reported':'host_reported','legacy':'legacy_unverified'}[mode],permitted_uses=permitted_uses,used_for=used_for,receipt_ref='receipts/read-'+eid+'.json',origin=origin,published_at=published_at,source_version=version,low_trust=True,extensions={})
+    write_bytes(child(root,e['snapshot_ref']),body.encode('utf-8'),True)
+    receipt={k:e[k] for k in ('evidence_id','source_id','content_hash','accessed_at','access_mode','verification_state')}
+    write_json(child(root,e['receipt_ref']),receipt,True)
+    require(child(root,e['snapshot_ref']).read_text(encoding='utf-8')==body,'来源读回失败',5)
+    state['evidence'].append(e)
+    return e
+
+def read(path,expected,source_id,locator,used_for):
+    def op(root,s):
+        m=next((m for m in methods() if m['id']==source_id),None)
+        if m:
+            data=read_method(source_id)
+            require(locator in ('全文',data['heading']),'方法定位不匹配')
+            return materialize(root,s,source_id,data['body'],'method',data['heading'],used_for,'local',['analysis','public_content','personalization'],data['version'])
+        raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
+        if raw:
+            require(raw['kind']!='assistant_question','问题不属于本人证据')
+            perm=raw['consent_scope']; uses=['analysis']
+            if perm['use_for_personalization']: uses.append('personalization')
+            if perm['use_in_public_content']: uses.append('public_content')
+            return materialize(root,s,source_id,raw['raw_text'],'personal',locator,used_for,'local',uses,'raw-v1')
+        r=find(s['references'],source_id)
+        require(r['enabled'] and active(s,'references',r),'知识源已停用',4)
+        require(r['path'],'远程链接需要实际正文读取回执',4)
+        body=child(root,r['path']).read_text(encoding='utf-8-sig')
+        require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
+        require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
+        uses=['analysis']
+        if r['permissions']['use_in_public_content']: uses.append('public_content')
+        if r['permissions']['use_for_personalization']: uses.append('personalization')
+        remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
+        return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
+    return mutate(path,expected,op)
+
+def ingest(path,expected,data):
+    def op(root,s):
+        require(data['access_mode'] in ('user_supplied','host_reported'),'外部适配器不能自行声称独立核验',4)
+        require(data['source_type'] in ('external_fact','reference_content','method'),'个人事实只能来自本人原始资料')
+        require(data.get('read_scope')=='body','搜索摘要不能成为正文证据',4)
+        require(data.get('store_allowed') is True,'未获准存储外部摘录',4)
+        return materialize(root,s,data['source_id'],data['body'],data['source_type'],data['locator'],data['used_for'],data['access_mode'],data['permitted_uses'],data.get('source_version','host-snapshot'),data.get('origin'),data.get('published_at'))
+    return mutate(path,expected,op)
+
+def personal_context(state,platform,purpose,task_id=None,query='',budget=None,public=True):
+    from schemas import validate
+    validate(state)
+    budget=budget or state['settings']['context_budget']; require(budget>=1024,'上下文预算至少1024字符')
+    terms=tokens(query)
+    facts=[f for f in state['facts'] if permitted(state,f,public)]
+    facts.sort(key=lambda f:(-(10 if f['kind'] in ('product','audience') else 0)-len(tokens(f['text']) & terms),f['id']))
+    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and p['platform'] in ('*',platform) and p['purpose'] in ('*',purpose) and p['permissions']['use_for_personalization'] and (not public or p['permissions']['use_in_public_content'])]
+    position=next((p for p in state['positionings'] if p['id']==state['active_positioning_id']),None)
+    permitted_sources={r['id'] for r in state['raw_turns'] if r['consent_scope']['use_for_personalization'] and (not public or r['consent_scope']['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in e['permitted_uses'] and (not public or 'public_content' in e['permitted_uses'])}
+    if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
+    task=find(state['tasks'],task_id) if task_id else None
+    if task: require(task['platform']==platform and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
+    output=dict(learner_id=state['learner_id'],revision=state['revision'],profile_revision=state['profile_revision'],synthetic=state['synthetic'],active_positioning=position,task=None,facts=[],active_preferences=[],source_weights=weights(state['settings']['weight_preset']),degraded=False,omitted_count=0)
+    if task:
+        brief=find(task['briefs'],task['brief_ref']) if task['brief_ref'] else None
+        output['task']=dict(id=task['id'],state=task['state'],selected_refs=task['selected_refs'],brief=brief,requires_revalidation=task['requires_revalidation'])
+    for key,rows in [('active_preferences',prefs),('facts',facts)]:
+        for row in rows:
+            output[key].append(row)
+            if len(json.dumps(output,ensure_ascii=False))>budget:
+                output[key].pop(); output['omitted_count']+=1
+    # A private literal must not leak via a derived positioning or task brief either.
+    private=[f['text'] for f in state['facts'] if public and not f['permissions']['use_in_public_content']]
+    for key in ('active_positioning','task'):
+        if any(text in json.dumps(output[key],ensure_ascii=False) for text in private): output[key]=None
+    for key in ('task','active_positioning'):
+        if len(json.dumps(output,ensure_ascii=False))>budget: output[key]=None
+    output['degraded']=not output['facts'] or output['omitted_count']>0
+    while len(json.dumps(output,ensure_ascii=False))>budget and (output['facts'] or output['active_preferences']):
+        (output['facts'] or output['active_preferences']).pop(); output['omitted_count']+=1
+    return output
+
+def context(path,platform,purpose,task_id=None,query='',budget=None):
+    root,_,s=workspace(path)
+    return personal_context(s,platform,purpose,task_id,query,budget)
+
+def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
+    """Budget authorized personal data and already-read method evidence separately."""
+    require(budget>=4000,'联合检索包预算至少4000字符')
+    root,_,s=workspace(path)
+    registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
+    module=next((r for r in registry if r['task_type']==task_type),None)
+    require(module is not None,'模块未注册')
+    w=weights(module['weight_preset']);available=budget-1200
+    personal_budget=max(1024,int(available*w['personal']/(w['personal']+w['knowledge'])))
+    method_budget=max(0,available-personal_budget)
+    personal=personal_context(s,platform,purpose,task_id,query,personal_budget)
+    candidate_ids={c['source_id'] for c in search(task_type,platform,query,30,path)['candidates']}
+    result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,method_evidence=[],target_budgets=dict(personal=personal_budget,knowledge=method_budget),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),knowledge=0),degraded=False,missing=[],read_ids=[])
+    for e in s['evidence']:
+        if e['source_type']!='method' or e['source_id'] not in candidate_ids or 'public_content' not in e['permitted_uses']:continue
+        row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}
+        if e['source_id'].startswith('REF-FEISHU-'):
+            # Keep an actually-read contiguous excerpt that fits the retrieval budget.
+            text=e['excerpt'];term=next((q for q in sorted(tokens(query),key=len,reverse=True) if q in text),'')
+            start=max(0,text.find(term)-150) if term else 0
+            row['excerpt']=text[start:start+min(1200,max(200,method_budget-650))]
+            row['locator']=e['locator']+'；摘录字符'+str(start)+'—'+str(start+len(row['excerpt']))
+        size=len(json.dumps(row,ensure_ascii=False))
+        if result['actual_characters']['knowledge']+size<=method_budget:
+            result['method_evidence'].append(row);result['actual_characters']['knowledge']+=size;result['read_ids'].append(e['evidence_id'])
+    if not personal['facts']:result['missing'].append('personal_material')
+    if not result['method_evidence']:result['missing'].append('relevant_read_method_within_budget')
+    result['degraded']=bool(result['missing'])
+    require(len(json.dumps(result,ensure_ascii=False))<=budget,'联合检索包超过总预算')
+    return result

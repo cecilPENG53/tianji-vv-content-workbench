@@ -1,0 +1,13 @@
+{
+  "installed_version": "0.2.1",
+  "package": "C:\\Users\\Cecil Peng\\Documents\\ChatGPT\\天机\\release\\VV内容工作台_安装包_v0.2.1",
+  "archive": "C:\\Users\\Cecil Peng\\Documents\\ChatGPT\\天机\\release\\VV内容工作台_安装包_v0.2.1.zip",
+  "archive_sha256": "36d6a3f1fd1af8f0e7e6f60d93eb50fadb61650b4ad86b161421b75d68a01698",
+  "package_files_verified": 132,
+  "installed_skill_files_verified": 61,
+  "all_personal_record_hashes_unchanged": true,
+  "connection_status": "sample_readable",
+  "connection_checked_at": "2026-09-26T04:00:33.889294+00:00",
+  "connection_scope": "pinned entry page body only",
+  "credentials_in_distribution": false
+}

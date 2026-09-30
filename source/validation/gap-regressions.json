@@ -1,0 +1,71 @@
+{
+  "original_status": "GAP_REPRODUCED is old-version evidence, not a desired new behavior",
+  "mapping": {
+    "G01": [
+      "A11"
+    ],
+    "G02": [
+      "A12",
+      "A13"
+    ],
+    "G03": [
+      "A19"
+    ],
+    "G04": [
+      "A20"
+    ],
+    "G05": [
+      "A40"
+    ],
+    "G06": [
+      "A40"
+    ],
+    "G07": [
+      "A22"
+    ],
+    "G08": [
+      "A35"
+    ],
+    "G09": [
+      "A38"
+    ],
+    "G10": [
+      "A38"
+    ],
+    "G11": [
+      "A36"
+    ],
+    "G12": [
+      "A37"
+    ],
+    "G13": [
+      "A29"
+    ],
+    "G14": [
+      "A27"
+    ],
+    "G15": [
+      "A28"
+    ],
+    "G16": [
+      "A26"
+    ],
+    "G17": [
+      "A31"
+    ],
+    "G18": [
+      "A32"
+    ],
+    "G19": [
+      "A60"
+    ],
+    "G20": [
+      "A30"
+    ],
+    "G21": [
+      "A41"
+    ]
+  },
+  "local_scenarios": "PASS",
+  "host_semantics": "Mixed case host parts remain NOT_TESTED"
+}

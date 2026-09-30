@@ -1,0 +1,6 @@
+{
+  "isolated_check_exit_code": 4,
+  "status": "execution_context_required",
+  "prior_success_preserved": true,
+  "no_relogin_requested": true
+}

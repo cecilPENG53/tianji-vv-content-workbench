@@ -1,0 +1,435 @@
+{
+  "audit_date": "2026-09-26",
+  "target_version": "0.1.2",
+  "environment": {
+    "python": "3.12.14",
+    "system": "Windows"
+  },
+  "scope": "Offline structural and deterministic code tests; no model/host end-to-end evaluation",
+  "status_definitions": {
+    "PASS": "Existing safeguard/baseline met tested behavior",
+    "GAP_REPRODUCED": "Missing safeguard demonstrated; not a claim that every user encounters it",
+    "OBSERVED": "Neutral limitation measured",
+    "NOT_TESTED": "Outside tested environment",
+    "HARNESS_ERROR": "Audit harness unexpected error; must inspect"
+  },
+  "summary": {
+    "PASS": 10,
+    "GAP_REPRODUCED": 21,
+    "OBSERVED": 2,
+    "NOT_TESTED": 2
+  },
+  "results": [
+    {
+      "id": "B01",
+      "title": "Manifest file hashes match",
+      "status": "PASS",
+      "detail": {
+        "checked": 24,
+        "mismatches": []
+      },
+      "evidence": "package-manifest.json:6-102"
+    },
+    {
+      "id": "B02",
+      "title": "Nested distributions match canonical skill",
+      "status": "PASS",
+      "detail": {
+        "Codex_插件源码.zip": {
+          "compared": 25,
+          "missing": [],
+          "differences": [],
+          "non_skill_entries": [
+            "vv-content-workbench/.codex-plugin/plugin.json"
+          ]
+        },
+        "WorkBuddy_导入技能.zip": {
+          "compared": 25,
+          "missing": [],
+          "differences": [],
+          "non_skill_entries": []
+        }
+      },
+      "evidence": "Codex_插件源码.zip; WorkBuddy_导入技能.zip"
+    },
+    {
+      "id": "B03",
+      "title": "Fresh install and same-version reinstall",
+      "status": "PASS",
+      "detail": {
+        "first_initialized": true,
+        "second_preserved": true
+      },
+      "evidence": "install.py:13-41"
+    },
+    {
+      "id": "B04",
+      "title": "All local methods read and doctor receipt verified",
+      "status": "PASS",
+      "detail": {
+        "method_count": 63,
+        "method_failures": [],
+        "remote_access_tested": false,
+        "write_readback": true,
+        "ok": true
+      },
+      "evidence": "scripts/workbench.py:210-227"
+    },
+    {
+      "id": "B05",
+      "title": "Stale revision is rejected",
+      "status": "PASS",
+      "detail": {
+        "rejected": true,
+        "error": "ValueError: 旧版本不能覆盖新资料：预期 0，实际 1"
+      },
+      "evidence": "scripts/record_store.py:74-82"
+    },
+    {
+      "id": "B06",
+      "title": "Wrong learner ID is rejected",
+      "status": "PASS",
+      "detail": {
+        "rejected": true,
+        "error": "ValueError: 不能混入其他学员或切换虚构资料标记"
+      },
+      "evidence": "scripts/record_store.py:79-80"
+    },
+    {
+      "id": "B07",
+      "title": "Overwrite of existing draft text is rejected",
+      "status": "PASS",
+      "detail": {
+        "rejected": true,
+        "error": "ValueError: 修改内容请追加稿件版本，旧稿件不可覆盖"
+      },
+      "evidence": "scripts/workbench.py:178-196"
+    },
+    {
+      "id": "B08",
+      "title": "Inferred preference cannot become active",
+      "status": "PASS",
+      "detail": {
+        "rejected": true,
+        "error": "ValueError: 未经本人确认的推断不能成为有效偏好"
+      },
+      "evidence": "scripts/record_store.py:36-46"
+    },
+    {
+      "id": "B09",
+      "title": "Corrupt latest record fails visibly; no silent rollback",
+      "status": "PASS",
+      "detail": {
+        "rejected": true,
+        "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      },
+      "evidence": "scripts/record_store.py:59-63"
+    },
+    {
+      "id": "B10",
+      "title": "Workspace under skill is rejected",
+      "status": "PASS",
+      "detail": {
+        "rejected": true,
+        "error": "ValueError: 个人资料必须放在技能安装目录之外"
+      },
+      "evidence": "scripts/workbench.py:33-37"
+    },
+    {
+      "id": "G01",
+      "title": "Completed interview without answers/profile accepted",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "missing": [
+          "profile_sections",
+          "change_log"
+        ],
+        "interview": {
+          "mode": "completed",
+          "asked_count": 0,
+          "question_log": []
+        }
+      },
+      "evidence": "scripts/workbench.py:139-175; scripts/record_store.py:14-56"
+    },
+    {
+      "id": "G02",
+      "title": "Interview count can decrease and Q/A log disappear",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "before": 12,
+        "after": 0,
+        "answers_removed_from_current": true
+      },
+      "evidence": "scripts/workbench.py:141-144,178-196"
+    },
+    {
+      "id": "G03",
+      "title": "Existing fact text/source can be rewritten under same ID",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "same_fact_id_changed": true,
+        "older_revision_retained": true
+      },
+      "evidence": "scripts/workbench.py:178-196"
+    },
+    {
+      "id": "G04",
+      "title": "First-person achievement without facts accepted",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "facts_count": 0,
+        "claim_grounding_checked": false
+      },
+      "evidence": "scripts/workbench.py:145-175"
+    },
+    {
+      "id": "G05",
+      "title": "Unread external URL passes source validation",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "missing": [
+          "read_at",
+          "heading",
+          "body",
+          "retrieval_receipt"
+        ]
+      },
+      "evidence": "scripts/workbench.py:164-174"
+    },
+    {
+      "id": "G06",
+      "title": "Local method accepted without use location",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "missing": "used_for"
+      },
+      "evidence": "scripts/workbench.py:170-174; references/storage.md:61"
+    },
+    {
+      "id": "G07",
+      "title": "Context does not filter publication permissions/private flags",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "private_fact_in_generation_context": true,
+        "actual_network_transfer": false
+      },
+      "evidence": "scripts/record_store.py:97-118"
+    },
+    {
+      "id": "G08",
+      "title": "Task context omits profile summary/interview/active IP",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "context_keys": [
+          "learner_id",
+          "revision",
+          "synthetic",
+          "confirmed_facts",
+          "unconfirmed_facts",
+          "active_preferences",
+          "relevant_references",
+          "task"
+        ],
+        "missing": [
+          "profile_sections",
+          "interview",
+          "active_positioning"
+        ]
+      },
+      "evidence": "scripts/record_store.py:107-118"
+    },
+    {
+      "id": "G09",
+      "title": "Douyin cover route has no local or remote mapped candidates",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "candidates": 0,
+        "remote_collections": 0
+      },
+      "evidence": "knowledge/routes.json:35-40; scripts/workbench.py:116-120"
+    },
+    {
+      "id": "G10",
+      "title": "Douyin writing route cannot return M04/M05",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "returned_documents": [
+          "M03"
+        ],
+        "omitted_platform_methods": [
+          "M04",
+          "M05"
+        ]
+      },
+      "evidence": "knowledge/routes.json:41-48"
+    },
+    {
+      "id": "G11",
+      "title": "Search does not index/read personal knowledge-local",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "knowledge_local_read_by_search": false,
+        "workspace_argument_exists": false
+      },
+      "evidence": "scripts/workbench.py:107-136,246-250"
+    },
+    {
+      "id": "G12",
+      "title": "Irrelevant query still returns candidates without no-match flag",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "returned": 5,
+        "no_match_status_present": false,
+        "scores": [
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "evidence": "scripts/workbench.py:121-136"
+    },
+    {
+      "id": "G13",
+      "title": "Public lower-level commit bypasses history preservation",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "current_fact_deleted": true,
+        "older_revisions_retained": true
+      },
+      "evidence": "scripts/record_store.py:66-94,159-161"
+    },
+    {
+      "id": "G14",
+      "title": "Abandoned lock permanently blocks writes until manual repair",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "rejected": true,
+        "error": "FileExistsError: [Errno 17] File exists: 'C:\\\\Users\\\\Cecil Peng\\\\AppData\\\\Local\\\\Temp\\\\vv-audit-b10v9tfc\\\\ws-17\\\\records\\\\.write.lock'",
+        "recovery_command_provided": false
+      },
+      "evidence": "scripts/record_store.py:69-72; scripts/workbench.py:230-274"
+    },
+    {
+      "id": "G15",
+      "title": "Failed initial marker write leaves unrecoverable init via normal command",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "orphan_record_exists": true,
+        "retry": {
+          "rejected": true,
+          "error": "ValueError: 记录目录已有内容但缺少工作区标记，停止初始化以保护已有资料"
+        }
+      },
+      "evidence": "scripts/workbench.py:64-80"
+    },
+    {
+      "id": "G16",
+      "title": "Record filename/revision mismatch is accepted",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "filename": "rev_000099.json",
+        "state_revision": 1,
+        "accepted": true
+      },
+      "evidence": "scripts/record_store.py:59-63"
+    },
+    {
+      "id": "G17",
+      "title": "Change log can be removed from current snapshot",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "current_change_log_erased": true
+      },
+      "evidence": "scripts/workbench.py:178-196"
+    },
+    {
+      "id": "G18",
+      "title": "Confirmed fact with no text/date/section accepted",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "missing": [
+          "text",
+          "section",
+          "date"
+        ]
+      },
+      "evidence": "scripts/record_store.py:30-34"
+    },
+    {
+      "id": "G19",
+      "title": "Installer copies files outside manifest allowlist",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "unlisted_file_copied": true,
+        "manifest_still_valid": true
+      },
+      "evidence": "install.py:22-39; Install-Codex.ps1:29-35,64-66"
+    },
+    {
+      "id": "G20",
+      "title": "Unenumerated old version fields can mutate",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "accepted": true,
+        "unprotected_field": "segments"
+      },
+      "evidence": "scripts/workbench.py:190-196"
+    },
+    {
+      "id": "G21",
+      "title": "Connected marker need not contain read/retrieval evidence",
+      "status": "GAP_REPRODUCED",
+      "detail": {
+        "required": false,
+        "remote_access_tested": false,
+        "ok": true,
+        "has_document_receipts": false
+      },
+      "evidence": "scripts/workbench.py:210-227; references/connection-onboarding.md:64-72"
+    },
+    {
+      "id": "O01",
+      "title": "Referenced validation report/tests are not bundled",
+      "status": "OBSERVED",
+      "detail": {
+        "validation_report_in_archive": false,
+        "bundled_test_files": []
+      },
+      "evidence": "00_安装与开始使用.md:65-67"
+    },
+    {
+      "id": "O02",
+      "title": "Context returns all 1000 facts instead of relevance/budget filtering",
+      "status": "OBSERVED",
+      "detail": {
+        "all_facts_returned": 1000,
+        "no_query_filter_or_budget": true
+      },
+      "evidence": "scripts/record_store.py:97-118"
+    },
+    {
+      "id": "N01",
+      "title": "Native Codex/WorkBuddy UI and Feishu authorization",
+      "status": "NOT_TESTED",
+      "detail": "No installed target desktop client or authorized remote knowledge access was exercised.",
+      "evidence": "Scope boundary"
+    },
+    {
+      "id": "N02",
+      "title": "PowerShell runtime on Windows",
+      "status": "NOT_TESTED",
+      "detail": "Static review only; this test runner is Linux.",
+      "evidence": "Install-Codex.ps1"
+    }
+  ]
+}

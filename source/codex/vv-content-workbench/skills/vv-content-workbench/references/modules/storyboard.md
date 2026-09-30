@@ -1,0 +1,22 @@
+# 分镜与拍摄
+
+## 解决什么
+分镜与拍摄，承接用户当前内容目标。输入足够就执行，缺口只问决定性问题。
+
+## 最低输入
+正文segment、时长、设备与资源。已在档案中存在的信息不重复问。
+
+## 怎么调用
+用户自然说：“给我能用单机位拍摄的版本”。总控选择registry对应task_type/mode，按storage.md建立/续接任务。
+
+## 本次实际读了什么
+先用context取得获准材料，再knowledge search/read。向用户列实际原话/事实、方法章节、外部正文的用途与局限；只找到链接留retrieval_plan，不能当证据。采用preset与引用数量分别说明。
+
+## 流程
+默认single_camera→可选light_broll/full_storyboard→时间/画面/景别/字幕共段→素材与低成本替代。语义选择与内容由宿主生成，确定性字段与状态由业务CLI保存。输入/输出实体见schemas/record.schema.json。
+
+## 怎么选或改
+成果与有区别的选项先呈现，指出推荐理由和取舍。一次只推进一个有效决策，用户已明确选择时直接复用。温暖语气不自动安排不屑或压迫镜头；时间码不是音频实测。
+
+## 保存与续接
+保存的任务ID、选项ID、简报ID、版本ID连贯；使用当前revision提交，返回真实persistence_receipt。下次status/context按task_id续接，旧版本不覆盖。语义复核结果通过workflow review保留，公开稿与非公开sidecar分开。

@@ -1,0 +1,45 @@
+{
+  "active_positioning_id": null,
+  "capabilities": {},
+  "change_log": [],
+  "conflicts": [],
+  "evidence": [],
+  "extensions": {},
+  "facts": [],
+  "interview": {
+    "asked_count": 0,
+    "confirmation_reserved": true,
+    "mode": "not_started"
+  },
+  "interview_sessions": [],
+  "learner_id": "learner-template",
+  "parent_hash": null,
+  "positionings": [],
+  "preferences": [],
+  "profile_reports": [],
+  "profile_revision": 0,
+  "profile_sections": {
+    "产品或服务": null,
+    "发布条件": null,
+    "当前情况与目标": null,
+    "故事与案例": null,
+    "目标用户": null,
+    "经历与能力": null,
+    "表达习惯": null,
+    "观点与判断": null
+  },
+  "raw_turns": [],
+  "references": [],
+  "revision": 0,
+  "schema_version": "0.2",
+  "settings": {
+    "context_budget": 8000,
+    "pause_seconds": 8.0,
+    "speaking_rate": 4.0,
+    "timezone": "Australia/Sydney",
+    "weight_preset": "general"
+  },
+  "synthetic": false,
+  "tasks": [],
+  "updated_at": "2026-09-26T00:00:00+00:00"
+}

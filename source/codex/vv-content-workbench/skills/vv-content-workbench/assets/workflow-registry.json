@@ -1,0 +1,318 @@
+{
+  "modules": [
+    {
+      "display_name": "采访",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence"
+      ],
+      "task_type": "interview",
+      "uses_weighted_candidates": false,
+      "weight_preset": "positioning"
+    },
+    {
+      "display_name": "人物与内容资产报告",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence"
+      ],
+      "task_type": "profile_report",
+      "uses_weighted_candidates": false,
+      "weight_preset": "positioning"
+    },
+    {
+      "display_name": "IP定位",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "positioning",
+      "uses_weighted_candidates": true,
+      "weight_preset": "positioning"
+    },
+    {
+      "display_name": "选题",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "topics",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "钩子",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "hooks",
+      "uses_weighted_candidates": true,
+      "weight_preset": "hooks"
+    },
+    {
+      "display_name": "创作简报",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "content_brief",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "文案与口播",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "writing",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "分镜拍摄",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "storyboard",
+      "uses_weighted_candidates": true,
+      "weight_preset": "personal_story"
+    },
+    {
+      "display_name": "单篇拆解",
+      "mode": "single_content",
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "benchmark",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "账号样本分析",
+      "mode": "account_sample",
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "benchmark",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "同行仿写",
+      "mode": "same_industry",
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "imitation",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "跨行业仿写",
+      "mode": "cross_industry",
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "imitation",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "实质二创",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "secondary_creation",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "表达润色或明确格式适配",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "rewrite",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "时事检索与创作",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "hotspot",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "起号计划",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "launch",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "运营复盘",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "review",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "title",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "quality"
+      ],
+      "task_type": "title",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "cover",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "quality"
+      ],
+      "task_type": "cover",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "script",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "quality"
+      ],
+      "task_type": "script",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "shoot",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "quality"
+      ],
+      "task_type": "shoot",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "supplement",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "quality"
+      ],
+      "task_type": "supplement",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    },
+    {
+      "display_name": "hotspots",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "quality"
+      ],
+      "task_type": "hotspots",
+      "uses_weighted_candidates": true,
+      "weight_preset": "general"
+    }
+  ],
+  "schema_version": "0.2",
+  "status": "IMPLEMENTED_WITH_HOST_SEMANTIC_CONTRACTS"
+}

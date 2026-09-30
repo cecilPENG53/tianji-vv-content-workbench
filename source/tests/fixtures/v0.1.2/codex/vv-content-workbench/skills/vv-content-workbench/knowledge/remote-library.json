@@ -1,0 +1,22 @@
+{
+  "id": "VV-FEISHU",
+  "name": "VV_短视频时代知识库",
+  "url": "https://my.feishu.cn/wiki/FYFKwKKneiXrGYknHnlc1zafnrd",
+  "role": "primary_shared_library",
+  "catalog_status": "top_level_only",
+  "catalog_observed_at": "2026-09-26",
+  "full_text_bundled": false,
+  "learner_access_verified": false,
+  "routing_status": "initial_mapping_requires_body_check",
+  "collections": [
+    {"id":"K01","title":"编导知识库","tasks":["topics","title","script","benchmark","review","launch"],"body_status":"not_fully_read"},
+    {"id":"K02","title":"视频爆款开头钩子模板","url":"https://my.feishu.cn/wiki/PqsDwQbU5ijTIsk1BBwcCmOfngf","tasks":["title","script","writing","imitation"],"body_status":"sampled_only","note":"短视频开头方法需判断是否适合本次标题或其他平台，不能直接套用。"},
+    {"id":"K03","title":"无脚本拍摄","tasks":["interview","supplement","shoot","script"],"body_status":"sampled_only"},
+    {"id":"K04","title":"Ai自动文案全流程","tasks":["topics","title","writing","rewrite","imitation","hotspots"],"body_status":"not_fully_read"},
+    {"id":"K05","title":"蔡汶川IP训练营","tasks":["positioning","launch","topics","review"],"body_status":"not_fully_read"}
+  ],
+  "known_documents": [
+    {"title":"圈定人群","collection_id":"K02","url":"https://my.feishu.cn/wiki/G5VxwM8E7iDmgIk8zgLcZez5npd","tasks":["title","script"],"observed_at":"2026-09-26","body_status":"opening_sections_read","section_link":"https://my.feishu.cn/wiki/G5VxwM8E7iDmgIk8zgLcZez5npd#doxcnG7DDNDopCqCuAawFXjssXg"},
+    {"title":"无脚本拍摄中编导提问技巧","collection_id":"K03","url":"https://my.feishu.cn/wiki/UVzewe9NZit8uOkcdyEcuZy4nIc","tasks":["interview","supplement","shoot"],"observed_at":"2026-09-25","body_status":"previously_sampled"}
+  ]
+}

@@ -1,0 +1,239 @@
+"""Single business transaction boundary, CAS, immutable history and readback."""
+from __future__ import annotations
+import copy
+import os
+import re
+from pathlib import Path
+from common import *
+from schemas import validate, DIMENSIONS, confirmation
+
+FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups')
+
+def blank(learner_id=None, synthetic=False):
+    return dict(schema_version='0.2', learner_id=learner_id or uid('learner'),revision=0,parent_hash=None,synthetic=synthetic,updated_at=now(),profile_revision=0,active_positioning_id=None,profile_sections={k:None for k in DIMENSIONS},interview=dict(mode='not_started',asked_count=0,confirmation_reserved=True),raw_turns=[],interview_sessions=[],facts=[],preferences=[],references=[],evidence=[],positionings=[],profile_reports=[],tasks=[],change_log=[],conflicts=[],settings=dict(timezone='Australia/Sydney',context_budget=8000,weight_preset='general',speaking_rate=4.0,pause_seconds=8.0),capabilities={},extensions={})
+
+def read_records(folder):
+    folder=no_links(folder)
+    files=sorted(folder.glob('rev_*.json'))
+    require(bool(files),'没有快照；请初始化或修复',5)
+    previous=None
+    for expected,path in enumerate(files):
+        require(re.fullmatch(r'rev_\d{6}\.json',path.name) is not None,'快照文件名不合法',5)
+        value=read_json(path)
+        require(type(value.get('revision')) is int and value['revision']==int(path.stem[4:]),'快照编号与文件名不一致',5)
+        require(value['revision']==expected,'快照链有缺失',5)
+        if value.get('schema_version')=='0.2':
+            require(value.get('parent_hash')==(digest(previous) if previous else None),'快照父版本哈希不一致',5)
+        if previous:
+            require((value.get('learner_id'),value.get('synthetic'))==(previous.get('learner_id'),previous.get('synthetic')),'快照身份不一致',5)
+        previous=value
+    return previous
+
+def workspace(path):
+    root=workspace_root(path)
+    require(not child(root,'.privacy-pending.json').exists(),'隐私清除未完成；运行 privacy resume，暂不读取资料',5)
+    config=read_json(child(root,'.vv-workbench.json'))
+    require(config.get('kind')==NAME,'不是VV工作区',5)
+    state=read_records(child(root,'records'))
+    require(state['learner_id']==config['learner_id'],'工作区标记与身份不符',5)
+    require(state.get('schema_version')=='0.2','旧档需要 migrate --dry-run，再显式 --apply',6)
+    validate(state)
+    validate_files(root,state)
+    return root,config,state
+
+def effective_status(state, collection, row):
+    status=row.get('status','active')
+    for event in state['change_log']:
+        if event['entity_id']==row.get('id') and event['action'] in ('disable','supersede'):
+            status='disabled' if event['action']=='disable' else 'superseded'
+    predecessor='previous_id' if collection=='facts' else 'replaces'
+    if any(x.get(predecessor)==row['id'] for x in state.get(collection,[])): status='superseded'
+    return status
+
+def active(state, collection, row):
+    return effective_status(state,collection,row) not in ('disabled','superseded','retracted','disputed')
+
+def profile_signature(state):
+    return digest(dict(facts=[f for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
+
+def derive(state, previous=None):
+    from interview_service import question_count
+    initials=[s for s in state['interview_sessions'] if s['session_type']=='initial']
+    state['interview']=dict(mode=initials[0]['state'] if initials else 'not_started',asked_count=question_count(state,initials[0]) if initials else 0,confirmation_reserved=True)
+    state['profile_sections']={k:'\n'.join(f['text'] for f in state['facts'] if f['section']==k and active(state,'facts',f)) or None for k in DIMENSIONS}
+    if previous:
+        changed=profile_signature(state)!=profile_signature(previous)
+        state['profile_revision']=previous['profile_revision']+int(changed)
+        if changed:
+            for t in state['tasks']:
+                if t['source_profile_revision'] < state['profile_revision']: t['requires_revalidation']=True
+    return state
+
+def preserve(old,new):
+    require((new['learner_id'],new['synthetic'])==(old['learner_id'],old['synthetic']),'拒绝跨学员或切换synthetic',4)
+    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','conflicts'):
+        require(new[key][:len(old[key])]==old[key],key+' 历史深度不可变；更正请追加新ID')
+    require(new['extensions']==old['extensions'],'顶层历史扩展只允许迁移写入')
+    require(len(new['interview_sessions'])>=len(old['interview_sessions']),'不能删除采访会话')
+    transitions={'not_started':{'interviewing','partial_completed'},'interviewing':{'paused','review_pending','partial_completed'},'paused':{'interviewing','partial_completed'},'review_pending':{'interviewing','completed','partial_completed'},'completed':set(),'partial_completed':set()}
+    for o in old['interview_sessions']:
+        n=find(new['interview_sessions'],o['id'])
+        require(n['session_type']==o['session_type'] and n['extensions']==o['extensions'],'采访身份不可改变')
+        require(n['turn_refs'][:len(o['turn_refs'])]==o['turn_refs'],'采访原始日志不能删除')
+        require(n['state']==o['state'] or n['state'] in transitions[o['state']],'采访状态转换非法')
+        if o['state'] in ('completed','partial_completed'): require(n==o,'已结束采访请建立补充会话')
+    for o in old['tasks']:
+        n=find(new['tasks'],o['id'])
+        for key in ('content_id','task_type','mode','platform','purpose','extensions'):
+            require(n[key]==o[key],'任务身份与范围不可改变')
+        for key in ('versions','topics','hooks','briefs'):
+            require(n[key][:len(o[key])]==o[key],key+' 全字段不可改写；请追加版本')
+        additions=new['change_log'][len(old['change_log']):]
+        task_events=[e for e in additions if e['entity_id']==o['id'] and e['entity_type']=='task']
+        for field in ('selected_refs','brief_ref','selected_version','published_version','state','quality_state'):
+            if n[field]!=o[field]:
+                require(task_events,'任务选择或状态更改缺少追加事件')
+        transitions={
+            'collecting':{'options_ready','selection_pending','drafting','review_pending','blocked','archived'},
+            'options_ready':{'selection_pending','drafting','blocked','archived'},
+            'selection_pending':{'options_ready','drafting','review_pending','blocked','archived'},
+            'drafting':{'selection_pending','review_pending','blocked','archived'},
+            'review_pending':{'drafting','selection_pending','approved','blocked','archived'},
+            'approved':{'exported','review_pending','drafting','selection_pending','blocked','archived'},
+            'exported':{'approved','review_pending','drafting','selection_pending','blocked','archived'},
+            'blocked':{'collecting','drafting','review_pending','selection_pending','archived'},'archived':set()}
+        require(n['state']==o['state'] or n['state'] in transitions[o['state']],'任务状态转换非法')
+        if n['source_profile_revision']!=o['source_profile_revision'] or (o['requires_revalidation'] and not n['requires_revalidation']):
+            require(any(e['action']=='approve' and e['details'].get('profile_revision')==new['profile_revision'] for e in task_events),'重新验证需对应当前档案的审阅事件',6)
+        if n['state']=='approved' and o['state']!='approved':
+            require(any(e['action']=='approve' and e['related_id']==n['selected_version'] for e in task_events),'approved需对应稿件审阅事件',6)
+    if old['active_positioning_id']!=new['active_positioning_id']:
+        events=[e for e in new['change_log'][len(old['change_log']):] if e['entity_type']=='positioning' and e['action']=='confirm' and e['entity_id']==new['active_positioning_id']]
+        require(events,'生效定位必须有本人确认',6)
+        confirmation(new,events[-1]['confirmation_ref'],'positioning',new['active_positioning_id'])
+
+def validate_new_evidence(root,old,state):
+    from retrieval_service import read_method,methods
+    historic={e['evidence_id'] for e in old['evidence']}
+    method_ids={m['id'] for m in methods()}
+    for e in state['evidence']:
+        if e['evidence_id'] in historic:continue
+        require(e['access_mode']!='legacy','legacy证据仅允许迁移产生')
+        if e['access_mode']!='local':continue
+        raw=next((r for r in state['raw_turns'] if r['id']==e['source_id']),None)
+        ref=next((r for r in state['references'] if r['id']==e['source_id']),None)
+        if e['source_id'] in method_ids:
+            m=read_method(e['source_id']);require(e['source_type']=='method' and e['source_version']==m['version'] and e['content_hash']==digest(m['body']),'本地方法回执与实际正文不符',5)
+        elif raw:
+            require(e['source_type']=='personal' and raw['kind']!='assistant_question' and e['content_hash']==digest(raw['raw_text']),'本人读取回执与原话不符',5)
+            require('public_content' not in e['permitted_uses'] or raw['consent_scope']['use_in_public_content'],'证据不得扩大公开授权',4)
+        elif ref and ref['path']:
+            require(active(state,'references',ref) and ref['enabled'],'知识源已停用',4)
+            body=child(root,ref['path']).read_text(encoding='utf-8-sig')
+            require(e['source_type']=='reference_content' and e['content_hash']==digest(body)==ref['source_version'],'知识回执与登记正文不符',5)
+            require('public_content' not in e['permitted_uses'] or ref['permissions']['use_in_public_content'],'证据不得扩大公开授权',4)
+        else:require(False,'verified_local必须解析到实际本地原文，链接不算正文',4)
+
+def validate_files(root,state):
+    for turn in state['raw_turns']:
+        path=child(root,'raw/'+turn['id']+'.json')
+        require(read_json(path)==turn,'原始文件与快照不一致',5)
+    for e in state['evidence']:
+        body=child(root,e['snapshot_ref']).read_bytes()
+        require(digest(body)==e['content_hash'],'证据快照哈希不一致',5)
+        require(e['excerpt'] in body.decode('utf-8'),'摘录不在读取快照内',5)
+        receipt=read_json(child(root,e['receipt_ref']))
+        require(receipt=={k:e[k] for k in ('evidence_id','source_id','content_hash','accessed_at','access_mode','verification_state')},'来源读取回执不一致',5)
+    for task in state['tasks']:
+        for v in task['versions']:
+            require(child(root,v['text_ref']).read_text(encoding='utf-8')==v['text'],'作品正文文件与快照不一致',5)
+
+def commit(path,incoming,expected_revision,_token=None):
+    root=workspace_root(path)
+    with transaction_lock(root,_token):
+        _,_,old=workspace(root)
+        require(type(expected_revision) is int and old['revision']==expected_revision,'资料已更新；重新读取后合并',3)
+        state=copy.deepcopy(incoming)
+        validate(state)
+        preserve(old,state)
+        projected=derive(copy.deepcopy(state),old)
+        require(state['interview']==projected['interview'],'采访计数必须由原始事件计算')
+        state=projected
+        state['revision']=old['revision']+1
+        require(state['revision']<=999999,'快照编号耗尽；需要归档工具',5)
+        state['parent_hash']=digest(old)
+        state['updated_at']=now()
+        reject_secrets(state)
+        validate(state)
+        validate_files(root,state)
+        validate_new_evidence(root,old,state)
+        from quality_service import validate_version
+        old_versions={v['id'] for t in old['tasks'] for v in t['versions']}
+        for t in state['tasks']:
+            for v in t['versions']:
+                if v['id'] not in old_versions and v['validation_receipt'] is not None:
+                    outcome=validate_version(state,t,v);receipt=v['validation_receipt']
+                    require(receipt['text_hash']==digest(v['text']) and receipt['blockers']==outcome['blockers'] and receipt['status']==outcome['status'],'质量回执必须对应本次实际检查',5)
+        for e in state['change_log'][len(old['change_log']):]:
+            if e['action']=='approve':
+                t=find(state['tasks'],e['entity_id']);v=find(t['versions'],e['related_id'])
+                require(not validate_version(state,t,v)['blockers'],'审阅不能绕过确定性质量门禁',6)
+        destination=child(root,f"records/rev_{state['revision']:06d}.json")
+        require(not destination.exists(),'目标快照已存在',5)
+        write_json(destination,state)
+        saved=read_json(destination)
+        require(saved==state,'提交后读回不一致',5)
+        receipt=dict(workspace_id=state['learner_id'],previous_revision=old['revision'],committed_revision=state['revision'],state_hash=digest(saved),readback_ok=True,created_at=now())
+        try: write_json(child(root,f"receipts/write-{state['revision']:06d}.json"),receipt,True)
+        except OSError: receipt['warning']='已提交并读回；独立回执文件写入失败，请先status再继续'
+    return receipt
+
+def initialize(path,learner_id=None,synthetic=False,imported=None):
+    root=workspace_root(path)
+    if child(root,'.vv-workbench.json').exists():
+        require(imported is None,'导入只能到空工作区')
+        _,_,s=workspace(root)
+        require(learner_id is None or learner_id==s['learner_id'],'工作区属于其他学员',4)
+        return dict(initialized=False,existing_preserved=True,learner_id=s['learner_id'],revision=s['revision'])
+    root.mkdir(parents=True,exist_ok=True)
+    with locked(root):
+        journal=child(root,'.transactions/init.json')
+        records=child(root,'records')
+        if journal.exists():
+            staged=read_json(journal)
+            state=staged['state']; config=staged['config']
+            require(learner_id is None or learner_id==state['learner_id'],'恢复身份不一致',4)
+            if records.exists() and any(records.glob('rev_*.json')):
+                require(read_records(records)==state,'初始化残留与日志不一致',5)
+        else:
+            require(not records.exists() or not any(records.iterdir()),'已有记录但缺标记；运行repair，不覆盖旧档',5)
+            state=copy.deepcopy(imported) if imported is not None else blank(learner_id,synthetic)
+            validate(state)
+            require(state['revision']==0 and state['parent_hash'] is None,'导入快照必须是新链起点')
+            if imported is not None:
+                validate_files(root,state)
+                validate_new_evidence(root,blank(state['learner_id'],state['synthetic']),state)
+            config=dict(kind=NAME,format_version='0.2',learner_id=state['learner_id'],workspace_id=uid('WS'))
+            for folder in FOLDERS: child(root,folder).mkdir(exist_ok=True)
+            write_json(journal,dict(state=state,config=config),True)
+        write_json(child(root,'records/rev_000000.json'),state,True)
+        write_json(child(root,'.vv-workbench.json'),config,True)
+        journal.unlink()
+    if not child(root,'AGENTS.md').exists(): write_bytes(child(root,'AGENTS.md'),(SKILL/'assets/workspace-AGENTS.md').read_bytes(),True)
+    _,_,saved=workspace(root)
+    return dict(initialized=True,learner_id=saved['learner_id'],revision=0,saved_and_reread=True)
+
+def event(state,entity_type,entity_id,action,related_id=None,confirmation_ref=None,details=None):
+    e=dict(event_id=uid('EV'),entity_type=entity_type,entity_id=entity_id,action=action,related_id=related_id,confirmation_ref=confirmation_ref,created_at=now(),details=details or {})
+    state['change_log'].append(e)
+    return e
+
+def mutate(path,expected,fn):
+    root=workspace_root(path)
+    with locked(root) as transaction:
+        _,_,state=workspace(root)
+        require(state['revision']==expected,'资料已更新',3)
+        result=fn(root,state)
+        derive(state)
+        receipt=commit(root,state,expected,_token=transaction['token'])
+    return dict(result=result,persistence_receipt=receipt)

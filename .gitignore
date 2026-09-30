@@ -1,0 +1,15 @@
+# 只管理开发核心；构建产物、演练工作区、网页版和本地版不进 git
+/*
+!/.gitignore
+!/CLAUDE.md
+!/需求池.md
+!/source/
+!/tests/
+!/tools/
+!/reports/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+!/.gitattributes

@@ -1,0 +1,208 @@
+{
+  "input_form": "User-provided extracted installation folder; no original outer ZIP was provided at that path",
+  "original_report_outer_zip_sha256": "a417d3bc3d89385a447b63802a1d2e81b31b190784904a0ce0941dee0baacd0f",
+  "outer_zip_hash_verified": false,
+  "file_hashes": [
+    {
+      "path": "00_安装与开始使用.md",
+      "expected_sha256": "cb46d7451d094727fe73f597493eb73787c2dd0ec054d343948e4e968456fb88",
+      "actual_sha256": "cb46d7451d094727fe73f597493eb73787c2dd0ec054d343948e4e968456fb88",
+      "match": true
+    },
+    {
+      "path": "01_第一次使用与验收.md",
+      "expected_sha256": "2410c77d4e00617b2c76585470d5e319cc4e7f5390a2880150e9d163783a69ec",
+      "actual_sha256": "2410c77d4e00617b2c76585470d5e319cc4e7f5390a2880150e9d163783a69ec",
+      "match": true
+    },
+    {
+      "path": "02_兼容性与来源.md",
+      "expected_sha256": "843252a412e2bd01b2816c6256441be94b4ac6d2f7315b52326332ac9f749657",
+      "actual_sha256": "843252a412e2bd01b2816c6256441be94b4ac6d2f7315b52326332ac9f749657",
+      "match": true
+    },
+    {
+      "path": "Codex_插件源码.zip",
+      "expected_sha256": "5ca21400a7f9fc7980642b8bf20163a9221eb213f7e7b5c5a702485969f7947d",
+      "actual_sha256": "5ca21400a7f9fc7980642b8bf20163a9221eb213f7e7b5c5a702485969f7947d",
+      "match": true
+    },
+    {
+      "path": "Install-Codex.ps1",
+      "expected_sha256": "c9621f74aaee34c55515384e1ec906ee4cf40d812d485d05391f39fbc12fb1fa",
+      "actual_sha256": "c9621f74aaee34c55515384e1ec906ee4cf40d812d485d05391f39fbc12fb1fa",
+      "match": true
+    },
+    {
+      "path": "WorkBuddy_导入技能.zip",
+      "expected_sha256": "ef7d073f3190df869e6d3ac78c5c213666198827cb9244d54b9ce21e00be1827",
+      "actual_sha256": "ef7d073f3190df869e6d3ac78c5c213666198827cb9244d54b9ce21e00be1827",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/.codex-plugin/plugin.json",
+      "expected_sha256": "35e205f2f8bf11024d1460a7b30120e5afce6a49edf18dd899b3a9d7a6a9cf71",
+      "actual_sha256": "35e205f2f8bf11024d1460a7b30120e5afce6a49edf18dd899b3a9d7a6a9cf71",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/SKILL.md",
+      "expected_sha256": "1f5b88bd5ba5cd9ae1e96f37738095669d53fd0ed16363e8a131a40328a3177d",
+      "actual_sha256": "1f5b88bd5ba5cd9ae1e96f37738095669d53fd0ed16363e8a131a40328a3177d",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/agents/openai.yaml",
+      "expected_sha256": "c17b8bb67809e4391909c07af4379dad8afb58edae9e118e1d8ad79da8f58f0c",
+      "actual_sha256": "c17b8bb67809e4391909c07af4379dad8afb58edae9e118e1d8ad79da8f58f0c",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/blank-record.json",
+      "expected_sha256": "7cdf8ffd17baabf084ec4e503d2ab3d45abe2bacddb69e2c9209320743b6a449",
+      "actual_sha256": "7cdf8ffd17baabf084ec4e503d2ab3d45abe2bacddb69e2c9209320743b6a449",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/assets/workspace-AGENTS.md",
+      "expected_sha256": "cd15acfc2066df8c9c848b227e468d40a4e4fb8673b66beaa3d9a1b188508154",
+      "actual_sha256": "cd15acfc2066df8c9c848b227e468d40a4e4fb8673b66beaa3d9a1b188508154",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/00_阅读导航.md",
+      "expected_sha256": "767ad31585559083476c8696d73f1aa7b12f259c907fbd9fad5b33d595ede2f9",
+      "actual_sha256": "767ad31585559083476c8696d73f1aa7b12f259c907fbd9fad5b33d595ede2f9",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/01_定位与受众.md",
+      "expected_sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3",
+      "actual_sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/02_小红书内容方法.md",
+      "expected_sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "actual_sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/03_选题与内容素材.md",
+      "expected_sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "actual_sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/04_抖音短视频方法.md",
+      "expected_sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "actual_sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/05_视频脚本与制作.md",
+      "expected_sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a",
+      "actual_sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/06_朋友圈与私域内容.md",
+      "expected_sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0",
+      "actual_sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/index.json",
+      "expected_sha256": "d3b9916970b75878cbecccce450a2b6223e8dca632b29fd0a1c6463886e22734",
+      "actual_sha256": "d3b9916970b75878cbecccce450a2b6223e8dca632b29fd0a1c6463886e22734",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/remote-library.json",
+      "expected_sha256": "259355397083b59487da94a86703a4746c407b0e13ee32bc093495793d734e0b",
+      "actual_sha256": "259355397083b59487da94a86703a4746c407b0e13ee32bc093495793d734e0b",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/knowledge/routes.json",
+      "expected_sha256": "c978d980b666beed674700e1d45c818a25380c8ddeaa60402011e372ce91b8df",
+      "actual_sha256": "c978d980b666beed674700e1d45c818a25380c8ddeaa60402011e372ce91b8df",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/package-manifest.json",
+      "expected_sha256": "760988cafa59e07c97e4d78fc2d7e4e9e50546717b0171b0e5f2dfeedafd92a0",
+      "actual_sha256": "760988cafa59e07c97e4d78fc2d7e4e9e50546717b0171b0e5f2dfeedafd92a0",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/architecture.md",
+      "expected_sha256": "43ef05fb13a5eae5b21c876516bd82f4d8a17a4473a3afbd705479de08a0b94d",
+      "actual_sha256": "43ef05fb13a5eae5b21c876516bd82f4d8a17a4473a3afbd705479de08a0b94d",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/connection-onboarding.md",
+      "expected_sha256": "be7d22cbb3c248accf7d80139ef4ba1cbc0f5cb2878bfbeeede1cde652690d05",
+      "actual_sha256": "be7d22cbb3c248accf7d80139ef4ba1cbc0f5cb2878bfbeeede1cde652690d05",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/core-policy.md",
+      "expected_sha256": "4e74a58aa2c933498adc79100f6793ca13e977cd4ee1f20be4ff1f519db97104",
+      "actual_sha256": "4e74a58aa2c933498adc79100f6793ca13e977cd4ee1f20be4ff1f519db97104",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/feishu.md",
+      "expected_sha256": "50fdee8a9afab3e8fbc2f870535e8e44b5cbd14ed4d5b1caa84ac7f51910158a",
+      "actual_sha256": "50fdee8a9afab3e8fbc2f870535e8e44b5cbd14ed4d5b1caa84ac7f51910158a",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/interview.md",
+      "expected_sha256": "5fb3a64b5951d733144c778b51b859120ba0994ce118cb4d67b05f7937954949",
+      "actual_sha256": "5fb3a64b5951d733144c778b51b859120ba0994ce118cb4d67b05f7937954949",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/retrieval.md",
+      "expected_sha256": "3e86e57b5d07b1ce04624fa29211b09885099d78a107597af862a8684171f7b5",
+      "actual_sha256": "3e86e57b5d07b1ce04624fa29211b09885099d78a107597af862a8684171f7b5",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/storage.md",
+      "expected_sha256": "43af9c31a2398c73746f3eede3739e6ecc1704d6cbc4b241b99de23642fa2705",
+      "actual_sha256": "43af9c31a2398c73746f3eede3739e6ecc1704d6cbc4b241b99de23642fa2705",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/references/workflows.md",
+      "expected_sha256": "0a5b2e87b70cf03b4b2873a595b17a87ee207f19e0501a5170394a301fe137f5",
+      "actual_sha256": "0a5b2e87b70cf03b4b2873a595b17a87ee207f19e0501a5170394a301fe137f5",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/record_store.py",
+      "expected_sha256": "c025f9bbd11fb36b598afba47513e9cac696992adde826d2f7cc8655d888ef8d",
+      "actual_sha256": "c025f9bbd11fb36b598afba47513e9cac696992adde826d2f7cc8655d888ef8d",
+      "match": true
+    },
+    {
+      "path": "codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py",
+      "expected_sha256": "1ec3476a5245773dfd67e493151d5de7fa1cc3e0b02be4e2641492cf4a8f4f65",
+      "actual_sha256": "1ec3476a5245773dfd67e493151d5de7fa1cc3e0b02be4e2641492cf4a8f4f65",
+      "match": true
+    },
+    {
+      "path": "install.py",
+      "expected_sha256": "af7fc80872685665d5c7fed502eb328486022a06efbfda05fc786c46797ee3f9",
+      "actual_sha256": "af7fc80872685665d5c7fed502eb328486022a06efbfda05fc786c46797ee3f9",
+      "match": true
+    }
+  ],
+  "all_files_match": true,
+  "baseline_command": "python -B tests/reproduce_v01_audit.py --package-root tests/fixtures/v0.1.2 --output <baseline.json>",
+  "harness_note": "Baseline runner N02 contains a historical Linux-only text label. Actual run environment is recorded as Windows; PowerShell was tested separately in the v0.2 suite."
+}

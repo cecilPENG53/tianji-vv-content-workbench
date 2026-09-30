@@ -1,0 +1,48 @@
+{
+  "local_methods": [
+    {
+      "file": "knowledge/01_定位与受众.md",
+      "owner": "VV/原包资料；独立权属未核验",
+      "permission_basis": "用户提供原包用于本次优化和交付",
+      "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "file": "knowledge/02_小红书内容方法.md",
+      "owner": "VV/原包资料；独立权属未核验",
+      "permission_basis": "用户提供原包用于本次优化和交付",
+      "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "file": "knowledge/03_选题与内容素材.md",
+      "owner": "VV/原包资料；独立权属未核验",
+      "permission_basis": "用户提供原包用于本次优化和交付",
+      "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "file": "knowledge/04_抖音短视频方法.md",
+      "owner": "VV/原包资料；独立权属未核验",
+      "permission_basis": "用户提供原包用于本次优化和交付",
+      "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "file": "knowledge/05_视频脚本与制作.md",
+      "owner": "VV/原包资料；独立权属未核验",
+      "permission_basis": "用户提供原包用于本次优化和交付",
+      "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "owner": "VV/原包资料；独立权属未核验",
+      "permission_basis": "用户提供原包用于本次优化和交付",
+      "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    }
+  ],
+  "remote": "仅保留原有目录配置；本轮未下载远程全文或扩张授权",
+  "third_party_samples": "仅合成演示，不加入用户私有或网上抓取正文"
+}

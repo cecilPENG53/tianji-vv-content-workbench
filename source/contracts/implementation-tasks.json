@@ -1,0 +1,611 @@
+{
+  "spec_version": "1.0",
+  "audit_date": "2026-09-26",
+  "source_package_version": "0.1.2",
+  "target_package_version": "0.2.0",
+  "path_convention": "ROOT/相对外层安装包根；其余相对codex/vv-content-workbench/skills/vv-content-workbench。标注的新文件尚不存在。",
+  "truth_boundary": "本文件是待实施任务，不表示产品已修改；本次已执行结果只见audit/audit_results.json。",
+  "scope": {
+    "retain": [
+      "single_skill_entry",
+      "host_model",
+      "local_workspace",
+      "stdlib_runtime",
+      "current_method_ids"
+    ],
+    "exclude": [
+      "SaaS",
+      "billing",
+      "cloud_auto_sync",
+      "auto_publish",
+      "unattended_crawling",
+      "mandatory_vector_db",
+      "paid_model_calls_without_permission"
+    ]
+  },
+  "execution_rules": [
+    "先C01再按依赖执行；不要只修改提示词。",
+    "不覆盖用户工作区或在真实HOME跑破坏性测试。",
+    "冲突以主报告业务约束为准，记录方案和验证。",
+    "所有未执行项显式NOT_TESTED；不能伪造外部读取或人工确认。"
+  ],
+  "tasks": [
+    {
+      "id": "C01",
+      "priority": "P0",
+      "title": "锁定原包与复现基线",
+      "depends_on": [],
+      "target_paths": [
+        "ROOT/install.py",
+        "scripts/workbench.py",
+        "scripts/record_store.py",
+        "tests/"
+      ],
+      "requirements": [
+        "在临时目录复现 audit/reproduce_audit.py，保存原包SHA和结果。",
+        "建立不访问真实HOME、不联网、不调用付费模型的测试夹具；保留B01—B10行为。",
+        "后续变更逐项链接本次G编号，不把旧审计脚本的预期直接改成伪通过。"
+      ],
+      "acceptance_ids": [],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C02",
+      "priority": "P0",
+      "title": "v0.2结构契约与业务字段校验",
+      "depends_on": [
+        "C01"
+      ],
+      "target_paths": [
+        "assets/blank-record.json",
+        "schemas/",
+        "scripts/schemas.py",
+        "contracts/"
+      ],
+      "requirements": [
+        "实现第10节结构，required/类型/枚举/日期/唯一性/跨引用分层校验。",
+        "保留旧ID与未知字段迁移策略；普通输入不允许任意扩展绕过保护。",
+        "将权重和模块registry作为可验证配置，不凭模型自由填字段。"
+      ],
+      "acceptance_ids": [
+        "A08",
+        "A11",
+        "A19",
+        "A32",
+        "A42"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C03",
+      "priority": "P0",
+      "title": "唯一写入服务和恢复",
+      "depends_on": [
+        "C02"
+      ],
+      "target_paths": [
+        "scripts/state_service.py",
+        "scripts/record_store.py",
+        "scripts/workbench.py",
+        "scripts/repair.py"
+      ],
+      "requirements": [
+        "统一业务校验与CAS提交，底层公开CLI不可绕过。",
+        "保护全部旧对象/稿件嵌套字段，修正事实用新ID；保留原始日志。",
+        "修复锁/初始化半状态/文件名编号，保持损坏显式失败；写回执只来自真实读回。"
+      ],
+      "acceptance_ids": [
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A09",
+        "A10",
+        "A12",
+        "A13",
+        "A19",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A33"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C04",
+      "priority": "P0",
+      "title": "权限过滤、隐私清除与边界",
+      "depends_on": [
+        "C03"
+      ],
+      "target_paths": [
+        "scripts/privacy.py",
+        "scripts/retrieval_service.py",
+        "references/core-policy.md"
+      ],
+      "requirements": [
+        "三维授权分离；禁止公开的原文不进公开生成上下文或外部搜索。",
+        "停用和显式清除分开，清理受控快照/索引/视图/备份并列未控制范围。",
+        "统一路径边界与低信任源规则；不存密钥，不向外上传无授权材料。"
+      ],
+      "acceptance_ids": [
+        "A06",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A31"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C05",
+      "priority": "P1",
+      "title": "记者采访与人物报告",
+      "depends_on": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "target_paths": [
+        "scripts/interview_service.py",
+        "references/interview.md",
+        "references/modules/interview.md"
+      ],
+      "requirements": [
+        "保存原始事件、问题计数、session状态与八维覆盖；初次最多30问保留确认。",
+        "自适应追问、续访、早停与补充session；已有信息不反复询问。",
+        "报告区分事实/目标/推断/未知；MBTI可选，不强制贴标签。"
+      ],
+      "acceptance_ids": [
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C06",
+      "priority": "P1",
+      "title": "个人档案、偏好和定位原子回写",
+      "depends_on": [
+        "C03",
+        "C04",
+        "C05"
+      ],
+      "target_paths": [
+        "scripts/profile_service.py",
+        "references/modules/positioning.md",
+        "references/storage.md"
+      ],
+      "requirements": [
+        "2—3候选定位及证据；显式选择后原子更新active_positioning_id。",
+        "观点/目标/事实分开，生成稿不得反向成为本人证据。",
+        "新事实/定位使下游待重验；视图可重建，长期偏好与本轮要求分开。"
+      ],
+      "acceptance_ids": [
+        "A08",
+        "A19",
+        "A20",
+        "A21",
+        "A33",
+        "A34",
+        "A35"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C07",
+      "priority": "P1",
+      "title": "个人与方法正文检索",
+      "depends_on": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "target_paths": [
+        "scripts/retrieval_service.py",
+        "knowledge/index.json",
+        "knowledge/routes.json",
+        "references/retrieval.md"
+      ],
+      "requirements": [
+        "--workspace支持授权knowledge-local；正文检索、权限/版本过滤、上下文预算。",
+        "修复douyin cover/writing路由；新模块全覆盖；无匹配返回明确状态。",
+        "保留method ID/版本，记录实际检索证据与25/55/20配置，不凑无关材料。"
+      ],
+      "acceptance_ids": [
+        "A04",
+        "A22",
+        "A25",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A42",
+        "A43"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C08",
+      "priority": "P0",
+      "title": "实际读取证据与宿主能力适配",
+      "depends_on": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "target_paths": [
+        "scripts/retrieval_service.py",
+        "references/connection-onboarding.md",
+        "references/feishu.md"
+      ],
+      "requirements": [
+        "检索计划与已读取回执分离；外部链接存在不等于已读/支持结论。",
+        "能力按运行时发现，不编造工具；connected只代表实际验证范围。",
+        "取消/到期/正文失败可降级，适配器回执区分verified/user_supplied/host_reported。"
+      ],
+      "acceptance_ids": [
+        "A24",
+        "A39",
+        "A40",
+        "A41",
+        "A55",
+        "A56"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C09",
+      "priority": "P0",
+      "title": "声明证据检查与导出门禁",
+      "depends_on": [
+        "C02",
+        "C03",
+        "C04",
+        "C08"
+      ],
+      "target_paths": [
+        "scripts/quality_service.py",
+        "references/modules/quality.md"
+      ],
+      "requirements": [
+        "本人事实/公开事实关联相应来源；方法不能证明新闻，稿件不能证明本人经历。",
+        "结构检查与语义核对分层，允许带警告草稿但不伪称核验通过。",
+        "添加来源注入/权限/空证据反例；最终保留用户审阅及模型局限。"
+      ],
+      "acceptance_ids": [
+        "A20",
+        "A24",
+        "A40",
+        "A43",
+        "A55"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C10",
+      "priority": "P1",
+      "title": "创作简报与任务状态",
+      "depends_on": [
+        "C03",
+        "C06"
+      ],
+      "target_paths": [
+        "scripts/workflow_service.py",
+        "references/workflows.md",
+        "assets/workflow-registry.json"
+      ],
+      "requirements": [
+        "选题/钩子/简报/正文/分镜使用稳定ID，用户选择不可无声覆盖。",
+        "任务状态与质量状态分开，追加版本、下游过期、断点恢复。",
+        "明确输入完整可直接执行，只有重大长期更改强制确认。"
+      ],
+      "acceptance_ids": [
+        "A07",
+        "A21",
+        "A30",
+        "A34",
+        "A35",
+        "A45",
+        "A46"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C11",
+      "priority": "P1",
+      "title": "选题和独立钩子模块",
+      "depends_on": [
+        "C07",
+        "C09",
+        "C10"
+      ],
+      "target_paths": [
+        "references/modules/topics.md",
+        "references/modules/hooks.md",
+        "assets/source-weights.json"
+      ],
+      "requirements": [
+        "使命/题型/钩子/语气/格式分轴；默认10选题且有真差异。",
+        "选定topic再给3—5钩子，用户数量要求优先；保留原钩子。",
+        "每项带依据、适配、未知和取舍；分数不叫爆款概率。"
+      ],
+      "acceptance_ids": [
+        "A38",
+        "A42",
+        "A44",
+        "A45"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C12",
+      "priority": "P1",
+      "title": "文案、时长、分镜及导出",
+      "depends_on": [
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "target_paths": [
+        "scripts/duration.py",
+        "scripts/quality_service.py",
+        "references/modules/writing.md",
+        "references/modules/storyboard.md"
+      ],
+      "requirements": [
+        "复用brief和已选hook，正文/字幕共用segment；不编本人资历。",
+        "时长算法/口播单位/暂停可配置，超时需压缩或确认长版；试读优先。",
+        "提供单机位/轻Broll/完整分镜模式；导出附非公开证据sidecar。"
+      ],
+      "acceptance_ids": [
+        "A38",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C13",
+      "priority": "P1",
+      "title": "对标、同行跨行仿写和二创",
+      "depends_on": [
+        "C07",
+        "C09",
+        "C10",
+        "C12"
+      ],
+      "target_paths": [
+        "references/modules/benchmark.md",
+        "references/modules/imitation.md",
+        "references/modules/secondary-creation.md"
+      ],
+      "requirements": [
+        "单篇与账号样本分开，未知指标null且不下无样本整号结论。",
+        "两种仿写有抽象机制/新素材/不适配说明，不继承原作者经历。",
+        "secondary_creation独立，有实质增量；润色不得强行加观点，不作版权安全保证。"
+      ],
+      "acceptance_ids": [
+        "A50",
+        "A51",
+        "A52",
+        "A53"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C14",
+      "priority": "P1",
+      "title": "热点检索、事件卡和创作",
+      "depends_on": [
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "target_paths": [
+        "references/modules/hotspots.md",
+        "scripts/workflow_service.py"
+      ],
+      "requirements": [
+        "按需调用获准搜索/读取工具，事件/发布/检索时间独立。",
+        "转载去重和来源独立性，个人资料不外泄；先相关性筛选再成稿。",
+        "无网/摘要/旧闻分支诚实降级；不做未授权后台监控。"
+      ],
+      "acceptance_ids": [
+        "A54",
+        "A55",
+        "A56"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C15",
+      "priority": "P1",
+      "title": "起号计划和复盘闭环",
+      "depends_on": [
+        "C06",
+        "C10",
+        "C11"
+      ],
+      "target_paths": [
+        "references/modules/launch.md",
+        "references/modules/review.md"
+      ],
+      "requirements": [
+        "资源驱动7/14/30天可配置计划，任务与素材关联。",
+        "人工导入指标带窗口/版本/分母；未知不填0。",
+        "结果仅形成待验证假设，长期定位变更需确认，不保证流量。"
+      ],
+      "acceptance_ids": [
+        "A57",
+        "A58"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C16",
+      "priority": "P1",
+      "title": "宿主入口、模块手册与低阻力引导",
+      "depends_on": [
+        "C05",
+        "C06",
+        "C08",
+        "C10"
+      ],
+      "target_paths": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "assets/workspace-AGENTS.md",
+        "references/modules/"
+      ],
+      "requirements": [
+        "显式调用优先；渐进加载；不影响未选择的其他项目任务。",
+        "接入失败给清楚选择，用户暂缓不循环催促；chat_only不假报保存。",
+        "每模块含用法/流程/真实来源/选择/保存示例，宿主差异可见。"
+      ],
+      "acceptance_ids": [
+        "A15",
+        "A16",
+        "A41",
+        "A43",
+        "A56",
+        "A63",
+        "A64"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C17",
+      "priority": "P1",
+      "title": "0.1到0.2迁移与安全升级",
+      "depends_on": [
+        "C03",
+        "C04",
+        "C06",
+        "C10"
+      ],
+      "target_paths": [
+        "scripts/migration.py",
+        "scripts/repair.py",
+        "references/storage.md"
+      ],
+      "requirements": [
+        "默认dry-run，备份后apply；保留ID/原稿/偏好和未知来源。",
+        "不能补编旧原话或默认公开，legacy_unverified可识别。",
+        "失败可恢复旧版本；受控备份恢复不能复活已清除资料。"
+      ],
+      "acceptance_ids": [
+        "A23",
+        "A29",
+        "A59",
+        "A61",
+        "A63"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C18",
+      "priority": "P1",
+      "title": "统一构建、安装和分发校验",
+      "depends_on": [
+        "C01",
+        "C03",
+        "C17"
+      ],
+      "target_paths": [
+        "ROOT/install.py",
+        "ROOT/Install-Codex.ps1",
+        "ROOT/build_release.py",
+        "package-manifest.json",
+        "ROOT/codex/vv-content-workbench/.codex-plugin/plugin.json"
+      ],
+      "requirements": [
+        "白名单构建/复制拒绝未知文件，私有数据与密钥不进入包。",
+        "一处版本生成两份ZIP及完整包；暂存安装与失败回滚。",
+        "两包逐文件一致；报告与校验文件真实存在，中文空格路径测试。"
+      ],
+      "acceptance_ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A60",
+        "A61",
+        "A62",
+        "A63"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C19",
+      "priority": "P1",
+      "title": "全场景回归、生成评估和原生验收",
+      "depends_on": [
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C18"
+      ],
+      "target_paths": [
+        "tests/",
+        "assets/demo-fixtures/",
+        "validation/"
+      ],
+      "requirements": [
+        "执行A01—A64，分别报告确定性/模型/原生测试，失败与未测不可混淆。",
+        "至少五类合成创作者与资料不足/隐私/跨行业/无网条件。",
+        "记录宿主版本、生成次数、人工改动；不只挑最好一次宣称成功率。"
+      ],
+      "acceptance_ids": [
+        "A63",
+        "A64"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C20",
+      "priority": "P1",
+      "title": "发布文档、演示和剩余风险交付",
+      "depends_on": [
+        "C19"
+      ],
+      "target_paths": [
+        "ROOT/00_安装与开始使用.md",
+        "ROOT/01_第一次使用与验收.md",
+        "ROOT/02_兼容性与来源.md",
+        "CHANGELOG.md",
+        "validation/release-report.md"
+      ],
+      "requirements": [
+        "按C任务/A验收逐项链接修改、命令、日志和状态。",
+        "完成报告17节连续演示，说明模块操作与保存位置。",
+        "保留当前未测能力/来源权限/模型局限；不得宣称零幻觉或全自动爆款。"
+      ],
+      "acceptance_ids": [
+        "A62",
+        "A64"
+      ],
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    }
+  ]
+}

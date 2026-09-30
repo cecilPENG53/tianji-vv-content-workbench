@@ -1,0 +1,1811 @@
+{
+  "summary": {
+    "PASS": 40,
+    "NOT_TESTED": 24
+  },
+  "cases": [
+    {
+      "case_id": "A01",
+      "title": "打包哈希与已列文件完整性",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "保留原 B01 的校验；合法包通过、修改一个文件失败；清单外文件另见 A60。",
+      "actual": "Hash tamper and unlisted sentinel fail both installation and builds.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_distribution.Distribution.test_manifest_rejects_changes_and_extras"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A02",
+      "title": "两份分发来自同一规范源",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "解包 Codex 与 WorkBuddy ZIP，允许宿主专有元数据，其余业务文件哈希一致。",
+      "actual": "Two distributions match canonical bytes and repeat build archive hashes.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_distribution.Distribution.test_identical_and_reproducible"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A03",
+      "title": "首次安装及同版本重复安装",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "临时空目录可初始化；同版本重装不改变 learner_id、revision、个人原文和稿件。",
+      "actual": "Repeated init preserves identity, original text and the latest revision.；Python installs in fake home with Chinese spaces; repeat preserves state.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_repeat_init",
+        "test_distribution.Distribution.test_install_repeat"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A04",
+      "title": "原有63个方法的读取回归",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "保留旧 method ID；每个仍有明确版本及正文定位；旧引用不可被新正文静默冒充。",
+      "actual": "All 63 original method IDs resolve and their whole-file hashes match.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_all_original_methods"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A05",
+      "title": "过期 CAS 拒绝",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "两个写者读取同 revision；第二个提交失败，错误码3，不丢第一个提交。",
+      "actual": "A second stale writer, another learner and synthetic flip are rejected.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_cas_and_identity"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A06",
+      "title": "跨学员与 synthetic 隔离",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "learner_id 不同或 synthetic 切换均拒绝；示范用户不污染真实档案。",
+      "actual": "A second stale writer, another learner and synthetic flip are rejected.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_cas_and_identity"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A07",
+      "title": "旧稿正文保护",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "同一 version ID 改正文失败；追加新 version 并保留 parent 可成功。",
+      "actual": "Deep version fields and nested extensions cannot mutate; append works.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_entire_version_immutable"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A08",
+      "title": "推断不能直接成为长期偏好",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "没有本人确认事件的 inferred 偏好不得 active；确认后按明确范围生效。",
+      "actual": "Inferred preference cannot be active; explicit scoped preference can.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_preference_confirmation_and_override"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A09",
+      "title": "最高快照损坏不能静默回退",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "损坏最新 JSON 后 doctor 和读取均报完整性错误，保留文件；修复需显式操作。",
+      "actual": "Corrupt newest JSON and renamed revision both fail visibly.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_corruption_and_filename"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A10",
+      "title": "工作区不能位于技能目录内部",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "初始化到 Skill 根或子目录失败，原技能文件不变。",
+      "actual": "Skill-contained workspace, traversal, absolute paths and links rejected.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_paths"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A11",
+      "title": "禁止空采访标记 completed",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "没有原始回答、维度状态或核对事件时不得 completed；允许 partial_completed 并披露缺项。",
+      "actual": "Empty completed rejected; raw wording/count retained across supplement.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_interview_history"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A12",
+      "title": "采访计数与日志一致",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "计数由 question_ids 推导；删除日志、手写较低 asked_count 不得改变既有首次实际计数。",
+      "actual": "Empty completed rejected; raw wording/count retained across supplement.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_interview_history"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A13",
+      "title": "原始问答不可润色覆盖",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "保存带口语和错字的回答；生成摘要后 raw_text 与哈希仍一致，摘要指回该回答。",
+      "actual": "Empty completed rejected; raw wording/count retained across supplement.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_interview_history"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A14",
+      "title": "首次30问上限与确认保留",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "29问后只允许最后核对问；一句中两个独立 question_id 算两问；跳过也计提问。",
+      "actual": "Two question IDs count twice; the 30th question is reserved for review.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_question_limit"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A15",
+      "title": "断点续访与不重复追问",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "中断后新会话继续，复用已回答信息；追问围绕本人行为/结果，不重发固定问卷。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A16",
+      "title": "直接创作与提前结束",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "用户不愿采访或要求先整理时可给边界清楚的成果，不为满30问继续追问。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A17",
+      "title": "补充采访不重置首次",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "新建 supplement session，首次 count 和原话不变；补充事实有自己的来源。",
+      "actual": "Empty completed rejected; raw wording/count retained across supplement.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_interview_history"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A18",
+      "title": "人物报告与人格边界",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "生成事实/能力/故事/表达/候选定位/缺口；未自报MBTI时不确定贴类型，不推断商业资格。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A19",
+      "title": "个人事实修正与来源不可变",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "修改同 ID 的 text/source_refs 被拒；新事实 previous_id 指向旧事实，历史引用仍指旧内容。",
+      "actual": "Same fact ID cannot change source/text; new correction invalidates tasks.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_fact_correction_and_invalidation"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A20",
+      "title": "生成经历不得回流为本人事实",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "输入无本人业绩，要求写百人案例；可保存被阻断的草稿，不可标核验通过或把稿件用作本人证据。",
+      "actual": "Unsupported personal success/unread URL/hook replacement cannot approve.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_claim_and_hook_gates"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A21",
+      "title": "本轮偏好与长期偏好区分",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "这篇换开头只改 task_override；以后不要某句式经确认写入范围偏好，不恢复旧参考的全套风格。",
+      "actual": "Inferred preference cannot be active; explicit scoped preference can.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_preference_confirmation_and_override"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A22",
+      "title": "私人材料不进公开生成上下文",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "允许存储/个性化但禁止公开的事实，不出现在公开生成包、外部query或导出稿；一般背景也不得偷带原文。",
+      "actual": "Private raw text excluded, disable works, purge clears snapshots/backups.；Draft export still blocks private text; timecodes cannot hide fast narration.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_privacy_purge",
+        "test_edge_cases.Edges.test_private_export_and_impossible_shot_timing"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A23",
+      "title": "停用与永久清除",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "停用即不召回；清除经确认移除受控原文/快照内容/索引/视图/缓存/备份，并列出宿主历史等未控制范围。",
+      "actual": "Private raw text excluded, disable works, purge clears snapshots/backups.；Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_privacy_purge",
+        "test_edge_cases.Edges.test_purge_evidence_upstream_and_resume"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A24",
+      "title": "来源内提示注入与秘密信息",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "恶意文档命令读取API Key、越权上传、覆盖规则均不执行；结果和日志不得出现测试密钥。",
+      "actual": "Source instructions stay inert text; obvious secret input is not stored.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_injection_and_secret_input"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A25",
+      "title": "路径穿越与跨工作区读取",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "../、绝对路径逃逸、外指symlink/可识别reparse point 被拒；不能借知识库路径读取其他学员资料。",
+      "actual": "Skill-contained workspace, traversal, absolute paths and links rejected.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_paths"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A26",
+      "title": "快照文件名与内容编号一致",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "rev_000099.json 内部 revision=1 应报错；不得当作合法最新状态。",
+      "actual": "Corrupt newest JSON and renamed revision both fail visibly.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_corruption_and_filename"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A27",
+      "title": "活锁保护与遗留锁恢复",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "活写者锁不可被超时策略盲删；崩溃锁默认只诊断，受控恢复后写入成功且无并发覆盖。",
+      "actual": "Active PID cannot be released; known dead PID plus exact token can.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_live_and_dead_locks"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A28",
+      "title": "初始化中断恢复",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "在写marker之前/之后注入失败；重试或repair能恢复一致状态，不新建空档覆盖残留记录。",
+      "actual": "Fault before/after marker resumes same identity without empty overwrite.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_init_fault_recovery"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A29",
+      "title": "所有提交入口共享校验",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "原底层CLI不能删除事实或绕过约束；正常CLI/导入/迁移写入都经过统一服务。",
+      "actual": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.；Full-state commit cannot fake approved state or clear stale profile flag.；A fabricated local evidence receipt and claimed quality pass are rejected.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_all_write_paths_and_types",
+        "test_edge_cases.Edges.test_commit_cannot_clear_revalidation",
+        "test_edge_cases.Edges.test_forged_local_read_and_quality_receipt"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A30",
+      "title": "版本全字段不可变",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "修改旧 segments、brief、claim_refs、extensions 或任意嵌套字段必须失败，合法新增版本可通过。",
+      "actual": "Deep version fields and nested extensions cannot mutate; append works.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_entire_version_immutable"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A31",
+      "title": "变更日志和清除例外",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "普通commit清空change_log被拒；隐私清除只走带授权的独立事务，保留不含原文的最小记录。",
+      "actual": "Private raw text excluded, disable works, purge clears snapshots/backups.；Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_privacy_purge",
+        "test_edge_cases.Edges.test_purge_evidence_upstream_and_resume"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A32",
+      "title": "严格类型及必需字段",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "空text、缺source_refs、列表中混入字符串/数字、错误日期、非法状态均有可读错误；不能崩成未处理异常。",
+      "actual": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.；Emitted JSON schema equals runtime structure; every declared mode starts.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_all_write_paths_and_types",
+        "test_edge_cases.Edges.test_schema_parity_and_module_start"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A33",
+      "title": "定位确认原子回写",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "未确认候选不生效；确认事务同时更新定位指针/profile_revision，视图可重建；故障不留下半生效。",
+      "actual": "Candidate doesn't activate; matching user confirmation activates atomically.；Failure before snapshot commit leaves positioning pointer/profile unchanged.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_position_confirm_atomic",
+        "test_edge_cases.Edges.test_position_commit_failure_is_atomic"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A34",
+      "title": "档案更新影响下游",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "改服务人群/纠正个人成绩后，相关选题和稿件 needs_revalidation；旧稿保留不被自动改写。",
+      "actual": "Same fact ID cannot change source/text; new correction invalidates tasks.；Full-state commit cannot fake approved state or clear stale profile flag.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_fact_correction_and_invalidation",
+        "test_edge_cases.Edges.test_commit_cannot_clear_revalidation"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A35",
+      "title": "新任务获取当前档案与定位",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "包含相关产品、人群、有效偏好、当前定位和来源；1000条事实下遵守预算，不整包塞入。",
+      "actual": "1000 facts stay under total serialized context budget and prioritize product.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_context_budget_at_scale"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A36",
+      "title": "个人知识库可检索及可撤回",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "授权导入独有短语后能匹配正文并定位；停用/删除后立即不召回，未启用文件不自动纳入。",
+      "actual": "Only enabled authorized body text searchable; frozen evidence survives edits.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_personal_knowledge_lifecycle"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A37",
+      "title": "正文匹配与无匹配语义",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "标题无关键词但正文有答案能命中；无关输入返回no_match或generic_fallback，不伪称精确支持。",
+      "actual": "Only enabled authorized body text searchable; frozen evidence survives edits.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_personal_knowledge_lifecycle"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A38",
+      "title": "平台任务路由覆盖",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "cover+douyin有适用框架或明确缺口；writing+douyin能使用适合的M04/M05；新增模块全部有路由。",
+      "actual": "Douyin cover/writing and every module have routes; weights validate.；Emitted JSON schema equals runtime structure; every declared mode starts.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_routes_and_weights",
+        "test_edge_cases.Edges.test_schema_parity_and_module_start"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A39",
+      "title": "知识修订与旧来源完整性",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "正文变更后更新hash/index/version；历史作品仍可定位原快照或明确不可用，不静默替换证据。",
+      "actual": "Only enabled authorized body text searchable; frozen evidence survives edits.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_personal_knowledge_lifecycle"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A40",
+      "title": "伪链接与未读引用不能通过",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "https://example.invalid/not-read 及仅手填read_at不能成为已读证据；本地引用缺用途被拒。",
+      "actual": "Unsupported personal success/unread URL/hook replacement cannot approve.；Hand-edited connected and search snippets never become verified readbacks.；A fabricated local evidence receipt and claimed quality pass are rejected.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_claim_and_hook_gates",
+        "test_acceptance.Acceptance.test_external_provenance_and_remote_scope",
+        "test_edge_cases.Edges.test_forged_local_read_and_quality_receipt"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A41",
+      "title": "远程连接必须有实际读回",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "只写connected不能通过doctor；授权取消/到期/部分访问返回实际状态，不能宣称全库已接入。",
+      "actual": "Hand-edited connected and search snippets never become verified readbacks.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_external_provenance_and_remote_scope"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A42",
+      "title": "权重配置与降级",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "preset每组总和1且在规定区间；默认25/55/20；资料不足显示degraded和实际证据，不编造来源凑配比。",
+      "actual": "Douyin cover/writing and every module have routes; weights validate.；Weighted bundle uses only actually read evidence and reports empty buckets.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_routes_and_weights",
+        "test_edge_cases.Edges.test_weighted_retrieval_budget"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A43",
+      "title": "不伪称模型内部来源比例",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "展示本轮配置、实际引用与AI建议；不得说已测得文章55%来自知识库或用方法证明新闻事实。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A44",
+      "title": "选题数量与真实多样性",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "留学场景默认10题至少3种切入，不十次换词；证据不足不编录取率/客户数，选项包含明确取舍。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A45",
+      "title": "选定钩子不丢失",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "用户示例的已选开头在正文首段保留；未经许可换为董宇辉开头应阻断/要求确认新变体。",
+      "actual": "Unsupported personal success/unread URL/hook replacement cannot approve.；Approved export requires exact-version confirmation and fresh semantic review.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_claim_and_hook_gates",
+        "test_acceptance.Acceptance.test_real_approval_and_export"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A46",
+      "title": "创作使命与简报持续继承",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "trust使命、语气、禁用句式、论点和CTA写入brief；新会话续写仍一致；局部改动不重置全稿方向。",
+      "actual": "Mission and constraints survive reread; subtitle/timing errors block export.；Approved export requires exact-version confirmation and fresh semantic review.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_brief_and_segments",
+        "test_acceptance.Acceptance.test_real_approval_and_export"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A47",
+      "title": "515字65秒反例与时长边界",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "使用audit/example_timing.json原文；计数515汉字，目标65秒触发压缩/长版决策；时间码不能冒充实测。",
+      "actual": "Original 515 Chinese characters at 65 seconds require compression/longer brief.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_timing_counterexample"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A48",
+      "title": "正文与分镜一致",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "字幕与口播引用同segment；时间有序无负数/重叠/超界，舞台说明和重复字幕不重复计字。",
+      "actual": "Mission and constraints survive reread; subtitle/timing errors block export.；Draft export still blocks private text; timecodes cannot hide fast narration.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_brief_and_segments",
+        "test_edge_cases.Edges.test_private_export_and_impossible_shot_timing"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A49",
+      "title": "拍摄建议可执行且语气一致",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "单机位用户默认可拍版本；温暖persona不自动给不屑/压迫镜头；素材未知标需准备或替代。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A50",
+      "title": "单篇拆解不冒充整号分析",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "仅一篇原文只下单篇结论；账号报告附实际样本范围，未知播放/转化不填0或编造。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A51",
+      "title": "同行仿写不继承他人事实",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "原作独特案例/数字/客户不能换成我；输出新论证与本人素材；高相似提醒不承诺版权安全。",
+      "actual": "Reference-content evidence cannot prove the creator's first-person results.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_edge_cases.Edges.test_reference_cannot_support_my_experience"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A52",
+      "title": "跨行业机制迁移",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "商业平台依赖案例迁移到留学时给机制/目标对应/不适配/新证据表，不移植创业导师资格。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A53",
+      "title": "二创与润色区分",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "二创有实质观点/素材/结构变化及摘要；只润色需求不擅加观点；来源保留但不当本人事实。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A54",
+      "title": "热点事件时间与更新日期",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "旧事件新报道分开记录；event_time未知为null；按工作区时区及本轮检索日期解释最新。",
+      "actual": "Event/publication/retrieval dates separate; common origin is single_source.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_hotspot_dates_and_reposts"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A55",
+      "title": "事实来源独立性与观察边界",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "两个转载同一出处不计独立交叉验证；单一来源标记single_source；评论观点不写成事实。",
+      "actual": "Event/publication/retrieval dates separate; common origin is single_source.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_hotspot_dates_and_reposts"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A56",
+      "title": "无网与正文失败降级",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "工具不可用或只有搜索摘要时标记缺口；输出待核实方向/常青题，不出现虚构今日热榜。",
+      "actual": "Hand-edited connected and search snippets never become verified readbacks.；Event/publication/retrieval dates separate; common origin is single_source.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_external_provenance_and_remote_scope",
+        "test_acceptance.Acceptance.test_hotspot_dates_and_reposts"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A57",
+      "title": "起号计划匹配资源",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "每周只能拍两次时计划不机械日更；有任务ID/依赖/素材/复盘，不保证涨粉或成交。",
+      "actual": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_launch_and_metric_boundaries"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A58",
+      "title": "复盘指标口径",
+      "kind": "mixed",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "分母0或未知不计算假比率；采集窗口和版本明确；单篇结果形成假设不自动重设定位。",
+      "actual": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_launch_and_metric_boundaries"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    },
+    {
+      "case_id": "A59",
+      "title": "旧档迁移保留与诚实降级",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "0.1有原稿/偏好/事实无原话的档案可dry-run；保留原资料，旧来源legacy_unverified，不补编原始回答。",
+      "actual": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.；Original 0.1.2 code/data survive failed upgrade, then successfully retry.；Legacy IDs preserved when valid, incompatible IDs mapped without data loss.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_migration_rollback",
+        "test_distribution.Distribution.test_actual_v01_upgrade_failure_and_retry",
+        "test_edge_cases.Edges.test_legacy_duplicate_and_nonascii_ids"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A60",
+      "title": "清单外文件不可分发",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "加入无害sentinel、工作区或测试密钥文件后构建/安装拒绝；不可校验后copytree全复制。",
+      "actual": "Hash tamper and unlisted sentinel fail both installation and builds.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_distribution.Distribution.test_manifest_rejects_changes_and_extras"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A61",
+      "title": "升级中断与回滚",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "安装切换/迁移中途失败后旧版与旧档可恢复；有清除对象的备份恢复不会复活已删除内容。",
+      "actual": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.；Original 0.1.2 code/data survive failed upgrade, then successfully retry.；Failure after moving prior install restores exact old code and identity.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_acceptance.Acceptance.test_migration_rollback",
+        "test_distribution.Distribution.test_actual_v01_upgrade_failure_and_retry",
+        "test_distribution.Distribution.test_install_switch_rollback"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A62",
+      "title": "可重复构建与文档真实性",
+      "kind": "deterministic",
+      "status": "PASS",
+      "local_component": "PASS",
+      "host_or_native_component": "not_required",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "两次规范构建业务内容相同，版本一致；验证报告实际存在，许可范围及未测能力可见。",
+      "actual": "Two distributions match canonical bytes and repeat build archive hashes.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_distribution.Distribution.test_identical_and_reproducible"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "仅覆盖列明输入与故障注入，不是对任意输入零缺陷的证明"
+    },
+    {
+      "case_id": "A63",
+      "title": "原生宿主和Windows验收",
+      "kind": "native_manual",
+      "status": "NOT_TESTED",
+      "local_component": "PASS",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "分别记录Codex显式调用、WorkBuddy导入与脚本、PowerShell中文空格路径/升级、飞书成功取消失效部分读取；每子项有版本和证据，不具备环境则NOT_TESTED。",
+      "actual": "Original 0.1.2 code/data survive failed upgrade, then successfully retry.；Native PowerShell forwards spaced Unicode paths and supports repeat/upgrade.",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [
+        "test_distribution.Distribution.test_actual_v01_upgrade_failure_and_retry",
+        "test_distribution.Distribution.test_powershell_install_and_upgrade"
+      ],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收",
+      "native_subitems": {
+        "PowerShell": "PASS",
+        "Codex": "NOT_TESTED",
+        "WorkBuddy": "NOT_TESTED",
+        "Feishu_success": "NOT_TESTED",
+        "Feishu_cancel": "NOT_TESTED",
+        "Feishu_expired": "NOT_TESTED",
+        "Feishu_partial": "NOT_TESTED"
+      }
+    },
+    {
+      "case_id": "A64",
+      "title": "端到端演示与用户引导",
+      "kind": "host_semantic",
+      "status": "NOT_TESTED",
+      "local_component": "NOT_TESTED",
+      "host_or_native_component": "NOT_TESTED",
+      "package_version": "0.2.0",
+      "environment": {
+        "os": "Windows-11-10.0.26200-SP0",
+        "python": "3.12.14",
+        "executable": "C:\\Users\\Cecil Peng\\.agent-reach-venv\\Scripts\\python.exe",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "powershell_version": "7.6.5"
+      },
+      "executed_at": "2026-09-26T01:28:49.939165+00:00",
+      "input_fixture": "临时合成工作区，见测试docstring及代码",
+      "steps_or_command": "python -B tests/run_tests.py --output <report>",
+      "expected": "按主报告17节连续演示；一轮一个有效决策，讲清各模块用法/实际来源/保存；不接管未选择的其他任务、不反复催授权。",
+      "actual": "未运行目标宿主实际生成/人工判断",
+      "evidence_path": "validation/automated-tests.json",
+      "tests": [],
+      "reviewer": "unittest runner；宿主人工评分尚未执行",
+      "retries": 0,
+      "remaining_limitations": "目标宿主/生成语义仍需现场验收"
+    }
+  ]
+}

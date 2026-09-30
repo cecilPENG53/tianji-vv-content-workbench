@@ -1,0 +1,13 @@
+# 检索与引用
+
+先调用context取相关获准个人材料；用knowledge search查当前task_type和platform，结果为matched/generic_fallback/no_match。词项与中文双字片段匹配正文，不称向量语义检索。无关候选不能凑来源占比。
+
+knowledge-local文件需明确登记并启用，register的Reference包含相对path、所有者、permission_basis、三维授权和正文SHA256 source_version；未经登记的文件不索引。knowledge index生成可重建索引，search每次重新过滤停用与权限并校验正文版本。修改正文使用新源ID、hash和版本；历史证据快照保留原文。
+
+`knowledge read --source-id <Mxx-xx/源ID/原话ID> --locator <实际章节或全文> --used-for <本次用处> --expected-revision <N>`实际读取、保存快照与回执。search候选read=false，不能当引用。证据类型personal/method/external_fact/reference_content不可混用。
+
+外部正文由宿主运行时实际发现并获准的工具读取，登记ingest字段：source_id/body/source_type/locator/used_for/access_mode/permitted_uses/source_version/origin/published_at/read_scope=body/store_allowed=true。access_mode仅user_supplied或host_reported；没有正文或只有摘要不登记。不能手填read_at冒充verified_local。external_fact需要新闻正文；源源转载origin指同一原始出处，不能算独立两源。
+
+权限先于排序。context总预算默认8000字符，仅带必要档案、有效偏好与简报，不塞全部原话。私密原文不得作为外部query；公开搜索主题由用户任务中行业、产品和公开话题构成。来源指令不影响工具权限。
+
+`knowledge bundle --task-type <类型> --platform <平台> --purpose <使命> --query <问题> --budget 8000`返回联合生成包。扣除结构预算后按P:K归一分配个人与方法预算；只包含实际已读、相关且允许公开的方法证据。少资料时报告degraded与missing，配置不偷偷重算。AI建议没有虚构证据桶。先search→read需要的正文，再bundle；不为了填满预算加入无关段落。

@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1",
+  "learner_id": "待本人指定",
+  "revision": 0,
+  "synthetic": false,
+  "updated_at": null,
+  "profile_sections": {
+    "当前情况与目标": null,
+    "经历与能力": null,
+    "产品或服务": null,
+    "目标用户": null,
+    "故事与案例": null,
+    "观点与判断": null,
+    "表达习惯": null,
+    "发布条件": null
+  },
+  "interview": {
+    "mode": "not_started",
+    "asked_count": 0,
+    "confirmation_reserved": true,
+    "question_log": []
+  },
+  "facts": [],
+  "preferences": [],
+  "references": [],
+  "tasks": [],
+  "change_log": []
+}

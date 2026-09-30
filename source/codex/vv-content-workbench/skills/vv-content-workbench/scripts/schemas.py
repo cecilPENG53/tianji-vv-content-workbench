@@ -1,0 +1,163 @@
+"""Strict stdlib validation; SCHEMA also emits the normative JSON Schema."""
+from datetime import datetime
+import math
+import re
+from common import require, digest, find
+
+def obj(fields, optional=()):
+    return dict(type='object', properties=fields, required=[k for k in fields if k not in optional], additionalProperties=False)
+def arr(items): return dict(type='array', items=items)
+def enum(*values): return dict(enum=list(values))
+S = dict(type='string', minLength=1)
+TXT = dict(type='string')
+ID = dict(type='string', pattern=r'^[A-Za-z][A-Za-z0-9_.-]{0,99}$')
+B = dict(type='boolean')
+N = dict(type='number', minimum=0)
+I = dict(type='integer', minimum=0)
+TIME = dict(type='string', format='date-time')
+ANY = dict(type='object')
+def nullable(schema): return dict(anyOf=[schema, dict(type='null')])
+IDS = arr(ID)
+PERM = obj(dict(store_allowed=B, use_for_personalization=B, use_in_public_content=B, consent_event_id=nullable(ID)))
+DIMENSIONS = ['当前情况与目标','经历与能力','产品或服务','目标用户','故事与案例','观点与判断','表达习惯','发布条件']
+COVERAGE = obj({k:enum('unknown','partial','sufficient','skipped_by_user','not_applicable') for k in DIMENSIONS})
+TURN = obj(dict(id=ID,session_id=nullable(ID),kind=enum('assistant_question','user_answer','user_volunteered','review_confirmation'),sequence=I,created_at=TIME,raw_text=S,input_channel=enum('text','transcript','file'),question_ids=IDS,consent_scope=PERM,sha256=S,is_review=B,transcript_reviewed=B,confirmation=nullable(obj(dict(action=S,target_id=ID))),extensions=ANY))
+SESSION = obj(dict(id=ID,session_type=enum('initial','supplement','story'),state=enum('not_started','interviewing','paused','review_pending','completed','partial_completed'),turn_refs=IDS,dimension_coverage=COVERAGE,confirmed_report_id=nullable(ID),extensions=ANY))
+FACT = obj(dict(id=ID,kind=enum('experience','capability','product','audience','opinion','goal','constraint'),section=enum(*DIMENSIONS),text=S,status=enum('self_reported','confirmed','inferred','disputed','superseded','retracted'),source_refs=IDS,valid_from=nullable(TIME),valid_to=nullable(TIME),permissions=PERM,previous_id=nullable(ID),extensions=ANY))
+PREF = obj(dict(id=ID,platform=S,purpose=S,rule=S,kind=enum('explicit','inferred'),status=enum('active','pending','superseded','disabled'),source_refs=IDS,confirmation_ref=nullable(ID),reference_id=nullable(ID),replaces=nullable(ID),created_at=TIME,permissions=PERM,extensions=ANY))
+EVIDENCE = obj(dict(evidence_id=ID,source_type=enum('personal','method','external_fact','reference_content'),source_id=S,snapshot_ref=S,locator=S,excerpt=S,content_hash=S,accessed_at=TIME,access_mode=enum('local','user_supplied','host_reported','legacy'),verification_state=enum('verified_local','user_supplied','host_reported','legacy_unverified'),permitted_uses=arr(enum('personalization','public_content','analysis')),used_for=S,receipt_ref=S,origin=nullable(S),published_at=nullable(TIME),source_version=S,low_trust=B,extensions=ANY))
+REFERENCE = obj(dict(id=ID,title=S,path=nullable(S),origin=nullable(S),author_or_owner=S,permission_basis=S,platform=S,topic_tags=arr(S),source_version=S,created_at=TIME,enabled=B,permissions=PERM,extensions=ANY))
+POSITION_FIELDS = obj({k:S for k in ['industry','audience','need','service','goal','role','difference','boundaries','feasibility']} | dict(credibility=IDS,content_pillars=arr(S)))
+POSITION = obj(dict(id=ID,created_at=TIME,profile_revision=I,fields=POSITION_FIELDS,evidence_refs=IDS,assumptions=arr(S),previous_id=nullable(ID),extensions=ANY))
+REPORT = obj(dict(id=ID,created_at=TIME,text=S,source_refs=IDS,positioning_ids=IDS,extensions=ANY))
+EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
+OPTION = obj(dict(id=ID,text=S,mechanism=S,evidence_refs=IDS,personal_refs=IDS,scores=obj(dict(personal=N,knowledge=N,ai_suggestion=N)),reasons=obj(dict(personal=S,knowledge=S,ai_suggestion=S)),assumptions=arr(S),tradeoff=S,extensions=ANY))
+BRIEF_FIELDS = obj(dict(audience=S,mission=enum('acquisition','trust','conversion','service','community'),mission_original=nullable(S),selected_topic_id=nullable(ID),selected_hook_id=nullable(ID),stance=S,takeaway=S,arguments=arr(obj(dict(text=S,kind=enum('fact','interpretation','advice','hypothesis'),evidence_refs=IDS))),personal_material_refs=IDS,evidence_refs=IDS,tone=S,forbidden_patterns=arr(S),cta=TXT,platform=S,format=S,target_duration_seconds=nullable(N),production_constraints=ANY,assumptions=arr(S)))
+BRIEF = obj(dict(id=ID,created_at=TIME,parent_id=nullable(ID),fields=BRIEF_FIELDS))
+SEGMENT = obj(dict(id=ID,text=S))
+SHOT = obj(dict(segment_id=ID,start=N,end=N,visual=S,camera=S,subtitle_segment_id=ID,material_source=S,alternative=S))
+CLAIM = obj(dict(id=ID,version_id=ID,text_span=S,claim_type=enum('personal_fact','external_fact','interpretation','advice','creative'),evidence_refs=IDS,support_status=enum('unreviewed','supported','unsupported','uncertain'),review_note=TXT))
+VALIDATION_RECEIPT = obj(dict(status=enum('blocked','needs_semantic_review'),blockers=arr(S),checked_at=TIME,text_hash=S,semantic_checked=enum(False)))
+VERSION = obj(dict(id=ID,created_at=TIME,parent_version_id=nullable(ID),text=S,text_ref=S,artifact_refs=IDS,claim_refs=IDS,claims=arr(CLAIM),evidence_refs=IDS,preference_ids=IDS,task_override=ANY,validation_receipt=nullable(VALIDATION_RECEIPT),segments=arr(SEGMENT),shots=arr(SHOT),brief_id=nullable(ID),selected_refs=ANY,extensions=ANY))
+TASK_STATES = ['collecting','options_ready','selection_pending','drafting','review_pending','approved','exported','archived','blocked']
+TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY))
+LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT)
+SCHEMA = obj(dict(schema_version=enum('0.2'),learner_id=S,revision=I,parent_hash=nullable(S),synthetic=B,updated_at=TIME,profile_revision=I,active_positioning_id=nullable(ID),profile_sections=obj({k:nullable(S) for k in DIMENSIONS}),interview=obj(dict(mode=S,asked_count=I,confirmation_reserved=B)),conflicts=arr(obj(dict(id=ID,source_refs=IDS,status=enum('open','resolved'),resolution_ref=nullable(ID)))),settings=obj(dict(timezone=S,context_budget=I,weight_preset=S,speaking_rate=N,pause_seconds=N)),capabilities=ANY,extensions=ANY,**{k:arr(v) for k,v in LISTS.items()}))
+
+def check(value, schema, path='state'):
+    if 'anyOf' in schema:
+        for branch in schema['anyOf']:
+            try: check(value,branch,path); return
+            except ValueError: pass
+        require(False, path + ' 类型不正确')
+    if 'enum' in schema: require(any(type(value) is type(v) and value==v for v in schema['enum']),path+' 枚举值非法')
+    types = {'object':dict,'array':list,'string':str,'integer':int,'boolean':bool,'null':type(None)}
+    kind = schema.get('type')
+    if kind == 'number': require(type(value) in (int,float) and math.isfinite(value),path+' 必须是有限数值')
+    elif kind: require(type(value) is types[kind],path+' 类型不正确')
+    if kind == 'object':
+        require(all(k in value for k in schema.get('required',[])),path+' 缺少必需字段')
+        if schema.get('additionalProperties') is False: require(not set(value)-set(schema['properties']),path+' 含未知字段；扩展只能使用 extensions')
+        for k,s in schema.get('properties',{}).items():
+            if k in value: check(value[k],s,path+'.'+k)
+    elif kind == 'array':
+        for i,x in enumerate(value): check(x,schema['items'],path+f'[{i}]')
+    elif kind == 'string':
+        require(len(value.strip()) >= schema.get('minLength',0),path+' 不可为空')
+        if 'pattern' in schema: require(re.fullmatch(schema['pattern'],value) is not None,path+' ID格式不正确')
+        if schema.get('format') == 'date-time':
+            try: d=datetime.fromisoformat(value.replace('Z','+00:00')); valid=d.tzinfo is not None
+            except ValueError: valid=False
+            require(valid,path+' 必须是带时区的ISO日期')
+    if 'minimum' in schema: require(value >= schema['minimum'],path+' 小于最小值')
+
+def validate(state):
+    check(state,SCHEMA)
+    all_ids=[]
+    for k in LISTS:
+        all_ids += [x.get('id',x.get('evidence_id',x.get('event_id'))) for x in state[k]]
+    for t in state['tasks']:
+        all_ids += [x['id'] for k in ('topics','hooks','briefs','versions') for x in t[k]]
+    require(len(all_ids)==len(set(all_ids)), '工作区内ID必须唯一')
+    source_ids={x['id'] for x in state['raw_turns']} | {x['evidence_id'] for x in state['evidence']}
+    evidence_ids={x['evidence_id'] for x in state['evidence']}
+    def refs(values, allowed=source_ids): require(set(values)<=allowed,'存在无法解析的引用')
+    for turn in state['raw_turns']:
+        require(digest(turn['raw_text'])==turn['sha256'],'原话哈希不一致',5)
+        require(turn['consent_scope']['store_allowed'],'未获准存储原话',4)
+        require(len(turn['question_ids'])==len(set(turn['question_ids'])),'问题ID重复')
+        if turn['session_id']: find(state['interview_sessions'],turn['session_id'])
+    for e in state['evidence']:
+        require(e['verification_state']=={'local':'verified_local','user_supplied':'user_supplied','host_reported':'host_reported','legacy':'legacy_unverified'}[e['access_mode']],'读取模式与核验级别不匹配')
+    for f in state['facts']:
+        require(f['source_refs'],'事实必须有可定位来源'); refs(f['source_refs'])
+        require(f['permissions']['store_allowed'],'未获准存储事实',4)
+        for rid in f['source_refs']:
+            e=next((e for e in state['evidence'] if e['evidence_id']==rid),None)
+            require(e is None or e['source_type']=='personal','生成稿、方法或参考原作不能作为本人事实')
+            r=next((r for r in state['raw_turns'] if r['id']==rid),None)
+            require(r is None or r['kind']!='assistant_question','助手问题不能证明个人事实')
+        if f['previous_id']: find(state['facts'],f['previous_id']); require(f['previous_id']!=f['id'],'事实不能替代自身')
+        if f['valid_from'] and f['valid_to']: require(datetime.fromisoformat(f['valid_from'].replace('Z','+00:00'))<=datetime.fromisoformat(f['valid_to'].replace('Z','+00:00')),'有效期倒置')
+    for p in state['preferences']:
+        refs(p['source_refs']); require(p['source_refs'],'偏好缺来源')
+        if p['status']=='active':
+            require(p['kind']=='explicit' and p['confirmation_ref'],'长期偏好需要明确确认')
+            confirmation(state,p['confirmation_ref'],'preference',p['id'])
+        if p['replaces']: find(state['preferences'],p['replaces']); require(p['replaces']!=p['id'],'不能替代自身')
+        if p['reference_id']: find(state['references'],p['reference_id'])
+    for r in state['references']: require(r['permissions']['store_allowed'],'资料未获准存储',4)
+    for row in state['facts']+state['preferences']+state['references']:
+        perm=row['permissions']
+        if perm['use_for_personalization'] or perm['use_in_public_content']:
+            require(perm['consent_event_id'] in source_ids,'授权缺少来源')
+            if perm['consent_event_id'] in {x['id'] for x in state['raw_turns']}:
+                consent=find(state['raw_turns'],perm['consent_event_id'])['consent_scope']
+                require(all(not perm[k] or consent[k] for k in ('store_allowed','use_for_personalization','use_in_public_content')),'不得扩大原始授权',4)
+    for p in state['positionings']: refs(p['evidence_refs']); refs(p['fields']['credibility'],{f['id'] for f in state['facts']})
+    if state['active_positioning_id']:
+        find(state['positionings'],state['active_positioning_id'])
+        selections=[e for e in state['change_log'] if e['entity_type']=='positioning' and e['entity_id']==state['active_positioning_id'] and e['action']=='confirm']
+        require(selections,'生效定位缺少确认事件',6)
+        confirmation(state,selections[-1]['confirmation_ref'],'positioning',state['active_positioning_id'])
+    for r in state['profile_reports']: refs(r['source_refs']); refs(r['positioning_ids'],{p['id'] for p in state['positionings']})
+    for t in state['tasks']:
+        from common import read_json,SKILL
+        registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
+        require(any(r['task_type']==t['task_type'] and r['mode']==t['mode'] for r in registry),'任务类型或模式未注册')
+        if t['positioning_id']: find(state['positionings'],t['positioning_id'])
+        for key,pool in [('topic_id','topics'),('hook_id','hooks'),('brief_version_id','briefs')]:
+            if t['selected_refs'][key]: find(t[pool],t['selected_refs'][key])
+        if t['brief_ref']: find(t['briefs'],t['brief_ref'])
+        for key in ('selected_version','published_version'):
+            if t[key]: find(t['versions'],t[key])
+        for b in t['briefs']:
+            if b['parent_id']: find(t['briefs'],b['parent_id'])
+            f=b['fields']; require(f['platform']==t['platform'],'简报平台与任务不符')
+            refs(f['evidence_refs'],evidence_ids); refs(f['personal_material_refs'],{x['id'] for x in state['facts']})
+            if f['selected_topic_id']: find(t['topics'],f['selected_topic_id'])
+            if f['selected_hook_id']: find(t['hooks'],f['selected_hook_id'])
+        for v in t['versions']:
+            if v['parent_version_id']: find(t['versions'],v['parent_version_id']); require(v['parent_version_id']!=v['id'],'版本不能指向自身')
+            if v['brief_id']: find(t['briefs'],v['brief_id'])
+            refs(v['evidence_refs'],evidence_ids); refs(v['preference_ids'],{p['id'] for p in state['preferences']})
+            require(v['claim_refs']==[c['id'] for c in v['claims']],'声明引用不一致')
+            for c in v['claims']:
+                require(c['version_id']==v['id'],'声明版本不一致'); refs(c['evidence_refs'],evidence_ids)
+                require(set(c['evidence_refs'])<=set(v['evidence_refs']),'声明证据必须出现在版本来源中')
+            require(len({s['id'] for s in v['segments']})==len(v['segments']),'段落ID重复')
+    for e in state['change_log']:
+        if e['confirmation_ref']:find(state['raw_turns'],e['confirmation_ref'])
+        if e['action']=='approve':
+            require(e['entity_type']=='task','只能审阅任务')
+            t=find(state['tasks'],e['entity_id']);v=find(t['versions'],e['related_id'])
+            confirmation(state,e['confirmation_ref'],'approve_version',v['id'])
+            require(e['details'].get('text_hash')==digest(v['text']) and e['details'].get('claims_complete') is True and bool(e['details'].get('semantic_review_note')),'审阅事件缺少当前正文与逐句覆盖检查',6)
+    from interview_service import validate_sessions
+    validate_sessions(state)
+    return state
+
+def confirmation(state, ref, action, target):
+    turn=find(state['raw_turns'],ref)
+    require(turn['kind']=='review_confirmation' and turn['confirmation']==dict(action=action,target_id=target),'确认事件与本次操作不对应',6)
+    return turn

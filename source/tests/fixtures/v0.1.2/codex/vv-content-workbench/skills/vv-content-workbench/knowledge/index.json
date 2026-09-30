@@ -1,0 +1,1121 @@
+{
+  "version": "0.1.2",
+  "methods": [
+    {
+      "id": "M01-01",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "一、用六个问题建立定位",
+      "platform": "*",
+      "tasks": [
+        "positioning",
+        "interview"
+      ],
+      "keywords": [
+        "一、用六个问题建立定位",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-02",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "二、定位句式",
+      "platform": "*",
+      "tasks": [
+        "positioning"
+      ],
+      "keywords": [
+        "二、定位句式",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-03",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "三、区分已有基础与探索阶段",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "三、区分已有基础与探索阶段",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-04",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "四、选择账号表达方式",
+      "platform": "*",
+      "tasks": [
+        "positioning"
+      ],
+      "keywords": [
+        "四、选择账号表达方式",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-05",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "五、把差异化写成可感知的行为",
+      "platform": "*",
+      "tasks": [
+        "positioning"
+      ],
+      "keywords": [
+        "五、把差异化写成可感知的行为",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-06",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "六、把定位落到内容与主页",
+      "platform": "*",
+      "tasks": [
+        "positioning",
+        "launch"
+      ],
+      "keywords": [
+        "六、把定位落到内容与主页",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-07",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "七、内容与产品路径",
+      "platform": "*",
+      "tasks": [
+        "launch"
+      ],
+      "keywords": [
+        "七、内容与产品路径",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-08",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "八、定位输出模板",
+      "platform": "*",
+      "tasks": [
+        "positioning"
+      ],
+      "keywords": [
+        "八、定位输出模板",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M01-09",
+      "document_id": "M01",
+      "file": "knowledge/01_定位与受众.md",
+      "heading": "九、检查标准",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "九、检查标准",
+        "定位与受众"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "id": "M02-01",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "一、先确定这篇内容的任务",
+      "platform": "xhs",
+      "tasks": [],
+      "keywords": [
+        "一、先确定这篇内容的任务",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-02",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "二、主页基础检查",
+      "platform": "xhs",
+      "tasks": [
+        "review",
+        "launch"
+      ],
+      "keywords": [
+        "二、主页基础检查",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-03",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "三、从用户语言建立关键词库",
+      "platform": "xhs",
+      "tasks": [],
+      "keywords": [
+        "三、从用户语言建立关键词库",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-04",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "四、对标笔记怎么拆",
+      "platform": "xhs",
+      "tasks": [
+        "benchmark"
+      ],
+      "keywords": [
+        "四、对标笔记怎么拆",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-05",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "五、标题与封面分工",
+      "platform": "xhs",
+      "tasks": [
+        "title",
+        "cover"
+      ],
+      "keywords": [
+        "五、标题与封面分工",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-06",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "六、正文的基础结构",
+      "platform": "xhs",
+      "tasks": [
+        "writing"
+      ],
+      "keywords": [
+        "六、正文的基础结构",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-07",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "七、可填写的笔记模板",
+      "platform": "xhs",
+      "tasks": [
+        "writing"
+      ],
+      "keywords": [
+        "七、可填写的笔记模板",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-08",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "八、互动与生产安排",
+      "platform": "xhs",
+      "tasks": [
+        "launch"
+      ],
+      "keywords": [
+        "八、互动与生产安排",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-09",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "九、复盘方法",
+      "platform": "xhs",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "九、复盘方法",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M02-10",
+      "document_id": "M02",
+      "file": "knowledge/02_小红书内容方法.md",
+      "heading": "十、发布前检查",
+      "platform": "xhs",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "十、发布前检查",
+        "小红书内容方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+    },
+    {
+      "id": "M03-01",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "一、按任务组织内容支柱",
+      "platform": "*",
+      "tasks": [
+        "topics",
+        "launch"
+      ],
+      "keywords": [
+        "一、按任务组织内容支柱",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-02",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "二、从五类输入寻找选题",
+      "platform": "*",
+      "tasks": [
+        "topics",
+        "hotspots"
+      ],
+      "keywords": [
+        "二、从五类输入寻找选题",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-03",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "三、筛选有素材、有对象的选题",
+      "platform": "*",
+      "tasks": [
+        "topics",
+        "hotspots",
+        "supplement"
+      ],
+      "keywords": [
+        "三、筛选有素材、有对象的选题",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-04",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "四、选题卡模板",
+      "platform": "*",
+      "tasks": [
+        "topics",
+        "hotspots",
+        "writing"
+      ],
+      "keywords": [
+        "四、选题卡模板",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-05",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "五、把专业语言翻译成读者的问题",
+      "platform": "*",
+      "tasks": [
+        "topics"
+      ],
+      "keywords": [
+        "五、把专业语言翻译成读者的问题",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-06",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "六、建立三类故事素材",
+      "platform": "*",
+      "tasks": [
+        "writing",
+        "supplement"
+      ],
+      "keywords": [
+        "六、建立三类故事素材",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-07",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "七、故事与案例的写作结构",
+      "platform": "*",
+      "tasks": [
+        "writing",
+        "supplement"
+      ],
+      "keywords": [
+        "七、故事与案例的写作结构",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-08",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "八、开头与标题思路",
+      "platform": "*",
+      "tasks": [
+        "title"
+      ],
+      "keywords": [
+        "八、开头与标题思路",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-09",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "九、对标与原创改编",
+      "platform": "*",
+      "tasks": [
+        "benchmark",
+        "imitation",
+        "rewrite"
+      ],
+      "keywords": [
+        "九、对标与原创改编",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-10",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "十、一个案例如何复用",
+      "platform": "*",
+      "tasks": [
+        "rewrite"
+      ],
+      "keywords": [
+        "十、一个案例如何复用",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-11",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "十一、素材归档与生产安排",
+      "platform": "*",
+      "tasks": [
+        "launch",
+        "supplement"
+      ],
+      "keywords": [
+        "十一、素材归档与生产安排",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M03-12",
+      "document_id": "M03",
+      "file": "knowledge/03_选题与内容素材.md",
+      "heading": "十二、持续改进",
+      "platform": "*",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "十二、持续改进",
+        "选题与内容素材"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+    },
+    {
+      "id": "M04-01",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "一、一条视频先处理一个主要任务",
+      "platform": "douyin",
+      "tasks": [],
+      "keywords": [
+        "一、一条视频先处理一个主要任务",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-02",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "二、五段式内容结构",
+      "platform": "douyin",
+      "tasks": [
+        "script"
+      ],
+      "keywords": [
+        "二、五段式内容结构",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-03",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "三、四种可复用方向",
+      "platform": "douyin",
+      "tasks": [],
+      "keywords": [
+        "三、四种可复用方向",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-04",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "四、开头怎么写",
+      "platform": "douyin",
+      "tasks": [
+        "script",
+        "title"
+      ],
+      "keywords": [
+        "四、开头怎么写",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-05",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "五、主体与行动设计",
+      "platform": "douyin",
+      "tasks": [],
+      "keywords": [
+        "五、主体与行动设计",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-06",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "六、内容组合与系列",
+      "platform": "douyin",
+      "tasks": [
+        "launch"
+      ],
+      "keywords": [
+        "六、内容组合与系列",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-07",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "七、测试记录表",
+      "platform": "douyin",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "七、测试记录表",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-08",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "八、复盘顺序",
+      "platform": "douyin",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "八、复盘顺序",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M04-09",
+      "document_id": "M04",
+      "file": "knowledge/04_抖音短视频方法.md",
+      "heading": "九、交给制作环节的内容",
+      "platform": "douyin",
+      "tasks": [],
+      "keywords": [
+        "九、交给制作环节的内容",
+        "抖音短视频方法"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+    },
+    {
+      "id": "M05-01",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "一、从内容目标选择形式",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "一、从内容目标选择形式",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-02",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "二、制作流程",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "二、制作流程",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-03",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "三、脚本结构",
+      "platform": "*",
+      "tasks": [
+        "script"
+      ],
+      "keywords": [
+        "三、脚本结构",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-04",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "四、口语稿检查",
+      "platform": "*",
+      "tasks": [
+        "script",
+        "review"
+      ],
+      "keywords": [
+        "四、口语稿检查",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-05",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "五、用镜头表连接文字和画面",
+      "platform": "*",
+      "tasks": [
+        "shoot"
+      ],
+      "keywords": [
+        "五、用镜头表连接文字和画面",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-06",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "六、拍摄与素材采集",
+      "platform": "*",
+      "tasks": [
+        "shoot"
+      ],
+      "keywords": [
+        "六、拍摄与素材采集",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-07",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "七、剪辑与节奏",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "七、剪辑与节奏",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-08",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "八、字幕与声音",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "八、字幕与声音",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-09",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "九、参考视频如何转化为自己的制作方案",
+      "platform": "*",
+      "tasks": [
+        "benchmark"
+      ],
+      "keywords": [
+        "九、参考视频如何转化为自己的制作方案",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-10",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "十、交付与归档",
+      "platform": "*",
+      "tasks": [],
+      "keywords": [
+        "十、交付与归档",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M05-11",
+      "document_id": "M05",
+      "file": "knowledge/05_视频脚本与制作.md",
+      "heading": "十一、成片检查",
+      "platform": "*",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "十一、成片检查",
+        "视频脚本与制作"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "id": "M06-01",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "一、先明确关系和目标",
+      "platform": "moments",
+      "tasks": [],
+      "keywords": [
+        "一、先明确关系和目标",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-02",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "二、四类基础内容",
+      "platform": "moments",
+      "tasks": [],
+      "keywords": [
+        "二、四类基础内容",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-03",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "三、从认识到行动",
+      "platform": "moments",
+      "tasks": [],
+      "keywords": [
+        "三、从认识到行动",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-04",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "四、把一个项目写成连续的内容",
+      "platform": "moments",
+      "tasks": [],
+      "keywords": [
+        "四、把一个项目写成连续的内容",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-05",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "五、故事表达方法",
+      "platform": "moments",
+      "tasks": [
+        "writing"
+      ],
+      "keywords": [
+        "五、故事表达方法",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-06",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "六、四个可填写模板",
+      "platform": "moments",
+      "tasks": [
+        "writing"
+      ],
+      "keywords": [
+        "六、四个可填写模板",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-07",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "七、发布节奏",
+      "platform": "moments",
+      "tasks": [
+        "launch"
+      ],
+      "keywords": [
+        "七、发布节奏",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-08",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "八、公域内容如何改写",
+      "platform": "moments",
+      "tasks": [
+        "rewrite"
+      ],
+      "keywords": [
+        "八、公域内容如何改写",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-09",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "九、互动与跟进",
+      "platform": "moments",
+      "tasks": [],
+      "keywords": [
+        "九、互动与跟进",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-10",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "十、用数据发现问题",
+      "platform": "moments",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "十、用数据发现问题",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-11",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "十一、内容记录模板",
+      "platform": "moments",
+      "tasks": [
+        "writing",
+        "review"
+      ],
+      "keywords": [
+        "十一、内容记录模板",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "id": "M06-12",
+      "document_id": "M06",
+      "file": "knowledge/06_朋友圈与私域内容.md",
+      "heading": "十二、自查",
+      "platform": "moments",
+      "tasks": [
+        "review"
+      ],
+      "keywords": [
+        "十二、自查",
+        "朋友圈与私域内容"
+      ],
+      "version": "1.0",
+      "source_type": "local_snapshot",
+      "updated_at": "2026-09-25",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    }
+  ]
+}
