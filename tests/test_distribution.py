@@ -18,6 +18,11 @@ from common import WorkbenchError,read_json,write_json
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
+def shells():
+    """Stock Windows PowerShell 5.1 first (what new users have), then PowerShell 7 if installed."""
+    found=[shutil.which(name) for name in ('powershell','pwsh')]
+    return [s for i,s in enumerate(found) if s and s not in found[:i]]
+
 class Distribution(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -104,7 +109,7 @@ class Distribution(unittest.TestCase):
         self.assertTrue(preview['requires_migration']);self.assertEqual(before,record.read_bytes())
         with self.assertRaises(OSError):self.installer.install(profile,workspace,upgrade=True,apply_migration=True,fail_at='switch')
         self.assertEqual(before,record.read_bytes());self.assertEqual(old_manifest,(target/'package-manifest.json').read_bytes())
-        shell=shutil.which('pwsh') or shutil.which('powershell')
+        shell=(shells() or [None])[0]
         if os.name=='nt' and shell:
             command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable,'-Upgrade','-ApplyMigration']
             process=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(process.returncode,0,process.stderr);final=json.loads(process.stdout)
@@ -116,13 +121,24 @@ class Distribution(unittest.TestCase):
     def test_powershell_install_and_upgrade(self):
         """Native PowerShell forwards spaced Unicode paths and supports repeat/upgrade."""
         if os.name!='nt':self.skipTest('Windows only')
-        shell=shutil.which('pwsh') or shutil.which('powershell')
-        if not shell:self.skipTest('PowerShell not available')
-        profile=self.base/'PowerShell 中文 用户';workspace=profile/'学习 工作区'
-        command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable]
-        result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['installed'])
-        result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['existing_preserved'])
-        target=profile/'.agents/skills/vv-content-workbench';m=read_json(target/'package-manifest.json');m['version']='0.1.test';write_json(target/'package-manifest.json',m)
-        result=subprocess.run(command+['-Upgrade'],capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr)
+        if not shells():self.skipTest('PowerShell not available')
+        self.tested_shells=[]
+        for shell in shells():
+            with self.subTest(shell=shell):
+                profile=self.base/('PowerShell 中文 用户 '+Path(shell).stem);workspace=profile/'学习 工作区'
+                command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable]
+                result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['installed'])
+                result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['existing_preserved'])
+                target=profile/'.agents/skills/vv-content-workbench';m=read_json(target/'package-manifest.json');m['version']='0.1.test';write_json(target/'package-manifest.json',m)
+                result=subprocess.run(command+['-Upgrade'],capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr)
+                self.tested_shells.append(Path(shell).stem)
+        self.performance=dict(shells=self.tested_shells)
+
+    @covers('A63:PowerShell-5.1')
+    def test_powershell_scripts_readable_by_windows_powershell(self):
+        """Non-ASCII .ps1 files carry a UTF-8 BOM so stock Windows PowerShell 5.1 does not misread them."""
+        for path in [self.package/'Install-Codex.ps1',SOURCE/'Install-Codex.ps1']:
+            data=path.read_bytes()
+            if any(b>127 for b in data):self.assertTrue(data.startswith(b'\xef\xbb\xbf'),str(path)+' 含中文但没有 UTF-8 BOM')
 
 if __name__=='__main__':unittest.main(verbosity=2)

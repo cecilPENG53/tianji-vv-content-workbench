@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$ProfileRoot = $env:USERPROFILE,
     [string]$Workspace,
     [string]$Python = 'python',
