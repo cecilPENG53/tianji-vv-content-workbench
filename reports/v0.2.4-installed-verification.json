@@ -1,0 +1,47 @@
+{
+  "version": "0.2.4",
+  "checked_at": "2026-09-30",
+  "codex_install": {
+    "path": "C:\\Users\\Cecil Peng\\.agents\\skills\\vv-content-workbench",
+    "installed_files": 64,
+    "previous_backup": "~/.agents/vv-content-workbench-backups/vv-content-workbench.previous-d8cb81be30",
+    "upgrade_workspace": "scratchpad 一次性工作区，未触及个人工作区"
+  },
+  "claude_install": {
+    "path": "C:\\Users\\Cecil Peng\\.claude\\skills\\vv-content-workbench",
+    "installed_files": 64,
+    "previous_backup": "~/.claude/vv-content-workbench-backups/20260930-202454",
+    "method": "install.copy_verified（清单+哈希校验）"
+  },
+  "codex_vs_claude_identical": true,
+  "installed_vs_source_identical": true,
+  "pycache_present": false,
+  "personal_workspace_doctor": {
+    "package_version": "0.2.4",
+    "local_ok": true,
+    "connected": true,
+    "library_documents": 113,
+    "synced": 113,
+    "ready": true,
+    "note": "doctor 仅写入体检回执，未改动个人记录"
+  },
+  "r002_real_workspace_search": {
+    "task_type": "positioning",
+    "queries": {
+      "定位": 21,
+      "差异化": 26,
+      "受众": 21
+    },
+    "unit": "30个候选中 REF-FEISHU 数量",
+    "before_fix": 0,
+    "public_only": false,
+    "permitted_uses": "analysis/personalization"
+  },
+  "not_tested": [
+    "新开 Claude Code 会话调用 /vv-content-workbench",
+    "新开 Codex 会话调用 $vv-content-workbench",
+    "学习库在真实会话中的收藏与自动调用",
+    "宿主直接看视频",
+    "PowerShell 7"
+  ]
+}
