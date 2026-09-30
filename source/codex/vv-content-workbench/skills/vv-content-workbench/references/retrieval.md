@@ -2,7 +2,7 @@
 
 先调用context取相关获准个人材料；用knowledge search查当前task_type和platform，结果为matched/generic_fallback/no_match。词项与中文双字片段匹配正文，不称向量语义检索。无关候选不能凑来源占比。
 
-knowledge-local文件需明确登记并启用，register的Reference包含相对path、所有者、permission_basis、三维授权和正文SHA256 source_version；未经登记的文件不索引。knowledge index生成可重建索引，search每次重新过滤停用与权限并校验正文版本。修改正文使用新源ID、hash和版本；历史证据快照保留原文。
+knowledge-local文件需明确登记并启用，register的Reference包含相对path、所有者、permission_basis、三维授权和正文SHA256 source_version；未经登记的文件不索引。knowledge index生成可重建索引，search每次重新过滤停用与权限并校验正文版本。获准存储和个性化使用的源即可入候选（含同步的飞书方法），候选permitted_uses标明用途；不含public_content的只能用于分析和个性化，不逐字进入公开稿。修改正文使用新源ID、hash和版本；历史证据快照保留原文。
 
 `knowledge read --source-id <Mxx-xx/源ID/原话ID> --locator <实际章节或全文> --used-for <本次用处> --expected-revision <N>`实际读取、保存快照与回执。search候选read=false，不能当引用。证据类型personal/method/external_fact/reference_content不可混用。
 

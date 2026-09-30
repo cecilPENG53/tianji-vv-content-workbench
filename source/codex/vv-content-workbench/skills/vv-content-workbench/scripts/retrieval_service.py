@@ -54,9 +54,15 @@ def local_sources(root,state,public=True):
         out.append((r,body))
     return out
 
+def source_uses(row):
+    perm=row['permissions'];uses=['analysis']
+    if perm['use_in_public_content']: uses.append('public_content')
+    if perm['use_for_personalization']: uses.append('personalization')
+    return uses
+
 def index(path):
     root,_,s=workspace(path)
-    rows=[dict(source_id=r['id'],source_version=r['source_version'],terms=sorted(tokens(body))) for r,body in local_sources(root,s)]
+    rows=[dict(source_id=r['id'],source_version=r['source_version'],terms=sorted(tokens(body))) for r,body in local_sources(root,s,public=False)]
     value=dict(state_revision=s['revision'],documents=rows)
     write_json(child(root,'indexes/knowledge.json'),value)
     return dict(indexed=len(rows),state_changed=False)
@@ -71,17 +77,18 @@ def search(task,platform='',query='',limit=5,path=None):
         data=read_method(m['id']); body=data['body']; matched=terms & tokens(m['heading']+' '+ ' '.join(m['keywords'])+' '+body)
         score=len(matched)+2*len(terms & tokens(m['heading']))
         if score or not terms:
-            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=m['heading'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',read=False))
+            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=m['heading'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=['analysis','public_content','personalization'],read=False))
     if path:
         root,_,s=workspace(path)
-        for r,body in local_sources(root,s):
+        # Candidates only need analysis/personalization consent; public reuse is decided per use via permitted_uses.
+        for r,body in local_sources(root,s,public=False):
             if platform and r['platform'] not in ('*',platform): continue
             matched=terms & tokens(body)
-            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',read=False))
+            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',permitted_uses=source_uses(r),read=False))
     ranked.sort(key=lambda x:(-x['score'],x['source_id']))
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
     remote=read_json(SKILL/'knowledge/remote-library.json')
-    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=True),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、无公开授权或不匹配平台的源不入候选'],degraded=not ranked,created_at=now())
+    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
     return dict(status=status,candidates=ranked[:limit],retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
 
 def materialize(root,state,source_id,body,source_type,locator,used_for,mode,permitted_uses,version,origin=None,published_at=None):
@@ -116,9 +123,7 @@ def read(path,expected,source_id,locator,used_for):
         body=child(root,r['path']).read_text(encoding='utf-8-sig')
         require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
         require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
-        uses=['analysis']
-        if r['permissions']['use_in_public_content']: uses.append('public_content')
-        if r['permissions']['use_for_personalization']: uses.append('personalization')
+        uses=source_uses(r)
         remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
         return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
     return mutate(path,expected,op)

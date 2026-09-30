@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from test_acceptance import Fixture,covers,rt
+from common import digest,now,uid
 import connection_service as cs
 import library_sync as sync
 
@@ -85,5 +86,24 @@ class LibrarySync(unittest.TestCase):
         self.library['sync_roots']=['collection']
         result=sync.sync(self.path,consent_ref=self.consent)
         self.assertTrue(result['ready']);self.assertEqual(result['total'],3)
+
+    @covers('SYNC06')
+    def test_non_public_sync_is_searchable_with_honest_uses(self):
+        """A library synced without public consent is searchable, labelled non-public, and still kept out of the public bundle."""
+        consent=self.f.turn('将指定知识库同步至本地用于内容创作，不公开整库。',public=False)
+        self.assertTrue(sync.sync(self.path,consent_ref=consent['id'])['ready'])
+        result=rt.search('writing','douyin','选题受众',30,self.path)
+        synced={c['source_id']:c for c in result['candidates'] if c['source_id'].startswith('REF-FEISHU-')}
+        self.assertEqual(set(synced),{r['id'] for r in self.f.state['references']})
+        for c in synced.values():self.assertEqual(c['permitted_uses'],['analysis','personalization'])
+        self.assertFalse(result['retrieval_receipt']['filters']['public_only'])
+        source=next(iter(synced));rt.read(self.path,self.f.rev,source,'全文','当前选题方法')
+        bundle=rt.bundle(self.path,'writing','douyin','trust','选题受众')
+        self.assertNotIn(source,{e['source_id'] for e in bundle['method_evidence']})
+        body='选题受众合成资料，只允许存储。';(self.path/'knowledge-local/store-only.txt').write_text(body,encoding='utf-8')
+        perm=dict(store_allowed=True,use_for_personalization=False,use_in_public_content=False,consent_event_id=consent['id'])
+        row=dict(id=uid('KN'),title='仅存储',path='knowledge-local/store-only.txt',origin=None,author_or_owner='合成作者',permission_basis='合成测试',platform='*',topic_tags=[],source_version=digest(body),created_at=now(),enabled=True,permissions=perm,extensions={})
+        rt.register(self.path,self.f.rev,row)
+        self.assertNotIn(row['id'],{c['source_id'] for c in rt.search('writing','douyin','选题受众',30,self.path)['candidates']})
 
 if __name__=='__main__':unittest.main(verbosity=2)
