@@ -1,3 +1,12 @@
+# v0.2.4
+
+- 新增学习库：收藏视频、内容或教程的拆解，本人说“收藏”并给出授权后用 learning save 保存；创作时由 knowledge bundle 自动带入最多 3 条相关收藏。作品只迁移结构和手法。
+- 收藏必须对应本人确认原话；宿主直接看视频须写明实际看到的范围；只有链接不能收藏。停用和清除沿用 privacy。
+- knowledge search 收录只获准个性化使用的已同步飞书方法，候选标注 permitted_uses；这类方法以 guidance_only 进入 bundle，只作写作指导。
+- 质量门禁拦截连续 24 字以上照搬未获公开授权的参考或方法原文。
+- Install-Codex.ps1 加 UTF-8 BOM，修复 Windows 自带 PowerShell 5.1 解析失败；安装测试覆盖本机所有 PowerShell。
+- 数据格式仍为 schema 0.2，已有工作区无需迁移。版本号 0.2.3 已由本地知识库版使用，原版从 0.2.2 直接到 0.2.4。
+
 # v0.2.2
 
 - 修复Codex隔离Windows账号无法读取本人凭证却被误判为需要OAuth的问题；新增无写入的connection diagnose，指导正常审批后在本人环境执行。

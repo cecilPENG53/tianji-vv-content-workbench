@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "18c0f4fcf88499231cd8e7751c26db970854e7d0b0802fdf4c566e3ce6bda030"
+      "sha256": "d9041258f4f411dc3550690d629e1c7e41e1eaccd26e30d80d8badbe4cbe66b1"
     },
     {
       "path": "agents/openai.yaml",
@@ -129,6 +129,10 @@
       "sha256": "83c0e4771da7e92677cb7b2c0b4cb369d461218cc1bfd82dc31d0b984de0253d"
     },
     {
+      "path": "references/modules/learning.md",
+      "sha256": "0c57a6c1dff3880cddff0084774783d50db8c7f9eaff4756546fe95fc1e7f006"
+    },
+    {
       "path": "references/modules/positioning.md",
       "sha256": "5b5f01f1318ab739a08eed6f32f49242b09e00c555617a4e4de8e1415fd422d5"
     },
@@ -166,15 +170,15 @@
     },
     {
       "path": "references/retrieval.md",
-      "sha256": "66a53e8face5f4261c5d4e331add745353fe651bbc21a694e7b78349b73eee0a"
+      "sha256": "3aa31ec7dc2fd3cee0c743d1f746fb5f54b6856f48cb74f0d8d793a1c8093cfb"
     },
     {
       "path": "references/storage.md",
-      "sha256": "276852a2faa816d395dc5c0e2f5397f4f124c53131f5d32152de69b37b0fda08"
+      "sha256": "450eeea926b5b22ca6d45c36c8f86934951f5a9fec69d9eaf78ee337c65b924a"
     },
     {
       "path": "references/workflows.md",
-      "sha256": "5c00d86f632e2db5139a6b2ec543a2c5e64391b35e1ffbf991fdfa531df1f3a4"
+      "sha256": "cefafbe0500ae606dc642424e348c2abb9f53f24f2428850c362e434038f7bae"
     },
     {
       "path": "schemas/record.schema.json",
@@ -197,6 +201,10 @@
       "sha256": "739e2e0a87d67a52d22d5b8352d0141bd3899885e39d2f6f3f6e6346f0214389"
     },
     {
+      "path": "scripts/learning_service.py",
+      "sha256": "53f59ad75ee8f06556e4a3bbec513b2502e4c2879c6cfd31cf58f64277e4cf12"
+    },
+    {
       "path": "scripts/library_sync.py",
       "sha256": "f4a17f824da59e9cdf2893bc04b3b85d8097f5db004ce4c56436a1e0fb2dc645"
     },
@@ -214,7 +222,7 @@
     },
     {
       "path": "scripts/quality_service.py",
-      "sha256": "5652269525ea3c2f7a766b631eaa4a20c08f873fb77c3923cb783971244656cd"
+      "sha256": "82d424fe9896f6d4d39a19ae2dc199e9ff5c6def0a5f0334e9ff59f67e99e387"
     },
     {
       "path": "scripts/record_store.py",
@@ -226,11 +234,11 @@
     },
     {
       "path": "scripts/retrieval_service.py",
-      "sha256": "697ac43ad8cecf42387d772383479a32336ead2e98e60aa81abc4740a205103f"
+      "sha256": "c6286fa66ed2c487a051578b196a63c4f7f0bf8cfe909b5a2e9a9fb4174a919c"
     },
     {
       "path": "scripts/schemas.py",
-      "sha256": "cd077e03de4dd8c5ea72a163693ec1d712ba3378341ef9d002453e7590851e1c"
+      "sha256": "c808edd4ac23f4c35ed0f6b737ef19c3feae60f9a655e59d70003abe2fc2928b"
     },
     {
       "path": "scripts/state_service.py",
@@ -238,7 +246,7 @@
     },
     {
       "path": "scripts/workbench.py",
-      "sha256": "3b7d80ad28ddf008c2892e7c23e8308bc9535d158932b7c7e05cc537b6e45b9d"
+      "sha256": "405c3e6cb4704c487a073989ef7294f27922b5a4da3e889f24b0a3e0a25bf9ff"
     },
     {
       "path": "scripts/workflow_service.py",
@@ -247,5 +255,5 @@
   ],
   "name": "vv-content-workbench",
   "schema_version": "0.2",
-  "version": "0.2.2"
+  "version": "0.2.4"
 }
