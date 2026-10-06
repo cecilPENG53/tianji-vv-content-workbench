@@ -20,4 +20,4 @@
 - [运营复盘](modules/review.md)：复盘这条内容，缺失指标保持空
 - [事实与表达质量](modules/quality.md)：检查这篇哪些句子没有依据
 
-旧script/shoot映射writing/storyboard，hotspots映射hotspot；title/cover沿用平台选题/标题方法。原method ID不变。
+旧script/shoot映射writing/storyboard，hotspots映射hotspot；title/cover沿用平台选题/标题方法；所有平台标题不超过20字，用`tools title`核对。原method ID不变。

@@ -1,6 +1,8 @@
 """Regression for transaction, evidence, privacy and legacy interoperability edges."""
 import copy
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -119,5 +121,26 @@ class Edges(unittest.TestCase):
         self.assertEqual(emitted,schemas.SCHEMA)
         for row in read_json(SKILL/'assets/workflow-registry.json')['modules']:
             t=wf.start(self.f.path,self.f.rev,dict(task_type=row['task_type'],mode=row['mode'],platform='douyin',purpose='trust'))['result'];self.assertEqual(t['task_type'],row['task_type'])
+
+    @covers('TTL01')
+    def test_title_length_counts_only_letters_and_digits(self):
+        """Titles: CJK, letters and digits count one; punctuation, emoji and spaces do not; over 20 fails."""
+        r=qa.title_length(['学生党必看！AI 工具3个🔥','一二三四五六七八九十一二三四五六七八九十','一二三四五六七八九十一二三四五六七八九十A'])
+        self.assertEqual([x['counted_characters'] for x in r['results']],[11,20,21])
+        self.assertEqual([x['ok'] for x in r['results']],[True,True,False]);self.assertEqual(r['results'][2]['over_by'],1)
+        self.assertEqual(r['limit'],20);self.assertFalse(r['all_ok'])
+        for bad in ([],['  '],'单个字符串',[1]):
+            with self.assertRaises(WorkbenchError):qa.title_length(bad)
+        path=Path(self.tmp.name)/'标题 输入.json';write_json(path,dict(titles=['这是一个标题']))
+        proc=subprocess.run([sys.executable,'-B','-X','utf8',str(SKILL/'scripts/workbench.py'),'tools','title','--input',str(path)],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
+        self.assertTrue(out['all_ok']);self.assertEqual(out['results'][0]['counted_characters'],6)
+
+    @covers('TTL02')
+    def test_title_rule_in_skill_and_methods(self):
+        """SKILL.md requires the title check; Xiaohongshu method no longer defers title length to the platform."""
+        skill=(SKILL/'SKILL.md').read_text(encoding='utf-8');self.assertIn('不超过20字',skill);self.assertIn('tools title',skill)
+        body=rt.read_method(next(m['id'] for m in rt.methods() if m['heading']=='五、标题与封面分工'))['body']
+        self.assertIn('标题不超过20字',body);self.assertNotIn('以实际发布界面为准',body)
 
 if __name__=='__main__':unittest.main(verbosity=2)

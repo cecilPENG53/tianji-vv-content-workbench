@@ -16,6 +16,17 @@ def copied(text,sources):
     grams={body[i:i+COPY_SPAN] for i in range(len(body)-COPY_SPAN+1)}
     return bool(grams) and any(src[i:i+COPY_SPAN] in grams for src in map(compact,sources) for i in range(len(src)-COPY_SPAN+1))
 
+TITLE_LIMIT=20
+
+def title_length(titles):
+    """Count title characters: CJK, letters and digits count one each; punctuation, emoji and spaces do not."""
+    require(type(titles) is list and titles and all(type(t) is str and t.strip() for t in titles),'titles必须是非空字符串列表')
+    results=[]
+    for t in titles:
+        n=sum(c.isalnum() for c in t)
+        results.append(dict(title=t,counted_characters=n,ok=n<=TITLE_LIMIT,over_by=max(0,n-TITLE_LIMIT)))
+    return dict(limit=TITLE_LIMIT,all_ok=all(r['ok'] for r in results),results=results,counting_rule='汉字、英文字母、数字各计1；标点、emoji、空格不计。所有平台标题同一上限。',next_action='全部在上限内，可以交给用户' if all(r['ok'] for r in results) else '压缩超限标题后重新核对；超限标题不能交给用户')
+
 def validate_version(state,task,version):
     blockers=[];warnings=[];text=version['text'];evidence={e['evidence_id']:e for e in state['evidence']}
     segments=version['segments']

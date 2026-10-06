@@ -170,11 +170,11 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -186,14 +186,14 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "review",
         "launch"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -205,11 +205,11 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -221,13 +221,13 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "benchmark"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -239,14 +239,14 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "title",
         "cover"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -258,13 +258,13 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "writing"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -276,13 +276,13 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "writing"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -294,13 +294,13 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "launch"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -312,13 +312,13 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "review"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M02",
@@ -330,13 +330,13 @@
         "小红书内容方法"
       ],
       "platform": "xhs",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b",
       "source_type": "local_snapshot",
       "tasks": [
         "review"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-b9cc197454ef"
     },
     {
       "document_id": "M03",
@@ -348,14 +348,14 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "topics",
         "launch"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -367,14 +367,14 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "topics",
         "hotspots"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -386,7 +386,7 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "topics",
@@ -394,7 +394,7 @@
         "supplement"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -406,7 +406,7 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "topics",
@@ -414,7 +414,7 @@
         "writing"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -426,13 +426,13 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "topics"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -444,14 +444,14 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "writing",
         "supplement"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -463,14 +463,14 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "writing",
         "supplement"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -482,13 +482,13 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "title"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -500,7 +500,7 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "benchmark",
@@ -508,7 +508,7 @@
         "rewrite"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -520,13 +520,13 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "rewrite"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -538,14 +538,14 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "launch",
         "supplement"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M03",
@@ -557,13 +557,13 @@
         "选题与内容素材"
       ],
       "platform": "*",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c",
       "source_type": "local_snapshot",
       "tasks": [
         "review"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-826fffa605b6"
     },
     {
       "document_id": "M04",
@@ -575,11 +575,11 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -591,13 +591,13 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [
         "script"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -609,11 +609,11 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -625,14 +625,14 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [
         "script",
         "title"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -644,11 +644,11 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -660,13 +660,13 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [
         "launch"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -678,13 +678,13 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [
         "review"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -696,13 +696,13 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [
         "review"
       ],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M04",
@@ -714,11 +714,11 @@
         "抖音短视频方法"
       ],
       "platform": "douyin",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20",
       "source_type": "local_snapshot",
       "tasks": [],
       "updated_at": "2026-09-25",
-      "version": "1.0"
+      "version": "0.2.0-51537285fb3d"
     },
     {
       "document_id": "M05",

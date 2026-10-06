@@ -75,7 +75,7 @@ def parser():
     c=cmd('disable',groups['privacy'],True);c.add_argument('--collection',required=True);c.add_argument('--object-id',required=True)
     for name in ('purge','resume'):
         c=cmd(name,groups['privacy']);c.add_argument('--object-id',required=name=='purge');c.add_argument('--confirm',action='store_true')
-    for name in ('duration','hotspots','metrics','launch-plan'):
+    for name in ('duration','title','hotspots','metrics','launch-plan'):
         c=groups['tools'].add_parser(name);c.add_argument('--input',required=True)
         if name=='hotspots':c.add_argument('--workspace',required=True)
     return p
@@ -149,6 +149,9 @@ def run(a):
         if a.action=='duration':
             from duration import estimate
             return estimate(**data)
+        if a.action=='title':
+            from quality_service import title_length
+            return title_length(**data)
         if a.action=='metrics':return m.review_metrics(data)
         if a.action=='launch-plan':return m.launch_plan(data)
         if a.action=='hotspots':return m.hotspot_cards(workspace(a.workspace)[2],**data)
