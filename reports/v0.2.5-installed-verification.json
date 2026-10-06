@@ -1,0 +1,44 @@
+{
+  "version": "0.2.5",
+  "checked_at": "2026-10-06",
+  "codex_install": {
+    "path": "C:\Users\Cecil Peng\.agents\skills\vv-content-workbench",
+    "installed_files": 64,
+    "previous_backup": "~/.agents/vv-content-workbench-backups/vv-content-workbench.previous-aec439cada",
+    "upgrade_workspace": "scratchpad 一次性工作区，未触及个人工作区"
+  },
+  "claude_install": {
+    "path": "C:\Users\Cecil Peng\.claude\skills\vv-content-workbench",
+    "installed_files": 64,
+    "previous_backup": "~/.claude/vv-content-workbench-backups/20261006-163156",
+    "method": "install.copy_verified（清单+哈希校验）"
+  },
+  "codex_vs_claude_identical": true,
+  "installed_vs_release_identical": true,
+  "pycache_present": false,
+  "personal_workspace_doctor": {
+    "package_version": "0.2.5",
+    "local_ok": true,
+    "knowledge_methods": 63,
+    "connected": false,
+    "connection_status": "verification_expired",
+    "connection_note": "入口验证时间为 2026-09-30，已过有效期，与本次升级无关；需本人运行 connection check 重新验证",
+    "library_total": 113,
+    "library_available": 113,
+    "ready": true,
+    "note": "doctor 仅写入体检回执，未改动个人记录"
+  },
+  "r005_installed_title_check": {
+    "command": "tools title",
+    "sample": "AI实操课复盘｜AI团队被大家复刻了",
+    "counted_characters": 17,
+    "ok": true
+  },
+  "not_tested": [
+    "新开 Claude Code 会话调用 /vv-content-workbench",
+    "新开 Codex 会话调用 $vv-content-workbench",
+    "真实会话中宿主是否每次给标题前都先运行 tools title",
+    "connection check 重新验证入口",
+    "PowerShell 7"
+  ]
+}
