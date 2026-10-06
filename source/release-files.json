@@ -134,6 +134,8 @@
     "validation/v0.2.1-release-report.md",
     "validation/v0.2.2-automated-tests.json",
     "validation/v0.2.2-release-report.md",
+    "validation/v0.2.4-automated-tests.json",
+    "validation/v0.2.4-release-report.md",
     "validation/模块操作演示.md",
     "version.json"
   ]

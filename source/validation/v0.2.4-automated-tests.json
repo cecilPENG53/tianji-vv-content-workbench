@@ -1,0 +1,908 @@
+{
+  "package_version": "0.2.4",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "executable": "C:\\Users\\Cecil Peng\\AppData\\Roaming\\uv\\python\\cpython-3.12.14-windows-x86_64-none\\python.exe",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "powershell_version": "5.1.26100.9168"
+  },
+  "executed_at": "2026-09-30T10:23:37.558749+00:00",
+  "command": "python -B tests/run_tests.py --output <report>",
+  "passed": 65,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "test": "test_acceptance.Acceptance.test_all_original_methods",
+      "acceptance_ids": [
+        "A04"
+      ],
+      "status": "PASS",
+      "expected": "All 63 original method IDs resolve and their whole-file hashes match.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.20653,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_all_write_paths_and_types",
+      "acceptance_ids": [
+        "A29",
+        "A32"
+      ],
+      "status": "PASS",
+      "expected": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.692931,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_brief_and_segments",
+      "acceptance_ids": [
+        "A46",
+        "A48"
+      ],
+      "status": "PASS",
+      "expected": "Mission and constraints survive reread; subtitle/timing errors block export.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.70959,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_cas_and_identity",
+      "acceptance_ids": [
+        "A05",
+        "A06"
+      ],
+      "status": "PASS",
+      "expected": "A second stale writer, another learner and synthetic flip are rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.233406,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_claim_and_hook_gates",
+      "acceptance_ids": [
+        "A20",
+        "A40",
+        "A45"
+      ],
+      "status": "PASS",
+      "expected": "Unsupported personal success/unread URL/hook replacement cannot approve.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.307166,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_context_budget_at_scale",
+      "acceptance_ids": [
+        "A35"
+      ],
+      "status": "PASS",
+      "expected": "1000 facts stay under total serialized context budget and prioritize product.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.503444,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": {
+        "facts": 1000,
+        "save_seconds": 0.22599150007590652,
+        "context_seconds": 0.1224621000001207,
+        "context_characters": 3677
+      },
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_corruption_and_filename",
+      "acceptance_ids": [
+        "A09",
+        "A26"
+      ],
+      "status": "PASS",
+      "expected": "Corrupt newest JSON and renamed revision both fail visibly.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.149708,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_entire_version_immutable",
+      "acceptance_ids": [
+        "A07",
+        "A30"
+      ],
+      "status": "PASS",
+      "expected": "Deep version fields and nested extensions cannot mutate; append works.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.153391,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_external_provenance_and_remote_scope",
+      "acceptance_ids": [
+        "A40",
+        "A41",
+        "A56"
+      ],
+      "status": "PASS",
+      "expected": "Hand-edited connected and search snippets never become verified readbacks.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.606445,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_fact_correction_and_invalidation",
+      "acceptance_ids": [
+        "A19",
+        "A34"
+      ],
+      "status": "PASS",
+      "expected": "Same fact ID cannot change source/text; new correction invalidates tasks.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.495302,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_hotspot_dates_and_reposts",
+      "acceptance_ids": [
+        "A54",
+        "A55",
+        "A56"
+      ],
+      "status": "PASS",
+      "expected": "Event/publication/retrieval dates separate; common origin is single_source.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.338881,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_init_fault_recovery",
+      "acceptance_ids": [
+        "A28"
+      ],
+      "status": "PASS",
+      "expected": "Fault before/after marker resumes same identity without empty overwrite.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.265,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_injection_and_secret_input",
+      "acceptance_ids": [
+        "A24"
+      ],
+      "status": "PASS",
+      "expected": "Source instructions stay inert text; obvious secret input is not stored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.206092,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_interview_history",
+      "acceptance_ids": [
+        "A11",
+        "A12",
+        "A13",
+        "A17"
+      ],
+      "status": "PASS",
+      "expected": "Empty completed rejected; raw wording/count retained across supplement.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.777404,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_launch_and_metric_boundaries",
+      "acceptance_ids": [
+        "A57",
+        "A58"
+      ],
+      "status": "PASS",
+      "expected": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.102904,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_live_and_dead_locks",
+      "acceptance_ids": [
+        "A27"
+      ],
+      "status": "PASS",
+      "expected": "Active PID cannot be released; known dead PID plus exact token can.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.21931,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_migration_rollback",
+      "acceptance_ids": [
+        "A59",
+        "A61"
+      ],
+      "status": "PASS",
+      "expected": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.554608,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_paths",
+      "acceptance_ids": [
+        "A10",
+        "A25"
+      ],
+      "status": "PASS",
+      "expected": "Skill-contained workspace, traversal, absolute paths and links rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.103279,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_personal_knowledge_lifecycle",
+      "acceptance_ids": [
+        "A36",
+        "A37",
+        "A39"
+      ],
+      "status": "PASS",
+      "expected": "Only enabled authorized body text searchable; frozen evidence survives edits.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.791366,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_position_confirm_atomic",
+      "acceptance_ids": [
+        "A33"
+      ],
+      "status": "PASS",
+      "expected": "Candidate doesn't activate; matching user confirmation activates atomically.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.954489,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_preference_confirmation_and_override",
+      "acceptance_ids": [
+        "A08",
+        "A21"
+      ],
+      "status": "PASS",
+      "expected": "Inferred preference cannot be active; explicit scoped preference can.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.257603,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_privacy_purge",
+      "acceptance_ids": [
+        "A22",
+        "A23",
+        "A31"
+      ],
+      "status": "PASS",
+      "expected": "Private raw text excluded, disable works, purge clears snapshots/backups.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.534404,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_question_limit",
+      "acceptance_ids": [
+        "A14"
+      ],
+      "status": "PASS",
+      "expected": "Two question IDs count twice; the 30th question is reserved for review.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.855032,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_real_approval_and_export",
+      "acceptance_ids": [
+        "A45",
+        "A46"
+      ],
+      "status": "PASS",
+      "expected": "Approved export requires exact-version confirmation and fresh semantic review.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.396669,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_repeat_init",
+      "acceptance_ids": [
+        "A03"
+      ],
+      "status": "PASS",
+      "expected": "Repeated init preserves identity, original text and the latest revision.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.266451,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_routes_and_weights",
+      "acceptance_ids": [
+        "A38",
+        "A42"
+      ],
+      "status": "PASS",
+      "expected": "Douyin cover/writing and every module have routes; weights validate.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.207571,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_timing_counterexample",
+      "acceptance_ids": [
+        "A47"
+      ],
+      "status": "PASS",
+      "expected": "Original 515 Chinese characters at 65 seconds require compression/longer brief.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.077482,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_auth_resource_and_transport_failures_clear_old_success",
+      "acceptance_ids": [
+        "CON03"
+      ],
+      "status": "PASS",
+      "expected": "Missing login, expired token, resource denial and unavailable tool remain distinct.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.374353,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_cli_json_envelopes_and_timeout",
+      "acceptance_ids": [
+        "CON08"
+      ],
+      "status": "PASS",
+      "expected": "Runner reads success stdout/error stderr and fails closed on timeouts or inconsistent envelopes.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.06627,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_cross_workspace_or_manual_connected_marker_rejected",
+      "acceptance_ids": [
+        "CON07"
+      ],
+      "status": "PASS",
+      "expected": "Copying another workspace connection or hand-writing success cannot bypass the receipt.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.126248,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_exact_page_body_and_doctor",
+      "acceptance_ids": [
+        "CON02"
+      ],
+      "status": "PASS",
+      "expected": "Real-format successful CLI envelopes require both node and matching nonempty document.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.267537,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_first_use_and_defer_survive_setup",
+      "acceptance_ids": [
+        "CON01"
+      ],
+      "status": "PASS",
+      "expected": "Setup pins supplied link without network; repeated setup preserves explicit defer and data.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.154306,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_host_body_receipt_is_bound_to_fixed_entry",
+      "acceptance_ids": [
+        "CON06"
+      ],
+      "status": "PASS",
+      "expected": "Host fallback rejects user-pasted and unrelated evidence, accepts an actual registered body.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.64037,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_isolated_process_does_not_erase_success_or_request_login",
+      "acceptance_ids": [
+        "CON09"
+      ],
+      "status": "PASS",
+      "expected": "Codex isolated identity fails before network/lock, preserving prior real-user verification.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.127739,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_metadata_wrong_identity_wrong_document_cannot_connect",
+      "acceptance_ids": [
+        "CON04"
+      ],
+      "status": "PASS",
+      "expected": "Node metadata, title-only body, bot access or unrelated page cannot pass verification.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.214605,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_preflight_before_workspace_exists",
+      "acceptance_ids": [
+        "CON10"
+      ],
+      "status": "PASS",
+      "expected": "First-run preflight works without creating the proposed workspace.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.072825,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_verification_expires_without_claiming_oauth_expiry",
+      "acceptance_ids": [
+        "CON05"
+      ],
+      "status": "PASS",
+      "expected": "An old successful sample is not displayed as a currently verified connection.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.107251,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_actual_v01_upgrade_failure_and_retry",
+      "acceptance_ids": [
+        "A59",
+        "A61",
+        "A63:PowerShell"
+      ],
+      "status": "PASS",
+      "expected": "Original 0.1.2 code/data survive failed upgrade, then successfully retry.",
+      "actual": "所有行为断言通过",
+      "seconds": 8.708589,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_identical_and_reproducible",
+      "acceptance_ids": [
+        "A02",
+        "A62"
+      ],
+      "status": "PASS",
+      "expected": "Two distributions match canonical bytes and repeat build archive hashes.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.886869,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_install_repeat",
+      "acceptance_ids": [
+        "A03"
+      ],
+      "status": "PASS",
+      "expected": "Python installs in fake home with Chinese spaces; repeat preserves state.",
+      "actual": "所有行为断言通过",
+      "seconds": 8.002575,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_install_switch_rollback",
+      "acceptance_ids": [
+        "A61"
+      ],
+      "status": "PASS",
+      "expected": "Failure after moving prior install restores exact old code and identity.",
+      "actual": "所有行为断言通过",
+      "seconds": 7.81081,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_manifest_rejects_changes_and_extras",
+      "acceptance_ids": [
+        "A01",
+        "A60"
+      ],
+      "status": "PASS",
+      "expected": "Hash tamper and unlisted sentinel fail both installation and builds.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.686965,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_powershell_install_and_upgrade",
+      "acceptance_ids": [
+        "A63:PowerShell"
+      ],
+      "status": "PASS",
+      "expected": "Native PowerShell forwards spaced Unicode paths and supports repeat/upgrade.",
+      "actual": "所有行为断言通过",
+      "seconds": 8.911222,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": {
+        "shells": [
+          "powershell"
+        ]
+      },
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_powershell_scripts_readable_by_windows_powershell",
+      "acceptance_ids": [
+        "A63:PowerShell-5.1"
+      ],
+      "status": "PASS",
+      "expected": "Non-ASCII .ps1 files carry a UTF-8 BOM so stock Windows PowerShell 5.1 does not misread them.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.000286,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_commit_cannot_clear_revalidation",
+      "acceptance_ids": [
+        "A29",
+        "A34"
+      ],
+      "status": "PASS",
+      "expected": "Full-state commit cannot fake approved state or clear stale profile flag.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.135281,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_forged_local_read_and_quality_receipt",
+      "acceptance_ids": [
+        "A29",
+        "A40"
+      ],
+      "status": "PASS",
+      "expected": "A fabricated local evidence receipt and claimed quality pass are rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.731309,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_legacy_duplicate_and_nonascii_ids",
+      "acceptance_ids": [
+        "A59"
+      ],
+      "status": "PASS",
+      "expected": "Legacy IDs preserved when valid, incompatible IDs mapped without data loss.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.077074,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_position_commit_failure_is_atomic",
+      "acceptance_ids": [
+        "A33"
+      ],
+      "status": "PASS",
+      "expected": "Failure before snapshot commit leaves positioning pointer/profile unchanged.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.749531,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_private_export_and_impossible_shot_timing",
+      "acceptance_ids": [
+        "A22",
+        "A48"
+      ],
+      "status": "PASS",
+      "expected": "Draft export still blocks private text; timecodes cannot hide fast narration.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.090754,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_purge_evidence_upstream_and_resume",
+      "acceptance_ids": [
+        "A23",
+        "A31"
+      ],
+      "status": "PASS",
+      "expected": "Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.46366,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_reference_cannot_support_my_experience",
+      "acceptance_ids": [
+        "A51"
+      ],
+      "status": "PASS",
+      "expected": "Reference-content evidence cannot prove the creator's first-person results.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.847597,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_schema_parity_and_module_start",
+      "acceptance_ids": [
+        "A32",
+        "A38"
+      ],
+      "status": "PASS",
+      "expected": "Emitted JSON schema equals runtime structure; every declared mode starts.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.304693,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_weighted_retrieval_budget",
+      "acceptance_ids": [
+        "A42"
+      ],
+      "status": "PASS",
+      "expected": "Weighted bundle uses only actually read evidence and reports empty buckets.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.457979,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_bundle_brings_relevant_learnings_as_guidance",
+      "acceptance_ids": [
+        "LRN03"
+      ],
+      "status": "PASS",
+      "expected": "Bundle includes matching confirmed learnings (at most 3, within budget) with usage labels and the work boundary.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.190119,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_disable_and_purge",
+      "acceptance_ids": [
+        "LRN04"
+      ],
+      "status": "PASS",
+      "expected": "Disabled learnings leave the bundle; purge removes the note file, transcript evidence and reference.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.620792,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_honest_inputs",
+      "acceptance_ids": [
+        "LRN02"
+      ],
+      "status": "PASS",
+      "expected": "Host-watched video must state what was actually seen; link-only, unknown kind or task type are refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.319167,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_learning_tag_cannot_bypass_confirmation",
+      "acceptance_ids": [
+        "LRN06"
+      ],
+      "status": "PASS",
+      "expected": "A reference tagged as a learning without its save_learning confirmation is rejected on any commit path.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.183718,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_quality_gate_blocks_verbatim_copy_of_guidance_sources",
+      "acceptance_ids": [
+        "LRN05"
+      ],
+      "status": "PASS",
+      "expected": "A draft repeating 24+ consecutive characters of a non-public source is blocked; a paraphrase is not.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.263098,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_save_requires_matching_confirmation_and_keeps_note_and_source",
+      "acceptance_ids": [
+        "LRN01"
+      ],
+      "status": "PASS",
+      "expected": "Saving needs the user's own save_learning confirmation for this exact ID; note, transcript and consent are stored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.527245,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_catalog_incomplete_or_outside_subtree_is_not_success",
+      "acceptance_ids": [
+        "SYNC04"
+      ],
+      "status": "PASS",
+      "expected": "Failed child enumeration is explicitly incomplete; foreign subtree injection is rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.343411,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_landing_page_and_sibling_collections",
+      "acceptance_ids": [
+        "SYNC05"
+      ],
+      "status": "PASS",
+      "expected": "A childless landing page still syncs explicitly pinned sibling collections in the same space.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.337663,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_non_public_sync_is_searchable_with_honest_uses",
+      "acceptance_ids": [
+        "SYNC06"
+      ],
+      "status": "PASS",
+      "expected": "A library synced without public consent is searchable, labelled non-public, and enters the bundle as guidance only.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.040776,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_partial_permissions_never_report_full_sync",
+      "acceptance_ids": [
+        "SYNC02"
+      ],
+      "status": "PASS",
+      "expected": "One inaccessible descendant is counted as pending and retried after access is restored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.519972,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_refresh_resumes_without_overwriting_history",
+      "acceptance_ids": [
+        "SYNC03"
+      ],
+      "status": "PASS",
+      "expected": "Refresh creates immutable versions and subsequent batches finish the remaining pages.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.813368,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_resume_and_actual_remote_methods_are_retrievable",
+      "acceptance_ids": [
+        "SYNC01"
+      ],
+      "status": "PASS",
+      "expected": "Batches resume, full child bodies enter local search and a real read enters bounded context.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.991832,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    }
+  ],
+  "scope": "Offline deterministic tests; host output quality and real remote reads are separate",
+  "reviewer": "unittest runner",
+  "retries": 0
+}

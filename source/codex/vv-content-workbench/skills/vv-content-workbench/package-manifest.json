@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "d9041258f4f411dc3550690d629e1c7e41e1eaccd26e30d80d8badbe4cbe66b1"
+      "sha256": "fd614e79eab4cfb8d1038d0273db2d2561f786aea292794c8d65447d65a47aff"
     },
     {
       "path": "agents/openai.yaml",
@@ -42,15 +42,15 @@
     },
     {
       "path": "knowledge/02_小红书内容方法.md",
-      "sha256": "8dbc090806290f6dbd217e1dd9bd65f80286108ff8e20c6cdd10ed214fe3ba53"
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b"
     },
     {
       "path": "knowledge/03_选题与内容素材.md",
-      "sha256": "6f898abf087b0be0c809f8adbd6d12ce005c5ad9ecc3dcebc756731b18de2e5b"
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c"
     },
     {
       "path": "knowledge/04_抖音短视频方法.md",
-      "sha256": "7dc8bc8234aa3eb6090d9e4e4589ba249e7e2e9253267a79e4765c2d4de3d351"
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20"
     },
     {
       "path": "knowledge/05_视频脚本与制作.md",
@@ -62,7 +62,7 @@
     },
     {
       "path": "knowledge/index.json",
-      "sha256": "43b196fb539c5ecf3c1416bff147ca5cbbec2d097e80924e67b170d57b8c7181"
+      "sha256": "54ee970da4b0e6751e0031d7a7feb2761575677129d92fdfb24146ace28ced83"
     },
     {
       "path": "knowledge/remote-library.json",
@@ -150,7 +150,7 @@
     },
     {
       "path": "references/modules/rewrite.md",
-      "sha256": "195065fff96aab6cf7c7cf5c69ed9d93aedcd2f14b609ff56448d0d7fe66fcce"
+      "sha256": "bf8d156089c47e822f3af70cb05c1cb97a126125a91bc65f5e5b1de33ec20cd0"
     },
     {
       "path": "references/modules/secondary-creation.md",
@@ -162,11 +162,11 @@
     },
     {
       "path": "references/modules/topics.md",
-      "sha256": "a1492a65bc2bf0a060df04898f723f8b6ef96ed7b0fd030f81853ad3ba291063"
+      "sha256": "ca754f1d66d9d00b0a913599c45f259170de34bd0396287e398892e8f2ad97d1"
     },
     {
       "path": "references/modules/writing.md",
-      "sha256": "a9c8979054f92b133ae14d215a263352de042297db1654d14fdb732f82e1bc52"
+      "sha256": "d57f58fc6bebff91f398e69b416459a76fb049416c5e04e8653896329192ef40"
     },
     {
       "path": "references/retrieval.md",
@@ -178,7 +178,7 @@
     },
     {
       "path": "references/workflows.md",
-      "sha256": "cefafbe0500ae606dc642424e348c2abb9f53f24f2428850c362e434038f7bae"
+      "sha256": "0211329e9a2b3389d8eb5215ef085697773ef649faf4dbbae200ea0782c698e0"
     },
     {
       "path": "schemas/record.schema.json",
@@ -222,7 +222,7 @@
     },
     {
       "path": "scripts/quality_service.py",
-      "sha256": "82d424fe9896f6d4d39a19ae2dc199e9ff5c6def0a5f0334e9ff59f67e99e387"
+      "sha256": "40d6bf07f7894919c83b4ad7afb06313cd810c42153c41d5f4360f71631ad1a5"
     },
     {
       "path": "scripts/record_store.py",
@@ -246,7 +246,7 @@
     },
     {
       "path": "scripts/workbench.py",
-      "sha256": "405c3e6cb4704c487a073989ef7294f27922b5a4da3e889f24b0a3e0a25bf9ff"
+      "sha256": "4f155bf0955dbb91b43b0e43413fa222d79a887eb4b623ea2936d80b59245262"
     },
     {
       "path": "scripts/workflow_service.py",
@@ -255,5 +255,5 @@
   ],
   "name": "vv-content-workbench",
   "schema_version": "0.2",
-  "version": "0.2.4"
+  "version": "0.2.5"
 }
