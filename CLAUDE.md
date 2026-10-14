@@ -9,9 +9,9 @@
 |---|---|---|
 | `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.2.2。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
-| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，版本 0.2.3。有自己的 README 和构建流程 | 可以，按它自己的 README 操作 |
+| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.2.7（给学员用，不需要飞书）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
 | `web-workbench/` | 本地网页版，WebCompanion 1.0.0 验收版 | 可以 |
-| `release/` | 历次构建产物 | **只读**，不改、不覆盖 |
+| `release/` | 历次构建产物（不进 git，安装包另传 GitHub Releases） | **只读**，不改、不覆盖 |
 | `inputs/` | 原始基线，例如 v0.1.2 | **只读** |
 | `reports/` | 测试报告、安装验证报告 | 只追加新文件 |
 | `tests/`、`tools/` | 外层测试入口。在本目录运行时，会读取 `inputs/` 里的原始基线 | 与 `source/tests` 保持一致 |
@@ -53,6 +53,18 @@
    - 版本号注意：0.2.3 已经被本地知识库版用了。原版的下一个版本号先和我确认，建议用 0.2.4。
 5. 每条需求提交一次 git，并在 `需求池.md` 里把它标成已完成，同时写上版本号。
 6. 安装或升级到 Claude Code，步骤见下一节。
+
+## GitHub 留档
+
+- 私有仓库：https://github.com/cecilPENG53/tianji-vv-content-workbench ，分支 `master`。git 管理开发核心和 `local-edition/` 源码；`release/`、网页版、演练工作区不进 git（见 `.gitignore`）。
+- 每发布一个版本：
+  1. 提交代码和需求池，`git push`。
+  2. 打标签并上传安装包到 GitHub Releases，标签用 `local-vX.Y.Z`（本地版）或 `vX.Y.Z`（原版）：
+     ```
+     git tag local-v0.2.7 && git push origin local-v0.2.7
+     gh release create local-v0.2.7 "release/local-v0.2.7/天机_VV内容工作台_本地知识库版_v0.2.7.zip" --title "本地版 v0.2.7" --notes-file <说明文件>
+     ```
+- 推送前确认没有个人资料、飞书凭证、token（硬性规则 4 同样适用于 GitHub）。
 
 ## 安装到 Claude Code
 

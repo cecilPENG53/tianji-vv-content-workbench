@@ -1,0 +1,1041 @@
+{
+  "base_version": "0.2.2",
+  "edition": "local",
+  "files": [
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "b3c4117b961705c5f2d4133c377e219f487589670268773ddb5ae8f776416dc1"
+    },
+    {
+      "path": "assets/blank-record.json",
+      "sha256": "1638c3c8b6aa5eb439ce0e4c53e6e7f219fb9afb24aba8b5c60ae47c411e4fe6"
+    },
+    {
+      "path": "assets/demo-fixtures/creators.json",
+      "sha256": "a019d7889fdf990d5ee0008f617c93d082c76a96173e6edbe014c532b7fb5909"
+    },
+    {
+      "path": "assets/demo-fixtures/timing-counterexample.json",
+      "sha256": "af3e7bb02a8db6b2ec197220781e172228985c78d86af018a5c53735eccc69e6"
+    },
+    {
+      "path": "assets/source-weights.json",
+      "sha256": "26b58e9b1a00c88d5895d84ef67c9c2ff6751f2cfc35be120af125aaa1ed6acd"
+    },
+    {
+      "path": "assets/workflow-registry.json",
+      "sha256": "c7580408992353b5b0bad7a1ab76300a11be13958011ecdbfdce02fd690302be"
+    },
+    {
+      "path": "assets/workspace-AGENTS.md",
+      "sha256": "63b8825c8e044e90369bfa085dc7a0799b020b913716a8f4c19b1904e3787966"
+    },
+    {
+      "path": "knowledge/00_阅读导航.md",
+      "sha256": "767ad31585559083476c8696d73f1aa7b12f259c907fbd9fad5b33d595ede2f9"
+    },
+    {
+      "path": "knowledge/01_定位与受众.md",
+      "sha256": "31d9b6886cb3739b361331ca4b9b046fbd124fdff10e88af632e31d4903d06d3"
+    },
+    {
+      "path": "knowledge/02_小红书内容方法.md",
+      "sha256": "b9cc197454ef8d392b9222f09ef22d7b9f7ebcc7c774ec92d82725404eba3a5b"
+    },
+    {
+      "path": "knowledge/03_选题与内容素材.md",
+      "sha256": "826fffa605b69d587f807c9770cc45c6ecffacef834abae6c2d0c98e94375c1c"
+    },
+    {
+      "path": "knowledge/04_抖音短视频方法.md",
+      "sha256": "51537285fb3d008ef675e5b81832c8dba76502639fba019b48b2f963f872dd20"
+    },
+    {
+      "path": "knowledge/05_视频脚本与制作.md",
+      "sha256": "f5fbdd713e873f5a09a446fef5e05a1fc74fd160daf13aa86cc8bec5ffed361a"
+    },
+    {
+      "path": "knowledge/06_朋友圈与私域内容.md",
+      "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "path": "knowledge/index.json",
+      "sha256": "54ee970da4b0e6751e0031d7a7feb2761575677129d92fdfb24146ace28ced83"
+    },
+    {
+      "path": "knowledge/library/Ai自动文案全流程/Ai发选题+钩子自动写文案.md",
+      "sha256": "c0d9195f34af836afc26c2069892ddb02373463f790e395aa74fcd6dea2420fb"
+    },
+    {
+      "path": "knowledge/library/Ai自动文案全流程/Ai发选题自动写钩子教程.md",
+      "sha256": "3416f214eb74edcaf236267e9a2b640309f12b11feb35f41bd1eb8da3e6fec88"
+    },
+    {
+      "path": "knowledge/library/Ai自动文案全流程/Ai行业自动写选题教程.md",
+      "sha256": "64ef7add773a78bbd7156917e89983741c3adfb4fe480c6040103091d37617a7"
+    },
+    {
+      "path": "knowledge/library/Ai自动文案全流程.md",
+      "sha256": "7e1f7bafe57f1ca65611090d35a28639f9891dca1ae453599c10638239efb411"
+    },
+    {
+      "path": "knowledge/library/assets/Ab5tbKYAvoLYMCxmIZlcZZcHnP8.png",
+      "sha256": "56009cb47a0959906f60c7345c6120a4ecf16428571dafc6589eb261746255a9"
+    },
+    {
+      "path": "knowledge/library/assets/AeFibjHbZoGJosx3g9pclL5LnPc.png",
+      "sha256": "7ea8a333f877a17e4124d815eaf3b0c7508596016f034e400190c33601b40276"
+    },
+    {
+      "path": "knowledge/library/assets/AjDkbopecoJ1Vcx3hjXc0hHxnMh.png",
+      "sha256": "61d3c8130fba57b0de775f479ea90337a95779487991eb3514145ba1e039e5f5"
+    },
+    {
+      "path": "knowledge/library/assets/AlAGbbNR4omUKlx34efcGVLknuh.png",
+      "sha256": "5906d468112e7e7c93b3fc274f745debc0c883b2d4840a2086ee251fcdd3cd60"
+    },
+    {
+      "path": "knowledge/library/assets/AmoybM46Jo8KKVx4vQScdmWHnbh.png",
+      "sha256": "62c90cbda44560748287a3546502c349c86a9b0b65aa7eef5bcc4400f56047bb"
+    },
+    {
+      "path": "knowledge/library/assets/AOUJbprRBo6opGxOiYzcok5qnvg.png",
+      "sha256": "47904652233da52bf4eda16f6d955d0ad33ce2d0e9e6251aee384a327adac156"
+    },
+    {
+      "path": "knowledge/library/assets/B2fQbZo7doqStHxD78Uc97BLnrh.png",
+      "sha256": "698c3e3c90b5a4f2d98c14d5ad7f8a041486a5ffaf9f16490c2f6a9a5980c636"
+    },
+    {
+      "path": "knowledge/library/assets/B2MJbOAAPo5PWOxnamLc0wN2nhg.png",
+      "sha256": "b58b9ea30ba08f5929514a0bf4b3063e93311ff84e3edbe4e58acdcfae4018b0"
+    },
+    {
+      "path": "knowledge/library/assets/BmbabEI2Bo5uLfxtaAhcXRuVnCc.png",
+      "sha256": "0ecb8e9eb95712b04cac8936d999ec3a0b5bcd60c3aba30e51b9920a5ec95e02"
+    },
+    {
+      "path": "knowledge/library/assets/BoqxbQFIhoEQ4mxv0EscBFiqnZf.png",
+      "sha256": "26358f5d7380a3ca7d7412fe0a18721c9766cf699db63f7f4cce4f55f5016c3c"
+    },
+    {
+      "path": "knowledge/library/assets/C3VXbfCTAoCxgzx5cvacL4Ibne8.png",
+      "sha256": "e9aa67a22c5db5409e13659f34a86dc9ae4bf74c7eed7ce3bba397b9ed55e3d2"
+    },
+    {
+      "path": "knowledge/library/assets/C5jMb32PEo61p4xcjarcVfvSnMc.webp",
+      "sha256": "e4969643eb8e712602a02141cefc3161e779254793c05e2339c79b4b72c7d793"
+    },
+    {
+      "path": "knowledge/library/assets/CGZQb68MIoUKHjxKFSZc2JqSnjf.png",
+      "sha256": "ceb5d25a59a36d3f4bab1f1af5f29c12be3b3a0e6273b6de9a9ea6685a767b5a"
+    },
+    {
+      "path": "knowledge/library/assets/CknQbn30po2m6FxVpYAcLMgfnEg.png",
+      "sha256": "7d10a63e91a06c8ed151b8f355776a7b1bf07ce846b6f1d3a95a960fa70646eb"
+    },
+    {
+      "path": "knowledge/library/assets/Dugub2GhLouyBcxrl9dc1tMrnBI.png",
+      "sha256": "e676b3c943750286486c833fa15f065be624ab03465a06fc0ea4b51e306008b0"
+    },
+    {
+      "path": "knowledge/library/assets/DW1xbt5EaoGA3Nx3k9KcYpZInab.png",
+      "sha256": "8576b7e3611e0c5200ab411d08dd7df8555aa77e583c4a96fd45fdad3cc5a825"
+    },
+    {
+      "path": "knowledge/library/assets/E7j6bZMCloUIPSx8UqQcBuh7nqd.png",
+      "sha256": "6262cdc2b2a55d6c4163752d04e8c83129de37f257da170319211fbf8da6f4cf"
+    },
+    {
+      "path": "knowledge/library/assets/EjBsb6WhooSlRYxjUs9cgxXnnsf.png",
+      "sha256": "698c3e3c90b5a4f2d98c14d5ad7f8a041486a5ffaf9f16490c2f6a9a5980c636"
+    },
+    {
+      "path": "knowledge/library/assets/EjNxbaI9SomqpMxADeZc4TzNnHe.png",
+      "sha256": "698c3e3c90b5a4f2d98c14d5ad7f8a041486a5ffaf9f16490c2f6a9a5980c636"
+    },
+    {
+      "path": "knowledge/library/assets/EoojbjkE5oGxQ2x11Kycgu75nBg.png",
+      "sha256": "327d25e6331465396b4e32b1bf297c9f2a95148c09c51989f5a4da486c4609f0"
+    },
+    {
+      "path": "knowledge/library/assets/EqXbbdyzsonyBoxStqlcIImnn9q.png",
+      "sha256": "56009cb47a0959906f60c7345c6120a4ecf16428571dafc6589eb261746255a9"
+    },
+    {
+      "path": "knowledge/library/assets/EsG4bcOVLodCoJxhf5KcTNntnDf.png",
+      "sha256": "a200e3283f498e07cc05abd9c1bbeaf2cdf5006c4ba81385ea76d8f273f690a8"
+    },
+    {
+      "path": "knowledge/library/assets/FFnWbMNkyooL8sxiEDwcmEX1nBg.png",
+      "sha256": "f54f11ea10d62f8d3f2d4e841b68c6aeaf8b213666e3e144761be3878c50e8b8"
+    },
+    {
+      "path": "knowledge/library/assets/FHqqbAs2JoZltIxP11Hc92lPnla.png",
+      "sha256": "21d53cc3c7f857e3df5bdee88d7ca9babadc5e0759d5ca27b8ae8647be82d9ee"
+    },
+    {
+      "path": "knowledge/library/assets/FHVvbVZyXoXYq2xgDgccfrBkn9C.png",
+      "sha256": "1a4ec574fa420bcfb099c96b8f239d04af58a4f6d66fc8253eb2a4143e9bffbe"
+    },
+    {
+      "path": "knowledge/library/assets/FQL1bWkyhoxk2NxQBF0cCirsnWb.png",
+      "sha256": "3b6b39d3ed028ef1f83c14a61ca445b38ad0112af4636fb66989f8b101759d18"
+    },
+    {
+      "path": "knowledge/library/assets/G5BFbgImwoN6zZxLT9ccIw95nih.png",
+      "sha256": "2b275767e71ed8892cebd00203582c8eb221b32111323a902172cdf70cd17b80"
+    },
+    {
+      "path": "knowledge/library/assets/GnxYbrlbzo3uBFxBF6qcp9fRnqh.png",
+      "sha256": "d1320b6a61b14bbf0acf8d65d6f43f71ce21fc2e82d58299459b38bd54419fda"
+    },
+    {
+      "path": "knowledge/library/assets/GRWcbswIhotwxgxLzlycfftPnff.png",
+      "sha256": "8ad36e66bff00bdb2172787db3f3b1c7bf37a41ef025077c292266a43c8393ba"
+    },
+    {
+      "path": "knowledge/library/assets/Gsosb9n1oosppBxox1LcR6BnnPg.png",
+      "sha256": "42cf4cef0076e4741034a2f5ace8f4efd5fd25c21faeaaeecc6e6018d6ac724d"
+    },
+    {
+      "path": "knowledge/library/assets/GuLDbS6vyoZ9daxxbarcYoVfn4f.png",
+      "sha256": "792b5cb96e619636b159331edba89c052608db754e54d7b63c01cdad8bd3c3a5"
+    },
+    {
+      "path": "knowledge/library/assets/H2UfbOg54o4rUexHe5Icer5jn5e.png",
+      "sha256": "4e3fe926f3d17953da407dce9f09182a6b87ec4e2dac913170e7487aae364fd3"
+    },
+    {
+      "path": "knowledge/library/assets/H6A1bmCRhoDXHQxMyMIcoYmFn0g.png",
+      "sha256": "a373260f3cca4e23866c738d4a8739d2d424a4eeffca7677bdb7dd881dcb5ecd"
+    },
+    {
+      "path": "knowledge/library/assets/H7CMbOEOTofUI7xv1YUc7qudn6b.png",
+      "sha256": "6262cdc2b2a55d6c4163752d04e8c83129de37f257da170319211fbf8da6f4cf"
+    },
+    {
+      "path": "knowledge/library/assets/HpmsbBKf9oRfJuxP0XPc2I3ynpe.png",
+      "sha256": "e90b986edb1822174ca4fabfd115a17ea40e24cd9389c2befb453fb9d0718a07"
+    },
+    {
+      "path": "knowledge/library/assets/ICRdbNEdjopsn1xfhjuclOZBnke.png",
+      "sha256": "56009cb47a0959906f60c7345c6120a4ecf16428571dafc6589eb261746255a9"
+    },
+    {
+      "path": "knowledge/library/assets/IesEbrmVeoxkmGxRMhxcjfKenyb.png",
+      "sha256": "234e5a5fb23a4c184f7efaead79fcf15846baae6d6af8a3260a11250ff7080d9"
+    },
+    {
+      "path": "knowledge/library/assets/IVDFb2kOaoRiKtxpJK6cBkPan1g.png",
+      "sha256": "b328feda44828c35340db317c28dbdc606584516fb0cf07fbe476ae779e6d4b9"
+    },
+    {
+      "path": "knowledge/library/assets/J3lobwCapozigcx6668cTACMnzd.png",
+      "sha256": "ae2b277ff71c4b0a4161f95541c24188ea5d23e141be7ee276ac808d93923672"
+    },
+    {
+      "path": "knowledge/library/assets/J4G7bPcD8oluBtxqP9pccOw7nAh.png",
+      "sha256": "fd1e345728c1d16387238b8e5b82d9c143ba5cb369af974f15ba64e3170b4897"
+    },
+    {
+      "path": "knowledge/library/assets/JGqWbq48to8Zdnxw7E5cvM4QnWb.png",
+      "sha256": "56009cb47a0959906f60c7345c6120a4ecf16428571dafc6589eb261746255a9"
+    },
+    {
+      "path": "knowledge/library/assets/Jgy5bsx8KoxTccxLefHc1ELQn7c.png",
+      "sha256": "6816fa404ad39f674e86be969c37f9dc7141febee94c87639e7f28d4b0f344a8"
+    },
+    {
+      "path": "knowledge/library/assets/JukhbHsUnozq0Kxd6QFchExZnsd.png",
+      "sha256": "ea637cf3f7ce172621e05d8109d7c0e669523134f61d21205d8701cd808963e3"
+    },
+    {
+      "path": "knowledge/library/assets/KKa5b21A1ot85UxvR04ckBmVnKe.png",
+      "sha256": "55273e195b4dc4727ddbb6d56b88498988f0c662dc1e251d11491567110484da"
+    },
+    {
+      "path": "knowledge/library/assets/Kru4bBO6yoI9SIxLTmVcppnqndc.png",
+      "sha256": "01706ebd9e8a5e24a6ba265a3c59b96e067a8a1ab14c7b47ba48f7b685cea020"
+    },
+    {
+      "path": "knowledge/library/assets/KWl6bwuCno0MHjxljXfcxgEhnad.png",
+      "sha256": "2b275767e71ed8892cebd00203582c8eb221b32111323a902172cdf70cd17b80"
+    },
+    {
+      "path": "knowledge/library/assets/Kx5lbrXraoCeWQxIRL4cevySniW.png",
+      "sha256": "1e0d13d36e651fc94931df6dfed9434b68d8fb2a2363f3c4d02db8932dbd4412"
+    },
+    {
+      "path": "knowledge/library/assets/LSfpbbK8go1CCUxvzWOc7ufbnGc.png",
+      "sha256": "8ad36e66bff00bdb2172787db3f3b1c7bf37a41ef025077c292266a43c8393ba"
+    },
+    {
+      "path": "knowledge/library/assets/NGFgbDLEZoz43txbe8Ic27gBneh.png",
+      "sha256": "afc1294f9d6d629410c674b55ab0a78feb2f07f97daa65bc45add2f5e88fd2ee"
+    },
+    {
+      "path": "knowledge/library/assets/NxUzbW7MKoED4UxJO3JcM5tknrg.png",
+      "sha256": "4e2c0b44a94dea82e5edecbd89d82a7b8620594950deea47b6475ad39edec11d"
+    },
+    {
+      "path": "knowledge/library/assets/O6rGbAjWkoR9pgxXkBSc6RQjnJe.png",
+      "sha256": "538689894dfbc3f6065ca5859c427c1aca4ef898a02f73fffd279c6cb28d9bd4"
+    },
+    {
+      "path": "knowledge/library/assets/OSfTbG80RoY9vjxjReUc4DRsn3d.webp",
+      "sha256": "8b9643400b75fd58faa45b6fe8081f844237e50cc41b8960a04975cea38be467"
+    },
+    {
+      "path": "knowledge/library/assets/PFO1bR1pgoMVyHx5Eh9c5VvpnKf.png",
+      "sha256": "4cdc99b4bb2068eaee4679141430df518eb7591195e77f52e27392a8bb4a90f1"
+    },
+    {
+      "path": "knowledge/library/assets/PmgZbDbp9o2Vg2xCDQ2cnZBjnBe.png",
+      "sha256": "066951ef787dbef8b7ba3c5602a36aa5e211610fb078cfae8e229911008dd09b"
+    },
+    {
+      "path": "knowledge/library/assets/Q3tobPw9Poe65uxsEJKc3ONGnte.png",
+      "sha256": "205321565cbb1cbfa2dab8adf11427f7a62ca73207c3fafd72e518d4b70c141e"
+    },
+    {
+      "path": "knowledge/library/assets/QovIbxSFToq3eExlPSXcvisgnyh.png",
+      "sha256": "697ebc4a489ccfe5141eeafa1cc24c8619d0bab26d94b5d188a487ea180ad34e"
+    },
+    {
+      "path": "knowledge/library/assets/QpAcb6Or5oaV4dxFAvNcovlBnfe.png",
+      "sha256": "71e920f7eb6d088870fa9b7820600a12e9137bf76cbe7cd3323036bd006ad60d"
+    },
+    {
+      "path": "knowledge/library/assets/QWWxbyxedoqYKIxqSYQceyizn6g.png",
+      "sha256": "82c6673b5564a25d5b561786d3d5ea179a65b22f134dd3f4bd438e2d4736768b"
+    },
+    {
+      "path": "knowledge/library/assets/QWZpbs21cosGHAxjvYEcg9cBnue.png",
+      "sha256": "421b2170cec7749a7dd045e5c67990ffed22898b9809d2ad6a2241be53adf5f0"
+    },
+    {
+      "path": "knowledge/library/assets/RimQbUJmIop0JlxEjJxcsedhnWe.png",
+      "sha256": "235af1722d77033983bcdf53507361c36f243ddc9e533417cbca282cfc6e2c0e"
+    },
+    {
+      "path": "knowledge/library/assets/Rro4bA56log7EpxmbaucvHW6nbc.png",
+      "sha256": "7ddf221e22eb1bd25e838e4c7ab67f7bd9245c7673eb10dbcdd9873d79beb032"
+    },
+    {
+      "path": "knowledge/library/assets/RY3nbTyANoWRSrxSM4oc8eRNnMl.png",
+      "sha256": "7ff2da1f6228668459447b7206d821055bc573037773a10d5aa32759b2abc098"
+    },
+    {
+      "path": "knowledge/library/assets/S1nCbStheoCNpExMbHEc88mxneb.png",
+      "sha256": "7b9de0404b9d73aad266bbf760e295af2ace009630097ac67cc2d76f2322a0c3"
+    },
+    {
+      "path": "knowledge/library/assets/SrwHbeqQcoT8KtxEQKtcwJTenST.png",
+      "sha256": "afb2cdb4ad100be93ecc8594728cb350f90833629243797b8c4bed5411b3fb19"
+    },
+    {
+      "path": "knowledge/library/assets/U8iHbzUNsoFJ07xKKQ2ciaOonuh.png",
+      "sha256": "221bb0ab989c1c289341042430ae6cba2fce34a45a834753677a790e8825b0b2"
+    },
+    {
+      "path": "knowledge/library/assets/Ua2ibIWWuoPXwvxRVZcc8vrOnNc.png",
+      "sha256": "5390ba4ae03e4e048b37c763a5506466d9ea0bfca9b519fffb44756cd1184e12"
+    },
+    {
+      "path": "knowledge/library/assets/UBX5bCImkoOFfax89b2coOzOncf.png",
+      "sha256": "54586ed49c52c15b521c95b3ecc2b719abf74fe88a56ae0728e3a8e2af8e153d"
+    },
+    {
+      "path": "knowledge/library/assets/UYvGb8pO6oNxICxQDOBctIBfn3g.png",
+      "sha256": "f92074f11b8550ebc3c63559939df3ae80a0ef42cc410644369be26073e31b99"
+    },
+    {
+      "path": "knowledge/library/assets/VaJzbSdLkoLRorxgtd4cuurinLg.webp",
+      "sha256": "00601cc39e298011de5b1978fc7a1f65d667e9bc62434d2777e1486e613a000b"
+    },
+    {
+      "path": "knowledge/library/assets/VghabwuV1oZmTXxpKnQc9LZYnMb.png",
+      "sha256": "1a4ec574fa420bcfb099c96b8f239d04af58a4f6d66fc8253eb2a4143e9bffbe"
+    },
+    {
+      "path": "knowledge/library/assets/VU9Bbie7zo2oMixV4QwcqT6Wnjg.png",
+      "sha256": "74029231efa6aff5b6f51c03153ae6260326fe13b3f7329a93b5d1507c43da7d"
+    },
+    {
+      "path": "knowledge/library/assets/Vwinb3ruJoMSJfxV07Xc9fqQn6g.png",
+      "sha256": "7ff2da1f6228668459447b7206d821055bc573037773a10d5aa32759b2abc098"
+    },
+    {
+      "path": "knowledge/library/assets/VZ3jbMslGopudKxBenXctQ43nVh.png",
+      "sha256": "64c62b245556c19b6368e6c64f8f31bb09b92cff7ff2e99ff267533e72a9ab18"
+    },
+    {
+      "path": "knowledge/library/assets/W0Gyba9zMofPfixFfMpcTrJlnkf.png",
+      "sha256": "0d5733d8072141601f6524ff085486dfc22229b2c4f3809e9db54af6ba3f3c18"
+    },
+    {
+      "path": "knowledge/library/assets/W8FDbgv49ordYAx9Eszcsn3hnzg.png",
+      "sha256": "072115e399417adb55e61e1dcbee90d4617157de423836ea9aecff3cca2a9ecb"
+    },
+    {
+      "path": "knowledge/library/assets/Wby8bzrwZoHNgYxJSf8cyYKlnsc.png",
+      "sha256": "b1252d3fdab2bc576aae951a984c218f4e93da00cc25ef8b4f76eba4ff0a9ce6"
+    },
+    {
+      "path": "knowledge/library/assets/WGlTbHEHGo6DLGxEuvfcq0OPnbv.png",
+      "sha256": "4f7a074b05c471ee2c9ce15a7eb2c278338ffb03a089d041a370e7f0f73ca83c"
+    },
+    {
+      "path": "knowledge/library/assets/Wrk5bgpM8olaGkxe53Jc6h1NnIf.webp",
+      "sha256": "c943eecb9f1ac3941b4863dd6b4cb96373c225bc882e4f0c8914d893b75d8bbc"
+    },
+    {
+      "path": "knowledge/library/assets/X6DfbLFCqozDiFxb89DcSTxFnAe.png",
+      "sha256": "6816fa404ad39f674e86be969c37f9dc7141febee94c87639e7f28d4b0f344a8"
+    },
+    {
+      "path": "knowledge/library/assets/XHHVbPxcgoXYLgx71o1cxaxPn3e.png",
+      "sha256": "6262cdc2b2a55d6c4163752d04e8c83129de37f257da170319211fbf8da6f4cf"
+    },
+    {
+      "path": "knowledge/library/assets/XxNAbt2sloySWdxIQlRcdkKUncd.png",
+      "sha256": "e5e6d84fab8fb5efaba3f2ca1fde1e7725d4aa6f7df218ec656d15f85d2f6671"
+    },
+    {
+      "path": "knowledge/library/assets/YkakbHXGNoziqMxSPNUc0UVIn7b.png",
+      "sha256": "cc5a65c1a259fd8a88ba884dbb543166d70b394fb6a699e0c71909f2823a29c1"
+    },
+    {
+      "path": "knowledge/library/assets/YNyCbWqzzoNIFfxmsmVcK7umnff.png",
+      "sha256": "6262cdc2b2a55d6c4163752d04e8c83129de37f257da170319211fbf8da6f4cf"
+    },
+    {
+      "path": "knowledge/library/IP训练营/00_阅读导航.md",
+      "sha256": "dc1ac304c8a17ce3e1fa308f4f5437e1cd5b96e5c5dd9a950f41e9a3cba51b94"
+    },
+    {
+      "path": "knowledge/library/IP训练营/01_定位与受众.md",
+      "sha256": "118f6ccdf4bf97aa6d959f32c6cd8a5bc6427ba0c1ec8a0466823f8bb07450ac"
+    },
+    {
+      "path": "knowledge/library/IP训练营/02_小红书内容方法.md",
+      "sha256": "e56f604c40c7f9dacf8afc51b76f7df584999239a092282c1acfa35039c3e14f"
+    },
+    {
+      "path": "knowledge/library/IP训练营/03_选题与内容素材.md",
+      "sha256": "df68fa10c25f05b865b35a8ad87ba116603be3cb16da983f86f984c8d63f551f"
+    },
+    {
+      "path": "knowledge/library/IP训练营/04_抖音短视频方法.md",
+      "sha256": "cd603d62e30e57c1ef4a7f315aeb06e3fa66ad580fc8cf456f871ce26987ef67"
+    },
+    {
+      "path": "knowledge/library/IP训练营/05_视频脚本与制作.md",
+      "sha256": "7445fc6bd1c1b8a94e538f986ba5aa7aad377a79cb87922c36bd74a6edb1738b"
+    },
+    {
+      "path": "knowledge/library/IP训练营/06_朋友圈与私域内容.md",
+      "sha256": "d36f8e49ddae231b2633132d50b991d41fd01fe5da7c5bc111502969bdaeb7e1"
+    },
+    {
+      "path": "knowledge/library/IP训练营.md",
+      "sha256": "a7b0d150274c4e42f3add33bcf2def3feb1352497cfebb3aad89527c0bba7f9e"
+    },
+    {
+      "path": "knowledge/library/README.md",
+      "sha256": "8ccc4e4d609653fdfa55753b3be25107aa62776b0543e38395fc2e63cc204038"
+    },
+    {
+      "path": "knowledge/library/VV_短视频时代知识库.md",
+      "sha256": "16b3792dd948bea211f11c3ad0129629c8868f2fe3e91687b8fd13c7fea19c45"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/IP短视频从0到1的实战指南.md",
+      "sha256": "021049100cc74623e11443653092beeb1183165fb47cf9328f02c2ef5bdb1b0f"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/三步打造创始人IP.md",
+      "sha256": "cd377df204087f8eb156644aee8965ad88591a15afff6a52cb3fdc3be39cfe67"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/创始人ip无脚本拍摄方法.md",
+      "sha256": "9beb565b597387f5144bb822d0becab00e48317019fbc1b986ada78719b05114"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/变现型视频怎么拍.md",
+      "sha256": "26608323ec98cdf213abd8bd715118fcf5651c2a94a332e6278ca175830d1b44"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/实体店老板怎么拍.md",
+      "sha256": "a2d976a1f35529cbb6d475c072e95622d4123505ea75e5d0f232b1ae8ec000bb"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/引导式拍摄底层逻辑：观点视频拍摄方法.md",
+      "sha256": "fb781b8946e501ffdd1f4f3a2b10ab7913c7bd0f63c485c2f8d993d7ca006ba8"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/无脚本拍摄中编导提问技巧.md",
+      "sha256": "ce0e9610f79f3f4e7f7b5dee1a8d10d11408050f8cef1214a904c83c82b10bba"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/普通人抖音ip怎么塑造人设.md",
+      "sha256": "a200be5fecb4af8d553ca68ec04b355dbf0b0750aa968be7f38864dd5719cd59"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/短视频核心 事件＞情绪＞文案.md",
+      "sha256": "f23b256b28f1ee372b788ab9e0b6536c836fe32ee94fe28723f312c866d39d55"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/编导引导ip自然流拍摄七大问.md",
+      "sha256": "75ca90f79618de805a74d6e206a343d21110befe7cebd77ab1aa552245c5fead"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/老板创始人IP自然流提问详细指南.md",
+      "sha256": "99341716590155f321c4a58d0f83bf3acb14c7613fa0b521930250539ff457cc"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/老板账号IP人设打造指南.md",
+      "sha256": "c3411dd29e7c693f2d4b6d603a92f0b3e3258335b77a1eda5d559c4881dc5c2f"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄/自然流提问三大通用问题.md",
+      "sha256": "a1c01172e251fb81094be71382f7551a921ff736900d7eccb0f2bfa68c7931d1"
+    },
+    {
+      "path": "knowledge/library/无脚本拍摄.md",
+      "sha256": "c5221d5a427ee442185737704f3e24400060be9d341d68e4cee6858b003c60eb"
+    },
+    {
+      "path": "knowledge/library/编导知识库/100个情绪化标题模版.md",
+      "sha256": "2351f4b01091fa06c291f2306310e579f51b1bed5a7a8daa00022c12d5f06b4e"
+    },
+    {
+      "path": "knowledge/library/编导知识库/10种激发好奇开头文案.md",
+      "sha256": "22115618b6ab5048778a3635dc15cd4de79096e212d389cc3e462cffc0a7751b"
+    },
+    {
+      "path": "knowledge/library/编导知识库/16个爆款视频钩子.md",
+      "sha256": "21676f45880a78cae50bfef2db8edcdd3a2063877dcb63673df5ab8eedc80306"
+    },
+    {
+      "path": "knowledge/library/编导知识库/21个爆款选题模版.md",
+      "sha256": "120ecd48ae79fce3f1ed7a7527c5318bf2d9200144db03b2391d17cf412fc77d"
+    },
+    {
+      "path": "knowledge/library/编导知识库/4种呈现方式怎么拍好.md",
+      "sha256": "6b7fb0212bb7c5e510b9af1cacdb75da002ea193c74fbf88ee4bbb52df393b37"
+    },
+    {
+      "path": "knowledge/library/编导知识库/Ai通过行业写选题.md",
+      "sha256": "7b0c1aea080fac55ab0205db71c25b473a30655759768114cb991f220ead1e5d"
+    },
+    {
+      "path": "knowledge/library/编导知识库/“七情”的细致程度分类.md",
+      "sha256": "f7530921a060ebf5d0e57d63803a71b86979fcbc3d8b19c19672325cad3d5636"
+    },
+    {
+      "path": "knowledge/library/编导知识库/七情在短视频中的实际案例.md",
+      "sha256": "2a52165b48d5d1014224a759dc63396f610ee53e071a0fb5c1b6684c9cb1afb3"
+    },
+    {
+      "path": "knowledge/library/编导知识库/七情详解反推.md",
+      "sha256": "eb1447c08553b57124b8ca40e637104ae4d071c0e37ebe181abda5532b663bd9"
+    },
+    {
+      "path": "knowledge/library/编导知识库/三把刀《100条爆款文案实战手册》.md",
+      "sha256": "f8adbefb8883788c4c5d7c89ba37ffe9e3807b3b31cd5a2aec24b606db3d3819"
+    },
+    {
+      "path": "knowledge/library/编导知识库/九宫格+雷达图选题法.md",
+      "sha256": "2bfe2e83f13caec823a9cff2154096d2af1d0dcc96d6757aebfff3dfa426c599"
+    },
+    {
+      "path": "knowledge/library/编导知识库/共鸣型段子模板.md",
+      "sha256": "b6895e342daae75b7af068348bb21799ff64aa08272203b6a43060b02e681ff3"
+    },
+    {
+      "path": "knowledge/library/编导知识库/如何提升镜头表现力.md",
+      "sha256": "b836b4b3199830ddd494aeb4a8a4aa5523a8b49536a26aad433ed144659a4acb"
+    },
+    {
+      "path": "knowledge/library/编导知识库/抖音8大爆款元素.md",
+      "sha256": "14e9d1dc87ab12aea05f240cec83ebeda6dd0f6f2f903221868d154a939b198b"
+    },
+    {
+      "path": "knowledge/library/编导知识库/抖音玄学问题解答.md",
+      "sha256": "be974ad785c7cb41d77373bdccffb38b49f51747b3198510136d60ccecbfc19e"
+    },
+    {
+      "path": "knowledge/library/编导知识库/抖音能火的6种内容.md",
+      "sha256": "b7107af617e23ef1c332b7124ca9a81e972e338a162355f765772a6d425cd7a7"
+    },
+    {
+      "path": "knowledge/library/编导知识库/提升短视频镜头表现力.md",
+      "sha256": "b4779a47c55092fefcb53e20e981a95beef847adaefc627cac25bfbf9f8a1e02"
+    },
+    {
+      "path": "knowledge/library/编导知识库/提高爆款视频9个维度.md",
+      "sha256": "7bede4ace6ace3f5ea2bbceff079eb72e0bbd7400a0f6e35abc521c3dee05b44"
+    },
+    {
+      "path": "knowledge/library/编导知识库/教知识脚本模板.md",
+      "sha256": "2d6696c1510c07b86fc4d5d6e8ad16f487a0e5ee2c90edd212dce734b1078931"
+    },
+    {
+      "path": "knowledge/library/编导知识库/文案写作基础.md",
+      "sha256": "d5c27a999260f04cea3db6043732e09db0d85f79dad883107555ba6cd9cc1d34"
+    },
+    {
+      "path": "knowledge/library/编导知识库/晒过程脚本模板.md",
+      "sha256": "12b3d6af83ccf518916a92ffba3b389e8fb5eade836ee497e2e376770c31b331"
+    },
+    {
+      "path": "knowledge/library/编导知识库/流量型视频or变现型视频.md",
+      "sha256": "7f0571e86fa93e36331eff03e3bfcee66daf6b1c20e6f7a6c19d0cfd11cc62cb"
+    },
+    {
+      "path": "knowledge/library/编导知识库/爆款标题模版.md",
+      "sha256": "a42408a21f4aa0dc3fd9e7bd5b91046fef16fcfef7b1a428ed8d6d7ef46fa047"
+    },
+    {
+      "path": "knowledge/library/编导知识库/真人口述怎么拍有流量.md",
+      "sha256": "bed44ac0a540d7433b3ddf2b5b8fac0ad337bed2b0b22b7c63e98cd30fa013a1"
+    },
+    {
+      "path": "knowledge/library/编导知识库/真人口述脚本模板.md",
+      "sha256": "374d16cd31af95c819e13d3e11c316db13881170fbdf80e84e916540f7494f45"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频19个自查.md",
+      "sha256": "432a21531010d6520d6966100648796cca0cc515313c7eb71794b9a749e8135b"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频4种呈现形式.md",
+      "sha256": "d8b2ccc4ab80e9c44b65ee78bb63032102ca9547109b9a9bfc3fd80ea3c5a0d0"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频IP-差异化.md",
+      "sha256": "238aa15be8b52bba880ce3f0db3cbcbbe89d58f63d64582b8b553c7396713023"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频中七情的运用.md",
+      "sha256": "46cf65b09afd7f5ae30e942ba8c214bd79a2672df010a15911e5ae100dede3dc"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频创作中的“六欲”情绪运用.md",
+      "sha256": "787370390f885cb64f6d4ae17c6cf97dda46ad2b9be1bf5f8cafc548c7ad6c56"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频快速赚钱实战手册.md",
+      "sha256": "b7fd460d35b1adc1b02a4bf3b4c4c5312c60b648c17d606e8826f482ab97586f"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频标题公式.md",
+      "sha256": "1a02c1e16915e243559b6f90a58a6b6a3a69341e1407035f3c0bffe12b5ae771"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频爆款开头公式.md",
+      "sha256": "a4aea8ec7ae9b022c509073702c4422b173c9ebdc0a7c2eaece0b73c8f067d12"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频爆款开头文案.md",
+      "sha256": "537dc0d768d4f1ff5ddd4d6b10201255f68fb6994c10892a34863c8a9f8f4abf"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频素材库搭建.md",
+      "sha256": "9a9b6e0e2d61c932ce4368701f5e38f93d3f507d4e575dac87331ebb3b512e1c"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频账号六件套.md",
+      "sha256": "6a077d60e21d79c32bc5b5c169e94870a1e3830ca2d371e862bd2b11cb89cf4d"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频账号定位搭建.md",
+      "sha256": "5d96b7a175de67b2f8deea8b341ed497cf5d5cee76696d90e5f539c3a43fe765"
+    },
+    {
+      "path": "knowledge/library/编导知识库/短视频运营实体店与无实体店客户获取策略.md",
+      "sha256": "0b66164e822d36ba76034cee746a9bb0a9fbbdf625c1239b77c09413c879ebf1"
+    },
+    {
+      "path": "knowledge/library/编导知识库/自媒体高流量选题策略.md",
+      "sha256": "0538bd1d1e819d23a1efe798d6e28ae6731f92d5be111f4b0af715126bbdcd37"
+    },
+    {
+      "path": "knowledge/library/编导知识库/视频选题公式.md",
+      "sha256": "2b8d0ed721245c29b060f7852c95c597412c19a46d0dee7159446c1e8d7a88e1"
+    },
+    {
+      "path": "knowledge/library/编导知识库/让客户信任的12个理由话术.md",
+      "sha256": "c477d20a801c59676eb45a2b194cdc14100cbfd70c786e1e398f6e752b4e12c2"
+    },
+    {
+      "path": "knowledge/library/编导知识库/讲故事脚本模板.md",
+      "sha256": "032eec4356f180789442d73ae5da8fb54ce8288c7855312e2ac46ef97c3a69ae"
+    },
+    {
+      "path": "knowledge/library/编导知识库/说产品4P法则模板.md",
+      "sha256": "6c0c4690c6705752adbb8ff74b69e789345f9d702797eb3a9316cc00e05ba311"
+    },
+    {
+      "path": "knowledge/library/编导知识库/账号四大变现方式.md",
+      "sha256": "185457468ab5a44ecf766032ff0775be800f9c849b672cbc5d42b74a6c16c50e"
+    },
+    {
+      "path": "knowledge/library/编导知识库/蹭热度+私域引流.md",
+      "sha256": "2f5fd5cfbae93a1deceb3c351a13239dc87abb762fc7d933b4adcb7892e4ba28"
+    },
+    {
+      "path": "knowledge/library/编导知识库/重点关注问题.md",
+      "sha256": "f0702b99bcd2c2281062df35957de48a7bebf16b5c1935600589b08ff928d94a"
+    },
+    {
+      "path": "knowledge/library/编导知识库/餐饮行业内容创作：七情六欲技能法应用.md",
+      "sha256": "9ddc459f9eb78e7a334fde1b25c58d866239b2029d091d7c59cd37a2a3de0170"
+    },
+    {
+      "path": "knowledge/library/编导知识库.md",
+      "sha256": "7d200a06f0bddd40083892ddf5e0b108be4d9e9c71db7198b456285f641bae14"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/Ai发选题自动写钩子.md",
+      "sha256": "d848cf3f1e799013fcc1126183b24e64d768360d5a548c35b3ca4a8e035be13f"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/不同视角.md",
+      "sha256": "7f0308c9e3fa63be9ed52e1dc02c180a21a6dcc2218e207cb4dc50c913a92c7a"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/具体的事.md",
+      "sha256": "35fd410c71d85527c5b0f8f6005d9d0509f2ca726feb76730a8b3692fe15ea7f"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/内幕揭秘.md",
+      "sha256": "246d2c5d36e1ca221dbd5780af92e60c760d4f42b1c13b3204401b2f0b1c8dfd"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/凑热闹.md",
+      "sha256": "f94a4c26022f1d280488f95b0639f9d37e88398dc1e52b91dad248c7b4098a02"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/反差感.md",
+      "sha256": "ee0d0a949442752ebe45e6d383c50b326f66a85991f4f904442712f87bf19cff"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/反认知.md",
+      "sha256": "30bf6491259b6fd2f1c23d4ea3fba4a2541ce4a17e287d484c41374ac1521439"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/圈定人群.md",
+      "sha256": "87bbb84d3339fb5d7e1c0e4d935ce362ff92b702c7c11cd93bbe6f5169b82256"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/复古怀旧.md",
+      "sha256": "6ad0c0554b2624dc7a213c963df1af4cee3bdd03620d4d40e4218afeaf728ebc"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/头牌借势.md",
+      "sha256": "641c7ef57ecf7f8f5ceb40966ae4a23b1e6966195c1571099abeb552ac9803e5"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/奇葩相关.md",
+      "sha256": "64cf3c9c4fd3a5a7f41ffa1740a45cfbccab395a8e8fc30bccdf144928bbf5cd"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/对比对立.md",
+      "sha256": "d92228e3fc859b4dfedbaea08041a0f9511fea635d8b0a371858e244044bd1bd"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/对赌对抗.md",
+      "sha256": "5c5ae981fcc2b4267c3e557874b9cf960aca9f57ff3f6428435e5f86a6796f90"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/引发共鸣.md",
+      "sha256": "fdb584f6a28beb00ef8ca2dbb603beda3dd4900e7491f633add3ebb22cd491b8"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/引起焦虑.md",
+      "sha256": "bb5e915e27453536f258bc75b071fa63a80a0924eb8afba2a87525f71069baa7"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/强节奏.md",
+      "sha256": "4278ebcc2b0b290a845bad3f30be73225a1ce6ca8f461ab5c95b94584b00145c"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/损失厌恶.md",
+      "sha256": "dc208fa0262397b99d131b03ab490abeeaeca755861713e5d79aa1c5f8e26fc2"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/故事感.md",
+      "sha256": "602a5fc974043b0493cd1760d0f0c314e2b0d274907e22f88fe3a1a1325ebd62"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/数字极限.md",
+      "sha256": "30d1844c0315b929ea2aa5225b9129d72e59973c0521751593031d3326fe7a4d"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/最.md",
+      "sha256": "362b05d9019baaf0e8e1c1b1c8cdff4f0eeed1c14259a282eb370dcf06d26bc2"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/未来趋势.md",
+      "sha256": "b8fc2dcec8d8d37cc16726a2c13038b090bb9a940972c76cbba50850c54888a1"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/沉浸感.md",
+      "sha256": "479c13fe2da122b6e157ee67fa16b4c46314f4aaa2881ee732415062ae217b94"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/特殊视角.md",
+      "sha256": "8958ea613fb324ac99021a7477a5799abbecb2086320ae4d51682842c56df5c8"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/盘点推荐.md",
+      "sha256": "9feeb4cc549431b665368f45833e72285e2cacca3195dda61f4967f1e5107f1e"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/盲盒.md",
+      "sha256": "534866ce2366a10ae3279f6e48384ef7c0928cb3f4e8c90d3c0a3d13d53a5b3c"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/直击痛点.md",
+      "sha256": "765b2978306f736b4b47e88233791c5de42bd137bfd772b19a25fe992b610e42"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/直接提问.md",
+      "sha256": "dcb3377e71295ffc14801f5b3d9a609e70751ee05e5eea3393573af147c8c5af"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/自我否定.md",
+      "sha256": "880ec0d0fb9e0884ace51e74d0f2a8206d597b18c12c22a2e41969535ce8ca89"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/荷尔蒙.md",
+      "sha256": "6e114e3ac92fc95d93d23688c5d1aa216b4a8b2ee9a094cfc31ee5de8a05d9e2"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/警告避坑.md",
+      "sha256": "0e88945e960e49ddf6405706e55c16ec70896f405d328f4812ece4d1775c3556"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/负面的.md",
+      "sha256": "e6aaf24ece5b7341fc821835a3012db833a4e1fcfe7055cd7a44fde17dac6bfa"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/跨界组合.md",
+      "sha256": "dee87c19f03a6ba0f8115c59d7e5e8940612bf76697945be0301a9491bd41c05"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/送惊喜.md",
+      "sha256": "815ca748125a38887c648d0361134b23e955b68cc388b6fb5eacfffbb9d50836"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/速成诱惑.md",
+      "sha256": "a9ecbcf8c66e98ff9a742240b7a30da46fd4144278405883965f54b61a3c6f4b"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/金钱相关.md",
+      "sha256": "b21b78bda7432406909e448032573aa1213b575ccda443e2eebffdb16b451587"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/高价值展示.md",
+      "sha256": "4e06dfe67ce9bd400bf8f36f9d1d63e8f389176cc895bfbbbd9a9295845d0f45"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板/高情绪.md",
+      "sha256": "f158330e53dbe6b76d5f80c91efd32f26d04a5e229681ab46ea73ba9db31e0f3"
+    },
+    {
+      "path": "knowledge/library/视频爆款开头钩子模板.md",
+      "sha256": "e79ae0aae7a763d22c518b21ae2f4ee769b44dd1efc4161a70176b1bde59bd48"
+    },
+    {
+      "path": "knowledge/library-index.json",
+      "sha256": "e93e5ef1ea17cb2a95f0db5104147ba5a4daee6e7643440608bdaae32c5fadf0"
+    },
+    {
+      "path": "knowledge/routes.json",
+      "sha256": "f1f90681086e1cc48d4e6ffe44b0e7306e6f72a4fe73c94816ffa07ed11af726"
+    },
+    {
+      "path": "knowledge/source-ownership.json",
+      "sha256": "fa3a79853c807bf2dbcef21f0e75bb50d16c1302095b88bc11e0b992d716ab52"
+    },
+    {
+      "path": "references/architecture.md",
+      "sha256": "8af8400f4f51b9ea893848441f900d276f6df36906999008cfe8c53da73253c0"
+    },
+    {
+      "path": "references/core-policy.md",
+      "sha256": "d8a8371fb8ab94b4e44b60c59ceb57ddc745d8f7779199a1399c380abe9c66e9"
+    },
+    {
+      "path": "references/demo.md",
+      "sha256": "0124a536bf36e0d380805e548d958be56ee9ec2a0b71d27683b696ee95ff742b"
+    },
+    {
+      "path": "references/interview.md",
+      "sha256": "bc3d640ccab8acae305224f4e90fcfe51486a27b38efe9276298c3af9c2e8165"
+    },
+    {
+      "path": "references/local-library.md",
+      "sha256": "5056bcdd3227fde451889e0c94056e47c630daba101e07612abf51961ea61239"
+    },
+    {
+      "path": "references/modules/benchmark.md",
+      "sha256": "95e160b5333dd170cd6fef72a04070b3076bc48249865ba7f2dc8798ea561966"
+    },
+    {
+      "path": "references/modules/content-brief.md",
+      "sha256": "fdf52848c23db00ff34f818849336b455f154504cb8ac1549e441c8ce3c5d809"
+    },
+    {
+      "path": "references/modules/hooks.md",
+      "sha256": "4e5e1a3818d1a5bfc82f929801d9a53ac59597c74c0679159b2fbd133be71e82"
+    },
+    {
+      "path": "references/modules/hotspots.md",
+      "sha256": "0c72e913c14fb2de11e76fc1d22665f9310c95f0eec7546c36da1d62ddce164b"
+    },
+    {
+      "path": "references/modules/imitation.md",
+      "sha256": "4f9810358e8f40bc77da7e8bac217d9a502f9246fd8dd7bedde880f6f957a055"
+    },
+    {
+      "path": "references/modules/interview.md",
+      "sha256": "5e7da68467554c0b197c0019c61fb5c86168c8f2b9150c1ad140e3dfc0d2bc2a"
+    },
+    {
+      "path": "references/modules/launch.md",
+      "sha256": "83c0e4771da7e92677cb7b2c0b4cb369d461218cc1bfd82dc31d0b984de0253d"
+    },
+    {
+      "path": "references/modules/learning.md",
+      "sha256": "0c57a6c1dff3880cddff0084774783d50db8c7f9eaff4756546fe95fc1e7f006"
+    },
+    {
+      "path": "references/modules/positioning.md",
+      "sha256": "5b5f01f1318ab739a08eed6f32f49242b09e00c555617a4e4de8e1415fd422d5"
+    },
+    {
+      "path": "references/modules/profile-report.md",
+      "sha256": "1290d3b345242288226107ad5fa7a9f4d7791c8f9dc6784f44f12819dbcfd79f"
+    },
+    {
+      "path": "references/modules/quality.md",
+      "sha256": "84ad0448ca00ba1550dbb8088fbd0da3be53f8cd83e7c9a2d0928e13c485a7f6"
+    },
+    {
+      "path": "references/modules/review.md",
+      "sha256": "2999ebf9448837c00c89b7a29c806253fa0ed3e221566f35d60bd3ec69705f7c"
+    },
+    {
+      "path": "references/modules/rewrite.md",
+      "sha256": "bf8d156089c47e822f3af70cb05c1cb97a126125a91bc65f5e5b1de33ec20cd0"
+    },
+    {
+      "path": "references/modules/secondary-creation.md",
+      "sha256": "6fffee3f41b422ebb51d882b8361788ba5d662e2d71418f9252474728731cf60"
+    },
+    {
+      "path": "references/modules/storyboard.md",
+      "sha256": "ad80c3d35acb800508408d31b036933bf71ac4a1001a010d7d7d897a1e2b2488"
+    },
+    {
+      "path": "references/modules/topics.md",
+      "sha256": "ca754f1d66d9d00b0a913599c45f259170de34bd0396287e398892e8f2ad97d1"
+    },
+    {
+      "path": "references/modules/writing.md",
+      "sha256": "d57f58fc6bebff91f398e69b416459a76fb049416c5e04e8653896329192ef40"
+    },
+    {
+      "path": "references/retrieval.md",
+      "sha256": "77559616e9436e0ce520da85baaf956949745ebd2f372ce54ded9fd1f9276be0"
+    },
+    {
+      "path": "references/storage.md",
+      "sha256": "25fc5b6d44858abe33b8dfdd6c67a885ce0a5e5967ba35c109782e96eae67edd"
+    },
+    {
+      "path": "references/workflows.md",
+      "sha256": "0211329e9a2b3389d8eb5215ef085697773ef649faf4dbbae200ea0782c698e0"
+    },
+    {
+      "path": "schemas/record.schema.json",
+      "sha256": "bdf2fa7317b8bde64e0f5401017423866b441d99fbc0fb0267ae1a737cb4884c"
+    },
+    {
+      "path": "scripts/common.py",
+      "sha256": "5ff47359c047de4b1db6078d0ac03973ec1c4b028f91af2e1195686a565a5368"
+    },
+    {
+      "path": "scripts/duration.py",
+      "sha256": "633d277249a9945ce786684b3b7b5e522a185fd4077d588f6fa84f8b6ae83f70"
+    },
+    {
+      "path": "scripts/interview_service.py",
+      "sha256": "739e2e0a87d67a52d22d5b8352d0141bd3899885e39d2f6f3f6e6346f0214389"
+    },
+    {
+      "path": "scripts/learning_service.py",
+      "sha256": "53f59ad75ee8f06556e4a3bbec513b2502e4c2879c6cfd31cf58f64277e4cf12"
+    },
+    {
+      "path": "scripts/local_library.py",
+      "sha256": "25e69a33aee98cb4554fba77adf968e3730500190c93d3a6025bc5ef6d337a36"
+    },
+    {
+      "path": "scripts/migration.py",
+      "sha256": "227eea2dc2274f55d67c633dc5ac2b33400995069418ac19b1302e78c7257153"
+    },
+    {
+      "path": "scripts/privacy.py",
+      "sha256": "2eca54fcc9e256150029405d2cd435203b0dd068d56dd42894c872795b484d0c"
+    },
+    {
+      "path": "scripts/profile_service.py",
+      "sha256": "62413cb116c3d2c7e795a55b948de3081e54289ed757e80ee7ca41b2d7b22286"
+    },
+    {
+      "path": "scripts/quality_service.py",
+      "sha256": "40d6bf07f7894919c83b4ad7afb06313cd810c42153c41d5f4360f71631ad1a5"
+    },
+    {
+      "path": "scripts/record_store.py",
+      "sha256": "c300cfd91b191ad000726976e53d7c4b553469b0bb9e8d7b351a1eaf8f164d94"
+    },
+    {
+      "path": "scripts/repair.py",
+      "sha256": "7129618613a12e9b370b1eb370401350f931666b6fad1c547704d251347d7e6a"
+    },
+    {
+      "path": "scripts/retrieval_service.py",
+      "sha256": "84e4e3183ff157e7a8ffbad5fd453f3ef30ff714321720d4144ba91adcdf3671"
+    },
+    {
+      "path": "scripts/schemas.py",
+      "sha256": "c808edd4ac23f4c35ed0f6b737ef19c3feae60f9a655e59d70003abe2fc2928b"
+    },
+    {
+      "path": "scripts/state_service.py",
+      "sha256": "c35a5e73ee158364f4aa95b8a99e92b3dadcd8e908f0ad8aa9c98dcb700f4f88"
+    },
+    {
+      "path": "scripts/workbench.py",
+      "sha256": "5136cd2e785b919a34f652cc3f60d5c066ccd76ba837c6f7699a52511d1c0918"
+    },
+    {
+      "path": "scripts/workflow_service.py",
+      "sha256": "53f0fe30259d5c45342171ec0593760fa8276463740adf0a2df4ccd27baebea0"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "649005fdbf3eecbb6d974462e9e979f4ec830406db0393f05f49952943d388ce"
+    }
+  ],
+  "name": "vv-content-workbench-local",
+  "schema_version": "0.2",
+  "version": "0.2.7"
+}

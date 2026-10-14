@@ -1,0 +1,113 @@
+"""Explicit purge with conservative dependency cascade and resumable cleanup."""
+import copy
+import shutil
+from common import *
+from state_service import workspace,mutate,event,derive,read_records
+from schemas import LISTS,validate
+
+UNCONTROLLED=['宿主聊天历史','模型服务日志','工作台目录外自行复制的文件或系统备份','用户手工保存且未登记的输入源文件（含工作区根目录）','已外发内容；请到对应服务处理']
+
+def disable(path,expected,collection,identifier):
+    require(collection in ('facts','preferences','references'),'只能停用事实、偏好或知识源')
+    def op(root,s):
+        find(s[collection],identifier)
+        event(s,{'facts':'fact','preferences':'preference','references':'reference'}[collection],identifier,'disable')
+        return dict(disabled=identifier)
+    return mutate(path,expected,op)
+
+def identifier(row):return row.get('id',row.get('evidence_id',row.get('event_id')))
+
+def strings(value):
+    if isinstance(value,str):return {value}
+    if isinstance(value,list):return set().union(*(strings(x) for x in value)) if value else set()
+    if isinstance(value,dict):return set().union(*(strings(x) for x in value.values())) if value else set()
+    return set()
+
+def plan(root,object_id):
+    snapshots=[read_json(p) for p in sorted(child(root,'records').glob('rev_*.json'))]
+    latest=snapshots[-1];require(latest.get('schema_version')=='0.2','旧档请先迁移')
+    ids={object_id};texts=set();found=False
+    rows=[x for s in snapshots if s.get('schema_version')=='0.2' for k in LISTS for x in s[k]]
+    for row in rows:
+        if identifier(row)==object_id:
+            found=True
+            texts.update(row[k] for k in ('text','raw_text','excerpt') if isinstance(row.get(k),str))
+            if row in latest.get('facts',[]): ids.update(row['source_refs'])
+    require(found,'清除对象不存在')
+    changed=True
+    available_ids={identifier(row) for row in rows}
+    while changed:
+        changed=False
+        for row in rows:
+            rid=identifier(row);serialized=json.dumps(row,ensure_ascii=False)
+            if rid in ids or strings(row)&ids or any(t in serialized for t in texts if t):
+                if rid not in ids:ids.add(rid);changed=True
+                if row.get('session_id') and row['session_id'] not in ids:ids.add(row['session_id']);changed=True
+                if rid in ids:
+                    upstream=set(row.get('source_refs',[]))
+                    if row.get('source_id') in available_ids:upstream.add(row['source_id'])
+                    for ref in upstream & available_ids:
+                        if ref not in ids:ids.add(ref);changed=True
+    paths=[]
+    for s in snapshots:
+        for r in s.get('references',[]):
+            if r.get('id') in ids and r.get('path'):paths.append(r['path'])
+    return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留'],uncontrolled=UNCONTROLLED)
+
+def purge(path,object_id=None,confirm=False,resume=False):
+    root=workspace_root(path);pending=child(root,'.privacy-pending.json')
+    if resume:
+        require(pending.exists(),'没有待恢复清除事务')
+        require(confirm,'继续清除需要--confirm',6)
+        preview=read_json(pending)
+    else:
+        workspace(root);preview=plan(root,object_id)
+        if not confirm:return dict(dry_run=True,**preview)
+    with locked(root):
+        if not resume:
+            # Persist IDs only; never put deleted text into a purge log.
+            write_json(pending,preview,True)
+        ids=set(preview['object_ids']);previous=None;latest=None
+        for path in sorted(child(root,'records').glob('rev_*.json')):
+            original=read_json(path)
+            if original.get('schema_version')=='0.1':
+                # Privacy takes precedence over old-format recovery; keep chain slots/identity.
+                from state_service import blank
+                s=blank(original['learner_id'],original['synthetic']);s['revision']=original['revision']
+            else:
+                s=copy.deepcopy(original)
+                for key in LISTS:s[key]=[x for x in s[key] if identifier(x) not in ids]
+                s['extensions']={}
+                for key in LISTS:
+                    for row in s[key]:
+                        if 'extensions' in row:row['extensions']={}
+                s['conflicts']=[]
+                if s['active_positioning_id'] in ids:s['active_positioning_id']=None
+                for task in s['tasks']:
+                    task['requires_revalidation']=True
+                    for v in task['versions']:v['extensions']={}
+            s['parent_hash']=digest(previous) if previous else None
+            derive(s);validate(s);write_json(path,s)
+            previous=s;latest=s
+        # Recreate only surviving material, removing failed/unreferenced writes as well.
+        for folder in ('raw','evidence','artifacts','profile','outputs','indexes','receipts','backups','.transactions'):
+            target=child(root,folder)
+            if target.exists():shutil.rmtree(target)
+            target.mkdir()
+        for relative in preview['knowledge_paths']:child(root,relative).unlink(missing_ok=True)
+        for turn in latest['raw_turns']:write_json(child(root,'raw/'+turn['id']+'.json'),turn,True)
+        for e in latest['evidence']:
+            write_bytes(child(root,e['snapshot_ref']),e['excerpt'].encode('utf-8'),True)
+            write_json(child(root,e['receipt_ref']),{k:e[k] for k in ('evidence_id','source_id','content_hash','accessed_at','access_mode','verification_state')},True)
+        for t in latest['tasks']:
+            for v in t['versions']:write_bytes(child(root,v['text_ref']),v['text'].encode('utf-8'),True)
+        tomb=child(root,'.privacy-tombstones.json')
+        old=read_json(tomb) if tomb.exists() else dict(object_ids=[],created_at=now())
+        old['object_ids']=sorted(set(old['object_ids'])|ids);old['updated_at']=now();write_json(tomb,old)
+        # Log only IDs/scope. A regular commit still cannot delete historical data.
+        new=copy.deepcopy(latest);new['revision']+=1;new['parent_hash']=digest(latest);new['updated_at']=now()
+        event(new,'system','SYSTEM','purge',details=dict(object_ids=sorted(ids)))
+        validate(new);write_json(child(root,f"records/rev_{new['revision']:06d}.json"),new,True)
+        pending.unlink()
+    workspace(root)
+    return dict(purged=True,object_ids=sorted(ids),revision=new['revision'],uncontrolled=UNCONTROLLED,backup_restore_blocked=True)

@@ -1,0 +1,6 @@
+interface:
+  display_name: "天机 · VV 内容工作台（本地知识库版）"
+  short_description: "无需飞书授权，直接使用本地知识库完成采访定位、文案创作与任务续接"
+  default_prompt: "请使用 $vv-content-workbench-local 检查本地知识库并从我的当前内容需求继续。"
+policy:
+  allow_implicit_invocation: false

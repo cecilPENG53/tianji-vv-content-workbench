@@ -1,0 +1,23 @@
+# 任务模块路由
+
+只加载当前模块。所有模块使用同一状态、权限、证据、检索和质量服务。
+
+- [采访](modules/interview.md)：先采访我，保留原话，最多30问
+- [人物与内容资产报告](modules/profile-report.md)：先用已有资料整理人物报告
+- [IP定位](modules/positioning.md)：给我三种内容定位供选择
+- [选题](modules/topics.md)：围绕硕士申请给我10个信任选题
+- [钩子](modules/hooks.md)：围绕这个题给我5种直击痛点的开头
+- [创作简报](modules/content-brief.md)：用已选开头写一份信任使命简报
+- [文案与口播](modules/writing.md)：按这个简报写65秒口播
+- [分镜与拍摄](modules/storyboard.md)：给我能用单机位拍摄的版本
+- [单篇与账号拆解](modules/benchmark.md)：拆解这一篇，再说明哪些机制适合我
+- [学习库](modules/learning.md)：收藏这条视频，学完以后写稿时用上
+- [同行/跨行业仿写](modules/imitation.md)：把商业原作的表达机制迁移到留学申请
+- [实质二创](modules/secondary-creation.md)：围绕同一问题加一个新观点进行二创
+- [润色与格式适配](modules/rewrite.md)：只让这篇更口语化，不加观点
+- [热点检索与创作](modules/hotspots.md)：找与我的定位有关的近期事件；无网就给常青题
+- [起号计划](modules/launch.md)：每周只能拍两次，给我14天计划
+- [运营复盘](modules/review.md)：复盘这条内容，缺失指标保持空
+- [事实与表达质量](modules/quality.md)：检查这篇哪些句子没有依据
+
+旧script/shoot映射writing/storyboard，hotspots映射hotspot；title/cover沿用平台选题/标题方法；所有平台标题不超过20字，用`tools title`核对。原method ID不变。

@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "codex_workbuddy_file_parity": {
+      "Codex_本地版插件.zip": {
+        "identical": true,
+        "sha256": "6f9f8de1ed05678efc261699f679607f232f0bb44d24c4ffe675fc5737de9cd0"
+      },
+      "WorkBuddy_本地版技能.zip": {
+        "identical": true,
+        "sha256": "f1c4b4bb2cc3fa6f04a6276e528a65a0090a2678b96c6ed73c14f2e99f7c3547"
+      }
+    },
+    "deterministic_archive": true,
+    "full_archive_hash_inventory": true,
+    "installed_actual_readback": true,
+    "installed_snapshot": {
+      "attachment_files": 83,
+      "content_documents": 106,
+      "corpus_sha256": "9c59fc1c131a64f3377ee5daa392d4e1e88b51f83e9055088b2d05e4245bb9ee",
+      "failures": [],
+      "freshness": "export_snapshot_not_live",
+      "image_only_documents": 1,
+      "library_id": "VV-LOCAL",
+      "markdown_files": 114,
+      "mode": "bundled_local",
+      "navigation_or_short_documents": 7,
+      "network_required": false,
+      "ocr_performed": false,
+      "onboarding_required": false,
+      "section_count": 267,
+      "status": "ready",
+      "verified": true
+    },
+    "relocated_install_and_doctor": true,
+    "replacement_export_and_upgrade_preserve_records": true
+  },
+  "native_host_ui": "NOT_TESTED",
+  "status": "PASS"
+}

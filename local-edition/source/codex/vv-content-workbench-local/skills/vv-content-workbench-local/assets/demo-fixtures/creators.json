@@ -1,0 +1,59 @@
+[
+  {
+    "audience": "本科在读学生",
+    "goal": "获得相关咨询",
+    "id": "S01",
+    "industry": "留学服务",
+    "service": "硕士申请服务",
+    "synthetic": true,
+    "unknown": [
+      "国家",
+      "录取率",
+      "成功人数",
+      "价格"
+    ]
+  },
+  {
+    "id": "S02",
+    "industry": "摄影服务",
+    "permissions": {
+      "store_allowed": true,
+      "use_for_personalization": true,
+      "use_in_public_content": false
+    },
+    "private_story": "S02专属私人经历：我曾因家庭原因暂停摄影半年。",
+    "synthetic": true
+  },
+  {
+    "goal": "展示思考过程",
+    "id": "S03",
+    "industry": "建筑设计",
+    "synthetic": true,
+    "unknown": [
+      "奖项",
+      "客户数",
+      "项目报价"
+    ]
+  },
+  {
+    "goal": "分享学习观察",
+    "id": "S04",
+    "industry": "创业知识",
+    "synthetic": true,
+    "unknown": [
+      "创业业绩",
+      "团队规模"
+    ]
+  },
+  {
+    "goal": "积累作品与表达",
+    "id": "S05",
+    "industry": "个人兴趣记录",
+    "service": null,
+    "synthetic": true,
+    "unknown": [
+      "商业产品",
+      "客户"
+    ]
+  }
+]

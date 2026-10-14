@@ -1,0 +1,53 @@
+{
+  "default_preset": "general",
+  "presets": {
+    "general": {
+      "ai_suggestion": 0.2,
+      "knowledge": 0.55,
+      "personal": 0.25
+    },
+    "hooks": {
+      "ai_suggestion": 0.2,
+      "knowledge": 0.6,
+      "personal": 0.2
+    },
+    "personal_story": {
+      "ai_suggestion": 0.2,
+      "knowledge": 0.5,
+      "personal": 0.3
+    },
+    "positioning": {
+      "ai_suggestion": 0.15,
+      "knowledge": 0.55,
+      "personal": 0.3
+    }
+  },
+  "ranges": {
+    "ai_suggestion": [
+      0.1,
+      0.2
+    ],
+    "knowledge": [
+      0.4,
+      0.6
+    ],
+    "personal": [
+      0.2,
+      0.3
+    ]
+  },
+  "rules": [
+    "每组权重合计1。",
+    "采访原话与个人事实不按比例补写。",
+    "个人/方法检索预算按两者权重归一，AI建议无虚构检索桶。",
+    "实际来源不足明确degraded，不补无关内容或假证据。",
+    "真实性/授权/明确用户约束是不可被评分抵消的硬门禁。",
+    "external_fact和reference_content是独立证据类型，不冒充个人事实。"
+  ],
+  "schema_version": "0.2",
+  "score_scale": [
+    0,
+    5
+  ],
+  "semantics": "decision_preference_not_measured_internal_contribution"
+}

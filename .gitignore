@@ -1,4 +1,5 @@
-# 只管理开发核心；构建产物、演练工作区、网页版和本地版不进 git
+# 管理开发核心和本地版源码；构建产物、演练工作区、网页版不进 git
+# 安装包（release/ 里的 zip）上传到 GitHub Releases 留档，不进 git 历史
 /*
 !/.gitignore
 !/CLAUDE.md
@@ -7,6 +8,10 @@
 !/tests/
 !/tools/
 !/reports/
+!/local-edition/
+/local-edition/exports/
+/local-edition/verification/
+/local-edition/.validation-deps/
 
 __pycache__/
 *.pyc

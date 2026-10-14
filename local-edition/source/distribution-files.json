@@ -1,0 +1,16 @@
+{
+  "files": [
+    "00_安装与开始使用.md",
+    "01_与飞书原版的区别.md",
+    "02_使用手册.md",
+    "Install-Codex.ps1",
+    "build_release.py",
+    "distribution-files.json",
+    "install.py",
+    "validation/automated-tests.json",
+    "validation/distribution-tests.json",
+    "validation/release-report.md",
+    "version.json",
+    "双击安装.bat"
+  ]
+}
