@@ -62,8 +62,9 @@
   2. 打标签并上传安装包到 GitHub Releases，标签用 `local-vX.Y.Z`（本地版）或 `vX.Y.Z`（原版）：
      ```
      git tag local-v0.2.7 && git push origin local-v0.2.7
-     gh release create local-v0.2.7 "release/local-v0.2.7/天机_VV内容工作台_本地知识库版_v0.2.7.zip" --title "本地版 v0.2.7" --notes-file <说明文件>
+     gh release create local-v0.2.7 "<临时目录>/tianji-vv-local-v0.2.7.zip#天机_VV内容工作台_本地知识库版_v0.2.7.zip" --title "本地版 v0.2.7" --notes-file <说明文件>
      ```
+     GitHub 会删掉附件文件名里的中文，所以先把 zip **复制**到临时目录并改成英文名再上传，`#` 后面是显示用的中文名。不要在 `release/` 里改名。
 - 推送前确认没有个人资料、飞书凭证、token（硬性规则 4 同样适用于 GitHub）。
 
 ## 安装到 Claude Code
