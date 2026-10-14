@@ -22,7 +22,7 @@ if __name__=='__main__':
     ownership['third_party_samples']='本地导出中的案例属于知识材料；不视为学员本人经历，内容未独立核验'
     write_json(builder.SKILL/'knowledge/source-ownership.json',ownership)
     builder.make_manifest(builder.SKILL,read_json(SOURCE/'version.json')['version'])
-    root_files=['install.py','Install-Codex.ps1','双击安装.bat','build_release.py','version.json','00_安装与开始使用.md','01_与飞书原版的区别.md','02_使用手册.md','distribution-files.json']
+    root_files=['install.py','Install-Codex.ps1','双击安装.bat','build_release.py','version.json','00_安装与开始使用.md','01_与飞书原版的区别.md','02_使用手册.md','README.md','distribution-files.json']
     root_files += [f.relative_to(SOURCE).as_posix() for f in (SOURCE/'validation').glob('*') if f.is_file()]
     write_json(SOURCE/'distribution-files.json',dict(files=sorted(root_files)))
     print(json.dumps(dict(manifest='refreshed',root_files=len(root_files)),ensure_ascii=False))

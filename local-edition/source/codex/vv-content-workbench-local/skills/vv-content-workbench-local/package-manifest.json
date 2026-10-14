@@ -1032,10 +1032,10 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "649005fdbf3eecbb6d974462e9e979f4ec830406db0393f05f49952943d388ce"
+      "sha256": "86acb47dd300548e38c19c3fa5bb9509037afa037b47d49771fdb4f8ad53a492"
     }
   ],
   "name": "vv-content-workbench-local",
   "schema_version": "0.2",
-  "version": "0.2.7"
+  "version": "0.2.9"
 }

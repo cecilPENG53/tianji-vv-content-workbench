@@ -100,6 +100,23 @@ class InstallerHosts(unittest.TestCase):
         leftovers = [p.name for p in (self.profile / '.claude/skills').iterdir()] if (self.profile / '.claude/skills').exists() else []
         self.assertEqual(leftovers, [])
 
+    def test_readme_for_ai_points_at_real_entry_points(self):
+        """README's AI steps name files that ship in the package and flags the installers really accept."""
+        readme = (SOURCE / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('给 AI 的安装步骤', readme.split('---')[0])
+        shipped = set(json.loads((SOURCE / 'distribution-files.json').read_text(encoding='utf-8'))['files'])
+        for name in ('README.md', 'Install-Codex.ps1', 'install.py', '双击安装.bat', '02_使用手册.md'):
+            self.assertIn(name, shipped)
+        self.assertIn('Install-Codex.ps1"', readme)
+        self.assertIn('install.py" --host auto --upgrade', readme)
+        ps1 = (SOURCE / 'Install-Codex.ps1').read_text(encoding='utf-8-sig')
+        self.assertIn('[string]$Workspace', ps1)
+        self.assertIn('[Console]::OutputEncoding = [System.Text.Encoding]::UTF8', ps1)
+        help_text = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SOURCE / 'install.py'), '--help'],
+                                   capture_output=True, text=True, encoding='utf-8').stdout
+        for flag in ('--host', '--upgrade', '--workspace', '--check-only'):
+            self.assertIn(flag, help_text)
+
     def test_check_only_cli_installs_nothing(self):
         """`install.py --check-only` prints the report and leaves both skill folders untouched."""
         proc = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SOURCE / 'install.py'), '--profile-root', str(self.profile),

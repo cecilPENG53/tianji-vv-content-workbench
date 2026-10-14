@@ -1,6 +1,6 @@
 {
   "name": "vv-content-workbench-local",
-  "version": "0.2.7",
+  "version": "0.2.9",
   "description": "天机本地知识库版：随包资料、采访建档、选题文案与个人任务续接",
   "author": {"name": "VV"},
   "skills": "./skills/",

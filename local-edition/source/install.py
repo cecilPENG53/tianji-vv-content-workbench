@@ -56,7 +56,7 @@ def environment(profile,workspace,hosts):
             add('host_'+key,h['label'],ok,f"{state}；安装到 {folder}",None if ok else '关闭杀毒软件拦截或检查用户目录权限后重试')
         else:add('host_'+key,h['label'],True,state+'；本次不安装')
     if not any(found.values()):
-        add('ai_app','AI 工具',False,'没有检测到 Codex 或 Claude Code；技能已同时放进两边的目录，装好任意一个就能用',
+        add('ai_app','AI 工具',False,'没有检测到 Codex 或 Claude Code；技能会同时放进两边的目录，装好任意一个就能用',
             '安装 Codex（'+HOSTS['codex']['download']+'）或 Claude Code（'+HOSTS['claude']['download']+'）并登录账号')
     add('workspace','资料工作区',not workspace.is_relative_to(SOURCE) and writable(workspace),str(workspace),'换一个普通文件夹作为资料工作区')
     return dict(ok=all(c['ok'] for c in checks if c['key']!='ai_app'),checks=checks,hosts_found=found)

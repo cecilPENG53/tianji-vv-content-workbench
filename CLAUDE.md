@@ -9,7 +9,7 @@
 |---|---|---|
 | `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.2.2。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
-| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.2.7（给学员用，不需要飞书）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
+| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.2.9（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
 | `web-workbench/` | 本地网页版，WebCompanion 1.0.0 验收版 | 可以 |
 | `release/` | 历次构建产物（不进 git，安装包另传 GitHub Releases） | **只读**，不改、不覆盖 |
 | `inputs/` | 原始基线，例如 v0.1.2 | **只读** |

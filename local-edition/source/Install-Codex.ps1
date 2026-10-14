@@ -13,6 +13,11 @@
 # 本脚本需带 UTF-8 BOM 保存，否则 Windows PowerShell 5.1 会把中文读成乱码。
 # 名字沿用 Install-Codex.ps1，实际同时支持 Codex 和 Claude Code。
 $ErrorActionPreference = 'Stop'
+# 中文 Windows 控制台默认 GB2312：AI 助手捕获输出时会乱码，Python 返回的 UTF-8 JSON 也会被解错。统一用 UTF-8。
+try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding = [System.Text.Encoding]::UTF8
+} catch { }
 $env:PYTHONUTF8 = '1'
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $report = New-Object System.Collections.Generic.List[string]
@@ -133,6 +138,20 @@ if ($PSScriptRoot -match '\\Temp\d+_[^\\]+\.zip(\\|$)' -or $PSScriptRoot -match 
     Finish 4
 }
 Say '  [通过] 安装包已解压' Green
+
+# 安装包放得太深时，Python 读取包内文件会超过 Windows 路径长度限制（实测约 290 字符时导入失败）。
+$longest = 0
+try {
+    Get-ChildItem -LiteralPath $PSScriptRoot -Recurse -File -ErrorAction Stop | ForEach-Object {
+        if ($_.FullName.Length -gt $longest) { $longest = $_.FullName.Length }
+    }
+} catch { $longest = 999 }
+if ($longest -gt 240) {
+    Say "  [需处理] 安装包所在位置太深：包内最长路径 $longest 字符（需要不超过 240）。" Red
+    Say '           办法：把整个安装包文件夹移到短一点的位置（例如 C:\tianji 或“下载”文件夹）再安装。' Red
+    Finish 4
+}
+Say "  [通过] 安装包位置：包内最长路径 $longest 字符" Green
 
 # 2. Python 3.10+，缺少就自动静默安装（仅当前用户，不需要管理员）
 if ($Python) {

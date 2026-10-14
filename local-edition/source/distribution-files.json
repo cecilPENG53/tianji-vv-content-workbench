@@ -4,6 +4,7 @@
     "01_与飞书原版的区别.md",
     "02_使用手册.md",
     "Install-Codex.ps1",
+    "README.md",
     "build_release.py",
     "distribution-files.json",
     "install.py",
