@@ -10,7 +10,7 @@
 用户自然说：“按这个简报写65秒口播”。总控选择registry对应task_type/mode，按storage.md建立/续接任务。
 
 ## 本次实际读了什么
-先用context取得获准材料，再knowledge search/read。向用户列实际原话/事实、方法章节、外部正文的用途与局限；只找到链接留retrieval_plan，不能当证据。采用preset与引用数量分别说明。
+先用context（带--task-type或--task）取得获准材料和方法卡，方法卡未读不算用过，按knowledge.next_action运行knowledge bundle并knowledge read需要的卡；确实没有适用方法要向用户说明原因。再knowledge search/read补查。向用户列实际原话/事实、方法章节、外部正文的用途与局限；只找到链接留retrieval_plan，不能当证据。采用preset与引用数量分别说明。
 
 ## 流程
 保持钩子→论点与证据→干净正文→逐句声明→时长估算→标题不超过20字（tools title核对）→用户审阅。语义选择与内容由宿主生成，确定性字段与状态由业务CLI保存。输入/输出实体见schemas/record.schema.json。

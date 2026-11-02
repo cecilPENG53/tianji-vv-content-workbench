@@ -1,3 +1,10 @@
+# v0.2.6
+
+- 修复 R-006：质量门禁的“正文含禁止公开的原文”只按本人陈述类原话（user_answer、user_volunteered）比对，选题编号之类的确认回复（review_confirmation）不再参与；原话还需至少 6 个非空白字符才拦截，一两个字的回答不会再把正文里的数字或常用词拦下。未公开的事实仍逐字拦截。
+- R-021 第 1 条：`context` 新增 `--task-type`（给了 `--task` 则按任务自带的 task_type），返回与模块和平台相关的方法卡 `method_cards`（最多 5 张，只有标题和 ID，read=false，不含正文）和 `knowledge.next_action`，写明下一步的 `knowledge bundle` 命令；没给 task_type 时按全部模块给卡并提示补上。方法卡计入 context 预算，预算紧时先裁方法卡，不挤掉个人材料。
+- SKILL.md、retrieval.md 和各模块手册改为：写稿、润色、改写前先 context 取材料和方法卡，按 next_action 跑 bundle 并实际 read 需要的卡，没有适用方法要向用户说明，不能跳过知识库直接写。
+- 数据格式仍为 schema 0.2，已有工作区无需迁移。R-021 第 2 至 4 条（保存版本时记录用了哪些方法卡、润色入口、交付清单）未在本版处理。
+
 # v0.2.5
 
 - 所有平台的作品标题一律不超过 20 字：汉字、英文字母、数字各计 1，标点、emoji、空格不计。封面文字、正文描述、话题标签不受此限。
