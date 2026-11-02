@@ -1,3 +1,43 @@
+# 天机本地知识库版 v0.2.10 验证报告
+
+## v0.2.10 变更：移植原版 v0.2.6 的 R-006 与 R-021 第 1 条
+
+按“新功能先做原版，本地版按 git 差异移植”的原则，从原版 v0.2.6（git 58898f2）移植两项。数据格式仍为 schema 0.2，已有资料工作区无需迁移；知识库快照与 v0.2.6 相同（SHA256 `9c59fc1c…5bb9ee` 不变）。
+
+- R-006 短确认原话误拦正文：`quality_service.private_literals` 只按本人陈述类原话（user_answer、user_volunteered）比对，选题编号之类的确认回复（review_confirmation）不再参与；原话去空白不足 6 个字符的不拦。未公开的事实仍逐字拦截。这段代码与原版逐行相同。
+- R-021 第 1 条 context 带方法卡：`context` 新增 `--task-type`（给了 `--task` 则按任务自带的 task_type），返回 `method_cards`（最多 5 张，只有 source_id、heading、document_id、score、applicability、locator，read=false，不含正文）和 `knowledge`（task_type、status、cards_are_evidence=false、next_action 写明下一步的 `knowledge bundle` 命令）。没给 task_type 时按全部模块给卡并提示补上。方法卡计入 context 预算，预算只剩 1024 时先裁方法卡，不挤掉个人材料。
+- 与原版实现的差别（本地版知识索引不同）：
+  1. 方法卡多一个 `locator` 字段。包内 63 条通用方法的 locator 是章节标题；`LKB-` 本地导出分段的 locator 是“文件：第 x—y 行”，与 `knowledge search` 候选一致，可以直接交给 `knowledge read`。
+  2. `LKB-` 本地导出分段不走 routes 的模块路由（它们没有 tasks 字段），只在查询词实际命中时入卡；空查询只给包内路由方法。这和本地版 `knowledge search` 的规则相同。
+  3. 打分沿用本地版 search 的规则：查询原文整句出现在正文时加 8 分，所以同样命中的 LKB 分段会排在通用方法前面。
+  4. next_action 多一句“LKB- 开头的卡用其 locator”。
+- SKILL.md 第 5 条、references/retrieval.md 和 references/modules 下 16 份模块手册的“先用 context 取得获准材料”改为：context 带 --task-type 或 --task 取材料和方法卡，方法卡未读不算用过，按 next_action 跑 bundle 并 read 需要的卡，没有适用方法要向用户说明原因。
+- 《01_与飞书原版的区别》对照表改为原版 v0.2.6 与本地版 v0.2.10。安装器、知识库快照、其余手册未变。
+- R-021 第 2 至 4 条（保存版本时记录用了哪些方法卡、润色入口、交付清单）原版和本地版都未处理。
+
+## 已完成验证
+
+Windows 11 / Python 3.12.14，64 项自动测试通过，0 失败、0 跳过；明细见 `automated-tests.json`。其中原有 62 项，新增 2 项从原版移植并按本地索引调整：
+
+1. R006：确认回复“6”和两字回答“可以”不再拦截含“16:30”“3毛6”的正文；私下陈述的原话和未公开事实仍拦。
+2. R021：`context --task-type writing --query 开头` 返回最多 5 张卡，全部 read=false、无正文、带 locator，卡要么属于 writing 路由的文档、要么是 `LKB-` 分段，且至少一张 LKB 卡带行号；按 `--task` 调用时 task_type 取自任务，空查询的卡全部在路由文档内；不带 task_type 时提示补上；未注册模块报错；1024 预算仍在上限内；命令行 `--task-type rewrite` 调用成功。
+
+开发阶段曾先跑一遍（`reports/local-dev-tests-v0.2.10.json` 的前一次运行）：两项新测试通过，另有 5 项安装器测试因手册改动后包清单哈希未刷新而失败；运行 `prepare_source.py` 刷新清单后全部通过。
+
+分发验收见 `distribution-tests.json`（重复构建 ZIP 哈希相同、Codex/WorkBuddy 包一致、完整包解压后逐文件哈希正确、在中文和空格目录实际安装并通过 doctor、安装后 CLI 实际读取知识、替换新导出并升级后个人记录不变）。
+
+## 尚未覆盖的范围（NOT_TESTED）
+
+- 没有在真实 Codex 或 Claude Code 会话里验证宿主拿到 method_cards 后是否每次都先 bundle 和 read 再写稿；这仍靠手册约束，R-021 第 2 条的 schema 强制未做。
+- 没有用学员的真实资料工作区验证；停在 blocked 的旧版本需要重新 add-version 才按新规则校验。
+- 没有按 v0.2.9 的方式重新实测“拖进 AI 窗口安装”的 PowerShell 流程（安装器代码本版未改）。
+- 无 Python 机器上的静默安装、Mac、SmartScreen、原生插件导入界面（同 v0.2.9）。
+- 网页版未同步。
+
+---
+
+以下为 v0.2.9 记录（本版沿用）：
+
 # 天机本地知识库版 v0.2.9 验证报告
 
 ## v0.2.9 变更：拖进 AI 窗口即可安装（需求池 R-011）

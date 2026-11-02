@@ -4,8 +4,14 @@ from common import *
 from state_service import workspace,active,event,mutate
 from duration import estimate,check_shots
 
+PRIVATE_MIN_SPAN=6
+
 def private_literals(state):
-    return [f['text'] for f in state['facts'] if not f['permissions']['use_in_public_content']] + [t['raw_text'] for t in state['raw_turns'] if t['kind']!='assistant_question' and not t['consent_scope']['use_in_public_content']]
+    """Private facts block verbatim. Private raw turns block only when they are the person's own statements (not confirmation replies such as a topic number) of at least PRIVATE_MIN_SPAN non-space characters, so a one-character answer cannot match every digit in a draft."""
+    compact=lambda x:re.sub(r'\s+','',x)
+    facts=[f['text'] for f in state['facts'] if not f['permissions']['use_in_public_content'] and compact(f['text'])]
+    turns=[t['raw_text'] for t in state['raw_turns'] if t['kind'] in ('user_answer','user_volunteered') and not t['consent_scope']['use_in_public_content'] and len(compact(t['raw_text']))>=PRIVATE_MIN_SPAN]
+    return facts+turns
 
 COPY_SPAN=24
 

@@ -1,0 +1,462 @@
+{
+  "version": "0.2.10",
+  "edition": "local",
+  "base_version": "0.2.2",
+  "executed_at": "2026-11-02T11:43:37.566421+00:00",
+  "python": "3.12.14",
+  "os": "Windows-11-10.0.26200-SP0",
+  "passed": 64,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "test": "test_acceptance.Acceptance.test_all_original_methods",
+      "status": "PASS",
+      "description": "All 63 original method IDs resolve and their whole-file hashes match.",
+      "seconds": 1.247,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_all_write_paths_and_types",
+      "status": "PASS",
+      "description": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.",
+      "seconds": 0.543,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_brief_and_segments",
+      "status": "PASS",
+      "description": "Mission and constraints survive reread; subtitle/timing errors block export.",
+      "seconds": 0.787,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_cas_and_identity",
+      "status": "PASS",
+      "description": "A second stale writer, another learner and synthetic flip are rejected.",
+      "seconds": 0.249,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_claim_and_hook_gates",
+      "status": "PASS",
+      "description": "Unsupported personal success/unread URL/hook replacement cannot approve.",
+      "seconds": 1.472,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_context_budget_at_scale",
+      "status": "PASS",
+      "description": "1000 facts stay under total serialized context budget and prioritize product.",
+      "seconds": 0.815,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_corruption_and_filename",
+      "status": "PASS",
+      "description": "Corrupt newest JSON and renamed revision both fail visibly.",
+      "seconds": 0.171,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_entire_version_immutable",
+      "status": "PASS",
+      "description": "Deep version fields and nested extensions cannot mutate; append works.",
+      "seconds": 1.253,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_external_provenance_and_remote_scope",
+      "status": "PASS",
+      "description": "Hand-edited connected and search snippets never become verified readbacks.",
+      "seconds": 1.174,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_fact_correction_and_invalidation",
+      "status": "PASS",
+      "description": "Same fact ID cannot change source/text; new correction invalidates tasks.",
+      "seconds": 1.718,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_hotspot_dates_and_reposts",
+      "status": "PASS",
+      "description": "Event/publication/retrieval dates separate; common origin is single_source.",
+      "seconds": 0.376,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_init_fault_recovery",
+      "status": "PASS",
+      "description": "Fault before/after marker resumes same identity without empty overwrite.",
+      "seconds": 0.325,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_injection_and_secret_input",
+      "status": "PASS",
+      "description": "Source instructions stay inert text; obvious secret input is not stored.",
+      "seconds": 0.227,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_interview_history",
+      "status": "PASS",
+      "description": "Empty completed rejected; raw wording/count retained across supplement.",
+      "seconds": 0.87,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_launch_and_metric_boundaries",
+      "status": "PASS",
+      "description": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
+      "seconds": 0.12,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_live_and_dead_locks",
+      "status": "PASS",
+      "description": "Active PID cannot be released; known dead PID plus exact token can.",
+      "seconds": 0.239,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_migration_rollback",
+      "status": "PASS",
+      "description": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.",
+      "seconds": 0.623,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_paths",
+      "status": "PASS",
+      "description": "Skill-contained workspace, traversal, absolute paths and links rejected.",
+      "seconds": 0.138,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_personal_knowledge_lifecycle",
+      "status": "PASS",
+      "description": "Only enabled authorized body text searchable; frozen evidence survives edits.",
+      "seconds": 1.983,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_position_confirm_atomic",
+      "status": "PASS",
+      "description": "Candidate doesn't activate; matching user confirmation activates atomically.",
+      "seconds": 1.102,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_preference_confirmation_and_override",
+      "status": "PASS",
+      "description": "Inferred preference cannot be active; explicit scoped preference can.",
+      "seconds": 1.509,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_privacy_purge",
+      "status": "PASS",
+      "description": "Private raw text excluded, disable works, purge clears snapshots/backups.",
+      "seconds": 0.618,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_question_limit",
+      "status": "PASS",
+      "description": "Two question IDs count twice; the 30th question is reserved for review.",
+      "seconds": 4.459,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_real_approval_and_export",
+      "status": "PASS",
+      "description": "Approved export requires exact-version confirmation and fresh semantic review.",
+      "seconds": 1.571,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_repeat_init",
+      "status": "PASS",
+      "description": "Repeated init preserves identity, original text and the latest revision.",
+      "seconds": 0.336,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_routes_and_weights",
+      "status": "PASS",
+      "description": "Douyin cover/writing and every module have routes; weights validate.",
+      "seconds": 0.134,
+      "detail": null
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_timing_counterexample",
+      "status": "PASS",
+      "description": "Original 515 Chinese characters at 65 seconds require compression/longer brief.",
+      "seconds": 0.091,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_commit_cannot_clear_revalidation",
+      "status": "PASS",
+      "description": "Full-state commit cannot fake approved state or clear stale profile flag.",
+      "seconds": 1.151,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_context_returns_method_cards_and_bundle_hint",
+      "status": "PASS",
+      "description": "context lists title-and-id method cards for the task type and platform (bundled LKB- segments included when the query hits them), marks them unread, and names the knowledge bundle step; without a task type it asks for one.",
+      "seconds": 1.068,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_forged_local_read_and_quality_receipt",
+      "status": "PASS",
+      "description": "A fabricated local evidence receipt and claimed quality pass are rejected.",
+      "seconds": 0.844,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_legacy_duplicate_and_nonascii_ids",
+      "status": "PASS",
+      "description": "Legacy IDs preserved when valid, incompatible IDs mapped without data loss.",
+      "seconds": 0.093,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_position_commit_failure_is_atomic",
+      "status": "PASS",
+      "description": "Failure before snapshot commit leaves positioning pointer/profile unchanged.",
+      "seconds": 0.872,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_private_export_and_impossible_shot_timing",
+      "status": "PASS",
+      "description": "Draft export still blocks private text; timecodes cannot hide fast narration.",
+      "seconds": 1.245,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_purge_evidence_upstream_and_resume",
+      "status": "PASS",
+      "description": "Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
+      "seconds": 0.617,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_reference_cannot_support_my_experience",
+      "status": "PASS",
+      "description": "Reference-content evidence cannot prove the creator's first-person results.",
+      "seconds": 0.973,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_schema_parity_and_module_start",
+      "status": "PASS",
+      "description": "Emitted JSON schema equals runtime structure; every declared mode starts.",
+      "seconds": 3.411,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_short_private_reply_does_not_block_draft",
+      "status": "PASS",
+      "description": "A confirmation reply like '6' or a two-character private answer no longer blocks a draft that contains the same characters; a real private statement still does.",
+      "seconds": 2.189,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_title_length_counts_only_letters_and_digits",
+      "status": "PASS",
+      "description": "Titles: CJK, letters and digits count one; punctuation, emoji and spaces do not; over 20 fails.",
+      "seconds": 0.203,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_title_rule_in_skill_and_methods",
+      "status": "PASS",
+      "description": "SKILL.md requires the title check; Xiaohongshu method no longer defers title length to the platform.",
+      "seconds": 0.097,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_weighted_retrieval_budget",
+      "status": "PASS",
+      "description": "Weighted bundle uses only actually read evidence and reports empty buckets.",
+      "seconds": 0.494,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_check_only_cli_installs_nothing",
+      "status": "PASS",
+      "description": "`install.py --check-only` prints the report and leaves both skill folders untouched.",
+      "seconds": 0.478,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_detects_hosts_from_profile_folders",
+      "status": "PASS",
+      "description": "Only the hosts actually present are chosen; none present means both.",
+      "seconds": 0.091,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_environment_report_lists_every_check",
+      "status": "PASS",
+      "description": "The pre-install check reports Python, package, disk, path, both hosts and the workspace, each with a fix.",
+      "seconds": 0.426,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_environment_works_before_profile_folders_exist",
+      "status": "PASS",
+      "description": "A brand-new profile path (nothing created yet) still gets a disk-space reading instead of crashing.",
+      "seconds": 0.403,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_failed_second_host_rolls_back_the_first",
+      "status": "PASS",
+      "description": "If switching one host fails, the other host's new copy is removed and its old copy restored.",
+      "seconds": 8.252,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_installs_to_both_hosts_and_writes_claude_md",
+      "status": "PASS",
+      "description": "Both copies are verified; workspace gets AGENTS.md and CLAUDE.md; personal records stay unchanged.",
+      "seconds": 15.511,
+      "detail": null
+    },
+    {
+      "test": "test_installer_hosts.InstallerHosts.test_readme_for_ai_points_at_real_entry_points",
+      "status": "PASS",
+      "description": "README's AI steps name files that ship in the package and flags the installers really accept.",
+      "seconds": 0.185,
+      "detail": null
+    },
+    {
+      "test": "test_learning.Learning.test_bundle_brings_relevant_learnings_as_guidance",
+      "status": "PASS",
+      "description": "Bundle includes matching confirmed learnings (at most 3, within budget) with usage labels and the work boundary.",
+      "seconds": 4.186,
+      "detail": null
+    },
+    {
+      "test": "test_learning.Learning.test_disable_and_purge",
+      "status": "PASS",
+      "description": "Disabled learnings leave the bundle; purge removes the note file, transcript evidence and reference.",
+      "seconds": 0.668,
+      "detail": null
+    },
+    {
+      "test": "test_learning.Learning.test_honest_inputs",
+      "status": "PASS",
+      "description": "Host-watched video must state what was actually seen; link-only, unknown kind or task type are refused.",
+      "seconds": 0.375,
+      "detail": null
+    },
+    {
+      "test": "test_learning.Learning.test_learning_tag_cannot_bypass_confirmation",
+      "status": "PASS",
+      "description": "A reference tagged as a learning without its save_learning confirmation is rejected on any commit path.",
+      "seconds": 0.203,
+      "detail": null
+    },
+    {
+      "test": "test_learning.Learning.test_quality_gate_blocks_verbatim_copy_of_guidance_sources",
+      "status": "PASS",
+      "description": "A draft repeating 24+ consecutive characters of a non-public source is blocked; a paraphrase is not.",
+      "seconds": 1.429,
+      "detail": null
+    },
+    {
+      "test": "test_learning.Learning.test_save_requires_matching_confirmation_and_keeps_note_and_source",
+      "status": "PASS",
+      "description": "Saving needs the user's own save_learning confirmation for this exact ID; note, transcript and consent are stored.",
+      "seconds": 0.599,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_all_relative_links_resolve_after_copy",
+      "status": "PASS",
+      "description": null,
+      "seconds": 0.41,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_every_source_byte_and_segment_is_verifiable",
+      "status": "PASS",
+      "description": null,
+      "seconds": 1.049,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_image_only_page_is_discoverable_without_fake_ocr",
+      "status": "PASS",
+      "description": null,
+      "seconds": 0.333,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_integrity_error_is_visible",
+      "status": "PASS",
+      "description": null,
+      "seconds": 1.392,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_local_sync_cannot_start_remote_access",
+      "status": "PASS",
+      "description": null,
+      "seconds": 0.096,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_long_manual_enters_bounded_bundle_with_original_locator",
+      "status": "PASS",
+      "description": null,
+      "seconds": 0.744,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_navigation_does_not_pretend_to_be_method_content",
+      "status": "PASS",
+      "description": null,
+      "seconds": 0.099,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_network_and_lark_process_are_unnecessary",
+      "status": "PASS",
+      "description": null,
+      "seconds": 1.173,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_old_workspace_and_original_install_are_preserved",
+      "status": "PASS",
+      "description": null,
+      "seconds": 8.362,
+      "detail": null
+    },
+    {
+      "test": "test_local_library.LocalLibrary.test_update_snapshot_keeps_input_and_rejects_broken_links",
+      "status": "PASS",
+      "description": null,
+      "seconds": 0.139,
+      "detail": null
+    },
+    {
+      "test": "test_workspace_relocation.WorkspaceRelocation.test_copied_workspace_keeps_records_learnings_and_evidence",
+      "status": "PASS",
+      "description": "After copying the folder elsewhere: same records, doctor passes, learnings and read evidence still work, no old path inside.",
+      "seconds": 4.315,
+      "detail": null
+    }
+  ],
+  "scope": "Offline synthetic business tests; native Codex/WorkBuddy UI import and live model output quality are not covered"
+}

@@ -3,7 +3,7 @@ name: vv-content-workbench-local
 description: 天机本地知识库版，在个人内容工作台中采访建档、确认IP定位、策划选题钩子、撰写和改编文案脚本并保存续接记录。直接检索随包Markdown知识库，无需飞书账号；用户选择本地版或飞书不可用时使用。
 ---
 
-# 天机 · VV 个人内容工作台 v0.2.9 本地知识库版
+# 天机 · VV 个人内容工作台 v0.2.10 本地知识库版
 
 用户选择本工作台后，用一位宿主 Agent 按需执行模块。先读[核心边界](references/core-policy.md)与[保存接口](references/storage.md)，再仅加载[当前模块](references/workflows.md)。这不是独立多进程 Agent，也不自动发布或后台采集。
 
@@ -13,7 +13,7 @@ description: 天机本地知识库版，在个人内容工作台中采访建档�
 2. 命令入口：`python -B -X utf8 "<实际Skill路径>/scripts/workbench.py"`。先读[本地知识库](references/local-library.md)，新工作区运行`init`、`doctor`（均带`--workspace`）；已有工作区先`status`再`doctor`。无需飞书账号、OAuth、lark-cli或首次下载。文件访问不足按实际宿主文件权限处理，不将其解释成飞书授权问题。
 3. 默认在用户选定的工作区保存。开始采访前说明原话保存与三维授权，允许跳过、先创作或提前整理。演练必须 `init --synthetic`，与真实目录隔离。
 4. 默认库位于Skill的`knowledge/library/`，分段索引在`knowledge/library-index.json`，保留原版63条通用方法。`doctor.knowledge.library`给出实际资料数量、完整性和快照指纹；若文件损坏或缺失，明确说明并重新安装完整包，不把目录存在当作正文可用。
-5. 用具体主题执行`knowledge search/read/bundle`。`LKB-`开头是本地导出正文分段，候选含实际文件和行号；搜索不等于已读，用`knowledge read`保存实际片段和回执后再`bundle`。本地verified_local只证明读到了当前文件，不证明内容事实正确或云端最新。`context`获取获准个人材料，私人原文不进入公开上下文。图片随包保留，未做OCR；需要图内信息时由宿主实际看图并说明依据。
+5. 用具体主题执行`knowledge search/read/bundle`。`LKB-`开头是本地导出正文分段，候选含实际文件和行号；搜索不等于已读，用`knowledge read`保存实际片段和回执后再`bundle`。本地verified_local只证明读到了当前文件，不证明内容事实正确或云端最新。`context`获取获准个人材料，私人原文不进入公开上下文；它同时返回与`--task-type`（或`--task`所属任务）和平台相关的方法卡`method_cards`，只有标题和ID、正文未读，不是证据（`LKB-`卡带文件与行号locator）。写稿、润色、改写前必须按`knowledge.next_action`运行`knowledge bundle`并实际`knowledge read`需要的卡；确实没有适用方法要向用户说明，不能跳过知识库直接写。图片随包保留，未做OCR；需要图内信息时由宿主实际看图并说明依据。
 6. Python不可用：`host_files_only`只输出可保存的结构化草稿，明确弱校验；完全不能写文件为`chat_only`。不要手造回执或宣称已经持久保存。
 
 ## 处理当前需求

@@ -143,4 +143,46 @@ class Edges(unittest.TestCase):
         body=rt.read_method(next(m['id'] for m in rt.methods() if m['heading']=='五、标题与封面分工'))['body']
         self.assertIn('标题不超过20字',body);self.assertNotIn('以实际发布界面为准',body)
 
+    @covers('R006')
+    def test_short_private_reply_does_not_block_draft(self):
+        """A confirmation reply like '6' or a two-character private answer no longer blocks a draft that contains the same characters; a real private statement still does."""
+        self.f.turn('6',public=False,kind='review_confirmation',confirmation_value=dict(action='select',target_id='T-demo'))
+        self.f.turn('可以',public=False)
+        self.assertEqual(qa.private_literals(self.f.state),[])
+        t,_,h,_=self.f.chain()
+        v=self.f.version(t,h,text=h['text']+'今天16:30开播，一条3毛6，可以先试。')
+        self.assertNotIn('正文含禁止公开的原文',v['validation']['blockers'])
+        secret='去年亏了八十万没敢告诉家里';self.f.turn(secret,public=False)
+        self.assertIn(secret,qa.private_literals(self.f.state))
+        v2=self.f.version(t,h,text=h['text']+'我'+secret+'。')
+        self.assertIn('正文含禁止公开的原文',v2['validation']['blockers'])
+        self.f.fact('私下定价三毛六',public=False)
+        v3=self.f.version(t,h,text=h['text']+'私下定价三毛六。')
+        self.assertIn('正文含禁止公开的原文',v3['validation']['blockers'])
+
+    @covers('R021')
+    def test_context_returns_method_cards_and_bundle_hint(self):
+        """context lists title-and-id method cards for the task type and platform (bundled LKB- segments included when the query hits them), marks them unread, and names the knowledge bundle step; without a task type it asks for one."""
+        routes=read_json(SKILL/'knowledge/routes.json')
+        c=rt.context(self.f.path,'xhs','trust',task_type='writing',query='开头')
+        self.assertTrue(c['method_cards']);self.assertLessEqual(len(c['method_cards']),rt.CARD_LIMIT)
+        self.assertTrue(all(card['read'] is False and 'body' not in card and card['locator'] and (card['document_id'] in routes['writing']['documents'] or card['source_id'].startswith('LKB-')) for card in c['method_cards']))
+        self.assertEqual(c['method_cards'][0]['applicability'],'matched')
+        self.assertTrue(any(card['source_id'].startswith('LKB-') and '行' in card['locator'] for card in c['method_cards']))
+        self.assertEqual(c['knowledge']['task_type'],'writing');self.assertEqual(c['knowledge']['status'],'matched')
+        self.assertIn('knowledge bundle --task-type writing --platform xhs --purpose trust',c['knowledge']['next_action']);self.assertIn('knowledge read',c['knowledge']['next_action'])
+        # Empty query: only routed package methods, never bundled segments (same rule as knowledge search).
+        t,_,_,_=self.f.chain()
+        by_task=rt.context(self.f.path,'douyin','trust',t['id'])
+        self.assertEqual(by_task['knowledge']['task_type'],t['task_type']);self.assertTrue(by_task['method_cards'])
+        self.assertTrue(all(card['document_id'] in routes[t['task_type']]['documents'] for card in by_task['method_cards']))
+        bare=rt.context(self.f.path,'douyin','trust')
+        self.assertIsNone(bare['knowledge']['task_type']);self.assertIn('--task-type',bare['knowledge']['next_action']);self.assertTrue(bare['method_cards'])
+        with self.assertRaises(WorkbenchError):rt.context(self.f.path,'douyin','trust',task_type='not-a-module')
+        small=rt.context(self.f.path,'douyin','trust',task_type='writing',budget=1024)
+        self.assertLessEqual(len(json.dumps(small,ensure_ascii=False)),1024)
+        proc=subprocess.run([sys.executable,'-B','-X','utf8',str(SKILL/'scripts/workbench.py'),'context','--workspace',str(self.f.path),'--platform','xhs','--purpose','trust','--task-type','rewrite'],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
+        self.assertEqual(out['result']['knowledge']['task_type'],'rewrite') if 'result' in out else self.assertEqual(out['knowledge']['task_type'],'rewrite')
+
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -194,9 +194,47 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
         (output['facts'] or output['active_preferences']).pop(); output['omitted_count']+=1
     return output
 
-def context(path,platform,purpose,task_id=None,query='',budget=None):
+CARD_LIMIT=5
+
+def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
+    """Title-and-id cards of methods that apply to the task type and platform. Bodies are not returned: a card is a pointer to knowledge read, never evidence. Bundled local export segments (LKB-) join only when real query words match, as in knowledge search."""
+    routes=read_json(SKILL/'knowledge/routes.json')
+    require(task_type is None or task_type in routes,'任务未注册')
+    terms=tokens(query);cards=[];files={}
+    for m in methods():
+        bundled=m.get('source_type')=='bundled_local_export'
+        if platform and m['platform'] not in ('*',platform): continue
+        if bundled:
+            if not terms: continue
+        elif task_type:
+            if m['document_id'] not in routes[task_type]['documents']: continue
+        elif not m['tasks']: continue
+        data=read_method(m['id'],m,files);body=data['body'];matched=terms & tokens(m['heading']+' '+' '.join(m['keywords'])+' '+body)
+        score=len(matched)+2*len(terms & tokens(m['heading']))
+        if query.strip() and query.strip().lower() in body.lower(): score+=8
+        if score or not terms: cards.append(dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],score=score,applicability='matched' if score else 'generic_fallback',locator=data.get('locator',m['heading']),read=False))
+    for r,body in local_sources(root,state,public=False):
+        if platform and r['platform'] not in ('*',platform): continue
+        matched=terms & tokens(body)
+        if matched: cards.append(dict(source_id=r['id'],heading=r['title'],document_id=r['id'],score=len(matched),applicability='matched',locator='全文',read=False))
+    cards.sort(key=lambda x:(-x['score'],x['source_id']))
+    return cards[:limit]
+
+def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=None):
+    """Authorized personal material plus the method cards the host must read before writing; the cards are pointers, not evidence."""
     root,_,s=workspace(path)
-    return personal_context(s,platform,purpose,task_id,query,budget)
+    budget=budget or s['settings']['context_budget']
+    task=find(s['tasks'],task_id) if task_id else None
+    task_type=task_type or (task['task_type'] if task else None)
+    cards=method_cards(root,s,task_type,platform,query)
+    status='matched' if any(c['score'] for c in cards) else ('generic_fallback' if cards else 'no_match')
+    bundle_cmd=f"knowledge bundle --task-type {task_type or '<任务类型>'} --platform {platform} --purpose {purpose}"+(f' --query "{query}"' if query else '')
+    knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取（LKB-开头的卡用其locator）；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
+    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge),ensure_ascii=False))+2
+    output=personal_context(s,platform,purpose,task_id,query,budget-min(extra,max(0,budget-1024)))
+    output['method_cards']=cards;output['knowledge']=knowledge
+    while len(json.dumps(output,ensure_ascii=False))>budget and output['method_cards']: output['method_cards'].pop()
+    return output
 
 def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     """Budget authorized personal data, confirmed learnings and already-read method evidence separately."""

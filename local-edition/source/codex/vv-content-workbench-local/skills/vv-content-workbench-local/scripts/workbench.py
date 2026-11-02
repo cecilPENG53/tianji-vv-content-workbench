@@ -33,7 +33,7 @@ def parser():
         if name=='init':c.add_argument('--learner-id');c.add_argument('--synthetic',action='store_true')
         if name=='import-state':c.add_argument('--input',required=True)
         if name=='context':
-            c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int)
+            c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int);c.add_argument('--task-type',dest='task_type')
         if name=='repair':c.add_argument('--release-lock');c.add_argument('--diagnose-only',action='store_true')
         if name=='migrate':
             c.add_argument('--to',default='0.2',choices=['0.2']);c.add_argument('--apply',action='store_true');c.add_argument('--dry-run',action='store_true');c.add_argument('--rollback',action='store_true');c.add_argument('--confirm',action='store_true')
@@ -94,7 +94,7 @@ def run(a):
     if a.command=='search':return search(a.task,a.platform,a.query,a.limit,a.workspace)
     if a.command=='context':
         from retrieval_service import context
-        return context(a.workspace,a.platform,a.purpose,a.task,a.query,a.budget)
+        return context(a.workspace,a.platform,a.purpose,a.task,a.query,a.budget,a.task_type)
     if a.command=='repair':
         from repair import diagnose,release_lock
         return release_lock(a.workspace,a.release_lock) if a.release_lock else diagnose(a.workspace)
