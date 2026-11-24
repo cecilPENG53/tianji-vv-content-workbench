@@ -56,8 +56,49 @@ def effective_status(state, collection, row):
 def active(state, collection, row):
     return effective_status(state,collection,row) not in ('disabled','superseded','retracted','disputed')
 
+DIMS = ('use_for_personalization','use_in_public_content')
+
+def effective_scope(state, turn):
+    """Consent on a raw turn as it stands now: the scope recorded with the words, then every later consent change in order. The turn itself is never rewritten."""
+    scope=dict(turn['consent_scope'])
+    for e in state.get('consent_events',[]):
+        if turn['id'] in e['targets']:
+            for k in DIMS:
+                if e['change'][k] is not None: scope[k]=e['change'][k]
+    return scope
+
+def effective_permissions(state, row):
+    """Permissions of a fact, preference or knowledge source as they stand now.
+    A change that names the row is the person's latest word on it. Otherwise the row keeps what it was recorded with, limited by the current consent of the raw turn it took its authority from, so withdrawing consent on those words also withdraws it from what was derived; a later withdrawal on the words also cancels an earlier direct grant."""
+    perm=dict(row['permissions']);events=state.get('consent_events',[])
+    if not events: return perm
+    source=next((t for t in state['raw_turns'] if t['id']==perm['consent_event_id']),None)
+    for k in DIMS:
+        granted=source['consent_scope'][k] if source else True;direct=None
+        for e in events:
+            value=e['change'][k]
+            if value is None: continue
+            if source and source['id'] in e['targets']:
+                granted=value
+                if not value: direct=None
+            if row.get('id') in e['targets']: direct=value
+        perm[k]=direct if direct is not None else (perm[k] and granted)
+    return perm
+
+def effective_uses(state, evidence):
+    """Uses an evidence receipt still carries: what was granted when it was read, minus what its source has withdrawn since. Widened consent needs a new read."""
+    uses=list(evidence['permitted_uses'])
+    if not state.get('consent_events'): return uses
+    turn=next((t for t in state['raw_turns'] if t['id']==evidence['source_id']),None)
+    ref=None if turn else next((r for r in state['references'] if r['id']==evidence['source_id']),None)
+    scope=effective_scope(state,turn) if turn else effective_permissions(state,ref) if ref else None
+    if scope:
+        for k,use in (('use_for_personalization','personalization'),('use_in_public_content','public_content')):
+            if not scope[k] and use in uses: uses.remove(use)
+    return uses
+
 def profile_signature(state):
-    return digest(dict(facts=[f for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
+    return digest(dict(facts=[{**f,'permissions':effective_permissions(state,f)} for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
 
 def derive(state, previous=None):
     from interview_service import question_count
@@ -129,12 +170,12 @@ def validate_new_evidence(root,old,state):
             m=read_method(e['source_id']);require(e['source_type']=='method' and e['source_version']==m['version'] and e['content_hash']==digest(m['body']),'本地方法回执与实际正文不符',5)
         elif raw:
             require(e['source_type']=='personal' and raw['kind']!='assistant_question' and e['content_hash']==digest(raw['raw_text']),'本人读取回执与原话不符',5)
-            require('public_content' not in e['permitted_uses'] or raw['consent_scope']['use_in_public_content'],'证据不得扩大公开授权',4)
+            require('public_content' not in e['permitted_uses'] or effective_scope(state,raw)['use_in_public_content'],'证据不得扩大公开授权',4)
         elif ref and ref['path']:
             require(active(state,'references',ref) and ref['enabled'],'知识源已停用',4)
             body=child(root,ref['path']).read_text(encoding='utf-8-sig')
             require(e['source_type']=='reference_content' and e['content_hash']==digest(body)==ref['source_version'],'知识回执与登记正文不符',5)
-            require('public_content' not in e['permitted_uses'] or ref['permissions']['use_in_public_content'],'证据不得扩大公开授权',4)
+            require('public_content' not in e['permitted_uses'] or effective_permissions(state,ref)['use_in_public_content'],'证据不得扩大公开授权',4)
         else:require(False,'verified_local必须解析到实际本地原文，链接不算正文',4)
 
 def validate_files(root,state):

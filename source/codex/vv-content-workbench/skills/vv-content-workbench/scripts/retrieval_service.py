@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import re
 from common import *
-from state_service import workspace,mutate,active
+from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses
 
 def methods(): return read_json(SKILL/'knowledge/index.json')['methods']
 
@@ -42,7 +42,7 @@ def register(path,expected,data):
     return mutate(path,expected,op)
 
 def permitted(state,row,public=True):
-    perm=row['permissions']
+    perm=effective_permissions(state,row)
     return active(state,'references' if 'path' in row else 'facts',row) and perm['store_allowed'] and perm['use_for_personalization'] and (not public or perm['use_in_public_content'])
 
 def local_sources(root,state,public=True):
@@ -54,8 +54,8 @@ def local_sources(root,state,public=True):
         out.append((r,body))
     return out
 
-def source_uses(row):
-    perm=row['permissions'];uses=['analysis']
+def source_uses(row,state=None):
+    perm=effective_permissions(state,row) if state else row['permissions'];uses=['analysis']
     if perm['use_in_public_content']: uses.append('public_content')
     if perm['use_for_personalization']: uses.append('personalization')
     return uses
@@ -84,7 +84,7 @@ def search(task,platform='',query='',limit=5,path=None):
         for r,body in local_sources(root,s,public=False):
             if platform and r['platform'] not in ('*',platform): continue
             matched=terms & tokens(body)
-            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',permitted_uses=source_uses(r),read=False))
+            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',permitted_uses=source_uses(r,s),read=False))
     ranked.sort(key=lambda x:(-x['score'],x['source_id']))
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
     remote=read_json(SKILL/'knowledge/remote-library.json')
@@ -113,7 +113,7 @@ def read(path,expected,source_id,locator,used_for):
         raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
         if raw:
             require(raw['kind']!='assistant_question','问题不属于本人证据')
-            perm=raw['consent_scope']; uses=['analysis']
+            perm=effective_scope(s,raw); uses=['analysis']
             if perm['use_for_personalization']: uses.append('personalization')
             if perm['use_in_public_content']: uses.append('public_content')
             return materialize(root,s,source_id,raw['raw_text'],'personal',locator,used_for,'local',uses,'raw-v1')
@@ -123,7 +123,7 @@ def read(path,expected,source_id,locator,used_for):
         body=child(root,r['path']).read_text(encoding='utf-8-sig')
         require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
         require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
-        uses=source_uses(r)
+        uses=source_uses(r,s)
         remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
         return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
     return mutate(path,expected,op)
@@ -144,9 +144,9 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
     terms=tokens(query)
     facts=[f for f in state['facts'] if permitted(state,f,public)]
     facts.sort(key=lambda f:(-(10 if f['kind'] in ('product','audience') else 0)-len(tokens(f['text']) & terms),f['id']))
-    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and p['platform'] in ('*',platform) and p['purpose'] in ('*',purpose) and p['permissions']['use_for_personalization'] and (not public or p['permissions']['use_in_public_content'])]
+    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and p['platform'] in ('*',platform) and p['purpose'] in ('*',purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
     position=next((p for p in state['positionings'] if p['id']==state['active_positioning_id']),None)
-    permitted_sources={r['id'] for r in state['raw_turns'] if r['consent_scope']['use_for_personalization'] and (not public or r['consent_scope']['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in e['permitted_uses'] and (not public or 'public_content' in e['permitted_uses'])}
+    permitted_sources={r['id'] for r in state['raw_turns'] if effective_scope(state,r)['use_for_personalization'] and (not public or effective_scope(state,r)['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in effective_uses(state,e) and (not public or 'public_content' in effective_uses(state,e))}
     if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
     task=find(state['tasks'],task_id) if task_id else None
     if task: require(task['platform']==platform and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
@@ -160,7 +160,7 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
             if len(json.dumps(output,ensure_ascii=False))>budget:
                 output[key].pop(); output['omitted_count']+=1
     # A private literal must not leak via a derived positioning or task brief either.
-    private=[f['text'] for f in state['facts'] if public and not f['permissions']['use_in_public_content']]
+    private=[f['text'] for f in state['facts'] if public and not effective_permissions(state,f)['use_in_public_content']]
     for key in ('active_positioning','task'):
         if any(text in json.dumps(output[key],ensure_ascii=False) for text in private): output[key]=None
     for key in ('task','active_positioning'):
@@ -225,9 +225,9 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     candidate_ids={c['source_id'] for c in search(task_type,platform,query,30,path)['candidates']}
     result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,learnings=learnings,method_evidence=[],guidance_only_rule=GUIDANCE_ONLY,target_budgets=dict(personal=personal_budget,knowledge=knowledge_budget,learnings=knowledge_budget//2),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),learnings=learning_chars,knowledge=0),degraded=False,missing=[],read_ids=[])
     for e in s['evidence']:
-        if e['source_type']!='method' or e['source_id'] not in candidate_ids or not {'public_content','personalization'}&set(e['permitted_uses']):continue
+        if e['source_type']!='method' or e['source_id'] not in candidate_ids or not {'public_content','personalization'}&set(effective_uses(s,e)):continue
         row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}
-        row['usage']='citable' if 'public_content' in e['permitted_uses'] else 'guidance_only'
+        row['usage']='citable' if 'public_content' in effective_uses(s,e) else 'guidance_only'
         if e['source_id'].startswith('REF-FEISHU-'):
             # Keep an actually-read contiguous excerpt that fits the retrieval budget.
             text=e['excerpt'];term=next((q for q in sorted(tokens(query),key=len,reverse=True) if q in text),'')

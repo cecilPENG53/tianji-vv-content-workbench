@@ -4,7 +4,7 @@ import re
 from collections import deque
 from common import *
 import connection_service as connection
-from state_service import workspace,mutate,active,event
+from state_service import workspace,mutate,active,event,effective_scope
 
 CATALOG='.vv-remote-catalog.json'
 
@@ -94,7 +94,7 @@ def sync(path,max_documents=20,refresh=False,consent_ref=None):
     if consent_ref:
         consent=find(state['raw_turns'],consent_ref)
         require(consent['kind']!='assistant_question','助手问题不构成同步授权',4)
-        permissions={**consent['consent_scope'],'consent_event_id':consent_ref}
+        permissions={**effective_scope(state,consent),'consent_event_id':consent_ref}
     else:permissions=inherited
     require(permissions and permissions['store_allowed'],'首次同步需引用用户实际同步请求的原话ID（--consent-ref），不可编造授权',6)
     data=catalog(path,refresh)

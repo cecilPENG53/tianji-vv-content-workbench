@@ -120,8 +120,15 @@ def validate(state):
         if perm['use_for_personalization'] or perm['use_in_public_content']:
             require(perm['consent_event_id'] in source_ids,'授权缺少来源')
             if perm['consent_event_id'] in {x['id'] for x in state['raw_turns']}:
-                consent=find(state['raw_turns'],perm['consent_event_id'])['consent_scope']
-                require(all(not perm[k] or consent[k] for k in ('store_allowed','use_for_personalization','use_in_public_content')),'不得扩大原始授权',4)
+                consent=find(state['raw_turns'],perm['consent_event_id'])
+                # Granted by the words themselves or by a later consent change on them. What is in force today is decided at read time.
+                require(all(not perm[k] or consent['consent_scope'][k] or any(consent['id'] in e['targets'] and e['change'].get(k) is True for e in state['consent_events']) for k in ('store_allowed','use_for_personalization','use_in_public_content')),'不得扩大原始授权',4)
+    statements={t['id'] for t in state['raw_turns'] if t['kind'] in ('user_answer','user_volunteered')};fact_ids={f['id'] for f in state['facts']}
+    for e in state['consent_events']:
+        require(e['targets'] and len(set(e['targets']))==len(e['targets']),'授权变更缺少对象或对象重复')
+        require(set(e['targets'])<=statements|fact_ids,'授权变更只支持本人陈述的原话或事实；提问和确认回复不适用',4)
+        require(any(v is not None for v in e['change'].values()),'授权变更至少要指明个性化或公开中的一项')
+        confirmation(state,e['confirmation_ref'],'consent_update',e['id'])
     for p in state['positionings']: refs(p['evidence_refs']); refs(p['fields']['credibility'],{f['id'] for f in state['facts']})
     if state['active_positioning_id']:
         find(state['positionings'],state['active_positioning_id'])

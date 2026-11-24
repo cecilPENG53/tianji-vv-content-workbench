@@ -1,16 +1,16 @@
 """Deterministic gates plus explicit host/user semantic review contract."""
 import re
 from common import *
-from state_service import workspace,active,event,mutate
+from state_service import workspace,active,event,mutate,effective_scope,effective_permissions,effective_uses
 from duration import estimate,check_shots
 
 PRIVATE_MIN_SPAN=6
 
 def private_literals(state):
-    """Private facts block verbatim. Private raw turns block only when they are the person's own statements (not confirmation replies such as a topic number) of at least PRIVATE_MIN_SPAN non-space characters, so a one-character answer cannot match every digit in a draft."""
+    """Private facts block verbatim. Private raw turns block only when they are the person's own statements (not confirmation replies such as a topic number) of at least PRIVATE_MIN_SPAN non-space characters, so a one-character answer cannot match every digit in a draft. "Private" is the consent in force now, after any consent update."""
     compact=lambda x:re.sub(r'\s+','',x)
-    facts=[f['text'] for f in state['facts'] if not f['permissions']['use_in_public_content'] and compact(f['text'])]
-    turns=[t['raw_text'] for t in state['raw_turns'] if t['kind'] in ('user_answer','user_volunteered') and not t['consent_scope']['use_in_public_content'] and len(compact(t['raw_text']))>=PRIVATE_MIN_SPAN]
+    facts=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content'] and compact(f['text'])]
+    turns=[t['raw_text'] for t in state['raw_turns'] if t['kind'] in ('user_answer','user_volunteered') and not effective_scope(state,t)['use_in_public_content'] and len(compact(t['raw_text']))>=PRIVATE_MIN_SPAN]
     return facts+turns
 
 COPY_SPAN=24
@@ -40,7 +40,7 @@ def validate_version(state,task,version):
     try: timing=check_shots(segments,version['shots'])
     except ValueError: timing=None;blockers.append('分镜段落引用或时间码不正确')
     if any(t and t in text for t in private_literals(state)): blockers.append('正文含禁止公开的原文')
-    guidance=[e['excerpt'] for e in state['evidence'] if e['source_type'] in ('method','reference_content') and 'public_content' not in e['permitted_uses']]
+    guidance=[e['excerpt'] for e in state['evidence'] if e['source_type'] in ('method','reference_content') and 'public_content' not in effective_uses(state,e)]
     if copied(text,guidance): blockers.append(f'正文逐字搬用了未获公开授权的参考或方法原文（连续{COPY_SPAN}字及以上）')
     selected=task['selected_refs']['hook_id']
     if selected and not text.startswith(find(task['hooks'],selected)['text']): blockers.append('正文未保留已选钩子；需要新版本或明确选择变体')
@@ -61,7 +61,7 @@ def validate_version(state,task,version):
             if pattern in text: blockers.append('正文出现禁用表达')
         for fid in brief['personal_material_refs']:
             f=find(state['facts'],fid)
-            if not f['permissions']['use_in_public_content'] or not active(state,'facts',f): blockers.append('简报引用未获准公开或失效的事实')
+            if not effective_permissions(state,f)['use_in_public_content'] or not active(state,'facts',f): blockers.append('简报引用未获准公开或失效的事实')
     claim_ids=set()
     for c in version['claims']:
         if c['id'] in claim_ids: blockers.append('声明ID重复')
@@ -70,7 +70,7 @@ def validate_version(state,task,version):
         if c['claim_type'] not in ('personal_fact','external_fact'): continue
         expected='personal' if c['claim_type']=='personal_fact' else 'external_fact'
         refs=[evidence.get(i) for i in c['evidence_refs']]
-        if not refs or any(e is None or e['source_type']!=expected or 'public_content' not in e['permitted_uses'] or e['verification_state']=='legacy_unverified' for e in refs): blockers.append('事实声明缺少类型与授权匹配的已读证据')
+        if not refs or any(e is None or e['source_type']!=expected or 'public_content' not in effective_uses(state,e) or e['verification_state']=='legacy_unverified' for e in refs): blockers.append('事实声明缺少类型与授权匹配的已读证据')
         if c['support_status']!='supported' or not c['review_note'].strip(): blockers.append('事实声明仍待逐句语义核对')
         for e in refs:
             if e is None: continue
@@ -79,7 +79,7 @@ def validate_version(state,task,version):
             if source and (not source['enabled'] or not active(state,'references',source)): blockers.append('引用的知识源已停用')
             if e['source_type']=='personal':
                 raw=next((r for r in state['raw_turns'] if r['id']==e['source_id']),None)
-                if raw is None or not raw['consent_scope']['use_in_public_content']: blockers.append('本人证据原始授权不可用')
+                if raw is None or not effective_scope(state,raw)['use_in_public_content']: blockers.append('本人证据原始授权不可用')
                 facts=[f for f in state['facts'] if e['source_id'] in f['source_refs'] or e['evidence_id'] in f['source_refs']]
                 if facts and not any(active(state,'facts',f) for f in facts): blockers.append('个人事实已被更正或停用')
     # Heuristic only; semantic coverage remains mandatory even when no pattern fires.
@@ -88,7 +88,7 @@ def validate_version(state,task,version):
             if not any(c['claim_type']=='personal_fact' and c['text_span'] in sentence for c in version['claims']): blockers.append('疑似本人资历或数量未经声明核对')
     for eid in version['evidence_refs']:
         e=evidence.get(eid)
-        if not e or not e['used_for'] or 'public_content' not in e['permitted_uses']: blockers.append('作品证据缺少用途或公开授权')
+        if not e or not e['used_for'] or 'public_content' not in effective_uses(state,e): blockers.append('作品证据缺少用途或公开授权')
     if not version['claims']: warnings.append('尚无逐句声明清单；需要宿主检查事实覆盖，不能由空清单推定无事实')
     if task['requires_revalidation']: warnings.append('档案或上游选择变化，需在审阅时核对当前版本')
     return dict(status='blocked' if blockers else 'needs_semantic_review',blockers=sorted(set(blockers)),warnings=sorted(set(warnings)),duration=duration,shot_timing=timing,semantic_review_required=True,limitations='哈希与字段通过不证明陈述真实；语义检查可能漏检，保留用户审阅')

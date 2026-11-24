@@ -54,7 +54,7 @@ def save(path,expected,data):
 def listing(path):
     _,_,s=workspace(path)
     rows=[dict(id=r['id'],title=r['title'],kind=kind_of(r),platform=r['platform'],tags=[t for t in r['topic_tags'] if t!=TAG and not t.startswith('learning:')],
-               active=r['enabled'] and active(s,'references',r),permitted_uses=source_uses(r),origin=r['origin'],created_at=r['created_at']) for r in s['references'] if is_learning(r)]
+               active=r['enabled'] and active(s,'references',r),permitted_uses=source_uses(r,s),origin=r['origin'],created_at=r['created_at']) for r in s['references'] if is_learning(r)]
     return dict(learnings=rows,count=len(rows),active_count=sum(r['active'] for r in rows))
 
 def relevant(root,state,task_type,platform,query,budget,limit=3):
@@ -67,8 +67,8 @@ def relevant(root,state,task_type,platform,query,budget,limit=3):
     ranked.sort(key=lambda x:x[1]['created_at'],reverse=True);ranked.sort(key=lambda x:-x[0])
     rows=[];used=0
     for _,r,body,matched,task_match in ranked[:limit]:
-        public='public_content' in source_uses(r)
-        row=dict(source_id=r['id'],title=r['title'],kind=kind_of(r),usage='citable_after_read' if public else 'guidance_only',permitted_uses=source_uses(r),
+        public='public_content' in source_uses(r,state)
+        row=dict(source_id=r['id'],title=r['title'],kind=kind_of(r),usage='citable_after_read' if public else 'guidance_only',permitted_uses=source_uses(r,state),
                  locator=r['path'],excerpt='',content_hash=r['source_version'],verification_state='verified_local',match_reason=sorted(matched),task_match=task_match,
                  boundary=WORK_BOUNDARY if kind_of(r)=='work' else None,rule=None if public else GUIDANCE_ONLY)
         size=lambda:len(json.dumps(row,ensure_ascii=False))

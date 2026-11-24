@@ -27,7 +27,8 @@ def plan(root,object_id):
     snapshots=[read_json(p) for p in sorted(child(root,'records').glob('rev_*.json'))]
     latest=snapshots[-1];require(latest.get('schema_version')==CURRENT_VERSION,'旧档请先迁移')
     ids={object_id};texts=set();found=False
-    rows=[x for s in snapshots if s.get('schema_version') in CHAINED for k in LISTS for x in s.get(k,[])]
+    pairs=[(k,x) for s in snapshots if s.get('schema_version') in CHAINED for k in LISTS for x in s.get(k,[])]
+    rows=[x for _,x in pairs]
     for row in rows:
         if identifier(row)==object_id:
             found=True
@@ -38,8 +39,12 @@ def plan(root,object_id):
     available_ids={identifier(row) for row in rows}
     while changed:
         changed=False
-        for row in rows:
+        for key,row in pairs:
             rid=identifier(row);serialized=json.dumps(row,ensure_ascii=False)
+            if key=='consent_events':
+                # A consent change covers several objects: it goes only with its confirming words or once all its objects go.
+                if rid not in ids and (row['confirmation_ref'] in ids or set(row['targets'])<=ids):ids.add(rid);changed=True
+                continue
             if rid in ids or strings(row)&ids or any(t in serialized for t in texts if t):
                 if rid not in ids:ids.add(rid);changed=True
                 if row.get('session_id') and row['session_id'] not in ids:ids.add(row['session_id']);changed=True
@@ -52,7 +57,8 @@ def plan(root,object_id):
     for s in snapshots:
         for r in s.get('references',[]):
             if r.get('id') in ids and r.get('path'):paths.append(r['path'])
-    return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留'],uncontrolled=UNCONTROLLED)
+    reverted=sorted({t for e in latest['consent_events'] if e['id'] in ids for t in e['targets']}-ids)
+    return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),consent_reverted=reverted,scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留','清除授权确认原话会连带清除对应的授权变更，consent_reverted里的对象回到变更前的授权'],uncontrolled=UNCONTROLLED)
 
 def check_snapshot(s):
     """A snapshot written before a migration keeps its own shape; validate it as it would look once migrated."""
@@ -82,6 +88,7 @@ def purge(path,object_id=None,confirm=False,resume=False):
                 s=copy.deepcopy(original)
                 kept=[key for key in LISTS if key in s]
                 for key in kept:s[key]=[x for x in s[key] if identifier(x) not in ids]
+                for e in s.get('consent_events',[]):e['targets']=[t for t in e['targets'] if t not in ids]
                 s['extensions']={}
                 for key in kept:
                     for row in s[key]:

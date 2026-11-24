@@ -23,6 +23,8 @@ workbench.py interview transition --workspace <W> --session-id <ID> --input <sta
 workbench.py profile append --workspace <W> --collection facts --input <fact.json> --expected-revision <N>
 workbench.py profile build --workspace <W> --expected-revision <N>
 workbench.py positioning confirm --workspace <W> --id <ID> --confirmation-event <TURN> --expected-revision <N>
+workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] --expected-revision <N>
+workbench.py consent show --workspace <W> [--target <ID>]
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
 workbench.py workflow options --workspace <W> --task-id <T> --stage topics --input <options.json> --expected-revision <N>
 workbench.py workflow select --workspace <W> --task-id <T> --stage topic --option-id <ID> --expected-revision <N>
@@ -37,7 +39,24 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
-确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning；target_id精确对应对象。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update；target_id精确对应对象。`consent update`会自己把本人原话写成确认原话和raw文件，不需要先append-turn。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+
+## 授权变更（consent update）
+
+本人事后放宽或收回授权时用，例如采访开始只同意存储，几轮后说“都可以”，或者说“那段话别公开了”。不要把原话按原文重存一份，也不要替本人决定。
+
+- 对象：本人陈述的原话（kind为user_answer、user_volunteered）和事实。`--target`可重复；`--session-id`把该场采访里本人的全部回答列为对象；`--with-facts`把由这些原话取得授权或作为来源的事实一并列入。提问、确认回复、偏好、知识源不在范围内，停用它们用privacy disable。
+- 维度：`--personalization yes|no`、`--public yes|no`，至少给一项，没给的维度保持不变。存储授权不在这里改，不想再保存就privacy purge。
+- 必须带`--quote`，即本人确认这次变更的原话；没有就拒绝（退出码6）。也可以用`--input <json>`，字段为quote、targets、session_id、with_facts、use_for_personalization、use_in_public_content。
+- 写入：原话和事实本身一个字不改。命令在同一次提交里追加一条确认原话（confirmation={action:consent_update,target_id:<CONSENT-ID>}，连同raw文件）和consent_events的一条事件{id,targets,change,confirmation_ref,created_at}，change里null表示该维度不变。历史只能追加，commit改不了也删不了。
+- 返回：每个对象变更前后的授权、确认原话ID和raw文件、facts_still_narrower（登记时授权更窄、这次没被放宽的相关事实）。`consent show`列出对象登记时的授权、现在生效的授权和每次变更引用的原话。
+
+所有读授权的地方都按最新生效的授权判断：私人原文拦截（private_literals）、context与bundle的事实和偏好过滤、定位与简报引用的事实、事实声明的本人证据、档案视图里的“公开允许/未授权”。规则：
+- 原话：登记时的consent_scope，再按时间顺序套用点名它的每次变更。
+- 事实：有点名这条事实的变更，以最近一次为准；否则是登记时的授权，并受它取得授权的那条原话（permissions.consent_event_id）当前授权的限制。所以收回原话的授权，由它取得授权的事实、偏好、知识源也一并收回；之后再收回原话，会取消更早对事实的单独放宽。
+- 证据回执：读取时拿到的用途，减去来源之后被收回的部分。放宽不会自动加到旧回执上，要把原话当公开证据引用需重新knowledge read。
+- 新登记的事实可以引用放宽后的原话作为授权来源；放宽之前登记不了。
+- 事实的生效授权变化算档案变化：profile_revision加1，已有任务标requires_revalidation。已保存的旧版本回执不变，重新add-version才按新授权校验。
 
 ## 状态与恢复
 
@@ -64,4 +83,4 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 旧ID合法且不冲突时保持；跨任务重复版本ID或不适用于文件名的旧ID会有显式migration_id_map，原始完整对象保留在legacy_v01，dry-run列出映射。学员标识保持不变。失败回滚后可重新尝试同一旧档迁移，复用备份前先核对其内容和身份。
 
-`privacy disable --collection facts|preferences|references --object-id <ID> --expected-revision <N>`仅停用。`privacy purge --object-id <ID>`预览；`--confirm`永久清除相关原话、历史快照对象与依赖，清空所有可重建视图、输出、受控备份及legacy全文区。该保守范围可能使关联采访/稿件一并消失，应先说明。中断时工作台封闭读取，`privacy resume --confirm`继续。清除日志只存ID；无法删除宿主聊天、模型日志、系统备份和外部副本。
+`privacy disable --collection facts|preferences|references --object-id <ID> --expected-revision <N>`仅停用。`privacy purge --object-id <ID>`预览；`--confirm`永久清除相关原话、历史快照对象与依赖，清空所有可重建视图、输出、受控备份及legacy全文区。该保守范围可能使关联采访/稿件一并消失，应先说明。清除授权变更的某个对象时，变更对其余对象继续有效；清除确认授权的那句原话会连带清除这次变更，预览里的consent_reverted列出授权将退回变更前状态的对象。中断时工作台封闭读取，`privacy resume --confirm`继续。清除日志只存ID；无法删除宿主聊天、模型日志、系统备份和外部副本。

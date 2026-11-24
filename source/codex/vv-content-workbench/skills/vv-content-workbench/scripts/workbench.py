@@ -42,7 +42,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','consent','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
@@ -53,6 +53,9 @@ def parser():
     c=cmd('build',groups['profile'],True)
     c=cmd('append',groups['profile'],True);c.add_argument('--collection',required=True);c.add_argument('--input',required=True)
     c=cmd('confirm',groups['positioning'],True);c.add_argument('--id',required=True);c.add_argument('--confirmation-event',required=True)
+    c=cmd('update',groups['consent'],True);c.add_argument('--target',action='append',default=[]);c.add_argument('--session-id');c.add_argument('--with-facts',action='store_true')
+    c.add_argument('--quote');c.add_argument('--personalization',choices=['yes','no']);c.add_argument('--public',choices=['yes','no']);c.add_argument('--input')
+    c=cmd('show',groups['consent']);c.add_argument('--target',action='append',default=[])
     for name in ('start','options','select','brief','add-version','review'):
         c=cmd(name,groups['workflow'],True)
         if name!='start':c.add_argument('--task-id',required=True)
@@ -115,6 +118,16 @@ def run(a):
     if a.command=='positioning':
         from profile_service import confirm_positioning
         return confirm_positioning(a.workspace,a.expected,a.id,a.confirmation_event)
+    if a.command=='consent':
+        import profile_service as m
+        if a.action=='show':return m.show_consent(a.workspace,a.target)
+        data=read_json(a.input) if a.input else {}
+        if a.target:data['targets']=a.target
+        for key,value in (('session_id',a.session_id),('quote',a.quote),('with_facts',a.with_facts or None)):
+            if value is not None:data[key]=value
+        for key,value in (('use_for_personalization',a.personalization),('use_in_public_content',a.public)):
+            if value is not None:data[key]=value=='yes'
+        return m.update_consent(a.workspace,a.expected,data)
     if a.command=='workflow':
         import workflow_service as m
         if a.action=='start':return m.start(a.workspace,a.expected,read_json(a.input))
