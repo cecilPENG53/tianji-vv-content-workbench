@@ -32,8 +32,9 @@ def routes(wb: bridge.Workbench) -> dict:
     return {
         '/api/facts/disable': lambda d: wb.disable('facts', d.get('id')),
         '/api/preferences/disable': lambda d: wb.disable('preferences', d.get('id')),
-        '/api/preferences/add': lambda d: wb.add_preference(d.get('rule'), d.get('platform'), d.get('purpose')),
-        '/api/consent': lambda d: wb.update_consent(d.get('id'), d.get('personalization'), d.get('public')),
+        '/api/preferences/prepare': lambda d: wb.prepare_preference(d.get('rule'), d.get('platform'), d.get('purpose')),
+        '/api/consent/prepare': lambda d: wb.prepare_consent(d.get('id'), d.get('personalization'), d.get('public')),
+        '/api/confirm': lambda d: wb.confirm(d.get('ticket')),
         '/api/inbox/add': lambda d: wb.inbox_add(d.get('text'), d.get('target')),
         '/api/portrait/confirm': lambda d: wb.portrait_action('confirm', d.get('id')),
         '/api/portrait/reject': lambda d: wb.portrait_action('reject', d.get('id')),
@@ -190,8 +191,11 @@ def main(argv: list | None = None) -> int:
     waiting = [bridge.FEATURE_NAMES[name] for name, f in wb.features().items() if f['state'] not in ('ready', 'demo')]
     if waiting:
         print('等引擎更新后才出现的功能：' + '、'.join(waiting))
-    if a.demo:
-        print('示例模式：画像和留言箱显示的是虚构示例，不会写进资料。')
+    shown_as_demo = [bridge.FEATURE_NAMES[name] for name in ('portrait', 'inbox') if wb.feature(name)['state'] == 'demo']
+    if shown_as_demo:
+        print('示例模式：%s显示的是虚构示例，不会写进资料。' % '、'.join(shown_as_demo))
+    elif a.demo:
+        print('带了 --demo，但引擎已经有画像和留言箱，显示的都是真数据。')
     print('只有这台电脑能打开。按 Ctrl+C 关闭。', flush=True)
     if not a.no_open:
         threading.Timer(0.3, webbrowser.open, [url]).start()

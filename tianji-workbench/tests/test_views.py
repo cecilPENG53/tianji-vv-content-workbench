@@ -96,6 +96,7 @@ class Pure(unittest.TestCase):
         self.assertEqual(views.scope_label('xiaohongshu', '*'), '小红书 · 所有内容')
         self.assertEqual(views.scope_label('*', 'trust'), '所有平台 · 建立信任')
         self.assertEqual(views.scope_label('某新平台', '*'), '某新平台 · 所有内容')
+        self.assertEqual(views.scope_label('douyin/xiaohongshu', '口播稿/Vlog'), '抖音、小红书 · 口播稿、Vlog')
 
     def test_file_name(self):
         """来源资料只显示文件名，不显示整条路径。"""

@@ -4,9 +4,11 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -19,13 +21,13 @@ REPO_ENGINE = HERE.parent / 'source/codex/vv-content-workbench/skills/vv-content
 INSTALLED_ENGINE = Path.home() / '.claude/skills/vv-content-workbench/scripts/workbench.py'
 ID_PATTERN = re.compile(r'^[A-Za-z][A-Za-z0-9_.-]{0,99}$')
 
-# 引擎还在加的命令。每个逻辑参数列出网页认得的写法，第一个是首选；True 表示必须有。
+# 引擎 v0.3 起陆续加的命令（旧引擎没有，所以要探测）。每个逻辑参数列出网页认得的写法，第一个是首选；True 表示必须有。
 FUTURE = {
     'preference.add': dict(rule=(['--rule'], True), platform=(['--platform'], False),
                            purpose=(['--purpose', '--scope'], False),
-                           quote=(['--quote', '--confirmation-text', '--raw-text'], False)),
+                           quote=(['--quote', '--confirmation-text', '--raw-text'], False), via=(['--via'], False)),
     'consent.update': dict(id=(['--target'], True), personalization=(['--personalization'], True),
-                           public=(['--public'], True), quote=(['--quote'], True)),
+                           public=(['--public'], True), quote=(['--quote'], True), via=(['--via'], False)),
     'consent.show': dict(id=(['--target'], True)),
     'inbox.add': dict(text=(['--text'], True), target=(['--target', '--target-id'], False)),
     'inbox.list': dict(status=(['--status'], False)),
@@ -191,6 +193,7 @@ class Workbench:
         self.commands = probe_all(engine)
         self.probed_at = self._engine_stamp()
         self.demo_data = demo_seed() if demo else None
+        self.tickets = {}  # 等本人点“确认”的修改：凭条 → (过期时间, 那句话, 要做的事)
 
     # ---- 能力探测 ----
     def _engine_stamp(self):
@@ -323,33 +326,72 @@ class Workbench:
             return self._done('已停用，天机以后不再用这一条。', True)
 
     # ---- 写：等引擎加命令的 ----
-    def add_preference(self, rule: str, platform: str, purpose: str) -> dict:
-        rule = clean_text(rule, 300, '规则')
+    # ---- 写：要引用本人原话的（改授权、记偏好）----
+    # 引擎要求这两种修改带上本人确认的原话。网页上是点按钮，所以分两步：
+    # 先把一句完整的话交给页面显示；本人点了“确认”，才把显示过的这句话原样作为原话交给引擎。
+    # 引擎认得 --via 时，同时标明这句确认来自工作台网页的确认按钮（不认得就不带）。
+    def _ticket(self, sentence: str, action) -> dict:
+        now = time.monotonic()
+        for key in [k for k, v in self.tickets.items() if v[0] < now]:
+            del self.tickets[key]
+        while len(self.tickets) >= 50:
+            del self.tickets[next(iter(self.tickets))]
+        ticket = secrets.token_urlsafe(16)
+        self.tickets[ticket] = (now + 600, sentence, action)
+        return dict(ok=True, ticket=ticket, sentence=sentence)
+
+    def confirm(self, ticket) -> dict:
+        with self.lock:
+            entry = self.tickets.pop(ticket, None) if isinstance(ticket, str) else None
+            if entry is None or entry[0] < time.monotonic():
+                raise Refused('这次确认已经过期，什么都没改。请重新点一次。', 2, 409)
+            return entry[2](entry[1])
+
+    def prepare_preference(self, rule: str, platform: str, purpose: str) -> dict:
+        rule = clean_text(rule, 300, '规矩')
         platform = clean_text(platform or '*', 40, '平台')
         purpose = clean_text(purpose or '*', 60, '用途')
         with self.lock:
-            before = {p['id'] for p in self.engine.run('status')['state']['preferences']}
-            self._future_write('preference.add', rule=rule, platform=platform, purpose=purpose,
-                               quote='我在天机工作台网页上定下这条长期偏好：' + rule)
-            after = self.engine.run('status')['state']['preferences']
-            verified = any(p['id'] not in before and p['rule'] == rule for p in after)
-            return self._done('偏好已记下。' if verified else '已提交给引擎，但网页没能读回核对，请看列表里有没有。', verified)
+            self._future_args('preference.add')  # 引擎没有这条命令就在这里停下
+            sentence = '我确认把这条记成长期偏好：%s（用在：%s）' % (rule, views.scope_label(platform, purpose))
+            return self._ticket(sentence, lambda said: self._add_preference(rule, platform, purpose, said))
 
-    def update_consent(self, identifier: str, personalization: bool, public: bool) -> dict:
+    def _add_preference(self, rule: str, platform: str, purpose: str, said: str) -> dict:
+        before = {p['id'] for p in self.engine.run('status')['state']['preferences']}
+        self._future_write('preference.add', rule=rule, platform=platform, purpose=purpose, quote=said, via='workbench')
+        after = self.engine.run('status')['state']['preferences']
+        verified = any(p['id'] not in before and p['rule'] == rule for p in after)
+        return self._done('偏好已记下。' if verified else '已提交给引擎，但网页没能读回核对，请看列表里有没有。', verified)
+
+    def prepare_consent(self, identifier: str, personalization=None, public=None) -> dict:
         check_id(identifier)
-        for value in (personalization, public):
-            if type(value) is not bool:
-                raise Refused('授权只能是“可以”或“不可以”。')
-        wanted = dict(use_for_personalization=personalization, use_in_public_content=public)
-        said = '、'.join(label + ('可以' if on else '不可以') for label, on in
-                        (('用来更懂我', personalization), ('写进公开内容', public)))
+        changes = dict(personalization=personalization, public=public)
+        if any(v is not None and type(v) is not bool for v in changes.values()) or all(v is None for v in changes.values()):
+            raise Refused('要说清楚改哪一项授权，改成“可以”还是“不可以”。')
         with self.lock:
-            self._future_write('consent.update', id=identifier, personalization='yes' if personalization else 'no',
-                               public='yes' if public else 'no', quote='我在天机工作台网页上点选：' + said)
-            shown = self.engine.run(*self._future_args('consent.show', id=identifier))
-            item = next((i for i in shown.get('items') or [] if i.get('id') == identifier), None)
-            verified = bool(item) and all(item['effective'].get(k) is v for k, v in wanted.items())
-            return self._done('授权已改好。' if verified else '已提交给引擎，但读回来的授权和你点的不一样，请看这条现在显示的授权。', verified)
+            self._future_args('consent.update')
+            state = self.engine.run('status')['state']
+            if any(f['id'] == identifier for f in state['facts']):
+                what = '这条事实'
+            elif any(t['id'] == identifier for t in state['raw_turns']):
+                if identifier not in views.consent_targets(state):
+                    raise Refused('提问和确认回复不是你陈述的原话，不能改授权。')
+                what = '这段话'
+            else:
+                raise Refused('这一条已经不在档案里了，页面已重新读取。', 2, 404)
+            parts = [('可以' if on else '不要') + label for label, on in
+                     (('用来更懂我', personalization), ('写进公开内容', public)) if on is not None]
+            sentence = '我确认：' + what + '，'.join(parts) + '。'
+            return self._ticket(sentence, lambda said: self._update_consent(identifier, changes, said))
+
+    def _update_consent(self, identifier: str, changes: dict, said: str) -> dict:
+        values = {k: 'yes' if v else 'no' for k, v in changes.items() if v is not None}
+        self._future_write('consent.update', id=identifier, quote=said, via='workbench', **values)
+        shown = self.engine.run(*self._future_args('consent.show', id=identifier))
+        item = next((i for i in shown.get('items') or [] if i.get('id') == identifier), None)
+        keys = dict(personalization='use_for_personalization', public='use_in_public_content')
+        verified = bool(item) and all(item['effective'].get(keys[k]) is v for k, v in changes.items() if v is not None)
+        return self._done('授权已改好。' if verified else '已提交给引擎，但读回来的授权和你确认的不一样，请看这条现在显示的授权。', verified)
 
     def inbox_add(self, text: str, target: str | None = None) -> dict:
         text = clean_text(text, 2000, '留言')

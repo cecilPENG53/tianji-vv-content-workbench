@@ -87,7 +87,8 @@ def turn_source(turn: dict, where: dict | None) -> dict:
         label = '你给的资料' + (' · ' + file_name(source_file) if isinstance(source_file, str) and source_file else '')
         origin = 'file'
     else:
-        label = '对话里你的确认' if kind == 'review_confirmation' else '对话里你说的话'
+        label = '对话里你说的话' if kind != 'review_confirmation' else (
+            '网页上你点的确认' if turn.get('via') == 'workbench' else '对话里你的确认')
         origin = 'chat'
     return dict(kind=origin, label=label, turn_id=turn['id'], when=turn['created_at'])
 
@@ -137,10 +138,11 @@ def facts_view(state: dict, catalog: dict, effective: dict | None = None) -> dic
 
 
 def scope_label(platform: str, purpose: str) -> str:
-    where = PLATFORMS.get(platform, platform)
-    what = '所有内容' if purpose == '*' else MISSIONS.get(purpose, purpose)
+    """引擎里平台和用途可以写多个，用 / 隔开。"""
     if platform == '*' and purpose == '*':
         return '所有平台、所有内容'
+    where = '、'.join(PLATFORMS.get(x, x) for x in platform.split('/'))
+    what = '所有内容' if purpose == '*' else '、'.join(MISSIONS.get(x, x) for x in purpose.split('/'))
     return where + ' · ' + what
 
 
@@ -212,7 +214,8 @@ def turn_view(turn: dict, effective: dict | None = None) -> dict:
     return dict(
         id=turn['id'], kind=turn['kind'], kind_label=TURN_KINDS.get(turn['kind'], turn['kind']), text=turn['raw_text'],
         when=turn['created_at'], from_file=file_name(source_file) if isinstance(source_file, str) and source_file else None,
-        channel_label={'transcript': '语音转写', 'file': '来自资料'}.get(turn.get('input_channel')),
+        channel_label='在工作台网页上点的确认' if turn.get('via') == 'workbench' else
+        {'transcript': '语音转写', 'file': '来自资料'}.get(turn.get('input_channel')),
         confirms=CONFIRM_ACTIONS.get(confirmation['action'], '确认一次操作') if confirmation else None,
         is_yours=turn['kind'] != 'assistant_question', is_statement=turn['kind'] in STATEMENT_KINDS,
         consent=consent_view((effective or {}).get(turn['id']) or turn['consent_scope']))

@@ -1,0 +1,34 @@
+{
+  "set": "new",
+  "result": {
+    "consent_before": "✓存下来✓用来更懂你✓可以写进公开内容",
+    "consent_sentence_shown": "“我确认：这条事实不要写进公开内容。”",
+    "consent_after_cancel": "✓存下来✓用来更懂你✓可以写进公开内容",
+    "cancel_toast": "没有改，什么都没写。",
+    "consent_toast": "授权已改好。 已从引擎读回核对。",
+    "consent_after": "✓存下来✓用来更懂你✕不写进公开内容",
+    "consent_after_reload": "✓存下来✓用来更懂你✕不写进公开内容",
+    "turn_sentence_shown": "“我确认：这段话可以写进公开内容。”",
+    "turn_consent_toast": "授权已改好。 已从引擎读回核对。",
+    "prefs_before": "2",
+    "pref_sentence_shown": "“我确认把这条记成长期偏好：标题不用感叹号（用在：所有平台、所有内容）”",
+    "pref_add_toast": "偏好已记下。 已从引擎读回核对。",
+    "prefs_after": "3",
+    "notes_before": "0",
+    "note_undo_toast": "已撤销，什么都没改。",
+    "note_text_back_in_box": "把涨价那篇的结尾改短一点",
+    "note_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "notes_after": "1",
+    "copy_toast": "已复制：“处理网页上的留言”。贴到对话里就行。",
+    "clipboard": "处理网页上的留言",
+    "notes_after_reload": "1",
+    "mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    }
+  },
+  "page_errors": []
+}

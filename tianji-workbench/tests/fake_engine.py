@@ -173,7 +173,7 @@ def main() -> int:
     if is_future and SHAPE == 'old':
         print("workbench.py: error: argument command: invalid choice: '%s'" % argv[0], file=sys.stderr)
         return 2
-    if is_future and not real_has(argv):
+    if is_future and ((SHAPE == 'other' and argv[0] == 'inbox') or not real_has(argv)):
         return future(argv)
     done = real(argv)
     out = done.stdout

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 import support
-from support import Site, fresh_workspace, engine_status
+from support import Site, fresh_workspace, engine_status, engine_json
 
 import bridge
 import serve
@@ -252,8 +252,8 @@ class Degraded(WithSite):
         """新增偏好、改授权、留言、画像操作在当前引擎上一律返回“还没有”，工作区一个字不变。"""
         before = self.revision()
         files = sorted(p.name for p in self.workspace.iterdir())
-        calls = [('/api/preferences/add', dict(rule='标题不用感叹号', platform='*', purpose='*')),
-                 ('/api/consent', dict(id=self.ids['facts']['price'], personalization=True, public=True)),
+        calls = [('/api/preferences/prepare', dict(rule='标题不用感叹号', platform='*', purpose='*')),
+                 ('/api/consent/prepare', dict(id=self.ids['facts']['price'], public=True)),
                  ('/api/inbox/add', dict(text='把结尾改短一点')),
                  ('/api/portrait/confirm', dict(id='TRAIT-x')), ('/api/portrait/reject', dict(id='TRAIT-x')),
                  ('/api/portrait/edit', dict(id='TRAIT-x', statement='改一下')), ('/api/portrait/delete', dict(id='TRAIT-x'))]
@@ -321,12 +321,12 @@ class Demo(WithSite):
 
     def test_demo_does_not_unlock_real_writes(self):
         """示例模式不会让“新增偏好”“改授权”变得能用。"""
-        self.assertEqual(self.site.post('/api/preferences/add', dict(rule='x', platform='*', purpose='*'))[0], 501)
-        self.assertEqual(self.site.post('/api/consent', dict(id=self.ids['facts']['price'], personalization=True, public=True))[0], 501)
+        self.assertEqual(self.site.post('/api/preferences/prepare', dict(rule='x', platform='*', purpose='*'))[0], 501)
+        self.assertEqual(self.site.post('/api/consent/prepare', dict(id=self.ids['facts']['price'], public=True))[0], 501)
 
 
 class FutureEngine(WithSite):
-    """用测试替身模拟“引擎已经加上新命令”，验证网页的调用层和读回核对。"""
+    """替身包着真引擎：真引擎有的命令（留言箱等）走真的，还没有的（画像）由替身按约定形状补上。"""
     engine = support.FAKE_ENGINE
     demo = True  # 引擎有真命令时，即使带 --demo 也用真的
 
@@ -336,19 +336,11 @@ class FutureEngine(WithSite):
         self.assertEqual({f['state'] for f in page['features'].values()}, {'ready'})
         self.assertEqual(page['portrait']['count'], 3)
         self.assertEqual(page['inbox']['pending_count'], 0)
-        self.assertNotIn('TRAIT-demo', json.dumps(page, ensure_ascii=False))
+        self.assertNotIn('demo', json.dumps([page['portrait'], page['inbox']], ensure_ascii=False))
         self.assertEqual([g['dimension'] for g in page['portrait']['groups']], ['决策风格', '表达习惯', '其他观察'])
 
-    def test_inbox_add_reads_back(self):
-        """留言存进留言箱，再从引擎列出来核对；以 -- 开头的文字原样保存，不被当成命令参数。"""
-        status, data = self.site.post('/api/inbox/add', dict(text='--workspace 把结尾改短一点'))
-        self.assertEqual((status, data['verified']), (200, True))
-        self.assertTrue(data['id'].startswith('INBOX-'))
-        self.assertEqual([i['text'] for i in data['profile']['inbox']['items']], ['--workspace 把结尾改短一点'])
-        self.assertEqual(self.site.post('/api/inbox/add', dict(text=''))[0], 400)
-
     def test_portrait_four_actions_read_back(self):
-        """画像的说得对、不太对、改一下、删掉：每一步都写进引擎并读回一致。"""
+        """画像的说得对、不太对、改一下、删掉：每一步都调命令并读回一致（画像命令目前由替身提供）。"""
         for action, body, check in [
                 ('confirm', dict(id='TRAIT-fake0001'), lambda t: t['TRAIT-fake0001']['status'] == 'confirmed'),
                 ('reject', dict(id='TRAIT-fake0002'), lambda t: t['TRAIT-fake0002']['status'] == 'rejected'),
@@ -360,35 +352,6 @@ class FutureEngine(WithSite):
             self.assertTrue(check(traits), action)
         self.assertEqual(self.site.post('/api/portrait/confirm', dict(id='TRAIT-gone'))[0], 400)
         self.assertEqual(self.site.post('/api/portrait/edit', dict(id='TRAIT-fake0001'))[0], 400)
-
-    def test_consent_update_reads_back(self):
-        """改一条事实、一段原话的授权：写入后页面显示的是引擎算出的最新授权；提问和确认回复不能改。"""
-        fid = self.ids['facts']['told']
-        status, data = self.site.post('/api/consent', dict(id=fid, personalization=True, public=False))
-        self.assertEqual((status, data['verified']), (200, True))
-        fact = next(f for g in data['profile']['facts']['groups'] for f in g['items'] if f['id'] == fid)
-        self.assertEqual(fact['consent'], dict(store=True, personalization=True, public=False))
-        answer = data['profile']['interviews']['sessions'][0]['rounds'][2]['answers'][0]
-        self.assertEqual((answer['is_statement'], answer['consent']['public']), (True, False))
-        status, data = self.site.post('/api/consent', dict(id=answer['id'], personalization=True, public=True))
-        self.assertEqual((status, data['verified']), (200, True))
-        self.assertTrue(data['profile']['interviews']['sessions'][0]['rounds'][2]['answers'][0]['consent']['public'])
-        question = data['profile']['interviews']['sessions'][0]['rounds'][2]['question']
-        self.assertFalse(question['is_statement'])
-        status, data = self.site.post('/api/consent', dict(id=question['id'], personalization=True, public=True))
-        self.assertEqual(status, 400)  # 引擎拒绝的原因原样告诉用户
-        self.assertIn('不是本人陈述的原话', data['error'])
-        self.assertEqual(self.site.post('/api/consent', dict(id=fid, personalization='yes', public=False))[0], 400)
-        self.assertEqual(self.site.post('/api/consent', dict(id=fid, public=False))[0], 400)
-
-    def test_preference_add_reads_back(self):
-        """新增偏好：提交后列表里读得到，在用数加一（对真引擎的验证见 NewEngineCommands）。"""
-        status, data = self.site.post('/api/preferences/add', dict(rule='标题不用感叹号', platform='xiaohongshu', purpose=''))
-        self.assertEqual((status, data['verified']), (200, True))
-        row = next(p for p in data['profile']['preferences']['items'] if p['rule'] == '标题不用感叹号')
-        self.assertEqual((row['scope_label'], row['in_use']), ('小红书 · 所有内容', True))
-        self.assertEqual(data['profile']['preferences']['in_use_count'], 3)
-        self.assertEqual(self.site.post('/api/preferences/add', dict(rule=' ', platform='*', purpose='*'))[0], 400)
 
 
 class ShapeMismatch(WithSite):
@@ -406,53 +369,112 @@ class ShapeMismatch(WithSite):
 
 
 class NewEngineCommands(WithSite):
-    """对真引擎测“改授权”“新增偏好”。引擎还没有这两条命令时整组跳过，记为 NOT_TESTED。"""
+    """对真引擎测留言箱、改授权、记偏好（引擎 v0.3 起有）。引擎没有这些命令时整组跳过，记为 NOT_TESTED。"""
 
     def setUp(self):
-        if not (support.engine_has('consent', 'update') and support.engine_has('preference', 'add')):
-            self.skipTest('这份引擎还没有 consent update 和 preference add，没法对真引擎验证')
+        if not all(support.engine_has(*c) for c in (('consent', 'update'), ('preference', 'add'), ('inbox', 'add'))):
+            self.skipTest('这份引擎还没有 inbox、consent update、preference add，没法对真引擎验证')
         super().setUp()
 
-    def test_real_consent_update(self):
-        """真引擎：把一条没授权公开的事实改成可以公开，再改回去；引擎里留下授权变更记录，读回一致。"""
+    def consent_events(self) -> list:
+        return engine_status(self.workspace)['consent_events']
+
+    def said(self, turn_id: str) -> str:
+        turn = next(t for t in engine_status(self.workspace)['raw_turns'] if t['id'] == turn_id)
+        if '--via' in self.site.server.workbench.commands['consent.update']['flags']:
+            self.assertEqual(turn.get('via'), 'workbench')  # 引擎认得来源标记时，这句确认标成“工作台网页”
+        return turn['raw_text']
+
+    def test_real_inbox_add(self):
+        """真引擎：留言存进留言箱，直接问引擎也列得出来；以 -- 开头的文字原样保存；留言不改档案的快照编号。"""
+        before = self.revision()
+        self.assertEqual(self.site.profile()['inbox'], dict(items=[], pending_count=0))
+        status, data = self.site.post('/api/inbox/add', dict(text='--workspace 把结尾改短一点'))
+        self.assertEqual((status, data['verified']), (200, True), data)
+        self.assertTrue(data['id'].startswith('INBOX-'))
+        self.assertEqual([i['text'] for i in data['profile']['inbox']['items']], ['--workspace 把结尾改短一点'])
+        listed = engine_json(self.workspace, 'inbox', 'list', '--status', 'all')['items']
+        self.assertEqual([(i['id'], i['text'], i['status']) for i in listed], [(data['id'], '--workspace 把结尾改短一点', 'pending')])
+        self.assertEqual(self.revision(), before)
+        self.assertEqual(self.site.post('/api/inbox/add', dict(text=''))[0], 400)
+        self.assertEqual(self.site.post('/api/inbox/add', dict(text='字' * 2001))[0], 400)
+
+    def test_real_consent_needs_confirmation_of_the_shown_sentence(self):
+        """真引擎：改授权分两步。第一步只给出要确认的那句话，不写入；点确认后，引擎记下的本人原话就是显示过的那一句。"""
         fid = self.ids['facts']['price']
-        self.assertEqual(self.site.profile()['features']['consent_update']['state'], 'ready')
-        for public in (True, False):
-            status, data = self.site.post('/api/consent', dict(id=fid, personalization=True, public=public))
-            self.assertEqual((status, data['verified']), (200, True), data)
-            fact = next(f for g in data['profile']['facts']['groups'] for f in g['items'] if f['id'] == fid)
-            self.assertEqual(fact['consent'], dict(store=True, personalization=True, public=public))
-        state = engine_status(self.workspace)
-        self.assertEqual([e['change']['use_in_public_content'] for e in state['consent_events']], [True, False])
-        self.assertTrue(all(e['targets'] == [fid] for e in state['consent_events']))
+        before = self.revision()
+        status, data = self.site.post('/api/consent/prepare', dict(id=fid, public=True))
+        self.assertEqual((status, data['sentence']), (200, '我确认：这条事实可以写进公开内容。'))
+        self.assertEqual(self.revision(), before)  # 没点确认，什么都没写
+        self.assertEqual(self.consent_events(), [])
+        status, done = self.site.post('/api/confirm', dict(ticket=data['ticket']))
+        self.assertEqual((status, done['verified']), (200, True), done)
+        fact = next(f for g in done['profile']['facts']['groups'] for f in g['items'] if f['id'] == fid)
+        self.assertEqual(fact['consent'], dict(store=True, personalization=True, public=True))
+        event = self.consent_events()[0]
+        self.assertEqual((event['targets'], event['change']), ([fid], dict(use_for_personalization=None, use_in_public_content=True)))
+        self.assertEqual(self.said(event['confirmation_ref']), '我确认：这条事实可以写进公开内容。')
+        self.assertEqual(self.site.post('/api/confirm', dict(ticket=data['ticket']))[0], 409)  # 一张凭条只能用一次
+        self.assertEqual(len(self.consent_events()), 1)
+
+        sentence, status, done = self.site.confirmed('/api/consent/prepare', dict(id=fid, public=False, personalization=False))
+        self.assertEqual((sentence, status, done['verified']), ('我确认：这条事实不要用来更懂我，不要写进公开内容。', 200, True))
+        fact = next(f for g in done['profile']['facts']['groups'] for f in g['items'] if f['id'] == fid)
+        self.assertEqual(fact['consent'], dict(store=True, personalization=False, public=False))
+        self.assertEqual(self.said(self.consent_events()[1]['confirmation_ref']), sentence)
 
     def test_real_consent_on_statement_flows_to_page(self):
-        """真引擎：收回一段原话的公开授权后，原话和由它得来的事实在页面上都变成不公开。"""
+        """真引擎：收回一段原话的公开授权后，原话和由它得来的事实在页面上都变成不公开；提问不能改。"""
         page = self.site.profile()
         answer = page['interviews']['sessions'][0]['rounds'][3]['answers'][0]
         self.assertTrue(answer['consent']['public'])
-        status, data = self.site.post('/api/consent', dict(id=answer['id'], personalization=True, public=False))
-        self.assertEqual((status, data['verified']), (200, True), data)
-        self.assertFalse(data['profile']['interviews']['sessions'][0]['rounds'][3]['answers'][0]['consent']['public'])
-        fact = next(f for g in data['profile']['facts']['groups'] for f in g['items'] if f['id'] == self.ids['facts']['told'])
+        sentence, status, done = self.site.confirmed('/api/consent/prepare', dict(id=answer['id'], public=False))
+        self.assertEqual((sentence, status, done['verified']), ('我确认：这段话不要写进公开内容。', 200, True))
+        self.assertFalse(done['profile']['interviews']['sessions'][0]['rounds'][3]['answers'][0]['consent']['public'])
+        fact = next(f for g in done['profile']['facts']['groups'] for f in g['items'] if f['id'] == self.ids['facts']['told'])
         self.assertFalse(fact['consent']['public'])
         question = page['interviews']['sessions'][0]['rounds'][3]['question']
-        self.assertEqual(self.site.post('/api/consent', dict(id=question['id'], personalization=True, public=True))[0], 400)
+        self.assertFalse(question['is_statement'])
+        status, data = self.site.post('/api/consent/prepare', dict(id=question['id'], public=True))
+        self.assertEqual(status, 400)
+        self.assertIn('不能改授权', data['error'])
+
+    def test_consent_prepare_rejects_bad_requests(self):
+        """改授权的请求不完整、编号不对、凭条是编的：一律拒绝，不写入。"""
+        fid = self.ids['facts']['told']
+        before = self.revision()
+        self.assertEqual(self.site.post('/api/consent/prepare', dict(id=fid))[0], 400)
+        self.assertEqual(self.site.post('/api/consent/prepare', dict(id=fid, public='yes'))[0], 400)
+        self.assertEqual(self.site.post('/api/consent/prepare', dict(id='F-none', public=True))[0], 404)
+        self.assertEqual(self.site.post('/api/consent/prepare', dict(id='--target', public=True))[0], 400)
+        for ticket in ('made-up', '', None, 5):
+            self.assertEqual(self.site.post('/api/confirm', dict(ticket=ticket))[0], 409, ticket)
+        self.assertEqual(self.revision(), before)
 
     def test_real_preference_add(self):
-        """真引擎：网页新增一条偏好，引擎里多出这条在用的偏好和本人的确认原话。"""
+        """真引擎：网页新增一条偏好也要先确认一句话；引擎里多出这条在用的偏好，确认原话就是显示过的那一句。"""
         before = len(engine_status(self.workspace)['preferences'])
-        status, data = self.site.post('/api/preferences/add', dict(rule='标题不用感叹号', platform='xiaohongshu', purpose=''))
-        self.assertEqual((status, data['verified']), (200, True), data)
+        status, data = self.site.post('/api/preferences/prepare', dict(rule='标题不用感叹号', platform='xiaohongshu', purpose=''))
+        self.assertEqual((status, data['sentence']), (200, '我确认把这条记成长期偏好：标题不用感叹号（用在：小红书 · 所有内容）'))
+        self.assertEqual(len(engine_status(self.workspace)['preferences']), before)
+        status, done = self.site.post('/api/confirm', dict(ticket=data['ticket']))
+        self.assertEqual((status, done['verified']), (200, True), done)
         state = engine_status(self.workspace)
         self.assertEqual(len(state['preferences']), before + 1)
         added = state['preferences'][-1]
         self.assertEqual((added['rule'], added['platform'], added['purpose'], added['status']), ('标题不用感叹号', 'xiaohongshu', '*', 'active'))
         confirm = next(t for t in state['raw_turns'] if t['id'] == added['confirmation_ref'])
         self.assertEqual(confirm['confirmation'], dict(action='preference', target_id=added['id']))
-        row = next(p for p in data['profile']['preferences']['items'] if p['id'] == added['id'])
-        self.assertEqual((row['scope_label'], row['in_use']), ('小红书 · 所有内容', True))
-        self.assertEqual(data['profile']['preferences']['in_use_count'], 3)
+        self.assertEqual(confirm['raw_text'], data['sentence'])
+        row = next(p for p in done['profile']['preferences']['items'] if p['id'] == added['id'])
+        self.assertEqual((row['scope_label'], row['in_use'], row['confirmed']['text']), ('小红书 · 所有内容', True, data['sentence']))
+        if '--via' in self.site.server.workbench.commands['preference.add']['flags']:
+            self.assertEqual(confirm.get('via'), 'workbench')
+            self.assertEqual(row['sources'][0]['label'], '网页上你点的确认')
+        self.assertEqual(done['profile']['preferences']['in_use_count'], 3)
+        self.assertEqual(self.site.post('/api/preferences/prepare', dict(rule=' ', platform='*', purpose='*'))[0], 400)
+        sentence = self.site.post('/api/preferences/prepare', dict(rule='句子要短', platform='*', purpose='口播稿'))[1]['sentence']
+        self.assertEqual(sentence, '我确认把这条记成长期偏好：句子要短（用在：所有平台 · 口播稿）')
 
 
 class Retry(unittest.TestCase):

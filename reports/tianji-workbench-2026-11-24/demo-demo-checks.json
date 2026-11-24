@@ -7,11 +7,7 @@
     "edit_toast": "已改成你写的说法。（示例数据，没有写进你的资料）",
     "edit_shown": true,
     "delete_toast": "已删掉这条。（示例数据，没有写进你的资料）",
-    "traits_after": "7",
-    "notes_before": "2",
-    "note_toast": "示例留言已加上（没有写进你的资料）。",
-    "notes_after": "3",
-    "copy_toast": "已复制：“处理网页上的留言”。贴到对话里就行。"
+    "traits_after": "7"
   },
   "page_errors": []
 }

@@ -10,6 +10,7 @@
   const app = {
     profile: null,
     pending: null,      // 等着写入、还能撤销的那一步
+    confirming: null,   // 等你点“确认”的那句话（改授权、记偏好）
     editing: null,      // 正在“改一下”的画像特征 id
     editText: '',
     noteDraft: '',
@@ -171,24 +172,73 @@
 
   function consentRow(id, consent, changeable) {
     const canEdit = changeable && app.profile.features.consent_update.state === 'ready';
-    const draft = isPending('consent', id) ? app.pending.values : consent;
     return h('div', { class: 'consent', role: 'group', 'aria-label': '你给这一条的授权' }, CONSENT.map(([key, label]) => {
-      const on = !!draft[key];
+      const on = !!consent[key];
       const inner = [h('span', { class: 'mark', 'aria-hidden': 'true' }, on ? '✓' : '✕'), on ? label : '不' + label.replace(/^可以/, '')];
       const cls = 'consent-item ' + (on ? 'is-on' : 'is-no');
       if (!canEdit || key === 'store') return h('span', { class: cls }, inner);
       return h('button', { type: 'button', class: cls, 'aria-pressed': on ? 'true' : 'false', disabled: app.busy,
-        'aria-label': label + '：' + (on ? '可以' : '不可以') + '。点一下切换', onclick: () => toggleConsent(id, consent, key) }, inner);
+        'aria-label': label + '：' + (on ? '可以' : '不可以') + '。点一下修改', onclick: () => askConsent(id, key, !on) }, inner);
     }));
   }
 
-  function toggleConsent(id, original, key) {
-    const current = isPending('consent', id) ? app.pending.values : original;
-    const values = Object.assign({}, current, { [key]: !current[key] });
-    if (isPending('consent', id)) { clearTimeout(app.pending.timer); app.pending = null; }
-    if (CONSENT.every(([k]) => values[k] === original[k])) { render(); toast('改回原样了，什么都没改。', { life: 2500 }); return; }
-    schedule({ kind: 'consent', id, values, path: '/api/consent', label: '授权已按你点的改',
-      body: { id, personalization: values.personalization, public: values.public } });
+  /* ---------- 改授权、记偏好：先看到一句完整的话，点了确认才写 ---------- */
+  const isConfirming = (kind, id) => !!app.confirming && app.confirming.kind === kind && app.confirming.id === id;
+
+  async function ask(path, body, extra) {
+    if (app.busy) return;
+    if (app.pending) await flush();
+    try {
+      const got = await api(path, body);
+      app.confirming = Object.assign({ ticket: got.ticket, sentence: got.sentence }, extra);
+      render();
+      const yes = $('confirm-yes');
+      if (yes) yes.focus();
+    } catch (error) {
+      toast('现在改不了：' + error.message, { bad: true, close: true });
+    }
+  }
+
+  function askConsent(id, key, value) {
+    ask('/api/consent/prepare', { id, [key]: value }, { kind: 'consent', id, cancel: '不改了' });
+  }
+
+  function confirmBox() {
+    const c = app.confirming;
+    return h('div', { class: 'confirm pop', role: 'group', 'aria-label': '请确认这句话' },
+      h('span', { class: 'quiet' }, '点“确认”后，天机会把下面这句话原样记成你说的：'),
+      h('p', { class: 'confirm-words', id: 'confirm-words', text: '“' + c.sentence + '”' }),
+      h('div', { class: 'btn-row' },
+        h('button', { type: 'button', class: 'btn btn-pri btn-sm', id: 'confirm-yes', onclick: confirmYes }, '确认'),
+        h('button', { type: 'button', class: 'btn btn-sec btn-sm', id: 'confirm-no', onclick: confirmNo }, c.cancel)));
+  }
+
+  function confirmNo() {
+    app.confirming = null;
+    render();
+    toast('没有改，什么都没写。', { life: 2500 });
+  }
+
+  async function confirmYes() {
+    const c = app.confirming;
+    if (!c) return;
+    app.confirming = null;
+    app.busy = true;
+    render();
+    toast('正在写入…');
+    try {
+      const done = await api('/api/confirm', { ticket: c.ticket });
+      app.profile = done.profile;
+      app.lastLoad = Date.now();
+      if (c.onDone) c.onDone();
+      toast(done.message + (done.verified ? ' 已从引擎读回核对。' : ''), { life: 5000, bad: !done.verified });
+    } catch (error) {
+      toast('没写成：' + error.message, { bad: true, close: true });
+      load(true);
+    } finally {
+      app.busy = false;
+      render();
+    }
   }
 
   function waitNote(feature) {
@@ -205,8 +255,8 @@
   /* ---------- 1 人物事实 ---------- */
   function factRow(f) {
     const pend = isPending('disable-facts', f.id);
-    const changing = isPending('consent', f.id);
-    return h('article', { class: 'row' + (f.in_use ? '' : ' is-off') + (pend || changing ? ' is-pending' : ''), id: 'fact-' + f.id },
+    const asking = isConfirming('consent', f.id);
+    return h('article', { class: 'row' + (f.in_use ? '' : ' is-off') + (pend ? ' is-pending' : ''), id: 'fact-' + f.id },
       h('p', { class: 'row-text', text: f.text }),
       h('div', { class: 'row-meta' },
         h('span', { class: 'chip chip-kind' }, f.kind_label),
@@ -216,7 +266,8 @@
         consentRow(f.id, f.consent, f.in_use),
         pend ? h('span', { class: 'pending-note' }, '马上停用…')
           : f.in_use ? h('div', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn btn-sec btn-sm', disabled: app.busy,
-            onclick: () => disable('facts', f.id, '这条事实') }, '停用这条')) : null));
+            onclick: () => disable('facts', f.id, '这条事实') }, '停用这条')) : null),
+      asking ? confirmBox() : null);
   }
 
   function renderFacts() {
@@ -274,11 +325,8 @@
     const d = app.prefDraft;
     const rule = d.rule.trim();
     if (!rule) { toast('先写一句规矩。', { life: 2500 }); return; }
-    const saved = Object.assign({}, d);
-    app.prefDraft = { rule: '', platform: '*', purpose: '' };
-    schedule({ kind: 'pref-add', id: 'new', draft: rule, path: '/api/preferences/add',
-      body: { rule, platform: saved.platform, purpose: saved.purpose.trim() || '*' }, label: '这条规矩准备记成长期偏好',
-      onUndo: () => { app.prefDraft = saved; } });
+    ask('/api/preferences/prepare', { rule, platform: d.platform, purpose: d.purpose.trim() || '*' },
+      { kind: 'pref', id: 'new', cancel: '先不记', onDone: () => { app.prefDraft = { rule: '', platform: '*', purpose: '' }; } });
   }
 
   function renderPrefs() {
@@ -287,8 +335,8 @@
     const body = [];
     if (!prefs.items.length) body.push(h('p', { class: 'empty' }, '还没有长期偏好。你在对话里说“以后都这样”的规矩，会出现在这里。'));
     else body.push(h('div', { class: 'rows' }, prefs.items.map(prefRow)));
-    if (isPending('pref-add', 'new')) body.push(h('p', { class: 'pending-note' }, '马上记下：“' + app.pending.draft + '”'));
     body.push(app.profile.features.preference_add.state === 'ready' ? prefForm() : waitNote('preference_add'));
+    if (isConfirming('pref', 'new')) body.push(confirmBox());
     $('b-prefs').replaceChildren(...body.filter(Boolean));
   }
 
@@ -331,12 +379,12 @@
 
   /* ---------- 4 采访原话 ---------- */
   function turnBox(t) {
-    const pend = isPending('consent', t.id);
     const who = [t.kind_label, t.confirms, t.channel_label, t.from_file, when(t.when)].filter(Boolean);
-    return h('div', { class: 'turn ' + (t.is_yours ? 'turn-a' : 'turn-q') + (pend ? ' is-pending' : ''), id: 'turn-' + t.id },
+    return h('div', { class: 'turn ' + (t.is_yours ? 'turn-a' : 'turn-q'), id: 'turn-' + t.id },
       h('div', { class: 'turn-who' }, who.map((w, i) => h('span', {}, (i ? '· ' : '') + w))),
       h('p', { class: 'turn-text', text: t.text }),
-      t.is_yours ? consentRow(t.id, t.consent, t.is_statement) : null);
+      t.is_yours ? consentRow(t.id, t.consent, t.is_statement) : null,
+      isConfirming('consent', t.id) ? confirmBox() : null);
   }
 
   function renderTurns() {
@@ -509,10 +557,11 @@
 
   function renderChrome() {
     const p = app.profile;
+    const fake = [['portrait', '画像'], ['inbox', '留言']].filter(([key]) => p.features[key].state === 'demo').map(([, name]) => name);
     $('crumbs').replaceChildren(...[
       h('span', { class: 'pill' }, '资料文件夹：' + p.workspace.name),
       p.workspace.synthetic ? h('span', { class: 'pill pill-warn' }, '合成工作区，里面是演练数据') : null,
-      p.demo ? h('span', { class: 'pill pill-demo' }, '示例模式：画像和留言是虚构的') : null].filter(Boolean));
+      fake.length ? h('span', { class: 'pill pill-demo' }, '示例模式：' + fake.join('和') + '是虚构的') : null].filter(Boolean));
     const list = sectionList();
     $('tiles').replaceChildren(...list.map((s) => h('button', { type: 'button', class: 'tile ' + s.tone, onclick: () => goTo(s.id),
       'aria-label': s.label + '：' + s.n }, h('span', { class: 'tile-n' + (typeof s.n === 'number' ? '' : ' is-word') }, s.n), h('span', { class: 'tile-label' }, s.short))));
@@ -579,7 +628,7 @@
 
   $('reload').addEventListener('click', () => { if (app.pending) flush(); else load(false); });
   document.addEventListener('visibilitychange', () => {
-    const idle = !app.pending && !app.busy && !app.editing && !app.noteDraft && !app.prefDraft.rule;
+    const idle = !app.pending && !app.confirming && !app.busy && !app.editing && !app.noteDraft && !app.prefDraft.rule;
     if (document.visibilityState === 'visible' && idle && Date.now() - app.lastLoad > 5000) load(true);
   });
 

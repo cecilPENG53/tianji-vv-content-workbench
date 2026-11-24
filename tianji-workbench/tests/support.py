@@ -58,6 +58,14 @@ def engine_has(group: str, action: str) -> bool:
                           capture_output=True).returncode == 0
 
 
+def engine_json(workspace: Path, *args: str) -> dict:
+    """绕开网页，直接跑一条真引擎的只读命令。"""
+    done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(REAL_ENGINE), *args, '--workspace', str(workspace)],
+                          capture_output=True, encoding='utf-8')
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
 def engine_status(workspace: Path) -> dict:
     """绕开网页，直接问真引擎，用来核对网页写进去的东西。"""
     done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(REAL_ENGINE), 'status', '--workspace', str(workspace)],
@@ -113,6 +121,13 @@ class Site:
             return status, json.loads(payload)
         except ValueError:
             return status, dict(raw=payload.decode('utf-8', 'replace'))
+
+    def confirmed(self, path: str, body: dict) -> tuple:
+        """两步修改：先拿到要确认的那句话，再凭条确认。返回 (那句话, 状态码, 结果)。"""
+        status, data = self.post(path, body)
+        assert status == 200, (status, data)
+        done_status, done = self.post('/api/confirm', dict(ticket=data['ticket']))
+        return data['sentence'], done_status, done
 
     def profile(self) -> dict:
         return self.get_json('/api/profile')['profile']

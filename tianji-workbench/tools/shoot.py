@@ -280,7 +280,7 @@ def run_disable(b: Browser, url: str, out: Path, tag: str) -> dict:
 
 
 def run_demo(b: Browser, url: str, out: Path, tag: str) -> dict:
-    """示例模式或引擎已有新命令时：画像四个按钮、留言、复制、授权开关都点一遍。"""
+    """示例模式：画像的四个按钮都点一遍（引擎还没有画像命令）。"""
     result = {}
     b.viewport('desktop')
     b.open(url)
@@ -308,63 +308,90 @@ def run_demo(b: Browser, url: str, out: Path, tag: str) -> dict:
     result['traits_after'] = b.js(count)
     b.shot(out / (tag + 'portrait-4-after.png'), '#sec-portrait')
 
-    notes = 'document.querySelector("#n-inbox").textContent'
-    result['notes_before'] = b.js(notes)
-    b.type('document.querySelector("#note")', '把涨价那篇的结尾改短一点')
-    b.click(button('#b-inbox', '存进留言箱'))
-    b.shot(out / (tag + 'inbox-1-pending-undo.png'))
-    b.wait(SETTLED, 20)
-    result['note_toast'] = b.js('document.querySelector(".toast-text").textContent')
-    result['notes_after'] = b.js(notes)
-    b.call('Browser.grantPermissions', permissions=['clipboardReadWrite', 'clipboardSanitizedWrite'])
-    b.click(button('#b-inbox', '复制这句话'))
-    result['copy_toast'] = b.js('document.querySelector(".toast-text").textContent')
-    b.shot(out / (tag + 'inbox-2-after.png'), '#sec-inbox')
-
     return result
 
 
+SWITCH = 'document.querySelector("#b-facts .row button.consent-item[aria-label^=\\"可以写进公开内容\\"]")'
+WORDS = '(document.querySelector("#confirm-words") || {}).textContent'
+WRITTEN = 'document.querySelector(".toast-text") && document.querySelector(".toast-text").textContent.includes("读回核对")'
+
+
 def run_new(b: Browser, url: str, out: Path, tag: str) -> dict:
-    """引擎已有“改授权”“新增偏好”时：点授权开关（先撤销一次，再真改），再在网页上新增一条偏好。会真的改这个工作区。"""
+    """引擎 v0.3 的命令：改授权和记偏好（都要先确认一句话）、留言箱。会真的改这个工作区。"""
     result = {}
+    toast = 'document.querySelector(".toast-text").textContent'
     b.viewport('desktop')
     b.open(url)
-    switch = 'document.querySelector("#b-facts .row button.consent-item[aria-label^=\\"可以写进公开内容\\"]")'
     state = 'document.querySelector("#b-facts .row .consent").textContent'
     result['consent_before'] = b.js(state)
     b.shot(out / (tag + 'consent-1-before.png'), '#sec-facts')
-    b.click(switch)
-    b.shot(out / (tag + 'consent-2-pending-undo.png'))
-    b.click('document.querySelector("#undo")')
-    result['consent_after_undo'] = b.js(state)
-    b.click(switch)
-    b.wait(SETTLED, 20)
-    result['consent_toast'] = b.js('document.querySelector(".toast-text").textContent')
+    b.click(SWITCH)
+    b.wait('document.querySelector("#confirm-yes")')
+    result['consent_sentence_shown'] = b.js(WORDS)
+    b.shot(out / (tag + 'consent-2-confirm-sentence.png'))
+    b.click('document.querySelector("#confirm-no")')
+    result['consent_after_cancel'] = b.js(state)
+    result['cancel_toast'] = b.js(toast)
+    b.click(SWITCH)
+    b.wait('document.querySelector("#confirm-yes")')
+    b.click('document.querySelector("#confirm-yes")')
+    b.wait(WRITTEN, 20)
+    result['consent_toast'] = b.js(toast)
     result['consent_after'] = b.js(state)
     b.shot(out / (tag + 'consent-3-written.png'))
     b.open(url)
     result['consent_after_reload'] = b.js(state)
     b.shot(out / (tag + 'consent-4-after-reload.png'), '#sec-facts')
-    turn = 'document.querySelector("#b-turns .turn-a button.consent-item.is-no")'
-    b.click(turn)
-    b.wait(SETTLED, 20)
-    result['turn_consent_toast'] = b.js('document.querySelector(".toast-text").textContent')
-    b.shot(out / (tag + 'consent-5-turn-after.png'), '#sec-turns')
+    b.click('document.querySelector("#b-turns .turn-a button.consent-item.is-no")')
+    b.wait('document.querySelector("#confirm-yes")')
+    result['turn_sentence_shown'] = b.js(WORDS)
+    b.shot(out / (tag + 'consent-5-turn-confirm-sentence.png'))
+    b.click('document.querySelector("#confirm-yes")')
+    b.wait(WRITTEN, 20)
+    result['turn_consent_toast'] = b.js(toast)
+    b.shot(out / (tag + 'consent-6-turn-after.png'), '#sec-turns')
 
     count = 'document.querySelector("#n-prefs").textContent'
     result['prefs_before'] = b.js(count)
-    b.shot(out / (tag + 'pref-add-1-before.png'), '#sec-prefs')
     b.type('document.querySelector("#b-prefs form textarea")', '标题不用感叹号')
     b.click(button('#b-prefs', '记成长期偏好'))
-    b.shot(out / (tag + 'pref-add-2-pending-undo.png'))
-    b.wait(SETTLED, 20)
-    result['pref_add_toast'] = b.js('document.querySelector(".toast-text").textContent')
+    b.wait('document.querySelector("#confirm-yes")')
+    result['pref_sentence_shown'] = b.js(WORDS)
+    b.shot(out / (tag + 'pref-add-1-confirm-sentence.png'))
+    b.click('document.querySelector("#confirm-yes")')
+    b.wait(WRITTEN, 20)
+    result['pref_add_toast'] = b.js(toast)
     result['prefs_after'] = b.js(count)
-    b.shot(out / (tag + 'pref-add-3-after.png'), '#sec-prefs')
+    b.shot(out / (tag + 'pref-add-2-after.png'), '#sec-prefs')
+
+    notes = 'document.querySelector("#n-inbox").textContent'
+    result['notes_before'] = b.js(notes)
+    b.shot(out / (tag + 'inbox-1-before.png'), '#sec-inbox')
+    b.type('document.querySelector("#note")', '把涨价那篇的结尾改短一点')
+    b.click(button('#b-inbox', '存进留言箱'))
+    b.shot(out / (tag + 'inbox-2-pending-undo.png'))
+    b.click('document.querySelector("#undo")')
+    result['note_undo_toast'] = b.js(toast)
+    result['note_text_back_in_box'] = b.js('document.querySelector("#note").value')
+    b.click(button('#b-inbox', '存进留言箱'))
+    b.wait(WRITTEN, 20)
+    result['note_toast'] = b.js(toast)
+    result['notes_after'] = b.js(notes)
+    b.call('Browser.grantPermissions', permissions=['clipboardReadWrite', 'clipboardSanitizedWrite'])
+    b.click(button('#b-inbox', '复制这句话'))
+    result['copy_toast'] = b.js(toast)
+    result['clipboard'] = b.js('navigator.clipboard.readText()')
+    b.shot(out / (tag + 'inbox-3-after.png'), '#sec-inbox')
+    b.open(url)
+    result['notes_after_reload'] = b.js(notes)
+
     b.viewport('mobile')
     b.open(url)
+    b.click(SWITCH)
+    b.wait('document.querySelector("#confirm-yes")')
+    b.shot(out / (tag + 'mobile-consent-confirm-sentence.png'))
+    b.click('document.querySelector("#confirm-no")')
     result['mobile'] = b.js(CHECKS)
-    b.shot(out / (tag + 'mobile-1-facts-with-switches.png'), '#sec-facts')
     return result
 
 

@@ -18,7 +18,7 @@ python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>
 |---|---|
 | `--workspace` | 必填。天机的资料文件夹 |
 | `--engine` | 引擎 `workbench.py` 的位置。不填先找已安装的 `%USERPROFILE%\.claude\skills\vv-content-workbench\scripts\workbench.py`，没有再用仓库 `source/` 里的 |
-| `--demo` | 引擎还没有画像、留言箱时，用内置的虚构示例展示这两块，页面标“示例数据”，点什么都不写进资料 |
+| `--demo` | 引擎还没有的板块（现在是画像）用内置的虚构示例展示，页面标“示例数据”，点什么都不写进资料。引擎已有的板块照常显示真数据 |
 | `--port` | 指定端口。不填自动找空闲的 |
 | `--no-open` | 不自动打开浏览器 |
 
@@ -42,7 +42,10 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 
 启动时逐条探测引擎有没有这些命令（`<命令> --help`）。没有的，页面不显示对应的按钮，只留一句说明；引擎文件更新后，下次读取会自动重新探测。命令在但参数和网页预期的不一样时，同样不显示按钮并说明原因。网页认得的参数写法在 `bridge.py` 的 `FUTURE` 里。
 
-每个修改都是：点完先标记，5 秒内可以撤销，过了才调引擎写入；写完从引擎重读一遍核对，再把结果告诉你。
+修改分两种，写完都从引擎重读一遍核对，再把结果告诉你：
+
+- 停用、留言、画像操作：点完先标记，5 秒内可以撤销，过了才调引擎写入。
+- 改授权、记偏好：引擎要求引用本人原话。页面先显示一句完整的话（比如“我确认：这段话可以写进公开内容。”），点“确认”才写入，并把显示过的这句话原样作为 `--quote` 交给引擎；引擎认得 `--via` 时带上 `--via workbench`。对应接口是先 `/api/consent/prepare` 或 `/api/preferences/prepare` 拿到这句话和一张凭条，再 `/api/confirm` 交回凭条。
 
 ## 文件
 
