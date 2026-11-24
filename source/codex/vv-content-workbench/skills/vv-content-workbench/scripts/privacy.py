@@ -34,6 +34,10 @@ def plan(root,object_id):
             found=True
             texts.update(row[k] for k in ('text','raw_text','excerpt') if isinstance(row.get(k),str))
             if row in latest.get('facts',[]): ids.update(row['source_refs'])
+    from inbox_service import loose_items
+    notes=[v for _,v in loose_items(root) if isinstance(v,dict) and isinstance(v.get('id'),str)]
+    # A note's own text never seeds the text cascade: notes are short and would match too much.
+    in_records=found;found=found or any(v['id']==object_id for v in notes)
     require(found,'清除对象不存在')
     changed=True
     available_ids={identifier(row) for row in rows}
@@ -53,12 +57,29 @@ def plan(root,object_id):
                     if row.get('source_id') in available_ids:upstream.add(row['source_id'])
                     for ref in upstream & available_ids:
                         if ref not in ids:ids.add(ref);changed=True
+    # Notes that point at, or quote, something being purged go with it.
+    for v in notes:
+        if v['id'] not in ids and (strings(v)&ids or any(t in json.dumps(v,ensure_ascii=False) for t in texts if t)):ids.add(v['id'])
     paths=[]
     for s in snapshots:
         for r in s.get('references',[]):
             if r.get('id') in ids and r.get('path'):paths.append(r['path'])
     reverted=sorted({t for e in latest['consent_events'] if e['id'] in ids for t in e['targets']}-ids)
+    if not in_records and ids=={object_id}:
+        # Only an inbox note: delete that one file and leave the records chain alone.
+        return dict(object_ids=[object_id],knowledge_paths=[],consent_reverted=[],inbox_only=True,scope=['只删除这条留言文件；档案快照、备份和导出都不动'],uncontrolled=UNCONTROLLED)
     return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),consent_reverted=reverted,scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留','清除授权确认原话会连带清除对应的授权变更，consent_reverted里的对象回到变更前的授权'],uncontrolled=UNCONTROLLED)
+
+def remove_notes(root,ids):
+    from inbox_service import loose_items
+    for note,value in loose_items(root):
+        if note.stem in ids or (isinstance(value,dict) and value.get('id') in ids):note.unlink()
+
+def remember(root,ids):
+    """Tombstones hold IDs only."""
+    tomb=child(root,'.privacy-tombstones.json')
+    old=read_json(tomb) if tomb.exists() else dict(object_ids=[],created_at=now())
+    old['object_ids']=sorted(set(old['object_ids'])|ids);old['updated_at']=now();write_json(tomb,old)
 
 def check_snapshot(s):
     """A snapshot written before a migration keeps its own shape; validate it as it would look once migrated."""
@@ -73,6 +94,11 @@ def purge(path,object_id=None,confirm=False,resume=False):
     else:
         workspace(root);preview=plan(root,object_id)
         if not confirm:return dict(dry_run=True,**preview)
+        if preview.get('inbox_only'):
+            with locked(root):
+                # No tombstone: notes are never inside a records backup, so nothing could bring this one back.
+                remove_notes(root,set(preview['object_ids']))
+            return dict(purged=True,object_ids=preview['object_ids'],revision=workspace(root)[2]['revision'],inbox_only=True,uncontrolled=UNCONTROLLED,backup_restore_blocked=False)
     with locked(root):
         if not resume:
             # Persist IDs only; never put deleted text into a purge log.
@@ -107,15 +133,14 @@ def purge(path,object_id=None,confirm=False,resume=False):
             if target.exists():shutil.rmtree(target)
             target.mkdir()
         for relative in preview['knowledge_paths']:child(root,relative).unlink(missing_ok=True)
+        remove_notes(root,ids)
         for turn in latest['raw_turns']:write_json(child(root,'raw/'+turn['id']+'.json'),turn,True)
         for e in latest['evidence']:
             write_bytes(child(root,e['snapshot_ref']),e['excerpt'].encode('utf-8'),True)
             write_json(child(root,e['receipt_ref']),{k:e[k] for k in ('evidence_id','source_id','content_hash','accessed_at','access_mode','verification_state')},True)
         for t in latest['tasks']:
             for v in t['versions']:write_bytes(child(root,v['text_ref']),v['text'].encode('utf-8'),True)
-        tomb=child(root,'.privacy-tombstones.json')
-        old=read_json(tomb) if tomb.exists() else dict(object_ids=[],created_at=now())
-        old['object_ids']=sorted(set(old['object_ids'])|ids);old['updated_at']=now();write_json(tomb,old)
+        remember(root,ids)
         # Log only IDs/scope. A regular commit still cannot delete historical data.
         new=copy.deepcopy(latest);new['revision']+=1;new['parent_hash']=digest(latest);new['updated_at']=now()
         event(new,'system','SYSTEM','purge',details=dict(object_ids=sorted(ids)))

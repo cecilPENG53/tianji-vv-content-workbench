@@ -192,8 +192,9 @@ def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
     return cards[:limit]
 
 def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=None):
-    """Authorized personal material plus the method cards the host must read before writing; the cards are pointers, not evidence."""
-    root,_,s=workspace(path)
+    """Authorized personal material, the method cards the host must read before writing (pointers, not evidence), and the inbox notes still waiting."""
+    from inbox_service import summary
+    root,_,s=workspace(path);inbox=summary(root)
     budget=budget or s['settings']['context_budget']
     task=find(s['tasks'],task_id) if task_id else None
     task_type=task_type or (task['task_type'] if task else None)
@@ -201,9 +202,11 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     status='matched' if any(c['score'] for c in cards) else ('generic_fallback' if cards else 'no_match')
     bundle_cmd=f"knowledge bundle --task-type {task_type or '<任务类型>'} --platform {platform} --purpose {purpose}"+(f' --query "{query}"' if query else '')
     knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
-    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge),ensure_ascii=False))+2
+    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge,inbox=inbox),ensure_ascii=False))+2
     output=personal_context(s,platform,purpose,task_id,query,budget-min(extra,max(0,budget-1024)))
-    output['method_cards']=cards;output['knowledge']=knowledge
+    output['method_cards']=cards;output['knowledge']=knowledge;output['inbox']=inbox
+    # Over budget: shorten the note previews first (the count stays), then the cards.
+    while len(json.dumps(output,ensure_ascii=False))>budget and inbox['items']: inbox['items'].pop()
     while len(json.dumps(output,ensure_ascii=False))>budget and output['method_cards']: output['method_cards'].pop()
     return output
 

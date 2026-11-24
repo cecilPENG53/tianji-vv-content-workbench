@@ -27,6 +27,9 @@ workbench.py preference add --workspace <W> --rule "<规则>" --quote "<本人�
 workbench.py preference list --workspace <W> [--all]
 workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] --expected-revision <N>
 workbench.py consent show --workspace <W> [--target <ID>]
+workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务或版本ID>]
+workbench.py inbox list --workspace <W> [--status pending|done|all]
+workbench.py inbox done --workspace <W> --id <INBOX-ID>
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
 workbench.py workflow options --workspace <W> --task-id <T> --stage topics --input <options.json> --expected-revision <N>
 workbench.py workflow select --workspace <W> --task-id <T> --stage topic --option-id <ID> --expected-revision <N>
@@ -77,6 +80,18 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 证据回执：读取时拿到的用途，减去来源之后被收回的部分。放宽不会自动加到旧回执上，要把原话当公开证据引用需重新knowledge read。
 - 新登记的事实可以引用放宽后的原话作为授权来源；放宽之前登记不了。
 - 事实的生效授权变化算档案变化：profile_revision加1，已有任务标requires_revalidation。已保存的旧版本回执不变，重新add-version才按新授权校验。
+
+## 留言箱（inbox）
+
+留言箱放“等对话里来处理”的请求：天机工作台（网页）上需要AI做的事存成留言，用户也可以自己留。对话里读出来照做，做完标记已处理。
+
+- `inbox add --text "<留言>" [--target <任务或版本ID>]`返回`{"id":"INBOX-…","status":"pending"}`。留言不能为空，最长2000字，疑似密钥拒收；给了target就必须是现有的任务ID或版本ID。
+- `inbox list [--status pending|done|all]`返回`{"items":[{"id","text","target","created_at","status"}]}`，按留下的时间从早到晚；不写`--status`只列未处理的。
+- `inbox done --id <INBOX-ID>`标记已处理，返回id、status和done_at；重复标记不报错。
+- `context`的输出带`inbox`栏：pending_count是未处理条数，items是最早的3条（每条正文最多120字，truncated标明是否截断），有未处理留言时next_action写明下一步。上下文预算不够时先减留言预览，条数保留。
+- 存放：工作区`inbox/`目录，一条留言一个文件`INBOX-<16位十六进制>.json`，字段id、text、target、created_at、status、done_at，由scripts/schemas.py的INBOX_ITEM校验。留言不进records快照，所以写留言不改revision，这三条命令也不需要`--expected-revision`，网页留言不会让对话里正在进行的提交冲突。
+- 只能用这三条命令写。手改出未知字段、非法状态或ID与文件名不符的留言文件，`inbox list`会报出是哪个文件（退出码5）；这时`context`照常返回，`inbox.error`里带同一句说明。
+- 留言是工作区资料。`privacy purge --object-id <INBOX-ID> --confirm`只删这一个留言文件，不动档案快照；清除任务、版本、原话或事实时，指向它或原样引用它正文的留言一并删除。
 
 ## 状态与恢复
 

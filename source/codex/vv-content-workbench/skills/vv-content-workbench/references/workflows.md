@@ -20,4 +20,6 @@
 - [运营复盘](modules/review.md)：复盘这条内容，缺失指标保持空
 - [事实与表达质量](modules/quality.md)：检查这篇哪些句子没有依据
 
+留言箱不是模块：`处理网页上的留言`时用`inbox list`读出未处理的留言，按内容进入上面对应的模块，处理完`inbox done --id <留言ID>`；用法见[保存接口](storage.md)。记长期偏好用`preference add`，本人事后改授权用`consent update`，都不建任务。
+
 旧script/shoot映射writing/storyboard，hotspots映射hotspot；title/cover沿用平台选题/标题方法；所有平台标题不超过20字，用`tools title`核对。原method ID不变。

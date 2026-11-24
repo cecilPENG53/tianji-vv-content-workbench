@@ -43,6 +43,8 @@ CURRENT_VERSION = '0.3'
 # One consent change: null keeps that dimension as it was. Storage consent is not changed here; withdrawing it means privacy purge.
 CONSENT_CHANGE = obj(dict(use_for_personalization=nullable(B),use_in_public_content=nullable(B)))
 CONSENT = obj(dict(id=ID,targets=IDS,change=CONSENT_CHANGE,confirmation_ref=ID,created_at=TIME,extensions=ANY))
+# Inbox notes live one per file under inbox/, outside the records chain; see inbox_service.
+INBOX_ITEM = obj(dict(id=dict(type='string',pattern=r'^INBOX-[0-9a-f]{16}$'),text=S,target=nullable(ID),created_at=TIME,status=enum('pending','done'),done_at=nullable(TIME)))
 TASK_STATES = ['collecting','options_ready','selection_pending','drafting','review_pending','approved','exported','archived','blocked']
 TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY))
 LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT)
