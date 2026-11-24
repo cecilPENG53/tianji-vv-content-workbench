@@ -61,6 +61,7 @@ class PlatformProfile(unittest.TestCase):
         """platform init writes nothing: it returns the questions to ask, starting values traced to the positioning or the platform's method document, and what still has no answer; 视频号 says its methods are borrowed, X says it has none."""
         bare=ps.init(self.f.path,'xhs')
         self.assertIsNone(bare['positioning']);self.assertIn('audience_slice',bare['unanswered']);self.assertNotIn('audience_slice',bare['suggested_defaults'])
+        self.assertIn('forbidden',bare['unanswered']);self.assertEqual(bare['input_template']['forbidden'],[])
         position=self.f.position();confirming=self.f.confirm('positioning',position['id']);pf.confirm_positioning(self.f.path,self.f.rev,position['id'],confirming['id'])
         before=tree(self.f.path);revision=self.f.rev
         out=ps.init(self.f.path,'xhs')
@@ -71,7 +72,7 @@ class PlatformProfile(unittest.TestCase):
         self.assertEqual(out['suggested_defaults']['audience_slice'],dict(value='本科生',basis='positioning',source=position['id']))
         self.assertEqual(out['suggested_defaults']['forbidden'],dict(value=['不提供保录承诺'],basis='positioning',source=position['id']))
         title=out['suggested_defaults']['format.title_style'];self.assertEqual((title['basis'],title['source']),('platform_method','M02'));self.assertIn('20字',title['value'])
-        self.assertIn('tone_shift',out['unanswered']);self.assertNotIn('tone_shift',out['suggested_defaults'])
+        self.assertIn('tone_shift',out['unanswered']);self.assertNotIn('tone_shift',out['suggested_defaults']);self.assertNotIn('forbidden',out['unanswered'])
         template=out['input_template']
         self.assertEqual((template['audience_slice'],template['tone_shift'],template['format']['title_style']),('本科生','',title['value']))
         self.assertEqual(template['knowledge_route'],dict(documents=['M02'],borrowed_from=None,note=''))
@@ -116,7 +117,7 @@ class PlatformProfile(unittest.TestCase):
         self.assertEqual(ps.show(self.f.path,'小红书',True)['versions'][0]['fields']['tone_shift'],'比平时更口语，句子更短')
         listed={p['platform']:(p['has_profile'],p['version']) for p in ps.listing(self.f.path)['platforms']}
         self.assertEqual((listed['小红书'],listed['抖音']),((True,2),(False,None)))
-        self.assertEqual(ps.init(self.f.path,'xhs')['existing_profile']['version'],2)
+        again=ps.init(self.f.path,'xhs')['existing_profile'];self.assertEqual((again['version'],again['fields']['tone_shift']),(2,'更克制，少用感叹'))
 
     @covers('PLAT04','R016')
     def test_schema_guards_every_commit_path(self):

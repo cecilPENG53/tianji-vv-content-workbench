@@ -51,6 +51,9 @@ def append_turn(path,expected,data,via=None):
             require(turn.get('kind')=='review_confirmation' and turn.get('confirmation'),'--via 只用于确认原话（kind=review_confirmation 且带 confirmation）；采访问答不标确认来源')
             turn['via']=check_via(via)
         require('via' not in turn or (turn.get('kind')=='review_confirmation' and turn.get('confirmation')),'确认来源（via）只能记在确认原话上')
+        if 'via' in turn:
+            from schemas import check_via
+            check_via(turn['via'])
         reject_secrets(turn)
         if turn['session_id']:
             session=find(s['interview_sessions'],turn['session_id'])

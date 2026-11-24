@@ -53,7 +53,7 @@ class ConfirmationVia(unittest.TestCase):
         self.rejected(lambda:iv.append_turn(self.f.path,self.f.rev,confirming,'email'))
         self.rejected(lambda:iv.append_turn(self.f.path,self.f.rev,iv.make_turn(STATEMENT,permission()),'workbench'))
         self.rejected(lambda:iv.append_turn(self.f.path,self.f.rev,iv.make_turn(STATEMENT,permission(),via='workbench')))
-        self.rejected(lambda:iv.append_turn(self.f.path,self.f.rev,{**confirming,'via':'phone'}))
+        self.assertIn('workbench',self.rejected(lambda:iv.append_turn(self.f.path,self.f.rev,{**confirming,'via':'phone'})))
         self.assertEqual(self.f.state,before);self.assertEqual(sorted(p.name for p in (self.f.path/'raw').glob('*')),raw)
         for value,kind in (('phone','review_confirmation'),('workbench','user_volunteered')):
             state=self.f.state;turn=iv.make_turn('好',permission(),kind=kind,confirmation_value=dict(action='positioning',target_id='POS-x') if kind=='review_confirmation' else None)

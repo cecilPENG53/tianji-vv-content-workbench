@@ -17,7 +17,8 @@
 1. `platform init --workspace <W> --platform <平台>`。这条命令不写入任何东西，返回：
    - `questions`：建档要问本人的六个问题（受众切片、语气偏移、形式规范、CTA习惯、禁区、发布节奏）。
    - `suggested_defaults`：建议默认值，每一项都标了依据（`positioning`来自已确认的定位，`platform_method`来自该平台的方法文档，`borrowed_method`是借别的平台的方法）和来源ID。
-   - `unanswered`：没有建议值、必须问本人的项。
+   - `unanswered`：没有建议值、必须问本人的项。禁区可以确实没有，问过以后写成空列表。
+   - `existing_profile`：已经有档案时给出当前版本和它的正文，改档案就在它上面改。
    - `method_cards`：该平台路由下的方法卡，只有标题和ID。要引用方法里的说法，先`knowledge read`实际读过。
    - `input_template`：`platform save`的输入结构，建议值已经填好，没答案的项是空的。
 2. 问本人。一次只问一个问题；有建议值的把建议值说出来，让本人改或点头；没有建议值的直接问。本人说“不适用”就写“不适用”（例如朋友圈的标题风格）。

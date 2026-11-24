@@ -98,19 +98,19 @@ def init(path,platform):
         holder=template;parts=leaf.split('.')
         for part in parts[:-1]:holder=holder[part]
         holder[parts[-1]]=copy.deepcopy(row['value'])
-    unanswered=[leaf for leaf in LEAVES if leaf not in suggested]
+    unanswered=[leaf for leaf in (*LEAVES,'forbidden') if leaf not in suggested]
     cards=[dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],read=False) for m in methods() if m['document_id'] in route['documents']]
     notes=['建议默认值只是起点，不是本人的答案：每一项都要说给本人听，由本人改或点头。','没有建议值的项（unanswered）必须问本人；确实不适用就写“不适用”，不能空着也不能替本人编。']
     if route['note']:notes.append(route['note']+'。')
     if route['borrowed_from']:notes.append(f"建议值来自{route['borrowed_from']}的方法文档，{name}的受众不同，受众和语气必须由本人说。")
     if not route['documents']:notes.append(f'{name}没有方法文档可推建议值；问本人认可的写法，并用收藏箱（saves add）积累这个平台的好内容。')
     if not position:notes.append('还没有本人确认的定位（或定位未获准用于个性化），受众和禁区没有建议值；可以先做定位，也可以直接问本人。')
-    return dict(**identity(name),writes_nothing=True,existing_profile=dict(id=current['id'],version=current['version'],created_at=current['created_at']) if current else None,
+    return dict(**identity(name),writes_nothing=True,existing_profile=dict(id=current['id'],version=current['version'],created_at=current['created_at'],fields=current['fields']) if current else None,
                 positioning=dict(id=position['id'],audience=position['fields']['audience'],boundaries=position['fields']['boundaries'],feasibility=position['fields']['feasibility']) if position else None,
                 knowledge_route=route,method_cards=cards,cards_are_evidence=False,
                 questions=[dict(field=q['field'],question=q['question'].format(platform=name)) for q in QUESTIONS],
                 suggested_defaults=suggested,unanswered=unanswered,input_template=template,notes=notes,
-                next_action=('已有第%d版档案，再次保存会成为新版本，旧版本保留。'%current['version'] if current else '')+f'方法卡先用 knowledge read 实际读过再转述。一次只问本人一个问题；本人确认后把定稿写成JSON（结构同input_template），运行 platform save --platform {name} --input <json> --quote "<本人确认原话>" --expected-revision <N>')
+                next_action=('已有第%d版档案（existing_profile.fields是它的正文，可以在它上面改），再次保存会成为新版本，旧版本保留。'%current['version'] if current else '')+f'方法卡先用 knowledge read 实际读过再转述。一次只问本人一个问题；本人确认后把定稿写成JSON（结构同input_template），运行 platform save --platform {name} --input <json> --quote "<本人确认原话>" --expected-revision <N>')
 
 def missing_leaves(fields):
     out=[]
