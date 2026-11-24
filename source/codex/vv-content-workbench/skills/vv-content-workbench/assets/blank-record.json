@@ -3,6 +3,7 @@
   "capabilities": {},
   "change_log": [],
   "conflicts": [],
+  "consent_events": [],
   "evidence": [],
   "extensions": {},
   "facts": [],
@@ -31,7 +32,7 @@
   "raw_turns": [],
   "references": [],
   "revision": 0,
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "settings": {
     "context_budget": 8000,
     "pause_seconds": 8.0,

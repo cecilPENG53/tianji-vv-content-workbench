@@ -1,5 +1,5 @@
 {
-  "$id": "urn:vv:record:0.2",
+  "$id": "urn:vv:record:0.3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -135,6 +135,75 @@
           "source_refs",
           "status",
           "resolution_ref"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "consent_events": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "additionalProperties": false,
+            "properties": {
+              "use_for_personalization": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "use_in_public_content": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "use_for_personalization",
+              "use_in_public_content"
+            ],
+            "type": "object"
+          },
+          "confirmation_ref": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "targets",
+          "change",
+          "confirmation_ref",
+          "created_at",
+          "extensions"
         ],
         "type": "object"
       },
@@ -1281,7 +1350,7 @@
     },
     "schema_version": {
       "enum": [
-        "0.2"
+        "0.3"
       ]
     },
     "settings": {
@@ -2239,7 +2308,8 @@
     "positionings",
     "profile_reports",
     "tasks",
-    "change_log"
+    "change_log",
+    "consent_events"
   ],
   "type": "object"
 }

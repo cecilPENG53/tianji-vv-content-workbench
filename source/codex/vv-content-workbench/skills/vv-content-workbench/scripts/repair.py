@@ -36,7 +36,7 @@ def diagnose(path):
     if child(root,'.transactions/init.json').exists(): issues.append('interrupted_initialization')
     if child(root,'.privacy-pending.json').exists(): issues.append('privacy_resume_required')
     if child(root,'.transactions/migration.json').exists(): issues.append('migration_recovery_available')
-    return dict(issues=issues,revision=revision,lock=lockinfo,read_only=True,next_action='release-lock仅删除本机已确认死亡进程的锁；初始化重试init；迁移见migrate --rollback；损坏快照先保留后人工核对')
+    return dict(issues=issues,revision=revision,lock=lockinfo,read_only=True,next_action='release-lock仅删除本机已确认死亡进程的锁；初始化重试init；迁移中断后重新运行migrate --apply，要退回迁移前用migrate --rollback --confirm；损坏快照先保留后人工核对')
 
 def release_lock(path,token):
     root=workspace_root(path);lock=child(root,'.write.lock');data=read_json(lock)

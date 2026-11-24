@@ -33,8 +33,8 @@ def build(output):
         require(not any(part in ('records','raw','outputs','__pycache__','.env') for part in Path(name).parts),'拒绝分发私人数据或缓存')
         require(path.suffix in ('.py','.md','.json','.yaml'),'未知分发类型')
         require(not re.search(rb'sk-[A-Za-z0-9_-]{20,}',path.read_bytes()),'疑似密钥不得分发')
-    from schemas import SCHEMA
-    write_json(SKILL/'schemas/record.schema.json',{'$schema':'https://json-schema.org/draft/2020-12/schema','$id':'urn:vv:record:0.2',**SCHEMA})
+    from schemas import SCHEMA,CURRENT_VERSION
+    write_json(SKILL/'schemas/record.schema.json',{'$schema':'https://json-schema.org/draft/2020-12/schema','$id':'urn:vv:record:'+CURRENT_VERSION,**SCHEMA})
     for path in [SKILL/'SKILL.md',ROOT/'00_安装与开始使用.md']:
         content=path.read_text(encoding='utf-8')
         content=re.sub(r'(?m)^(# VV .*?) v\d+\.\d+\.\d+',lambda m:m[1]+' v'+version,content)
@@ -46,7 +46,7 @@ def build(output):
         if digest!=method['sha256']:
             method['sha256']=digest;method['version']='0.2.0-'+digest[:12]
     write_json(SKILL/'knowledge/index.json',index)
-    manifest=dict(name='vv-content-workbench',version=version,schema_version='0.2',files=[dict(path=name,sha256=sha(child(SKILL,name).read_bytes())) for name in sorted(allow)])
+    manifest=dict(name='vv-content-workbench',version=version,schema_version=CURRENT_VERSION,files=[dict(path=name,sha256=sha(child(SKILL,name).read_bytes())) for name in sorted(allow)])
     write_json(SKILL/'package-manifest.json',manifest)
     plugin_path=ROOT/'codex/vv-content-workbench/.codex-plugin/plugin.json'
     plugin=read_json(plugin_path);plugin['version']=version;write_json(plugin_path,plugin)

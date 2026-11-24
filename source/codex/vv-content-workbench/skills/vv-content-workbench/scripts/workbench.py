@@ -6,6 +6,7 @@ import sys
 sys.dont_write_bytecode=True
 from common import *
 from state_service import initialize,workspace,commit as save
+from schemas import CURRENT_VERSION
 from retrieval_service import methods,read_method,search
 
 def doctor(path):
@@ -20,7 +21,7 @@ def doctor(path):
     write_json(probe,dict(checked_at=now(),revision=s['revision']),True)
     require(read_json(probe)['revision']==s['revision'],'存储读回失败',5)
     remote=connection_status(path);remote['library_sync']=sync_status(path)
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail'),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration='0.2',write_readback=True,receipt=str(probe),local_ok=not failures)
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail'),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=str(probe),local_ok=not failures)
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
@@ -36,7 +37,7 @@ def parser():
             c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int);c.add_argument('--task-type',dest='task_type')
         if name=='repair':c.add_argument('--release-lock');c.add_argument('--diagnose-only',action='store_true')
         if name=='migrate':
-            c.add_argument('--to',default='0.2',choices=['0.2']);c.add_argument('--apply',action='store_true');c.add_argument('--dry-run',action='store_true');c.add_argument('--rollback',action='store_true');c.add_argument('--confirm',action='store_true')
+            c.add_argument('--to',default=CURRENT_VERSION,choices=[CURRENT_VERSION]);c.add_argument('--apply',action='store_true');c.add_argument('--dry-run',action='store_true');c.add_argument('--rollback',action='store_true');c.add_argument('--confirm',action='store_true')
     c=cmd('commit',mutating=True);c.add_argument('--input',required=True)
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)

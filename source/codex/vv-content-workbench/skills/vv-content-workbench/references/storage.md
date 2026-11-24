@@ -47,7 +47,20 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 `repair --workspace <W>`只读。锁包含PID/主机/token/事务编号；仅本机已确认死亡进程可`repair --release-lock <token>`。未知或活锁不得按时间删除。初始化有日志可重试init。最新快照损坏不回退；保留现场，由明确核对后的受控恢复处理，不覆盖为新空档。
 
-`migrate --workspace <W> --dry-run`→查看保留/降级/备份范围→显式`--apply`。旧资料原样保留在extensions.legacy_v01及backups/migration-v01；无原始问答不补造；旧来源legacy_unverified，公开/个性化权限待重新确认。`migrate --rollback --confirm`保留当前快照到受控备份后恢复旧链。发生隐私清除后禁止旧备份恢复。
+## 数据格式与迁移
+
+当前数据格式0.3。打开0.1或0.2的工作区，业务命令会以退出码6提示先迁移，不读也不改资料。顺序固定：`migrate --workspace <W> --dry-run`→把结果给用户看→显式`migrate --workspace <W> --apply`。
+
+0.2→0.3：
+- dry-run不写任何文件，返回from_schema/to_schema、old_revision/new_revision、will_add（新快照文件名、新增集合、新增目录）、kept_unchanged（各集合原有条数）、steps、warnings、backup、rollback。
+- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、目录inbox、一条migrate事件、工作区标记format_version。
+- apply任何一步失败都自动回滚：删除新快照、还原标记、移除本次新建的备份和空目录，目录与迁移前逐字节一致。报错写明“已自动回滚到迁移前状态”和原因（退出码5），可以直接重试。
+- 迁移后0.2版引擎读不了这个工作区。要退回旧版引擎，先`migrate --rollback --confirm`：把迁移前的快照链放回，迁移后的快照另存到`backups/pre-rollback-*`。只回退最近一次迁移，不会连续退到更早的格式。
+- 引擎开发：新集合登记到scripts/schemas.py的LISTS即可，blank自动带空集合，migrate会给缺这个集合的旧工作区补上；不需要为每个集合写迁移步骤。
+
+0.1→0.3一步完成：旧资料原样保留在extensions.legacy_v01及backups/migration-v01；无原始问答不补造；旧来源legacy_unverified，公开/个性化权限待重新确认。`migrate --rollback --confirm`保留当前快照到受控备份后恢复旧链。
+
+发生隐私清除后，0.1备份禁止恢复；清除会连同backups一起清空，清除之前做的迁移备份也不再可用。
 
 旧ID合法且不冲突时保持；跨任务重复版本ID或不适用于文件名的旧ID会有显式migration_id_map，原始完整对象保留在legacy_v01，dry-run列出映射。学员标识保持不变。失败回滚后可重新尝试同一旧档迁移，复用备份前先核对其内容和身份。
 

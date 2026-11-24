@@ -5,12 +5,15 @@ import os
 import re
 from pathlib import Path
 from common import *
-from schemas import validate, DIMENSIONS, confirmation
+from schemas import validate, DIMENSIONS, confirmation, CURRENT_VERSION, LISTS
 
-FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups')
+FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups','inbox')
+# Snapshots of these formats carry a parent hash; 0.1 snapshots do not.
+CHAINED = ('0.2',CURRENT_VERSION)
 
 def blank(learner_id=None, synthetic=False):
-    return dict(schema_version='0.2', learner_id=learner_id or uid('learner'),revision=0,parent_hash=None,synthetic=synthetic,updated_at=now(),profile_revision=0,active_positioning_id=None,profile_sections={k:None for k in DIMENSIONS},interview=dict(mode='not_started',asked_count=0,confirmation_reserved=True),raw_turns=[],interview_sessions=[],facts=[],preferences=[],references=[],evidence=[],positionings=[],profile_reports=[],tasks=[],change_log=[],conflicts=[],settings=dict(timezone='Australia/Sydney',context_budget=8000,weight_preset='general',speaking_rate=4.0,pause_seconds=8.0),capabilities={},extensions={})
+    # Every registered collection starts empty, so a collection added to LISTS needs no change here.
+    return dict({k:[] for k in LISTS},schema_version=CURRENT_VERSION, learner_id=learner_id or uid('learner'),revision=0,parent_hash=None,synthetic=synthetic,updated_at=now(),profile_revision=0,active_positioning_id=None,profile_sections={k:None for k in DIMENSIONS},interview=dict(mode='not_started',asked_count=0,confirmation_reserved=True),conflicts=[],settings=dict(timezone='Australia/Sydney',context_budget=8000,weight_preset='general',speaking_rate=4.0,pause_seconds=8.0),capabilities={},extensions={})
 
 def read_records(folder):
     folder=no_links(folder)
@@ -22,7 +25,7 @@ def read_records(folder):
         value=read_json(path)
         require(type(value.get('revision')) is int and value['revision']==int(path.stem[4:]),'快照编号与文件名不一致',5)
         require(value['revision']==expected,'快照链有缺失',5)
-        if value.get('schema_version')=='0.2':
+        if value.get('schema_version') in CHAINED:
             require(value.get('parent_hash')==(digest(previous) if previous else None),'快照父版本哈希不一致',5)
         if previous:
             require((value.get('learner_id'),value.get('synthetic'))==(previous.get('learner_id'),previous.get('synthetic')),'快照身份不一致',5)
@@ -36,7 +39,7 @@ def workspace(path):
     require(config.get('kind')==NAME,'不是VV工作区',5)
     state=read_records(child(root,'records'))
     require(state['learner_id']==config['learner_id'],'工作区标记与身份不符',5)
-    require(state.get('schema_version')=='0.2','旧档需要 migrate --dry-run，再显式 --apply',6)
+    require(state.get('schema_version')==CURRENT_VERSION and all(k in state for k in LISTS),f"工作区数据格式是{state.get('schema_version')}，本版本需要{CURRENT_VERSION}：旧档需要先 migrate --dry-run 查看将发生什么，再显式 migrate --apply",6)
     validate(state)
     validate_files(root,state)
     return root,config,state
@@ -71,7 +74,7 @@ def derive(state, previous=None):
 
 def preserve(old,new):
     require((new['learner_id'],new['synthetic'])==(old['learner_id'],old['synthetic']),'拒绝跨学员或切换synthetic',4)
-    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','conflicts'):
+    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','consent_events','conflicts'):
         require(new[key][:len(old[key])]==old[key],key+' 历史深度不可变；更正请追加新ID')
     require(new['extensions']==old['extensions'],'顶层历史扩展只允许迁移写入')
     require(len(new['interview_sessions'])>=len(old['interview_sessions']),'不能删除采访会话')
@@ -213,7 +216,7 @@ def initialize(path,learner_id=None,synthetic=False,imported=None):
             if imported is not None:
                 validate_files(root,state)
                 validate_new_evidence(root,blank(state['learner_id'],state['synthetic']),state)
-            config=dict(kind=NAME,format_version='0.2',learner_id=state['learner_id'],workspace_id=uid('WS'))
+            config=dict(kind=NAME,format_version=CURRENT_VERSION,learner_id=state['learner_id'],workspace_id=uid('WS'))
             for folder in FOLDERS: child(root,folder).mkdir(exist_ok=True)
             write_json(journal,dict(state=state,config=config),True)
         write_json(child(root,'records/rev_000000.json'),state,True)

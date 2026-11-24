@@ -2,8 +2,8 @@
 import copy
 import shutil
 from common import *
-from state_service import workspace,mutate,event,derive,read_records
-from schemas import LISTS,validate
+from state_service import workspace,mutate,event,derive,read_records,CHAINED
+from schemas import LISTS,validate,CURRENT_VERSION
 
 UNCONTROLLED=['宿主聊天历史','模型服务日志','工作台目录外自行复制的文件或系统备份','用户手工保存且未登记的输入源文件（含工作区根目录）','已外发内容；请到对应服务处理']
 
@@ -25,9 +25,9 @@ def strings(value):
 
 def plan(root,object_id):
     snapshots=[read_json(p) for p in sorted(child(root,'records').glob('rev_*.json'))]
-    latest=snapshots[-1];require(latest.get('schema_version')=='0.2','旧档请先迁移')
+    latest=snapshots[-1];require(latest.get('schema_version')==CURRENT_VERSION,'旧档请先迁移')
     ids={object_id};texts=set();found=False
-    rows=[x for s in snapshots if s.get('schema_version')=='0.2' for k in LISTS for x in s[k]]
+    rows=[x for s in snapshots if s.get('schema_version') in CHAINED for k in LISTS for x in s.get(k,[])]
     for row in rows:
         if identifier(row)==object_id:
             found=True
@@ -54,6 +54,10 @@ def plan(root,object_id):
             if r.get('id') in ids and r.get('path'):paths.append(r['path'])
     return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留'],uncontrolled=UNCONTROLLED)
 
+def check_snapshot(s):
+    """A snapshot written before a migration keeps its own shape; validate it as it would look once migrated."""
+    validate(s if s['schema_version']==CURRENT_VERSION else {**s,'schema_version':CURRENT_VERSION,**{k:s.get(k,[]) for k in LISTS}})
+
 def purge(path,object_id=None,confirm=False,resume=False):
     root=workspace_root(path);pending=child(root,'.privacy-pending.json')
     if resume:
@@ -76,9 +80,10 @@ def purge(path,object_id=None,confirm=False,resume=False):
                 s=blank(original['learner_id'],original['synthetic']);s['revision']=original['revision']
             else:
                 s=copy.deepcopy(original)
-                for key in LISTS:s[key]=[x for x in s[key] if identifier(x) not in ids]
+                kept=[key for key in LISTS if key in s]
+                for key in kept:s[key]=[x for x in s[key] if identifier(x) not in ids]
                 s['extensions']={}
-                for key in LISTS:
+                for key in kept:
                     for row in s[key]:
                         if 'extensions' in row:row['extensions']={}
                 s['conflicts']=[]
@@ -87,7 +92,7 @@ def purge(path,object_id=None,confirm=False,resume=False):
                     task['requires_revalidation']=True
                     for v in task['versions']:v['extensions']={}
             s['parent_hash']=digest(previous) if previous else None
-            derive(s);validate(s);write_json(path,s)
+            derive(s);check_snapshot(s);write_json(path,s)
             previous=s;latest=s
         # Recreate only surviving material, removing failed/unreferenced writes as well.
         for folder in ('raw','evidence','artifacts','profile','outputs','indexes','receipts','backups','.transactions'):
