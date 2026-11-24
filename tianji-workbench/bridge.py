@@ -1,0 +1,423 @@
+"""网页和引擎之间的薄壳：所有读写都是子进程调用 workbench.py，拿 JSON 回来。"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import views
+
+HERE = Path(__file__).resolve().parent
+REPO_ENGINE = HERE.parent / 'source/codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py'
+INSTALLED_ENGINE = Path.home() / '.claude/skills/vv-content-workbench/scripts/workbench.py'
+ID_PATTERN = re.compile(r'^[A-Za-z][A-Za-z0-9_.-]{0,99}$')
+
+# 引擎还在加的命令。每个逻辑参数列出网页认得的写法，第一个是首选；True 表示必须有。
+FUTURE = {
+    'preference.add': dict(rule=(['--rule'], True), platform=(['--platform'], False),
+                           purpose=(['--purpose', '--scope'], False),
+                           quote=(['--quote', '--confirmation-text', '--raw-text'], False)),
+    'consent.update': dict(id=(['--target'], True), personalization=(['--personalization'], True),
+                           public=(['--public'], True), quote=(['--quote'], True)),
+    'consent.show': dict(id=(['--target'], True)),
+    'inbox.add': dict(text=(['--text'], True), target=(['--target', '--target-id'], False)),
+    'inbox.list': dict(status=(['--status'], False)),
+    'portrait.list': {},
+    'portrait.confirm': dict(id=(['--id', '--trait-id', '--object-id'], True)),
+    'portrait.reject': dict(id=(['--id', '--trait-id', '--object-id'], True)),
+    'portrait.edit': dict(id=(['--id', '--trait-id', '--object-id'], True),
+                          statement=(['--statement', '--text'], True)),
+    'portrait.delete': dict(id=(['--id', '--trait-id', '--object-id'], True)),
+}
+# 页面上的一块功能要用到哪几条命令。
+FEATURES = {
+    'preference_add': ['preference.add'],
+    'consent_update': ['consent.update', 'consent.show'],
+    'inbox': ['inbox.add', 'inbox.list'],
+    'portrait': ['portrait.list'],
+    'portrait_actions': ['portrait.confirm', 'portrait.reject', 'portrait.edit', 'portrait.delete'],
+}
+WAITING = {
+    'preference_add': '在网页上新增偏好，这部分等引擎更新后出现。现在想加规矩，回到对话里跟天机说。',
+    'consent_update': '三个授权现在只能看。直接点开关修改，这部分等引擎更新后出现。',
+    'inbox': '留言箱这部分等引擎更新后出现。现在想让天机做什么，直接在对话里说。',
+    'portrait': '画像这部分等引擎更新后出现。到时候天机对你的每条理解都会列在这里，由你点头或推翻。',
+    'portrait_actions': '画像现在只能看。“说得对、不太对、改一下、删掉”这部分等引擎更新后出现。',
+}
+FEATURE_NAMES = {'preference_add': '网页上新增偏好', 'consent_update': '点开关改授权', 'inbox': '留言箱',
+                 'portrait': '画像', 'portrait_actions': '画像的点头和修改'}
+MISMATCH = '引擎已经更新了这部分，但它要的填法和网页准备的不一样。要等网页跟着更新后才出现。'
+
+
+class EngineError(Exception):
+    def __init__(self, message: str, code: int = 2, status: int = 400):
+        super().__init__(message)
+        self.message, self.code, self.status = message, code, status
+
+
+class Refused(EngineError):
+    """网页这一层拒绝的请求（参数不对、功能还没有），没有调用引擎。"""
+
+
+def find_engine(explicit: str | None = None) -> Path:
+    if explicit:
+        path = Path(explicit).expanduser().resolve()
+        if not path.is_file():
+            raise Refused('找不到引擎文件：' + str(path))
+        return path
+    for path in (INSTALLED_ENGINE, REPO_ENGINE):
+        if path.is_file():
+            return path.resolve()
+    raise Refused('找不到引擎。请先安装天机，或用 --engine 指定 workbench.py 的位置。')
+
+
+class Engine:
+    def __init__(self, script: Path, workspace: Path, timeout: int = 120):
+        self.script, self.workspace, self.timeout = Path(script), Path(workspace), timeout
+
+    def _spawn(self, args: list) -> subprocess.CompletedProcess:
+        env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
+        flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+        try:
+            return subprocess.run([sys.executable, '-B', '-X', 'utf8', str(self.script), *args], capture_output=True,
+                                  encoding='utf-8', errors='replace', env=env, timeout=self.timeout,
+                                  creationflags=flags, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            raise EngineError('引擎没有在规定时间内回应。', 5, 504) from None
+
+    def run(self, *args: str) -> dict:
+        done = self._spawn([*args, '--workspace', str(self.workspace)])
+        if done.returncode != 0:
+            raise self._error(done)
+        try:
+            return json.loads(done.stdout)
+        except json.JSONDecodeError:
+            raise EngineError('引擎返回的不是 JSON，网页没法读。', 5, 502) from None
+
+    @staticmethod
+    def _error(done: subprocess.CompletedProcess) -> EngineError:
+        message, code = '', done.returncode
+        for line in reversed((done.stderr or '').strip().splitlines()):
+            try:
+                data = json.loads(line)
+                message, code = str(data.get('error') or ''), int(data.get('exit_code') or code)
+                break
+            except (ValueError, AttributeError, TypeError):
+                continue
+        if not message:
+            message = ((done.stderr or '').strip().splitlines() or ['引擎报错，没有给出原因。'])[-1]
+        if code == 3:
+            return EngineError('资料刚被别处改过（比如对话里的天机正在写）。请再点一次。', 3, 409)
+        if '锁定' in message:
+            return EngineError('资料文件夹正被占用，可能对话里的天机正在保存。等几秒再点一次。', code, 423)
+        return EngineError(message, code, 400)
+
+    def probe(self, group: str, action: str) -> set | None:
+        """命令存在就返回它认得的选项，不存在返回 None。"""
+        done = self._spawn([group, action, '--help'])
+        if done.returncode != 0:
+            return None
+        return set(re.findall(r'(?<![\w-])--[a-z][a-z0-9-]*', done.stdout))
+
+
+def probe_all(engine: Engine) -> dict:
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        found = list(pool.map(lambda name: engine.probe(*name.split('.')), FUTURE))
+    commands = {}
+    for name, flags in zip(FUTURE, found):
+        if flags is None:
+            commands[name] = dict(state='missing', flags=set())
+            continue
+        usable = all(any(c in flags for c in candidates) for candidates, required in FUTURE[name].values() if required)
+        commands[name] = dict(state='ready' if usable else 'mismatch', flags=flags)
+    return commands
+
+
+def demo_seed() -> dict:
+    """内置的虚构示例。只在 --demo 时出现，页面上会标“示例数据”。"""
+    base = datetime.now(timezone.utc)
+
+    def ago(**kw):
+        return (base - timedelta(**kw)).isoformat()
+
+    def trait(dimension, statement, confidence, status, evidence, **kw):
+        return dict(id='TRAIT-demo' + uuid.uuid4().hex[:8], dimension=dimension, statement=statement,
+                    evidence=evidence, confidence=confidence, status=status, updated_at=ago(**kw))
+
+    traits = [
+        trait('决策风格', '做决定前会先想到最坏的情况，但想清楚以后不拖。', 'high', 'confirmed',
+              [dict(kind='interview', ref='', note='第 3 问'), dict(kind='interview', ref='', note='第 4 问')], days=6),
+        trait('决策风格', '宁可少赚，也不愿意换掉自己认可的原料。', 'medium', 'proposed',
+              [dict(kind='interview', ref='', note='第 4 问')], days=2),
+        trait('表达习惯', '喜欢用具体的数字和具体的那一天来讲事情，很少讲大道理。', 'high', 'proposed',
+              [dict(kind='interview', ref='', note='第 3 问'), dict(kind='writing', ref='', note='上周的朋友圈')], days=2),
+        trait('表达习惯', '说话句子短，不喜欢“家人们”这类称呼。', 'high', 'confirmed',
+              [dict(kind='chat', ref='', note='11 月 20 日的对话')], days=4),
+        trait('价值观关键词', '当面、讲清楚、不糊弄。', 'medium', 'proposed',
+              [dict(kind='interview', ref='', note='第 4 问')], days=2),
+        trait('情绪触发点', '最怕老客人觉得“你变了”。', 'medium', 'proposed',
+              [dict(kind='interview', ref='', note='第 3 问')], days=2),
+        trait('对读者的态度', '把读者当成进店的熟客，不讨好，也不端着。', 'low', 'proposed',
+              [dict(kind='writing', ref='', note='三篇旧文案')], days=1),
+        trait('其他观察', '提到烘豆子的时候话会变多。', 'low', 'rejected',
+              [dict(kind='chat', ref='', note='11 月 18 日的对话')], days=5),
+    ]
+    report = dict(period='11 月 10 日 至 11 月 23 日',
+                  summary='这两周你讲得最多的是涨价那件事。天机的理解是：你在意的不是价钱，是老客人会不会觉得被怠慢。'
+                          '你擅长把一件小事讲出前因后果，最近更愿意用口语、短句子。',
+                  generated_at=ago(hours=20))
+    items = [
+        dict(id='INBOX-demo' + uuid.uuid4().hex[:8], text='把《涨价》那篇的开头改得更口语一点', target=None,
+             created_at=ago(hours=3), status='pending'),
+        dict(id='INBOX-demo' + uuid.uuid4().hex[:8], text='把上周那条口播压到 45 秒以内', target=None,
+             created_at=ago(hours=26), status='pending'),
+    ]
+    return dict(traits=traits, report=report, items=items)
+
+
+class Workbench:
+    """档案页要用到的全部动作。每个动作做完都从引擎重读一遍再回给页面。"""
+
+    def __init__(self, engine: Engine, demo: bool = False):
+        self.engine, self.demo = engine, demo
+        self.lock = threading.RLock()
+        self.commands = probe_all(engine)
+        self.probed_at = self._engine_stamp()
+        self.demo_data = demo_seed() if demo else None
+
+    # ---- 能力探测 ----
+    def _engine_stamp(self):
+        try:
+            return self.engine.script.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    def refresh_commands(self) -> None:
+        """引擎文件变了（比如刚升级）就重新探测一次。"""
+        stamp = self._engine_stamp()
+        if stamp != self.probed_at:
+            self.commands, self.probed_at = probe_all(self.engine), stamp
+
+    def feature(self, name: str) -> dict:
+        states = [self.commands[c]['state'] for c in FEATURES[name]]
+        if all(s == 'ready' for s in states):
+            return dict(state='ready', note='')
+        demo_ok = name in ('inbox', 'portrait') or (name == 'portrait_actions'
+                                                    and self.commands['portrait.list']['state'] != 'ready')
+        if self.demo and demo_ok:
+            return dict(state='demo', note='这一块是示例数据，人物和内容都是虚构的。在这里点的东西不会写进你的资料。')
+        if any(s == 'mismatch' for s in states):
+            return dict(state='mismatch', note=MISMATCH)
+        return dict(state='missing', note=WAITING[name])
+
+    def features(self) -> dict:
+        return {name: self.feature(name) for name in FEATURES}
+
+    def engine_info(self) -> dict:
+        version = None
+        try:
+            manifest = self.engine.script.resolve().parents[1] / 'package-manifest.json'
+            version = json.loads(manifest.read_text(encoding='utf-8-sig')).get('version')
+        except (OSError, ValueError):
+            pass
+        return dict(version=version)
+
+    # ---- 调用引擎 ----
+    def _flag(self, command: str, key: str) -> str | None:
+        flags = self.commands[command]['flags']
+        return next((c for c in FUTURE[command][key][0] if c in flags), None)
+
+    def _future_args(self, command: str, **values) -> list:
+        if self.commands[command]['state'] != 'ready':
+            raise Refused('引擎还没有这条命令，网页没有写入任何东西。', 2, 501)
+        args = command.split('.')
+        for key, value in values.items():
+            flag = self._flag(command, key)
+            for item in (value if isinstance(value, list) else [value]):
+                if flag and item is not None:
+                    args.append(flag + '=' + str(item))
+        return args
+
+    def _write(self, args: list, needs_revision: bool = True) -> dict:
+        """带上当前快照编号去写；撞上别处刚写过就重读再试一次。"""
+        last = None
+        for _ in range(2):
+            revision = self.engine.run('status')['state']['revision']
+            extra = ['--expected-revision=' + str(revision)] if needs_revision else []
+            try:
+                return self.engine.run(*args, *extra)
+            except EngineError as error:
+                if error.code != 3:
+                    raise
+                last = error
+        raise last
+
+    def _future_write(self, command: str, **values) -> dict:
+        flags = self.commands[command]['flags']
+        return self._write(self._future_args(command, **values),
+                           needs_revision='--expected-revision' in flags or '--expected' in flags)
+
+    # ---- 读 ----
+    def profile(self) -> dict:
+        with self.lock:
+            self.refresh_commands()
+            status = self.engine.run('status')
+            features = self.features()
+            page = views.profile_view(status, self._effective_consent(status['state'], features))
+            known = {t['id'] for t in status['state']['raw_turns']}
+            page.update(demo=self.demo, features=features, engine=self.engine_info(),
+                        portrait=self._portrait(features, known), inbox=self._inbox(features))
+            return page
+
+    def _effective_consent(self, state: dict, features: dict) -> dict | None:
+        """授权改过以后，以引擎 consent show 算出的“现在生效的授权”为准。"""
+        if features['consent_update']['state'] != 'ready' or not state.get('consent_events'):
+            return None
+        targets, scopes = views.consent_targets(state), {}
+        for start in range(0, len(targets), 150):
+            shown = self.engine.run(*self._future_args('consent.show', id=targets[start:start + 150]))
+            scopes.update({item['id']: item['effective'] for item in shown.get('items') or []})
+        return scopes
+
+    def _portrait(self, features: dict, known: set) -> dict | None:
+        state = features['portrait']['state']
+        if state == 'ready':
+            return views.portrait_view(self.engine.run('portrait', 'list'), known)
+        if state == 'demo':
+            return views.portrait_view(dict(traits=self.demo_data['traits'], report=self.demo_data['report']), known)
+        return None
+
+    def _inbox(self, features: dict) -> dict | None:
+        state = features['inbox']['state']
+        if state == 'ready':
+            return views.inbox_view(self.engine.run(*self._future_args('inbox.list', status='pending')))
+        if state == 'demo':
+            return views.inbox_view(dict(items=self.demo_data['items']))
+        return None
+
+    def _done(self, message: str, verified: bool, **extra) -> dict:
+        return dict(ok=True, verified=verified, message=message, profile=self.profile(), **extra)
+
+    # ---- 写：引擎现在就有的 ----
+    def disable(self, collection: str, identifier: str) -> dict:
+        check_id(identifier)
+        with self.lock:
+            state = self.engine.run('status')['state']
+            row = next((r for r in state[collection] if r['id'] == identifier), None)
+            if row is None:
+                raise Refused('这一条已经不在档案里了，页面已重新读取。', 2, 404)
+            if views.effective_status(state, collection, row) != 'disabled':
+                self._write(['privacy', 'disable', '--collection=' + collection, '--object-id=' + identifier])
+            after = self.engine.run('status')['state']
+            row = next(r for r in after[collection] if r['id'] == identifier)
+            verified = views.effective_status(after, collection, row) == 'disabled'
+            if not verified:
+                raise EngineError('引擎说写好了，但重新读出来这条还没停用。请刷新后再看。', 5, 500)
+            return self._done('已停用，天机以后不再用这一条。', True)
+
+    # ---- 写：等引擎加命令的 ----
+    def add_preference(self, rule: str, platform: str, purpose: str) -> dict:
+        rule = clean_text(rule, 300, '规则')
+        platform = clean_text(platform or '*', 40, '平台')
+        purpose = clean_text(purpose or '*', 60, '用途')
+        with self.lock:
+            before = {p['id'] for p in self.engine.run('status')['state']['preferences']}
+            self._future_write('preference.add', rule=rule, platform=platform, purpose=purpose,
+                               quote='我在天机工作台网页上定下这条长期偏好：' + rule)
+            after = self.engine.run('status')['state']['preferences']
+            verified = any(p['id'] not in before and p['rule'] == rule for p in after)
+            return self._done('偏好已记下。' if verified else '已提交给引擎，但网页没能读回核对，请看列表里有没有。', verified)
+
+    def update_consent(self, identifier: str, personalization: bool, public: bool) -> dict:
+        check_id(identifier)
+        for value in (personalization, public):
+            if type(value) is not bool:
+                raise Refused('授权只能是“可以”或“不可以”。')
+        wanted = dict(use_for_personalization=personalization, use_in_public_content=public)
+        said = '、'.join(label + ('可以' if on else '不可以') for label, on in
+                        (('用来更懂我', personalization), ('写进公开内容', public)))
+        with self.lock:
+            self._future_write('consent.update', id=identifier, personalization='yes' if personalization else 'no',
+                               public='yes' if public else 'no', quote='我在天机工作台网页上点选：' + said)
+            shown = self.engine.run(*self._future_args('consent.show', id=identifier))
+            item = next((i for i in shown.get('items') or [] if i.get('id') == identifier), None)
+            verified = bool(item) and all(item['effective'].get(k) is v for k, v in wanted.items())
+            return self._done('授权已改好。' if verified else '已提交给引擎，但读回来的授权和你点的不一样，请看这条现在显示的授权。', verified)
+
+    def inbox_add(self, text: str, target: str | None = None) -> dict:
+        text = clean_text(text, 2000, '留言')
+        if target is not None:
+            check_id(target)
+        with self.lock:
+            if self.feature('inbox')['state'] == 'demo':
+                item = dict(id='INBOX-demo' + uuid.uuid4().hex[:8], text=text, target=target,
+                            created_at=datetime.now(timezone.utc).isoformat(), status='pending')
+                self.demo_data['items'].append(item)
+                return self._done('示例留言已加上（没有写进你的资料）。', False, demo=True, id=item['id'])
+            result = self._future_write('inbox.add', text=text, target=target)
+            result = result.get('result', result)
+            listed = self.engine.run(*self._future_args('inbox.list', status='pending'))
+            listed = listed.get('result', listed)
+            verified = any(i.get('id') == result.get('id') for i in listed.get('items') or [])
+            return self._done('留言已存进留言箱。' if verified else '已提交给引擎，但留言箱里没读到这条，请刷新后再看。',
+                              verified, id=result.get('id'))
+
+    def portrait_action(self, action: str, identifier: str, statement: str | None = None) -> dict:
+        if action not in ('confirm', 'reject', 'edit', 'delete'):
+            raise Refused('不认识的画像操作。')
+        check_id(identifier)
+        if action == 'edit':
+            statement = clean_text(statement, 500, '这条特征')
+        said = dict(confirm='已记下：这条说得对。', reject='已记下：这条不太对，天机不会再照它来。',
+                    edit='已改成你写的说法。', delete='已删掉这条。')[action]
+        with self.lock:
+            if self.feature('portrait_actions')['state'] == 'demo':
+                self._demo_trait(action, identifier, statement)
+                return self._done(said + '（示例数据，没有写进你的资料）', False, demo=True)
+            values = dict(id=identifier, statement=statement) if action == 'edit' else dict(id=identifier)
+            self._future_write('portrait.' + action, **values)
+            listed = self.engine.run('portrait', 'list')
+            listed = listed.get('result', listed)
+            trait = next((t for t in listed.get('traits') or [] if t.get('id') == identifier), None)
+            verified = dict(confirm=lambda: bool(trait) and trait.get('status') == 'confirmed',
+                            reject=lambda: bool(trait) and trait.get('status') == 'rejected',
+                            edit=lambda: bool(trait) and trait.get('statement') == statement,
+                            delete=lambda: trait is None)[action]()
+            return self._done(said if verified else '已提交给引擎，但读回来的结果和预期不一样，请看这条现在的样子。', verified)
+
+    def _demo_trait(self, action: str, identifier: str, statement: str | None) -> None:
+        traits = self.demo_data['traits']
+        trait = next((t for t in traits if t['id'] == identifier), None)
+        if trait is None:
+            raise Refused('这条特征已经不在了，页面已重新读取。', 2, 404)
+        if action == 'delete':
+            traits.remove(trait)
+            return
+        if action == 'edit':
+            trait.update(statement=statement, status='confirmed')
+        else:
+            trait['status'] = 'confirmed' if action == 'confirm' else 'rejected'
+        trait['updated_at'] = datetime.now(timezone.utc).isoformat()
+
+
+def check_id(value) -> None:
+    if not isinstance(value, str) or not ID_PATTERN.match(value):
+        raise Refused('编号格式不对。')
+
+
+def clean_text(value, limit: int, name: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise Refused(name + '不能是空的。')
+    value = value.strip()
+    if len(value) > limit:
+        raise Refused('%s太长了，最多 %d 个字。' % (name, limit))
+    if '\x00' in value:
+        raise Refused(name + '里有不能保存的字符。')
+    return value

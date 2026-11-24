@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tianji-token" content="__TIANJI_TOKEN__">
+<title>你的档案 · 天机工作台</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="shell">
+
+<nav class="nav" aria-label="主导航">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#0B0E1A" stroke-width="1.6"></circle><ellipse cx="11" cy="11" rx="9" ry="3.6" transform="rotate(-28 11 11)" stroke="#0B0E1A" stroke-width="1.4"></ellipse><circle cx="11" cy="11" r="2.4" fill="#0B0E1A"></circle></svg></span>
+    <span class="brand-text"><span class="brand-name">天机</span><span class="brand-sub">工作台</span></span>
+  </div>
+  <div class="nav-pages">
+    <a href="#main" class="nav-link is-current" aria-current="page"><span class="nav-dot" aria-hidden="true"></span><span>你的档案</span></a>
+  </div>
+  <div class="nav-sections" id="nav-sections" aria-label="这一页的板块"></div>
+  <span class="nav-foot">资料存在这台电脑上，没有上传。</span>
+</nav>
+
+<main id="main" tabindex="-1">
+  <header class="page-head">
+    <div class="page-head-text">
+      <div class="crumbs" id="crumbs"></div>
+      <h1>你的档案</h1>
+      <p class="lede">天机记得的你。每一条都写着从哪里来、你允许它怎么用。</p>
+    </div>
+    <div class="page-head-actions">
+      <button type="button" class="btn btn-sec" id="reload">重新读取</button>
+    </div>
+  </header>
+
+  <div id="load-error" class="load-error" role="alert" hidden></div>
+  <div class="tiles" id="tiles" aria-label="六个板块"></div>
+
+  <section class="card" id="sec-facts" aria-labelledby="h-facts">
+    <div class="card-head"><h2 id="h-facts">人物事实</h2><span class="count count-cyan" id="n-facts"></span>
+      <span class="card-hint">天机知道的关于你的事。它写稿时只用这里有的，不替你编。</span></div>
+    <div class="card-body" id="b-facts"></div>
+  </section>
+
+  <section class="card" id="sec-prefs" aria-labelledby="h-prefs">
+    <div class="card-head"><h2 id="h-prefs">长期偏好</h2><span class="count count-lav" id="n-prefs"></span>
+      <span class="card-hint">你定下的规矩。在用的，天机每次写都会照着来。</span></div>
+    <div class="card-body" id="b-prefs"></div>
+  </section>
+
+  <section class="card" id="sec-position" aria-labelledby="h-position">
+    <div class="card-head"><h2 id="h-position">定位</h2><span class="count count-white" id="n-position"></span>
+      <span class="card-hint">你确认过的方向。这里只能看，想改回到对话里说。</span></div>
+    <div class="card-body" id="b-position"></div>
+  </section>
+
+  <section class="card" id="sec-turns" aria-labelledby="h-turns">
+    <div class="card-head"><h2 id="h-turns">采访原话</h2><span class="count count-mint" id="n-turns"></span>
+      <span class="card-hint">你说过的话，一字没改。每段下面是你给它的授权。</span></div>
+    <div class="card-body" id="b-turns"></div>
+  </section>
+
+  <section class="card" id="sec-portrait" aria-labelledby="h-portrait">
+    <div class="card-head"><h2 id="h-portrait">天机眼里的你</h2><span class="count count-orange" id="n-portrait"></span>
+      <span class="card-hint">这是它对你的理解，不是结论。每一条你都可以推翻。</span></div>
+    <div class="card-body" id="b-portrait"></div>
+  </section>
+
+  <section class="card card-night" id="sec-inbox" aria-labelledby="h-inbox">
+    <div class="card-head"><h2 id="h-inbox">给天机留言</h2><span class="count count-orange" id="n-inbox"></span>
+      <span class="card-hint">想让它写什么、改什么，写一句存在这里，回到对话里它会照着做。</span></div>
+    <div class="card-body" id="b-inbox"></div>
+  </section>
+
+  <footer class="page-foot" id="page-foot"></footer>
+</main>
+</div>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">这个页面需要浏览器开启 JavaScript 才能显示你的档案。</p></noscript>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

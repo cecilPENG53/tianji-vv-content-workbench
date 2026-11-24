@@ -1,0 +1,22 @@
+{
+  "set": "new",
+  "result": {
+    "consent_before": "✓存下来✓用来更懂你✓可以写进公开内容",
+    "consent_after_undo": "✓存下来✓用来更懂你✓可以写进公开内容",
+    "consent_toast": "授权已改好。 已从引擎读回核对。",
+    "consent_after": "✓存下来✓用来更懂你✕不写进公开内容",
+    "consent_after_reload": "✓存下来✓用来更懂你✕不写进公开内容",
+    "turn_consent_toast": "授权已改好。 已从引擎读回核对。",
+    "prefs_before": "2",
+    "pref_add_toast": "偏好已记下。 已从引擎读回核对。",
+    "prefs_after": "3",
+    "mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    }
+  },
+  "page_errors": []
+}

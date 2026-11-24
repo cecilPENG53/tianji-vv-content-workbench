@@ -9,6 +9,7 @@
 !/tools/
 !/reports/
 !/local-edition/
+!/tianji-workbench/
 /local-edition/exports/
 /local-edition/verification/
 /local-edition/.validation-deps/

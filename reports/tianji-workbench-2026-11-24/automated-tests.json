@@ -1,0 +1,347 @@
+{
+  "subject": "天机工作台（tianji-workbench）· 你的档案页",
+  "engine_under_test": "C:\\Users\\Cecil Peng\\Documents\\ChatGPT\\天机\\.claude\\worktrees\\tianji-workbench-cb9f4e\\source\\codex\\vv-content-workbench\\skills\\vv-content-workbench\\scripts\\workbench.py",
+  "engine_version": "0.2.6",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "executable": "C:\\Users\\Cecil Peng\\AppData\\Roaming\\uv\\python\\cpython-3.12.14-windows-x86_64-none\\python.exe"
+  },
+  "executed_at": "2026-11-24T02:25:52.352361+00:00",
+  "command": "python -B -X utf8 tianji-workbench/tests/run_tests.py --output <report>",
+  "passed": 44,
+  "failed": 0,
+  "skipped": 3,
+  "tests": [
+    {
+      "test": "test_server.Degraded.test_future_actions_are_refused_and_nothing_is_written",
+      "status": "PASS",
+      "expected": "新增偏好、改授权、留言、画像操作在当前引擎上一律返回“还没有”，工作区一个字不变。",
+      "actual": "所有断言通过",
+      "seconds": 33.128
+    },
+    {
+      "test": "test_server.Degraded.test_probe_reports_missing_commands",
+      "status": "PASS",
+      "expected": "启动时逐条探测：旧引擎上十条新命令都不存在。",
+      "actual": "所有断言通过",
+      "seconds": 1.321
+    },
+    {
+      "test": "test_server.Degraded.test_without_demo_no_fake_data",
+      "status": "PASS",
+      "expected": "不带 --demo：引擎没有画像和留言箱时，页面拿到的是空，外加一句大白话说明，绝不给假数据。",
+      "actual": "所有断言通过",
+      "seconds": 1.346
+    },
+    {
+      "test": "test_server.Demo.test_demo_does_not_unlock_real_writes",
+      "status": "PASS",
+      "expected": "示例模式不会让“新增偏好”“改授权”变得能用。",
+      "actual": "所有断言通过",
+      "seconds": 1.701
+    },
+    {
+      "test": "test_server.Demo.test_demo_is_labelled_and_never_touches_workspace",
+      "status": "PASS",
+      "expected": "--demo：画像和留言箱显示内置的虚构示例并明确标注；点任何按钮都不写进工作区。",
+      "actual": "所有断言通过",
+      "seconds": 4.276
+    },
+    {
+      "test": "test_server.Demo.test_demo_validates_input",
+      "status": "PASS",
+      "expected": "示例模式下同样校验：空留言、过长、编号不存在都拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 1.395
+    },
+    {
+      "test": "test_server.FutureEngine.test_consent_update_reads_back",
+      "status": "PASS",
+      "expected": "改一条事实、一段原话的授权：写入后页面显示的是引擎算出的最新授权；提问和确认回复不能改。",
+      "actual": "所有断言通过",
+      "seconds": 9.18
+    },
+    {
+      "test": "test_server.FutureEngine.test_features_become_ready",
+      "status": "PASS",
+      "expected": "探测到命令存在且参数对得上，功能就亮起来；有真命令时不再用示例数据。",
+      "actual": "所有断言通过",
+      "seconds": 2.654
+    },
+    {
+      "test": "test_server.FutureEngine.test_inbox_add_reads_back",
+      "status": "PASS",
+      "expected": "留言存进留言箱，再从引擎列出来核对；以 -- 开头的文字原样保存，不被当成命令参数。",
+      "actual": "所有断言通过",
+      "seconds": 12.784
+    },
+    {
+      "test": "test_server.FutureEngine.test_portrait_four_actions_read_back",
+      "status": "PASS",
+      "expected": "画像的说得对、不太对、改一下、删掉：每一步都写进引擎并读回一致。",
+      "actual": "所有断言通过",
+      "seconds": 14.399
+    },
+    {
+      "test": "test_server.FutureEngine.test_preference_add_reads_back",
+      "status": "PASS",
+      "expected": "新增偏好：提交后列表里读得到，在用数加一（对真引擎的验证见 NewEngineCommands）。",
+      "actual": "所有断言通过",
+      "seconds": 4.78
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_consent_on_statement_flows_to_page",
+      "status": "NOT_TESTED",
+      "expected": "真引擎：收回一段原话的公开授权后，原话和由它得来的事实在页面上都变成不公开。",
+      "actual": "这份引擎还没有 consent update 和 preference add，没法对真引擎验证",
+      "seconds": 0.098
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_consent_update",
+      "status": "NOT_TESTED",
+      "expected": "真引擎：把一条没授权公开的事实改成可以公开，再改回去；引擎里留下授权变更记录，读回一致。",
+      "actual": "这份引擎还没有 consent update 和 preference add，没法对真引擎验证",
+      "seconds": 0.089
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_preference_add",
+      "status": "NOT_TESTED",
+      "expected": "真引擎：网页新增一条偏好，引擎里多出这条在用的偏好和本人的确认原话。",
+      "actual": "这份引擎还没有 consent update 和 preference add，没法对真引擎验证",
+      "seconds": 0.116
+    },
+    {
+      "test": "test_server.Pages.test_foreign_host_is_refused",
+      "status": "PASS",
+      "expected": "别的域名解析到本机（DNS 重绑定）时拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 1.361
+    },
+    {
+      "test": "test_server.Pages.test_health",
+      "status": "PASS",
+      "expected": "健康检查接口。",
+      "actual": "所有断言通过",
+      "seconds": 1.427
+    },
+    {
+      "test": "test_server.Pages.test_index_is_served_with_token_and_strict_headers",
+      "status": "PASS",
+      "expected": "首页能打开，带本次启动的口令，不让浏览器留缓存，不许加载站外资源。",
+      "actual": "所有断言通过",
+      "seconds": 1.285
+    },
+    {
+      "test": "test_server.Pages.test_nav_has_no_dead_entries",
+      "status": "PASS",
+      "expected": "导航里只放做好的页面：页面里每个站内链接都指向真实存在的板块。",
+      "actual": "所有断言通过",
+      "seconds": 1.37
+    },
+    {
+      "test": "test_server.Pages.test_only_listens_on_loopback",
+      "status": "PASS",
+      "expected": "服务只绑在 127.0.0.1，端口是自动选的空闲端口。",
+      "actual": "所有断言通过",
+      "seconds": 1.284
+    },
+    {
+      "test": "test_server.Pages.test_static_files_are_offline_only",
+      "status": "PASS",
+      "expected": "页面、样式、脚本里没有任何站外地址（CDN、在线字体），也不用浏览器本地存储。",
+      "actual": "所有断言通过",
+      "seconds": 1.345
+    },
+    {
+      "test": "test_server.Pages.test_static_whitelist",
+      "status": "PASS",
+      "expected": "静态文件只给白名单里的，不能顺着路径读到别的文件。",
+      "actual": "所有断言通过",
+      "seconds": 1.313
+    },
+    {
+      "test": "test_server.ProfileRead.test_fact_shows_source_and_three_permissions",
+      "status": "PASS",
+      "expected": "每条事实带来源（哪次采访第几问，或哪份资料）和三维授权。",
+      "actual": "所有断言通过",
+      "seconds": 1.346
+    },
+    {
+      "test": "test_server.ProfileRead.test_interview_rounds_with_consent",
+      "status": "PASS",
+      "expected": "采访原话按轮次排，每段原话带它自己的授权。",
+      "actual": "所有断言通过",
+      "seconds": 1.612
+    },
+    {
+      "test": "test_server.ProfileRead.test_positioning_is_read_only_with_confirmation",
+      "status": "PASS",
+      "expected": "定位只读展示，注明哪次确认；使命、题型、钩子、语气、形式取自最近的创作简报。",
+      "actual": "所有断言通过",
+      "seconds": 1.339
+    },
+    {
+      "test": "test_server.ProfileRead.test_preferences_show_scope_and_state",
+      "status": "PASS",
+      "expected": "每条偏好带适用范围、是否在用；已停用和待确认的分得清。",
+      "actual": "所有断言通过",
+      "seconds": 1.302
+    },
+    {
+      "test": "test_server.ProfileRead.test_profile_matches_engine",
+      "status": "PASS",
+      "expected": "档案页的数据就是引擎里的数据：事实、偏好、定位、原话的条数和内容都对得上。",
+      "actual": "所有断言通过",
+      "seconds": 1.837
+    },
+    {
+      "test": "test_server.Retry.test_revision_conflict_retries_once",
+      "status": "PASS",
+      "expected": "写入时撞上别处刚保存（快照编号变了）：重读编号再试一次；连撞两次才报错。",
+      "actual": "所有断言通过",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_server.ShapeMismatch.test_unexpected_arguments_degrade_honestly",
+      "status": "PASS",
+      "expected": "引擎有这条命令但参数和网页预期的不一样：这块不显示操作，并说明原因，不硬调。",
+      "actual": "所有断言通过",
+      "seconds": 2.595
+    },
+    {
+      "test": "test_server.Startup.test_engine_lookup",
+      "status": "PASS",
+      "expected": "--engine 指定的文件不存在时报错；不指定时先找已安装的，再找仓库里的。",
+      "actual": "所有断言通过",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_server.Startup.test_one_command_starts_the_site",
+      "status": "PASS",
+      "expected": "一条命令启动：打印本机地址，页面和档案接口都能访问。",
+      "actual": "所有断言通过",
+      "seconds": 1.361
+    },
+    {
+      "test": "test_server.Startup.test_refuses_folder_that_is_not_a_workspace",
+      "status": "PASS",
+      "expected": "指到一个不是天机资料文件夹的目录：不启动，说明原因。",
+      "actual": "所有断言通过",
+      "seconds": 1.101
+    },
+    {
+      "test": "test_server.Writes.test_busy_workspace_gives_plain_message",
+      "status": "PASS",
+      "expected": "对话里的天机正在保存时（工作区被锁），网页给一句大白话，不写入。",
+      "actual": "所有断言通过",
+      "seconds": 1.916
+    },
+    {
+      "test": "test_server.Writes.test_disable_fact",
+      "status": "PASS",
+      "expected": "停用一条事实：写进引擎，事实挪到“已停用”里。",
+      "actual": "所有断言通过",
+      "seconds": 3.462
+    },
+    {
+      "test": "test_server.Writes.test_disable_preference_writes_and_reads_back",
+      "status": "PASS",
+      "expected": "停用一条偏好：真的写进引擎，绕开网页直接问引擎也是已停用。",
+      "actual": "所有断言通过",
+      "seconds": 4.073
+    },
+    {
+      "test": "test_server.Writes.test_disable_rejects_unknown_and_malformed_ids",
+      "status": "PASS",
+      "expected": "编号不存在或格式不对：拒绝，什么都不写。",
+      "actual": "所有断言通过",
+      "seconds": 2.486
+    },
+    {
+      "test": "test_server.Writes.test_disable_twice_is_harmless",
+      "status": "PASS",
+      "expected": "同一条点两次停用：第二次不再写入，也不报错。",
+      "actual": "所有断言通过",
+      "seconds": 4.805
+    },
+    {
+      "test": "test_server.Writes.test_write_needs_token_origin_and_json",
+      "status": "PASS",
+      "expected": "修改类请求必须来自这个页面：没口令、别的来源、不是 JSON 都拒绝，且不写入。",
+      "actual": "所有断言通过",
+      "seconds": 3.68
+    },
+    {
+      "test": "test_views.AgainstEngine.test_consent_targets_are_facts_and_statements_only",
+      "status": "PASS",
+      "expected": "能改授权的只有事实和本人陈述的原话，提问和确认回复不在内。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.AgainstEngine.test_effective_consent_overrides_recorded_scope",
+      "status": "PASS",
+      "expected": "引擎给了“现在生效的授权”时，页面显示它；没给的条目显示登记时的授权。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.AgainstEngine.test_effective_status_matches_engine_rule",
+      "status": "PASS",
+      "expected": "“在用还是已停用”的算法和引擎自己的 effective_status 逐条一致。",
+      "actual": "所有断言通过",
+      "seconds": 0.011
+    },
+    {
+      "test": "test_views.AgainstEngine.test_every_source_points_to_a_real_turn",
+      "status": "PASS",
+      "expected": "事实和偏好上的每个来源都能落到一段真实存在的原话上。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.AgainstEngine.test_superseded_rows_leave_the_in_use_list",
+      "status": "PASS",
+      "expected": "被新说法替代的事实、被新规则替代的偏好不算在用。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_empty_workspace",
+      "status": "PASS",
+      "expected": "刚建好的空工作区：每个板块都是空的，不报错。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_file_name",
+      "status": "PASS",
+      "expected": "来源资料只显示文件名，不显示整条路径。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_inbox_view",
+      "status": "PASS",
+      "expected": "留言按时间倒序，数出等处理的条数。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_portrait_view_is_tolerant",
+      "status": "PASS",
+      "expected": "画像数据缺字段、维度没见过、包在 result 里，都能整理出来。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_scope_labels",
+      "status": "PASS",
+      "expected": "适用范围写成人话。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    }
+  ],
+  "scope": "离线测试，工作区全部是临时合成数据。FutureEngine 和 ShapeMismatch 两组用测试替身 fake_engine.py 模拟引擎尚未加入的命令，证明的是网页调用层的行为，不代表真引擎已有这些命令。浏览器里的点击和截图另见 shoot.py 的输出。"
+}
