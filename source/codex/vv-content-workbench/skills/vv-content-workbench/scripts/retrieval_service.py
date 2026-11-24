@@ -239,12 +239,12 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     # Over budget: shorten the note previews first (the count stays), then the platform pointers, then the profile body (its ID and version stay), then the cards.
     while over() and inbox['items']: inbox['items'].pop()
     if materials:
-        for key in ('learnings','preferences'):
+        for key in ('saves','learnings','preferences'):
             while over() and materials[key]: materials[key].pop();materials['truncated']=True
     if over() and profile.get('fields'):
         for key in ('confirmed_at','inherit_rule'): profile.pop(key,None)
         profile.update(fields=None,truncated=True,next_action='档案正文没带上，运行 platform show --platform '+profile['platform'])
-    if over() and materials is not None and not any(materials[k] for k in ('learnings','preferences')): output['platform_materials']=None
+    if over() and materials is not None and not any(materials[k] for k in ('saves','learnings','preferences')): output['platform_materials']=None
     # Still over: keep the notices themselves but in their shortest form, so the method cards are the last thing to go.
     if over() and profile['status']=='missing': profile['next_action']='先 platform init --platform '+profile['platform']
     route=knowledge['platform_route']
@@ -258,8 +258,9 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     return output
 
 def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
-    """Budget authorized personal data, confirmed learnings and already-read method evidence separately."""
+    """Budget authorized personal data, saves, confirmed learnings and already-read method evidence separately."""
     from learning_service import relevant,GUIDANCE_ONLY
+    import saves_service
     require(budget>=4000,'联合检索包预算至少4000字符')
     root,_,s=workspace(path)
     registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
@@ -269,11 +270,15 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     personal_budget=max(1024,int(available*w['personal']/(w['personal']+w['knowledge'])))
     knowledge_budget=max(0,available-personal_budget)
     personal=personal_context(s,platform,purpose,task_id,query,personal_budget)
-    # Confirmed learnings take at most half of the knowledge share; read methods fill the rest.
+    # The knowledge share is split three ways: saves take at most a quarter, confirmed learnings at most half, read methods get the rest.
+    saves,save_chars=saves_service.relevant(s,task_type,platform,query,knowledge_budget//4)
     learnings,learning_chars=relevant(root,s,task_type,platform,query,knowledge_budget//2)
-    method_budget=knowledge_budget-learning_chars
+    # The usage notes that go with saves are paid for out of the method share, so the fixed structure reserve stays what it was.
+    save_notes=dict(saves_rule=saves_service.RULE,saves_next_action=saves_service.USED_ACTION+(saves_service.PROMOTE_ACTION if any(x['suggest_promote'] for x in saves) else '')) if saves else {}
+    method_budget=knowledge_budget-learning_chars-save_chars-(len(json.dumps(save_notes,ensure_ascii=False)) if saves else 0)
     candidate_ids={c['source_id'] for c in search(task_type,platform,query,30,path)['candidates']}
-    result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,learnings=learnings,method_evidence=[],guidance_only_rule=GUIDANCE_ONLY,target_budgets=dict(personal=personal_budget,knowledge=knowledge_budget,learnings=knowledge_budget//2),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),learnings=learning_chars,knowledge=0),degraded=False,missing=[],read_ids=[])
+    result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,learnings=learnings,saves=saves,method_evidence=[],guidance_only_rule=GUIDANCE_ONLY,target_budgets=dict(personal=personal_budget,knowledge=knowledge_budget,learnings=knowledge_budget//2,saves=knowledge_budget//4),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),learnings=learning_chars,saves=save_chars,knowledge=0),degraded=False,missing=[],read_ids=[])
+    result.update(save_notes)
     for e in s['evidence']:
         if e['source_type']!='method' or e['source_id'] not in candidate_ids or not {'public_content','personalization'}&set(effective_uses(s,e)):continue
         row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}

@@ -158,7 +158,7 @@ class PlatformProfile(unittest.TestCase):
         lid=uid('LRN');turn=self.f.turn('收藏这条，只给我自己参考。',public=False,kind='review_confirmation',confirmation_value=dict(action='save_learning',target_id=lid))
         lr.save(self.f.path,self.f.rev,dict(id=lid,kind='work',title='小红书清单体拆解',source_text='先给结论，再列五条清单，每条一句话说明为什么，最后请读者保存。',access_mode='user_supplied',summary='清单体图文的结构。',mechanisms=['结论前置','五条清单'],platform='xiaohongshu',confirmation_ref=turn['id']))
         materials=self.context('xhs')['platform_materials']
-        self.assertEqual((materials['platform'],materials['preferences'],[x['id'] for x in materials['learnings']],materials['counts']),('小红书',[mine],[lid],dict(preferences=1,learnings=1)))
+        self.assertEqual((materials['platform'],materials['preferences'],[x['id'] for x in materials['learnings']],materials['counts']['preferences'],materials['counts']['learnings']),('小红书',[mine],[lid],1,1))
         elsewhere=self.context('douyin')['platform_materials'];self.assertEqual((elsewhere['preferences'],elsewhere['learnings']),([],[]))
         self.assertEqual(sorted(self.rules('小红书')),['不写夸张承诺','标题不用感叹号'])
         secret='只告诉过工作台的合成私事ZQ7731';self.f.fact(secret,public=False)

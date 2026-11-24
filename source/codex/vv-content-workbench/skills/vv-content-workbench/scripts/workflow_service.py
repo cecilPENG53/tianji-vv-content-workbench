@@ -2,7 +2,7 @@
 import copy
 from datetime import datetime,timezone
 from common import *
-from state_service import mutate,event,workspace,platform_profile
+from state_service import mutate,event,workspace,platform_profile,active
 from schemas import confirmation,check,BRIEF_FIELDS
 
 def profile_id(state,platform):
@@ -78,8 +78,15 @@ def add_version(path,expected,task_id,data):
         vid=data.get('id',uid('V')); text=data['text']; reject_secrets(text)
         segments=data.get('segments') or [dict(id=uid('SEG'),text=text)]
         claims=copy.deepcopy(data.get('claims',[]))
+        # Saves this version actually drew on. Counted per save; a save that was used is proposed for the learning library.
+        require(isinstance(data.get('save_refs',[]),list),'save_refs 要写成收藏ID的列表，例如 ["SAVE-…"]')
+        used=list(dict.fromkeys(data.get('save_refs',[])))
+        for sid in used:
+            row=next((x for x in s['saves'] if x['id']==sid),None)
+            require(row is not None,f'save_refs 里的 {sid} 不是收藏箱里的条目；用 saves list 查看收藏的ID')
+            require(active(s,'saves',row),f'收藏 {sid} 已停用，不能记成这篇用到的收藏',4)
         for c in claims: c['version_id']=vid
-        version=dict(id=vid,created_at=now(),parent_version_id=t['versions'][-1]['id'] if t['versions'] else None,text=text,text_ref='artifacts/'+vid+'.txt',artifact_refs=[],claim_refs=[c['id'] for c in claims],claims=claims,evidence_refs=data.get('evidence_refs',[]),preference_ids=data.get('preference_ids',[]),task_override=data.get('task_override',{}),validation_receipt=None,segments=segments,shots=data.get('shots',[]),brief_id=t['brief_ref'],selected_refs=copy.deepcopy(t['selected_refs']),extensions=data.get('extensions',{}))
+        version=dict(id=vid,created_at=now(),parent_version_id=t['versions'][-1]['id'] if t['versions'] else None,text=text,text_ref='artifacts/'+vid+'.txt',artifact_refs=[],claim_refs=[c['id'] for c in claims],claims=claims,evidence_refs=data.get('evidence_refs',[]),preference_ids=data.get('preference_ids',[]),task_override=data.get('task_override',{}),validation_receipt=None,segments=segments,shots=data.get('shots',[]),brief_id=t['brief_ref'],selected_refs=copy.deepcopy(t['selected_refs']),extensions=data.get('extensions',{}),save_refs=used)
         t['versions'].append(version);t['selected_version']=vid;t['state']='review_pending';t['quality_state']='needs_semantic_review'
         from quality_service import validate_version
         outcome=validate_version(s,t,version)
@@ -87,7 +94,12 @@ def add_version(path,expected,task_id,data):
         if outcome['blockers']: t['quality_state']='blocked'
         write_bytes(child(root,version['text_ref']),text.encode('utf-8'),True)
         event(s,'task',task_id,'transition',vid,details=dict(state='review_pending'))
-        return dict(version_id=vid,validation=outcome)
+        result=dict(version_id=vid,validation=outcome)
+        if used:
+            from saves_service import usage,promoted,view
+            counted=usage(s);up=promoted(s)
+            result['saves_used']=[{k:v for k,v in view(s,find(s['saves'],sid),counted,up).items() if k in ('id','gist','use_count','suggest_promote','promoted_to','promote_next_action')} for sid in used]
+        return result
     return mutate(path,expected,op)
 
 def review(path,expected,task_id,version_id,data):

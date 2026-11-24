@@ -20,7 +20,8 @@
 3. 把用户这句原话用 interview append-turn 原样追加：kind=review_confirmation，confirmation={action:save_learning,target_id:<LRN-ID>}，consent_scope 按用户实际说的授权填写。LRN-ID 由宿主先定，格式 `LRN-` 加字母数字。
 4. 运行 `learning save --input <learning.json> --expected-revision <N>`。字段：id、kind、title、source_text、access_mode、viewed_scope（仅 host_reported）、summary、mechanisms[]、confirmation_ref，可选 steps[]、applies_to[]、not_applies_to[]、task_types[]、topic_tags[]、platform、origin、author_or_owner、locator、published_at。
 5. 脚本把学习笔记存到 `knowledge-local/learnings/<ID>.md`，原始文字稿存为 reference_content 证据，并登记带 VV-LEARNING 标签的知识源。没有对应确认原话的一律拒绝。
-6. 用 `learning list` 查看。停用用 `privacy disable --collection references --object-id <ID>`；彻底删除用 `privacy purge --object-id <ID>`，笔记和原稿会一起删除。
+6. 从[收藏箱](saves.md)升格来的条目，在输入里写 `from_save: <SAVE-ID>`：source_text、access_mode、viewed_scope、origin、author_or_owner、platform 不写就沿用那条收藏的。拆解、给本人看、本人的 save_learning 确认和三维授权一步都不能少；收藏原先的“仅个人使用”不会带过来。
+7. 用 `learning list` 查看。停用用 `privacy disable --collection references --object-id <ID>`；彻底删除用 `privacy purge --object-id <ID>`，笔记和原稿会一起删除。
 
 ## 怎么选或改
 - 以后创作时，`knowledge bundle` 的 learnings 栏按平台、题材关键词和 task_type 带入最多3条，占知识预算一半以内。向用户说明用了哪几条收藏。

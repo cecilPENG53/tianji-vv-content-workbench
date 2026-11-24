@@ -33,7 +33,7 @@ REFERENCE = obj(dict(id=ID,title=S,path=nullable(S),origin=nullable(S),author_or
 POSITION_FIELDS = obj({k:S for k in ['industry','audience','need','service','goal','role','difference','boundaries','feasibility']} | dict(credibility=IDS,content_pillars=arr(S)))
 POSITION = obj(dict(id=ID,created_at=TIME,profile_revision=I,fields=POSITION_FIELDS,evidence_refs=IDS,assumptions=arr(S),previous_id=nullable(ID),extensions=ANY))
 REPORT = obj(dict(id=ID,created_at=TIME,text=S,source_refs=IDS,positioning_ids=IDS,extensions=ANY))
-EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
+EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile','save'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
 OPTION = obj(dict(id=ID,text=S,mechanism=S,evidence_refs=IDS,personal_refs=IDS,scores=obj(dict(personal=N,knowledge=N,ai_suggestion=N)),reasons=obj(dict(personal=S,knowledge=S,ai_suggestion=S)),assumptions=arr(S),tradeoff=S,extensions=ANY))
 BRIEF_FIELDS = obj(dict(audience=S,mission=enum('acquisition','trust','conversion','service','community'),mission_original=nullable(S),selected_topic_id=nullable(ID),selected_hook_id=nullable(ID),stance=S,takeaway=S,arguments=arr(obj(dict(text=S,kind=enum('fact','interpretation','advice','hypothesis'),evidence_refs=IDS))),personal_material_refs=IDS,evidence_refs=IDS,tone=S,forbidden_patterns=arr(S),cta=TXT,platform=S,format=S,target_duration_seconds=nullable(N),production_constraints=ANY,assumptions=arr(S),platform_exceptions=arr(S)),optional=('platform_exceptions',))
 # platform_profile_id: the platform profile version this brief inherited; fields.platform_exceptions lists only what this piece does differently from it.
@@ -42,7 +42,7 @@ SEGMENT = obj(dict(id=ID,text=S))
 SHOT = obj(dict(segment_id=ID,start=N,end=N,visual=S,camera=S,subtitle_segment_id=ID,material_source=S,alternative=S))
 CLAIM = obj(dict(id=ID,version_id=ID,text_span=S,claim_type=enum('personal_fact','external_fact','interpretation','advice','creative'),evidence_refs=IDS,support_status=enum('unreviewed','supported','unsupported','uncertain'),review_note=TXT))
 VALIDATION_RECEIPT = obj(dict(status=enum('blocked','needs_semantic_review'),blockers=arr(S),checked_at=TIME,text_hash=S,semantic_checked=enum(False)))
-VERSION = obj(dict(id=ID,created_at=TIME,parent_version_id=nullable(ID),text=S,text_ref=S,artifact_refs=IDS,claim_refs=IDS,claims=arr(CLAIM),evidence_refs=IDS,preference_ids=IDS,task_override=ANY,validation_receipt=nullable(VALIDATION_RECEIPT),segments=arr(SEGMENT),shots=arr(SHOT),brief_id=nullable(ID),selected_refs=ANY,extensions=ANY))
+VERSION = obj(dict(id=ID,created_at=TIME,parent_version_id=nullable(ID),text=S,text_ref=S,artifact_refs=IDS,claim_refs=IDS,claims=arr(CLAIM),evidence_refs=IDS,preference_ids=IDS,task_override=ANY,validation_receipt=nullable(VALIDATION_RECEIPT),segments=arr(SEGMENT),shots=arr(SHOT),brief_id=nullable(ID),selected_refs=ANY,extensions=ANY,save_refs=IDS),optional=('save_refs',))
 CURRENT_VERSION = '0.3'
 # One consent change: null keeps that dimension as it was. Storage consent is not changed here; withdrawing it means privacy purge.
 CONSENT_CHANGE = obj(dict(use_for_personalization=nullable(B),use_in_public_content=nullable(B)))
@@ -68,6 +68,18 @@ def platform_name(value):
     """Canonical name when registered; any other platform stays the free text it was given as."""
     return canonical_platform(value) or (value.strip() if isinstance(value,str) else value)
 
+# Save box (R-013): something the person saw and nodded to keep. The original text is the reference_content evidence row evidence_id points at; this row holds what makes it findable.
+# Tags are typed (topic 题材, technique 手法, platform 平台, emotion 情绪); permissions are always personal use only.
+SAVE_TAG_TYPES = dict(topic='题材',technique='手法',platform='平台',emotion='情绪')
+SAVE_TAG = obj(dict(type=enum(*SAVE_TAG_TYPES),value=S))
+SAVE_CONFIRMATION = 'save_item'
+SAVE_GIST_LIMIT = 200
+SAVE = obj(dict(id=dict(type='string',pattern=r'^SAVE-[A-Za-z0-9_.-]{1,94}$'),gist=S,tags=arr(SAVE_TAG),platform=S,origin=nullable(S),author_or_owner=nullable(S),access_mode=enum('user_supplied','host_reported'),viewed_scope=nullable(S),evidence_id=ID,content_hash=S,confirmation_ref=ID,permissions=PERM,created_at=TIME,extensions=ANY))
+
+def has_content(text):
+    """A save needs words that were actually read; links alone are not content."""
+    return isinstance(text,str) and bool(re.sub(r'(?:https?://|www\.)\S+','',text).strip())
+
 # Platform profile: positioning (one) -> platform profile (one per platform, versioned) -> task and brief (inherit, record only this piece's exceptions).
 PLATFORM_CONFIRMATION = 'platform_profile'
 PLATFORM_FORMAT = obj(dict(content_form=S,length=S,title_style=S,cover=S,script_structure=S))
@@ -76,7 +88,7 @@ PLATFORM_FIELDS = obj(dict(audience_slice=S,tone_shift=S,format=PLATFORM_FORMAT,
 PLATFORM_PROFILE = obj(dict(id=dict(type='string',pattern=r'^PLAT-[A-Za-z0-9_.-]{1,94}$'),platform=enum(*PLATFORMS),version=dict(type='integer',minimum=1),previous_id=nullable(ID),positioning_id=nullable(ID),fields=PLATFORM_FIELDS,confirmation_ref=ID,created_at=TIME,extensions=ANY))
 TASK_STATES = ['collecting','options_ready','selection_pending','drafting','review_pending','approved','exported','archived','blocked']
 TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY,platform_profile_id=nullable(ID)),optional=('platform_profile_id',))
-LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE)
+LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE,saves=SAVE)
 SCHEMA = obj(dict(schema_version=enum(CURRENT_VERSION),learner_id=S,revision=I,parent_hash=nullable(S),synthetic=B,updated_at=TIME,profile_revision=I,active_positioning_id=nullable(ID),profile_sections=obj({k:nullable(S) for k in DIMENSIONS}),interview=obj(dict(mode=S,asked_count=I,confirmation_reserved=B)),conflicts=arr(obj(dict(id=ID,source_refs=IDS,status=enum('open','resolved'),resolution_ref=nullable(ID)))),settings=obj(dict(timezone=S,context_budget=I,weight_preset=S,speaking_rate=N,pause_seconds=N)),capabilities=ANY,extensions=ANY,**{k:arr(v) for k,v in LISTS.items()}))
 
 def check(value, schema, path='state'):
@@ -133,6 +145,7 @@ def validate(state):
             require(e is None or e['source_type']=='personal','生成稿、方法或参考原作不能作为本人事实')
             r=next((r for r in state['raw_turns'] if r['id']==rid),None)
             require(r is None or r['kind']!='assistant_question','助手问题不能证明个人事实')
+            require(r is None or not r['confirmation'] or r['confirmation']['action']!=SAVE_CONFIRMATION,'收藏的是别人的内容，点头收藏的那句话不能证明个人事实')
         if f['previous_id']: find(state['facts'],f['previous_id']); require(f['previous_id']!=f['id'],'事实不能替代自身')
         if f['valid_from'] and f['valid_to']: require(datetime.fromisoformat(f['valid_from'].replace('Z','+00:00'))<=datetime.fromisoformat(f['valid_to'].replace('Z','+00:00')),'有效期倒置')
     for p in state['preferences']:
@@ -147,7 +160,18 @@ def validate(state):
         if 'VV-LEARNING' in r['topic_tags']:
             require(r['permissions']['consent_event_id'],'学习条目缺少本人收藏确认',6)
             confirmation(state,r['permissions']['consent_event_id'],'save_learning',r['id'])
-    for row in state['facts']+state['preferences']+state['references']:
+    for x in state['saves']:
+        require(3<=len(x['tags'])<=5 and len({(t['type'],t['value'].strip().casefold()) for t in x['tags']})==len(x['tags']),'收藏需要3到5个不重复的标签（题材、手法、平台、情绪）')
+        require(len(x['gist'].strip())<=SAVE_GIST_LIMIT,'收藏的一句话要点过长')
+        require(x['access_mode']!='host_reported' or (x['viewed_scope'] or '').strip(),'宿主转述的收藏必须写明实际看到的范围',4)
+        perm=x['permissions']
+        require(perm['store_allowed'] and not perm['use_in_public_content'] and perm['consent_event_id']==x['confirmation_ref'],'收藏只按仅个人使用保存：允许存储和个性化，不允许公开；要公开引用请升格为学习条目并单独授权',4)
+        source=next((e for e in state['evidence'] if e['evidence_id']==x['evidence_id']),None)
+        require(source is not None and source['source_id']==x['id'] and source['source_type']=='reference_content' and source['access_mode']==x['access_mode'] and source['content_hash']==x['content_hash'] and 'public_content' not in source['permitted_uses'],'收藏的原文证据不对应',5)
+        require(has_content(source['excerpt']),'只有链接没有内容不能收藏',4)
+        require(any(t['id']==x['confirmation_ref'] for t in state['raw_turns']),'收藏缺少本人点头的确认原话；没有本人点头不能入库',6)
+        confirmation(state,x['confirmation_ref'],SAVE_CONFIRMATION,x['id'])
+    for row in state['facts']+state['preferences']+state['references']+state['saves']:
         perm=row['permissions']
         if perm['use_for_personalization'] or perm['use_in_public_content']:
             require(perm['consent_event_id'] in source_ids,'授权缺少来源')
@@ -207,6 +231,7 @@ def validate(state):
             if v['parent_version_id']: find(t['versions'],v['parent_version_id']); require(v['parent_version_id']!=v['id'],'版本不能指向自身')
             if v['brief_id']: find(t['briefs'],v['brief_id'])
             refs(v['evidence_refs'],evidence_ids); refs(v['preference_ids'],{p['id'] for p in state['preferences']})
+            used=v.get('save_refs',[]); refs(used,{x['id'] for x in state['saves']}); require(len(set(used))==len(used),'版本引用的收藏重复')
             require(v['claim_refs']==[c['id'] for c in v['claims']],'声明引用不一致')
             for c in v['claims']:
                 require(c['version_id']==v['id'],'声明版本不一致'); refs(c['evidence_refs'],evidence_ids)

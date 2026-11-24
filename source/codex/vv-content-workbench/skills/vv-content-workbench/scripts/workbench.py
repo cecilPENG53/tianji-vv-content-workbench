@@ -43,7 +43,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','preference','consent','inbox','platform','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
@@ -57,6 +57,10 @@ def parser():
     c=cmd('add',groups['inbox']);c.add_argument('--text',required=True);c.add_argument('--target')
     c=cmd('list',groups['inbox']);c.add_argument('--status',default='pending',choices=['pending','done','all'])
     c=cmd('done',groups['inbox']);c.add_argument('--id',required=True)
+    c=cmd('add',groups['saves'],True);c.add_argument('--text');c.add_argument('--gist');c.add_argument('--tag',action='append');c.add_argument('--platform',action='append');c.add_argument('--origin');c.add_argument('--author')
+    c.add_argument('--access-mode',dest='access_mode',choices=['user_supplied','host_reported']);c.add_argument('--viewed-scope',dest='viewed_scope');c.add_argument('--quote');c.add_argument('--input');via(c)
+    c=cmd('list',groups['saves']);c.add_argument('--query',default='');c.add_argument('--tag',action='append');c.add_argument('--platform');c.add_argument('--all',action='store_true');c.add_argument('--limit',type=int,default=50)
+    c=cmd('show',groups['saves']);c.add_argument('--id',required=True)
     cmd('list',groups['platform'])
     c=cmd('show',groups['platform']);c.add_argument('--platform',required=True);c.add_argument('--all-versions',action='store_true')
     c=cmd('init',groups['platform']);c.add_argument('--platform',required=True)
@@ -133,6 +137,14 @@ def run(a):
         import inbox_service as m
         if a.action=='add':return m.add(a.workspace,a.text,a.target)
         return m.listing(a.workspace,a.status) if a.action=='list' else m.done(a.workspace,a.id)
+    if a.command=='saves':
+        import saves_service as m
+        if a.action=='list':return m.listing(a.workspace,a.query,a.tag,a.platform,a.all,a.limit)
+        if a.action=='show':return m.show(a.workspace,a.id)
+        data=read_json(a.input) if a.input else {}
+        for key,value in (('text',a.text),('gist',a.gist),('tags',a.tag),('platform',a.platform),('origin',a.origin),('author_or_owner',a.author),('access_mode',a.access_mode),('viewed_scope',a.viewed_scope),('quote',a.quote),('via',a.via)):
+            if value is not None:data[key]=value
+        return m.add(a.workspace,a.expected,data)
     if a.command=='platform':
         import platform_service as m
         if a.action=='list':return m.listing(a.workspace)

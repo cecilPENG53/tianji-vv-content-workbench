@@ -65,7 +65,8 @@
               "task",
               "session",
               "system",
-              "platform_profile"
+              "platform_profile",
+              "save"
             ]
           },
           "event_id": {
@@ -1533,6 +1534,158 @@
       "minimum": 0,
       "type": "integer"
     },
+    "saves": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "access_mode": {
+            "enum": [
+              "user_supplied",
+              "host_reported"
+            ]
+          },
+          "author_or_owner": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmation_ref": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+            "type": "string"
+          },
+          "content_hash": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "evidence_id": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "gist": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^SAVE-[A-Za-z0-9_.-]{1,94}$",
+            "type": "string"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permissions": {
+            "additionalProperties": false,
+            "properties": {
+              "consent_event_id": {
+                "anyOf": [
+                  {
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "store_allowed": {
+                "type": "boolean"
+              },
+              "use_for_personalization": {
+                "type": "boolean"
+              },
+              "use_in_public_content": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "store_allowed",
+              "use_for_personalization",
+              "use_in_public_content",
+              "consent_event_id"
+            ],
+            "type": "object"
+          },
+          "platform": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "enum": [
+                    "topic",
+                    "technique",
+                    "platform",
+                    "emotion"
+                  ]
+                },
+                "value": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "viewed_scope": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "gist",
+          "tags",
+          "platform",
+          "origin",
+          "author_or_owner",
+          "access_mode",
+          "viewed_scope",
+          "evidence_id",
+          "content_hash",
+          "confirmation_ref",
+          "permissions",
+          "created_at",
+          "extensions"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "schema_version": {
       "enum": [
         "0.3"
@@ -2310,6 +2463,13 @@
                   },
                   "type": "array"
                 },
+                "save_refs": {
+                  "items": {
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
                 "segments": {
                   "items": {
                     "additionalProperties": false,
@@ -2524,7 +2684,8 @@
     "tasks",
     "change_log",
     "consent_events",
-    "platform_profiles"
+    "platform_profiles",
+    "saves"
   ],
   "type": "object"
 }

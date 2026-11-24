@@ -23,7 +23,19 @@ def render(d,kind):
     if kind=='work':lines+=['','## 使用边界',WORK_BOUNDARY]
     return '\n'.join(lines)+'\n'
 
+def from_save(state,data):
+    """Promotion from the save box: the save's original text, origin, platform and how it was read carry over unless the input says otherwise. The breakdown and the person's save_learning confirmation are still required."""
+    sid=data['from_save'];row=next((x for x in state['saves'] if x['id']==sid),None)
+    require(row is not None,f'要升格的收藏 {sid} 不存在；用 saves list 查看收藏的ID')
+    require(active(state,'saves',row),f'收藏 {sid} 已停用，不能升格',4)
+    body=next(e['excerpt'] for e in state['evidence'] if e['evidence_id']==row['evidence_id'])
+    merged=dict(source_text=body,access_mode=row['access_mode'],viewed_scope=row['viewed_scope'],origin=row['origin'],author_or_owner=row['author_or_owner'],platform=row['platform'])
+    merged.update({k:v for k,v in data.items() if v is not None})
+    merged['topic_tags']=[t for t in merged.get('topic_tags',[]) if t!=sid]+[sid]
+    return merged
+
 def save(path,expected,data):
+    if data.get('from_save'):data=from_save(workspace(path)[2],data)
     lid=data['id'];kind=data['kind']
     require(lid.startswith('LRN-'),'学习条目ID须以LRN-开头')
     require(kind in KINDS,'kind只能是tutorial或work')
@@ -35,6 +47,9 @@ def save(path,expected,data):
     require(set(data.get('task_types',[]))<=registered,'适用任务未注册')
     def op(root,s):
         require(all(r['id']!=lid for r in s['references']),'学习条目ID已存在')
+        if data.get('from_save'):
+            origin_save=next((x for x in s['saves'] if x['id']==data['from_save']),None)
+            require(origin_save is not None and active(s,'saves',origin_save),'要升格的收藏不存在或已停用',4)
         turn=confirmation(s,data['confirmation_ref'],'save_learning',lid)
         perm={**turn['consent_scope'],'consent_event_id':turn['id']}
         require(perm['store_allowed'],'未获准存储，不能收藏',4)
@@ -48,12 +63,12 @@ def save(path,expected,data):
         s['references'].append(dict(id=lid,title=data['title'],path=relative,origin=data.get('origin'),author_or_owner=data.get('author_or_owner') or '未注明',
                                     permission_basis='本人收藏确认 '+turn['id'],platform=data.get('platform') or '*',topic_tags=tags,source_version=digest(body),
                                     created_at=now(),enabled=True,permissions=perm,extensions={}))
-        return dict(learning_id=lid,kind=kind,note_path=relative,source_evidence_id=source['evidence_id'],permitted_uses=uses)
+        return dict(learning_id=lid,kind=kind,note_path=relative,source_evidence_id=source['evidence_id'],permitted_uses=uses,from_save=data.get('from_save'))
     return mutate(path,expected,op)
 
 def listing(path):
     _,_,s=workspace(path)
-    rows=[dict(id=r['id'],title=r['title'],kind=kind_of(r),platform=r['platform'],tags=[t for t in r['topic_tags'] if t!=TAG and not t.startswith('learning:')],
+    rows=[dict(id=r['id'],title=r['title'],kind=kind_of(r),platform=r['platform'],tags=[t for t in r['topic_tags'] if t!=TAG and not t.startswith('learning:') and not t.startswith('SAVE-')],from_save=next((t for t in r['topic_tags'] if t.startswith('SAVE-')),None),
                active=r['enabled'] and active(s,'references',r),permitted_uses=source_uses(r,s),origin=r['origin'],created_at=r['created_at']) for r in s['references'] if is_learning(r)]
     return dict(learnings=rows,count=len(rows),active_count=sum(r['active'] for r in rows))
 

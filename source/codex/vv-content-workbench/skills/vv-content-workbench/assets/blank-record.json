@@ -33,6 +33,7 @@
   "raw_turns": [],
   "references": [],
   "revision": 0,
+  "saves": [],
   "schema_version": "0.3",
   "settings": {
     "context_budget": 8000,

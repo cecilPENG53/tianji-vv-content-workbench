@@ -135,7 +135,7 @@ def derive(state, previous=None):
 
 def preserve(old,new):
     require((new['learner_id'],new['synthetic'])==(old['learner_id'],old['synthetic']),'拒绝跨学员或切换synthetic',4)
-    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','consent_events','platform_profiles','conflicts'):
+    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','consent_events','platform_profiles','saves','conflicts'):
         require(new[key][:len(old[key])]==old[key],key+' 历史深度不可变；更正请追加新ID')
     require(new['extensions']==old['extensions'],'顶层历史扩展只允许迁移写入')
     require(len(new['interview_sessions'])>=len(old['interview_sessions']),'不能删除采访会话')

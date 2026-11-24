@@ -27,6 +27,9 @@ workbench.py preference add --workspace <W> --rule "<规则>" --quote "<本人�
 workbench.py preference list --workspace <W> [--all]
 workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] [--via chat|workbench] --expected-revision <N>
 workbench.py consent show --workspace <W> [--target <ID>]
+workbench.py saves add --workspace <W> --text "<原文或转述>" --gist "<一句话要点>" --tag <类型:内容> [--tag ...] [--platform <平台>] [--origin <链接>] [--author <作者>] [--access-mode user_supplied|host_reported] [--viewed-scope "<实际看到的范围>"] --quote "<本人点头的原话>" [--via chat|workbench] --expected-revision <N>
+workbench.py saves list --workspace <W> [--query <关键词>] [--tag <标签> ...] [--platform <平台>] [--all] [--limit <N>]
+workbench.py saves show --workspace <W> --id <SAVE-ID>
 workbench.py platform list --workspace <W>
 workbench.py platform show --workspace <W> --platform <平台> [--all-versions]
 workbench.py platform init --workspace <W> --platform <平台>
@@ -46,9 +49,9 @@ workbench.py workflow review --workspace <W> --task-id <T> --version-id <V> --in
 workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --kind approved --expected-revision <N>
 ```
 
-完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
+完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions/save_refs（这一版实际用到的收藏ID）；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
-确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile；target_id精确对应对象。`preference add`、`consent update`和`platform save`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile、save_item；target_id精确对应对象。`preference add`、`consent update`、`platform save`和`saves add`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
 
 ## 确认来源（--via）
 
@@ -57,7 +60,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - `chat`：本人在对话里打的字。这是默认值，对话里的宿主不用加参数。
 - `workbench`：本人在天机工作台网页上点了确认按钮，按钮上显示的就是`--quote`这句话。只有网页壳调引擎时才传`--via workbench`。
 
-自己写确认原话的命令（`preference add`、`consent update`、`platform save`）直接带`--via`；先追加确认原话、再引用它的命令（定位确认、改选、审阅、学习库收藏等），在`interview append-turn`追加那句确认原话时带`--via`，或者在turn.json里写`"via"`。回执里的`confirmed_via`、`preference list`和`consent show`都会读出来。
+自己写确认原话的命令（`preference add`、`consent update`、`platform save`、`saves add`）直接带`--via`；先追加确认原话、再引用它的命令（定位确认、改选、审阅、学习库收藏等），在`interview append-turn`追加那句确认原话时带`--via`，或者在turn.json里写`"via"`。回执里的`confirmed_via`、`preference list`和`consent show`都会读出来。
 
 取值由scripts/schemas.py校验，只能是这两个；`via`只能出现在确认原话（kind=review_confirmation且带confirmation）上，写在别的原话上、或写成别的值，任何提交路径都拒绝。这个字段出现之前记录的确认原话没有`via`，读取时按`chat`处理，不需要迁移。宿主不能把自己代拟的话标成`workbench`，也不能把按钮文字以外的内容当成本人在网页上确认过。
 
@@ -96,6 +99,26 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 新登记的事实可以引用放宽后的原话作为授权来源；放宽之前登记不了。
 - 事实的生效授权变化算档案变化：profile_revision加1，已有任务标requires_revalidation。已保存的旧版本回执不变，重新add-version才按新授权校验。
 
+## 收藏箱（saves）
+
+本人看到好内容随手存，以后写的时候用。何时用、怎么问本人见[收藏箱手册](modules/saves.md)。
+
+- `saves add`：`--text`是原文或宿主的如实转述，`--gist`是一句话要点（最长200字），`--tag`重复3到5次，写成`类型:内容`，类型为题材、手法、平台、情绪（存成topic、technique、platform、emotion），`--quote`是本人点头的原话，“好”“存”这样的短确认就行。也可以用`--input <json>`，字段为text、gist、tags、platform、origin、author_or_owner、access_mode、viewed_scope、quote、via。
+- 拒绝的情况：没有`--quote`（退出码6）；text为空或只有链接、host_reported没写viewed_scope、access_mode不是user_supplied或host_reported、疑似密钥（退出码4）；没有要点、标签不是3到5个、标签没写类型或重复、同一段内容已经收藏过（退出码2）。拒绝时什么都不写。
+- 写入：同一次提交里追加确认原话（confirmation={action:save_item,target_id:<SAVE-ID>}，连同raw文件）、一条reference_content证据（原文，evidence/E-….txt）和saves的一行{id,gist,tags[{type,value}],platform,origin,author_or_owner,access_mode,viewed_scope,evidence_id,content_hash,confirmation_ref,permissions,created_at}。platform取`--platform`，没给就取平台标签，都没有是`*`；平台名存规范写法。返回里的readback是提交后重新读出来的。
+- 授权固定为仅个人使用：存储和个性化允许，公开不允许，不追问。要公开引用别人的内容，走学习库升格并单独授权。
+- 校验（任何提交路径）：每条收藏必须有对应它自己ID的save_item确认原话；3到5个不重复的标签；公开授权必须为false；host_reported必须有viewed_scope；evidence_id必须指向来源是这条收藏、哈希一致、内容不只是链接的reference_content证据。收藏只能追加，commit改不了也删不了。收藏的原文证据和点头的那句原话都不能作为个人事实的来源。
+- `saves list`返回items（id、gist、tags、platform、origin、access_mode、active、use_count、used_in、promoted_to、suggest_promote）、count、total、active_count、suggest_promote（建议升格的ID）。`--query`按词项和中文双字片段匹配要点、标签、出处和原文；`--tag`可重复，全部满足才算；`--platform`按规范写法比较，`*`的收藏对任何平台都算；`--all`带出停用的。`saves show --id`返回原文、标签明细、点头的原话和确认来源。
+- 带入：`knowledge bundle`的saves栏，见retrieval.md。用到的收藏写进`workflow add-version`输入的save_refs（必须是现有且未停用的收藏），存在版本上；回执的saves_used给出每条的使用次数。
+- 升格：被写进过save_refs的收藏标suggest_promote=true，并带promote_next_action。升格走`learning save`，输入里写from_save=<SAVE-ID>，原文、出处、平台、来源方式沿用这条收藏，拆解和本人的save_learning确认照旧必需；升格后学习条目的标签里带这条收藏的ID，收藏的promoted_to指向它，不再提示。
+- 停用：`privacy disable --collection saves --object-id <SAVE-ID>`。清除：`privacy purge --object-id <SAVE-ID>`连同原文证据、点头的原话和由它升格的学习条目一起清除；用过它的任务和版本保留，版本的save_refs里去掉它。
+
+存放位置的决定：收藏放在records的新集合saves里，原文走证据文件，不另设目录。理由：
+1. “没有本人点头不能入库”要靠schemas在每次提交时强制。只有records里的记录每条提交路径都过校验；单独目录（像留言箱）只能在读的时候检查。
+2. 确认原话、版本对收藏的引用（save_refs）、升格出来的学习条目都在records里。放在一起才能校验引用是否成立，privacy purge才能按ID级联。
+3. 原文沿用证据机制，三条现成规则直接生效：连续24字照搬门禁、清除时删掉原文文件、参考内容不能当本人事实的来源。
+4. 代价：和学习库、已读方法一样，每份快照都带着全部收藏的原文，条目很多以后快照会变大。现在不做过期清理，停用的收藏不参与检索和带入，要删用privacy purge；归档留到以后处理。
+
 ## 平台档案（platform）
 
 结构：定位（一个，稳定）→ 平台档案（每个平台一份，逐版追加）→ 任务和简报（继承平台档案，只记本篇例外）。什么时候建、怎么问本人见[平台档案手册](modules/platform-profile.md)。
@@ -108,7 +131,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 校验（任何提交路径）：platform必须是规范写法的五个平台之一；每个平台的version从1起连续；每一版都要有对应它自己ID的确认原话；知识路由只能指向存在的方法文档；任务和简报引用的档案必须属于任务自己的平台。
 - 继承：`workflow start`和`workflow brief`自动记下当时继承的版本（任务和简报的platform_profile_id，没有档案时为null）；简报字段可带platform_exceptions（字符串列表），只写这一篇和档案不同的地方。这三个字段都是可选的，以前保存的任务和简报没有它们，不需要迁移。
 - 档案更新：新版本保存时，该平台上状态为collecting、options_ready、selection_pending、drafting、review_pending、blocked的任务标requires_revalidation（回执的requires_revalidation列出任务ID）；其他平台和已通过、已导出、已归档的任务不动。`workflow review`通过后任务的platform_profile_id改记当前版本。平台档案不计入profile_revision，不影响其他平台的任务。
-- `context --platform <平台>`的platform_profile栏：没有档案时status=missing并在next_action里写明先`platform init`；有档案时status=confirmed并带fields；带`--task`时task_inherits说明任务继承的是不是当前版本；五个平台以外是unregistered。platform_materials栏列出归在这个平台名下（不含`*`）的偏好ID和学习条目，只是指针。预算不够时先省指针，再省档案正文（标truncated，用platform show读全文）。档案正文里含未获准公开的事实原文时不带出，withheld说明原因。
+- `context --platform <平台>`的platform_profile栏：没有档案时status=missing并在next_action里写明先`platform init`；有档案时status=confirmed并带fields；带`--task`时task_inherits说明任务继承的是不是当前版本；五个平台以外是unregistered。platform_materials栏列出归在这个平台名下（不含`*`）的偏好ID、收藏（ID和要点）和学习条目，只是指针。预算不够时先省指针，再省档案正文（标truncated，用platform show读全文）。档案正文里含未获准公开的事实原文时不带出，withheld说明原因。
 - 清除：`privacy purge --object-id <PLAT-ID>`连同它之后的版本和对应确认原话一起清除；继承过它的任务和简报保留，platform_profile_id清成null。清除定位会连带清除基于它建的平台档案。
 
 ## 留言箱（inbox）
@@ -137,7 +160,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 0.2→0.3：
 - dry-run不写任何文件，返回from_schema/to_schema、old_revision/new_revision、will_add（新快照文件名、新增集合、新增目录）、kept_unchanged（各集合原有条数）、steps、warnings、backup、rollback。
-- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、platform_profiles，目录inbox，一条migrate事件，工作区标记format_version。
+- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、platform_profiles、saves，目录inbox，一条migrate事件，工作区标记format_version。
 - apply任何一步失败都自动回滚：删除新快照、还原标记、移除本次新建的备份和空目录，目录与迁移前逐字节一致。报错写明“已自动回滚到迁移前状态”和原因（退出码5），可以直接重试。
 - 迁移后0.2版引擎读不了这个工作区。要退回旧版引擎，先`migrate --rollback --confirm`：把迁移前的快照链放回，迁移后的快照另存到`backups/pre-rollback-*`。只回退最近一次迁移，不会连续退到更早的格式。
 - 引擎开发：新集合登记到scripts/schemas.py的LISTS即可，blank自动带空集合，migrate会给缺这个集合的旧工作区补上；不需要为每个集合写迁移步骤。
@@ -149,4 +172,4 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 旧ID合法且不冲突时保持；跨任务重复版本ID或不适用于文件名的旧ID会有显式migration_id_map，原始完整对象保留在legacy_v01，dry-run列出映射。学员标识保持不变。失败回滚后可重新尝试同一旧档迁移，复用备份前先核对其内容和身份。
 
-`privacy disable --collection facts|preferences|references --object-id <ID> --expected-revision <N>`仅停用。`privacy purge --object-id <ID>`预览；`--confirm`永久清除相关原话、历史快照对象与依赖，清空所有可重建视图、输出、受控备份及legacy全文区。该保守范围可能使关联采访/稿件一并消失，应先说明。清除授权变更的某个对象时，变更对其余对象继续有效；清除确认授权的那句原话会连带清除这次变更，预览里的consent_reverted列出授权将退回变更前状态的对象。中断时工作台封闭读取，`privacy resume --confirm`继续。清除日志只存ID；无法删除宿主聊天、模型日志、系统备份和外部副本。
+`privacy disable --collection facts|preferences|references|saves --object-id <ID> --expected-revision <N>`仅停用。`privacy purge --object-id <ID>`预览；`--confirm`永久清除相关原话、历史快照对象与依赖，清空所有可重建视图、输出、受控备份及legacy全文区。该保守范围可能使关联采访/稿件一并消失，应先说明。清除授权变更的某个对象时，变更对其余对象继续有效；清除确认授权的那句原话会连带清除这次变更，预览里的consent_reverted列出授权将退回变更前状态的对象。中断时工作台封闭读取，`privacy resume --confirm`继续。清除日志只存ID；无法删除宿主聊天、模型日志、系统备份和外部副本。

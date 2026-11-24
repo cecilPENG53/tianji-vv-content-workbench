@@ -181,10 +181,11 @@ def context_view(state,platform,task=None):
     return out
 
 def materials(root,state,platform):
-    """Pointers to what was filed under this platform by name (not under '*'): preference IDs and learning entries. Bodies come from active_preferences, knowledge bundle and learning list."""
+    """Pointers to what was filed under this platform by name (not under '*'): preference IDs, saves and learning entries. Bodies come from active_preferences, knowledge bundle, saves show and learning list."""
     name=canonical_platform(platform)
     if not name:return None
     named=lambda value:'*' not in scope_values(value) and scope_matches(value,name,True)
     prefs=[p['id'] for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and named(p['platform'])]
     learnings=[dict(id=r['id'],title=r['title']) for r in state['references'] if 'VV-LEARNING' in r['topic_tags'] and r['enabled'] and active(state,'references',r) and named(r['platform'])]
-    return dict(platform=name,preferences=prefs[-POINTER_LIMIT:],learnings=learnings[-POINTER_LIMIT:],counts=dict(preferences=len(prefs),learnings=len(learnings)),pointers_only=True)
+    saves=[dict(id=x['id'],gist=x['gist']) for x in state['saves'] if active(state,'saves',x) and named(x['platform'])]
+    return dict(platform=name,preferences=prefs[-POINTER_LIMIT:],saves=saves[-POINTER_LIMIT:],learnings=learnings[-POINTER_LIMIT:],counts=dict(preferences=len(prefs),saves=len(saves),learnings=len(learnings)),pointers_only=True)

@@ -8,10 +8,10 @@ from schemas import LISTS,validate,CURRENT_VERSION
 UNCONTROLLED=['宿主聊天历史','模型服务日志','工作台目录外自行复制的文件或系统备份','用户手工保存且未登记的输入源文件（含工作区根目录）','已外发内容；请到对应服务处理']
 
 def disable(path,expected,collection,identifier):
-    require(collection in ('facts','preferences','references'),'只能停用事实、偏好或知识源')
+    require(collection in ('facts','preferences','references','saves'),'只能停用事实、偏好、知识源或收藏')
     def op(root,s):
         find(s[collection],identifier)
-        event(s,{'facts':'fact','preferences':'preference','references':'reference'}[collection],identifier,'disable')
+        event(s,{'facts':'fact','preferences':'preference','references':'reference','saves':'save'}[collection],identifier,'disable')
         return dict(disabled=identifier)
     return mutate(path,expected,op)
 
@@ -24,10 +24,11 @@ def strings(value):
     return set()
 
 def cascade_view(key,row):
-    """A row as the ID cascade sees it. A task holds many objects, so a pointer from a task or brief to the platform profile it inherited must not drag the whole task into the purge of that profile; purge clears such pointers instead."""
+    """A row as the ID cascade sees it. A task holds many objects, so two kinds of pointer must not drag the whole task into a purge: the platform profile a task or brief inherited, and the saves a version drew on (someone else's content, used as guidance only). Purge clears such pointers instead."""
     if key!='tasks':return row
     view=copy.deepcopy(row);view.pop('platform_profile_id',None)
     for b in view.get('briefs',[]):b.pop('platform_profile_id',None)
+    for v in view.get('versions',[]):v.pop('save_refs',None)
     return view
 
 def plan(root,object_id):
@@ -132,7 +133,9 @@ def purge(path,object_id=None,confirm=False,resume=False):
                     task['requires_revalidation']=True
                     for holder in [task,*task['briefs']]:
                         if holder.get('platform_profile_id') in ids:holder['platform_profile_id']=None
-                    for v in task['versions']:v['extensions']={}
+                    for v in task['versions']:
+                        v['extensions']={}
+                        if 'save_refs' in v:v['save_refs']=[x for x in v['save_refs'] if x not in ids]
             s['parent_hash']=digest(previous) if previous else None
             derive(s);check_snapshot(s);write_json(path,s)
             previous=s;latest=s
