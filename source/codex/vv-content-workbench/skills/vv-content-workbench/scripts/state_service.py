@@ -5,7 +5,7 @@ import os
 import re
 from pathlib import Path
 from common import *
-from schemas import validate, DIMENSIONS, confirmation, CURRENT_VERSION, LISTS
+from schemas import validate, DIMENSIONS, confirmation, CURRENT_VERSION, LISTS, canonical_platform, platform_name
 
 FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups','inbox')
 # Snapshots of these formats carry a parent hash; 0.1 snapshots do not.
@@ -104,10 +104,18 @@ def scope_values(value):
     parts=re.split(r'[/／、,，;；|｜]',value) if isinstance(value,str) else [str(x) for x in (value or [])]
     return list(dict.fromkeys(p.strip() for p in parts if p.strip()))
 
-def scope_matches(stored, requested):
-    """A preference applies when its platform (or purpose) is '*' or shares one alternative with the request, ignoring case."""
-    have={p.casefold() for p in scope_values(stored)}
-    return '*' in have or bool(have & {p.casefold() for p in scope_values(requested)})
+def scope_matches(stored, requested, platform=False):
+    """A preference (or save, learning, knowledge source) applies when its platform or purpose is '*' or shares one alternative with the request, ignoring case.
+    platform=True compares platform names in their canonical spelling, so xhs, 小红书 and xiaohongshu are one platform. This is the only place platforms and purposes are matched."""
+    norm=(lambda v:platform_name(v).casefold()) if platform else str.casefold
+    have={norm(p) for p in scope_values(stored)}
+    return '*' in have or bool(have & {norm(p) for p in scope_values(requested)})
+
+def platform_profile(state, platform):
+    """The current (latest confirmed) profile of a registered platform, or None. Earlier versions stay in platform_profiles."""
+    name=canonical_platform(platform)
+    rows=[p for p in state.get('platform_profiles',[]) if p['platform']==name] if name else []
+    return rows[-1] if rows else None
 
 def profile_signature(state):
     return digest(dict(facts=[{**f,'permissions':effective_permissions(state,f)} for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
@@ -127,7 +135,7 @@ def derive(state, previous=None):
 
 def preserve(old,new):
     require((new['learner_id'],new['synthetic'])==(old['learner_id'],old['synthetic']),'拒绝跨学员或切换synthetic',4)
-    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','consent_events','conflicts'):
+    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','consent_events','platform_profiles','conflicts'):
         require(new[key][:len(old[key])]==old[key],key+' 历史深度不可变；更正请追加新ID')
     require(new['extensions']==old['extensions'],'顶层历史扩展只允许迁移写入')
     require(len(new['interview_sessions'])>=len(old['interview_sessions']),'不能删除采访会话')

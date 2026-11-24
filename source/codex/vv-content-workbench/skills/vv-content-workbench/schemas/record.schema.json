@@ -64,7 +64,8 @@
               "positioning",
               "task",
               "session",
-              "system"
+              "system",
+              "platform_profile"
             ]
           },
           "event_id": {
@@ -665,6 +666,184 @@
           "type": "null"
         }
       ]
+    },
+    "platform_profiles": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmation_ref": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "fields": {
+            "additionalProperties": false,
+            "properties": {
+              "audience_slice": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "cadence": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "cta_habits": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "forbidden": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "format": {
+                "additionalProperties": false,
+                "properties": {
+                  "content_form": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "cover": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "length": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "script_structure": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "title_style": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "content_form",
+                  "length",
+                  "title_style",
+                  "cover",
+                  "script_structure"
+                ],
+                "type": "object"
+              },
+              "knowledge_route": {
+                "additionalProperties": false,
+                "properties": {
+                  "borrowed_from": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "小红书",
+                          "抖音",
+                          "视频号",
+                          "X",
+                          "朋友圈"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "documents": {
+                    "items": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "documents",
+                  "borrowed_from",
+                  "note"
+                ],
+                "type": "object"
+              },
+              "tone_shift": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "audience_slice",
+              "tone_shift",
+              "format",
+              "cta_habits",
+              "forbidden",
+              "cadence",
+              "knowledge_route"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^PLAT-[A-Za-z0-9_.-]{1,94}$",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "小红书",
+              "抖音",
+              "视频号",
+              "X",
+              "朋友圈"
+            ]
+          },
+          "positioning_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "version",
+          "previous_id",
+          "positioning_id",
+          "fields",
+          "confirmation_ref",
+          "created_at",
+          "extensions"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "positionings": {
       "items": {
@@ -1517,6 +1696,13 @@
                       "minLength": 1,
                       "type": "string"
                     },
+                    "platform_exceptions": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "production_constraints": {
                       "type": "object"
                     },
@@ -1593,6 +1779,17 @@
                   "type": "string"
                 },
                 "parent_id": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "platform_profile_id": {
                   "anyOf": [
                     {
                       "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
@@ -1746,6 +1943,17 @@
           "platform": {
             "minLength": 1,
             "type": "string"
+          },
+          "platform_profile_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "positioning_id": {
             "anyOf": [
@@ -2315,7 +2523,8 @@
     "profile_reports",
     "tasks",
     "change_log",
-    "consent_events"
+    "consent_events",
+    "platform_profiles"
   ],
   "type": "object"
 }

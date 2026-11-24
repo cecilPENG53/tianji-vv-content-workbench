@@ -8,4 +8,6 @@ records/rev_XXXXXX.json是唯一已提交事实源；raw/evidence/artifacts先�
 
 inbox_service负责留言箱：`inbox/`下一条留言一个文件，受schema校验，独立于事实快照，不改变revision。授权变更是records里只追加的consent_events，授权一律按最新生效状态读取（state_service的effective_scope、effective_permissions、effective_uses）。
 
+platform_service负责平台档案：定位一个，每个平台一份逐版追加的档案（records的platform_profiles），任务和简报记下继承的版本；平台名在schemas的PLATFORMS里归一，方法卡和检索按平台的知识路由取方法。
+
 connection_service负责默认知识库首次连接及持久状态。`.vv-external-library.json`绑定工作区身份和固定入口，采用同一工作区写锁、原子写入与读回，独立于事实快照。安装只setup；显式check通过本机lark-cli以用户身份解析节点并读入口正文。探针只保存哈希、时间和范围，不缓存正文、凭证或个人资料。正文证据仍通过retrieval_service登记，旧版本来源证明规则保持。

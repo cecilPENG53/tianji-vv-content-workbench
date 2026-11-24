@@ -27,6 +27,10 @@ workbench.py preference add --workspace <W> --rule "<规则>" --quote "<本人�
 workbench.py preference list --workspace <W> [--all]
 workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] [--via chat|workbench] --expected-revision <N>
 workbench.py consent show --workspace <W> [--target <ID>]
+workbench.py platform list --workspace <W>
+workbench.py platform show --workspace <W> --platform <平台> [--all-versions]
+workbench.py platform init --workspace <W> --platform <平台>
+workbench.py platform save --workspace <W> --platform <平台> --input <profile.json> --quote "<本人确认原话>" [--via chat|workbench] --expected-revision <N>
 workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务或版本ID>]
 workbench.py inbox list --workspace <W> [--status pending|done|all]
 workbench.py inbox done --workspace <W> --id <INBOX-ID>
@@ -44,7 +48,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
-确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update；target_id精确对应对象。`preference add`和`consent update`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile；target_id精确对应对象。`preference add`、`consent update`和`platform save`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
 
 ## 确认来源（--via）
 
@@ -53,7 +57,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - `chat`：本人在对话里打的字。这是默认值，对话里的宿主不用加参数。
 - `workbench`：本人在天机工作台网页上点了确认按钮，按钮上显示的就是`--quote`这句话。只有网页壳调引擎时才传`--via workbench`。
 
-自己写确认原话的命令（`preference add`、`consent update`）直接带`--via`；先追加确认原话、再引用它的命令（定位确认、改选、审阅、学习库收藏等），在`interview append-turn`追加那句确认原话时带`--via`，或者在turn.json里写`"via"`。回执里的`confirmed_via`、`preference list`和`consent show`都会读出来。
+自己写确认原话的命令（`preference add`、`consent update`、`platform save`）直接带`--via`；先追加确认原话、再引用它的命令（定位确认、改选、审阅、学习库收藏等），在`interview append-turn`追加那句确认原话时带`--via`，或者在turn.json里写`"via"`。回执里的`confirmed_via`、`preference list`和`consent show`都会读出来。
 
 取值由scripts/schemas.py校验，只能是这两个；`via`只能出现在确认原话（kind=review_confirmation且带confirmation）上，写在别的原话上、或写成别的值，任何提交路径都拒绝。这个字段出现之前记录的确认原话没有`via`，读取时按`chat`处理，不需要迁移。宿主不能把自己代拟的话标成`workbench`，也不能把按钮文字以外的内容当成本人在网页上确认过。
 
@@ -92,6 +96,21 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 新登记的事实可以引用放宽后的原话作为授权来源；放宽之前登记不了。
 - 事实的生效授权变化算档案变化：profile_revision加1，已有任务标requires_revalidation。已保存的旧版本回执不变，重新add-version才按新授权校验。
 
+## 平台档案（platform）
+
+结构：定位（一个，稳定）→ 平台档案（每个平台一份，逐版追加）→ 任务和简报（继承平台档案，只记本篇例外）。什么时候建、怎么问本人见[平台档案手册](modules/platform-profile.md)。
+
+- 平台名：规范写法是小红书、抖音、视频号、X、朋友圈；`xhs`、`xiaohongshu`、`douyin`、`channels`、`twitter`、`推特`、`moments`、`pyq`等别名归到对应平台（登记在scripts/schemas.py的PLATFORMS）。平台匹配只有state_service.scope_matches一处，偏好、学习条目、知识源按平台取用时都按规范写法比较；已保存的记录不改写。其他平台名按原样的文字处理，没有档案。
+- `platform list`列出五个平台各自有没有档案、当前版本、知识路由、任务数。`platform show --platform <平台>`返回当前档案、各版本的确认原话和确认来源、该平台的任务各自继承哪一版；`--all-versions`带出每一版正文。
+- `platform init --platform <平台>`不写入任何东西（revision和文件都不变），返回questions（要问本人的六个问题）、suggested_defaults（建议默认值，逐项标basis：positioning、platform_method或borrowed_method，以及来源ID）、unanswered（没有建议值、必须问本人的项）、method_cards（该平台路由下的方法卡，未读）、input_template（save的输入结构）和next_action。
+- `platform save --platform <平台> --input <json> --quote "<本人确认原话>"`：输入是字段对象本身或`{"fields":{...}}`，字段为audience_slice、tone_shift、format{content_form,length,title_style,cover,script_structure}、cta_habits、forbidden[]、cadence，knowledge_route{documents[],borrowed_from,note}可不填（按平台默认）。文字项都不能空，不适用就写“不适用”；缺项时报错列出缺哪几项。没有本人原话拒绝（退出码6），什么都不写。
+- 写入：同一次提交里追加确认原话（confirmation={action:platform_profile,target_id:<PLAT-ID>}，连同raw文件）、platform_profiles的一行{id,platform,version,previous_id,positioning_id,fields,confirmation_ref,created_at}和一条confirm事件。再次保存是新版本（version加1，previous_id指向上一版），旧版本原样保留；commit改不了也删不了旧版本。
+- 校验（任何提交路径）：platform必须是规范写法的五个平台之一；每个平台的version从1起连续；每一版都要有对应它自己ID的确认原话；知识路由只能指向存在的方法文档；任务和简报引用的档案必须属于任务自己的平台。
+- 继承：`workflow start`和`workflow brief`自动记下当时继承的版本（任务和简报的platform_profile_id，没有档案时为null）；简报字段可带platform_exceptions（字符串列表），只写这一篇和档案不同的地方。这三个字段都是可选的，以前保存的任务和简报没有它们，不需要迁移。
+- 档案更新：新版本保存时，该平台上状态为collecting、options_ready、selection_pending、drafting、review_pending、blocked的任务标requires_revalidation（回执的requires_revalidation列出任务ID）；其他平台和已通过、已导出、已归档的任务不动。`workflow review`通过后任务的platform_profile_id改记当前版本。平台档案不计入profile_revision，不影响其他平台的任务。
+- `context --platform <平台>`的platform_profile栏：没有档案时status=missing并在next_action里写明先`platform init`；有档案时status=confirmed并带fields；带`--task`时task_inherits说明任务继承的是不是当前版本；五个平台以外是unregistered。platform_materials栏列出归在这个平台名下（不含`*`）的偏好ID和学习条目，只是指针。预算不够时先省指针，再省档案正文（标truncated，用platform show读全文）。档案正文里含未获准公开的事实原文时不带出，withheld说明原因。
+- 清除：`privacy purge --object-id <PLAT-ID>`连同它之后的版本和对应确认原话一起清除；继承过它的任务和简报保留，platform_profile_id清成null。清除定位会连带清除基于它建的平台档案。
+
 ## 留言箱（inbox）
 
 留言箱放“等对话里来处理”的请求：天机工作台（网页）上需要AI做的事存成留言，用户也可以自己留。对话里读出来照做，做完标记已处理。
@@ -118,10 +137,11 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 0.2→0.3：
 - dry-run不写任何文件，返回from_schema/to_schema、old_revision/new_revision、will_add（新快照文件名、新增集合、新增目录）、kept_unchanged（各集合原有条数）、steps、warnings、backup、rollback。
-- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、目录inbox、一条migrate事件、工作区标记format_version。
+- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、platform_profiles，目录inbox，一条migrate事件，工作区标记format_version。
 - apply任何一步失败都自动回滚：删除新快照、还原标记、移除本次新建的备份和空目录，目录与迁移前逐字节一致。报错写明“已自动回滚到迁移前状态”和原因（退出码5），可以直接重试。
 - 迁移后0.2版引擎读不了这个工作区。要退回旧版引擎，先`migrate --rollback --confirm`：把迁移前的快照链放回，迁移后的快照另存到`backups/pre-rollback-*`。只回退最近一次迁移，不会连续退到更早的格式。
 - 引擎开发：新集合登记到scripts/schemas.py的LISTS即可，blank自动带空集合，migrate会给缺这个集合的旧工作区补上；不需要为每个集合写迁移步骤。
+- 数据格式已经是0.3、但缺少后来新增集合的工作区（例如用只有consent_events的0.3引擎建的），业务命令同样以退出码6提示“缺少本版本新增的集合”；`migrate --dry-run`、`migrate --apply`会同版本补齐空集合，规则与上面相同。
 
 0.1→0.3一步完成：旧资料原样保留在extensions.legacy_v01及backups/migration-v01；无原始问答不补造；旧来源legacy_unverified，公开/个性化权限待重新确认。`migrate --rollback --confirm`保留当前快照到受控备份后恢复旧链。
 

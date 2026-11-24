@@ -1,7 +1,7 @@
 """Learning library: breakdowns of tutorials and works that the user confirmed to keep."""
 from __future__ import annotations
 from common import *
-from state_service import workspace,mutate,active
+from state_service import workspace,mutate,active,scope_matches
 from schemas import confirmation
 from retrieval_service import materialize,tokens,local_sources,source_uses
 
@@ -61,7 +61,7 @@ def relevant(root,state,task_type,platform,query,budget,limit=3):
     """Pick the few confirmed learnings that match this task; returns rows and characters used."""
     terms=tokens(query);ranked=[]
     for r,body in local_sources(root,state,public=False):
-        if not is_learning(r) or (platform and r['platform'] not in ('*',platform)):continue
+        if not is_learning(r) or (platform and not scope_matches(r['platform'],platform,True)):continue
         matched=terms & tokens(r['title']+' '+body);task_match='task:'+task_type in r['topic_tags']
         if matched or task_match:ranked.append((len(matched)+3*task_match,r,body,matched,task_match))
     ranked.sort(key=lambda x:x[1]['created_at'],reverse=True);ranked.sort(key=lambda x:-x[0])

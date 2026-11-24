@@ -3,6 +3,7 @@
 只加载当前模块。所有模块使用同一状态、权限、证据、检索和质量服务。
 
 - [采访](modules/interview.md)：先采访我，保留原话，最多30问
+- [平台档案](modules/platform-profile.md)：第一次给小红书写东西，先把这个平台的受众、语气、形式定下来
 - [人物与内容资产报告](modules/profile-report.md)：先用已有资料整理人物报告
 - [IP定位](modules/positioning.md)：给我三种内容定位供选择
 - [选题](modules/topics.md)：围绕硕士申请给我10个信任选题
@@ -20,6 +21,6 @@
 - [运营复盘](modules/review.md)：复盘这条内容，缺失指标保持空
 - [事实与表达质量](modules/quality.md)：检查这篇哪些句子没有依据
 
-留言箱不是模块：`处理网页上的留言`时用`inbox list`读出未处理的留言，按内容进入上面对应的模块，处理完`inbox done --id <留言ID>`；用法见[保存接口](storage.md)。记长期偏好用`preference add`，本人事后改授权用`consent update`，都不建任务。
+留言箱不是模块：`处理网页上的留言`时用`inbox list`读出未处理的留言，按内容进入上面对应的模块，处理完`inbox done --id <留言ID>`；用法见[保存接口](storage.md)。记长期偏好用`preference add`，本人事后改授权用`consent update`，建或改平台档案用`platform init`、`platform save`，都不建任务。
 
 旧script/shoot映射writing/storyboard，hotspots映射hotspot；title/cover沿用平台选题/标题方法；所有平台标题不超过20字，用`tools title`核对。原method ID不变。

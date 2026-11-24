@@ -43,7 +43,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','preference','consent','inbox','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','inbox','platform','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
@@ -57,6 +57,10 @@ def parser():
     c=cmd('add',groups['inbox']);c.add_argument('--text',required=True);c.add_argument('--target')
     c=cmd('list',groups['inbox']);c.add_argument('--status',default='pending',choices=['pending','done','all'])
     c=cmd('done',groups['inbox']);c.add_argument('--id',required=True)
+    cmd('list',groups['platform'])
+    c=cmd('show',groups['platform']);c.add_argument('--platform',required=True);c.add_argument('--all-versions',action='store_true')
+    c=cmd('init',groups['platform']);c.add_argument('--platform',required=True)
+    c=cmd('save',groups['platform'],True);c.add_argument('--platform',required=True);c.add_argument('--input',required=True);c.add_argument('--quote');via(c)
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
     c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
     c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
@@ -129,6 +133,12 @@ def run(a):
         import inbox_service as m
         if a.action=='add':return m.add(a.workspace,a.text,a.target)
         return m.listing(a.workspace,a.status) if a.action=='list' else m.done(a.workspace,a.id)
+    if a.command=='platform':
+        import platform_service as m
+        if a.action=='list':return m.listing(a.workspace)
+        if a.action=='show':return m.show(a.workspace,a.platform,a.all_versions)
+        if a.action=='init':return m.init(a.workspace,a.platform)
+        return m.save(a.workspace,a.expected,a.platform,read_json(a.input),a.quote,a.via)
     if a.command=='preference':
         import profile_service as m
         if a.action=='list':return m.list_preferences(a.workspace,a.all)

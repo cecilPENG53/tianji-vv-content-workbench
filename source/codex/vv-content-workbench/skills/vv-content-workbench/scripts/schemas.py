@@ -33,10 +33,11 @@ REFERENCE = obj(dict(id=ID,title=S,path=nullable(S),origin=nullable(S),author_or
 POSITION_FIELDS = obj({k:S for k in ['industry','audience','need','service','goal','role','difference','boundaries','feasibility']} | dict(credibility=IDS,content_pillars=arr(S)))
 POSITION = obj(dict(id=ID,created_at=TIME,profile_revision=I,fields=POSITION_FIELDS,evidence_refs=IDS,assumptions=arr(S),previous_id=nullable(ID),extensions=ANY))
 REPORT = obj(dict(id=ID,created_at=TIME,text=S,source_refs=IDS,positioning_ids=IDS,extensions=ANY))
-EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
+EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
 OPTION = obj(dict(id=ID,text=S,mechanism=S,evidence_refs=IDS,personal_refs=IDS,scores=obj(dict(personal=N,knowledge=N,ai_suggestion=N)),reasons=obj(dict(personal=S,knowledge=S,ai_suggestion=S)),assumptions=arr(S),tradeoff=S,extensions=ANY))
-BRIEF_FIELDS = obj(dict(audience=S,mission=enum('acquisition','trust','conversion','service','community'),mission_original=nullable(S),selected_topic_id=nullable(ID),selected_hook_id=nullable(ID),stance=S,takeaway=S,arguments=arr(obj(dict(text=S,kind=enum('fact','interpretation','advice','hypothesis'),evidence_refs=IDS))),personal_material_refs=IDS,evidence_refs=IDS,tone=S,forbidden_patterns=arr(S),cta=TXT,platform=S,format=S,target_duration_seconds=nullable(N),production_constraints=ANY,assumptions=arr(S)))
-BRIEF = obj(dict(id=ID,created_at=TIME,parent_id=nullable(ID),fields=BRIEF_FIELDS))
+BRIEF_FIELDS = obj(dict(audience=S,mission=enum('acquisition','trust','conversion','service','community'),mission_original=nullable(S),selected_topic_id=nullable(ID),selected_hook_id=nullable(ID),stance=S,takeaway=S,arguments=arr(obj(dict(text=S,kind=enum('fact','interpretation','advice','hypothesis'),evidence_refs=IDS))),personal_material_refs=IDS,evidence_refs=IDS,tone=S,forbidden_patterns=arr(S),cta=TXT,platform=S,format=S,target_duration_seconds=nullable(N),production_constraints=ANY,assumptions=arr(S),platform_exceptions=arr(S)),optional=('platform_exceptions',))
+# platform_profile_id: the platform profile version this brief inherited; fields.platform_exceptions lists only what this piece does differently from it.
+BRIEF = obj(dict(id=ID,created_at=TIME,parent_id=nullable(ID),fields=BRIEF_FIELDS,platform_profile_id=nullable(ID)),optional=('platform_profile_id',))
 SEGMENT = obj(dict(id=ID,text=S))
 SHOT = obj(dict(segment_id=ID,start=N,end=N,visual=S,camera=S,subtitle_segment_id=ID,material_source=S,alternative=S))
 CLAIM = obj(dict(id=ID,version_id=ID,text_span=S,claim_type=enum('personal_fact','external_fact','interpretation','advice','creative'),evidence_refs=IDS,support_status=enum('unreviewed','supported','unsupported','uncertain'),review_note=TXT))
@@ -48,9 +49,34 @@ CONSENT_CHANGE = obj(dict(use_for_personalization=nullable(B),use_in_public_cont
 CONSENT = obj(dict(id=ID,targets=IDS,change=CONSENT_CHANGE,confirmation_ref=ID,created_at=TIME,extensions=ANY))
 # Inbox notes live one per file under inbox/, outside the records chain; see inbox_service.
 INBOX_ITEM = obj(dict(id=dict(type='string',pattern=r'^INBOX-[0-9a-f]{16}$'),text=S,target=nullable(ID),created_at=TIME,status=enum('pending','done'),done_at=nullable(TIME)))
+# Platforms that can carry a profile (R-016). The Chinese name is the canonical spelling; key and aliases are other accepted spellings.
+# documents is the default knowledge route (method documents written for that platform); borrowed_from marks a route taken from another platform.
+PLATFORMS = {
+    '小红书':dict(key='xhs',aliases=('xiaohongshu','小红薯','rednote','red'),documents=['M02'],borrowed_from=None,note=''),
+    '抖音':dict(key='douyin',aliases=('dy','抖音短视频'),documents=['M04','M05'],borrowed_from=None,note=''),
+    '视频号':dict(key='channels',aliases=('微信视频号','shipinhao','sph','wechat_channels','wechat-channels'),documents=['M04','M05'],borrowed_from='抖音',note='借用抖音方法，受众不同'),
+    'X':dict(key='x',aliases=('twitter','推特','x.com'),documents=[],borrowed_from=None,note='X没有方法文档，靠本人确认和收藏箱积累'),
+    '朋友圈':dict(key='moments',aliases=('微信朋友圈','pyq','wechat_moments','wechat-moments'),documents=['M06'],borrowed_from=None,note=''),
+}
+PLATFORM_ALIASES = {str(a).casefold():name for name,row in PLATFORMS.items() for a in (name,row['key'],*row['aliases'])}
+
+def canonical_platform(value):
+    """'xhs' -> '小红书', '推特' -> 'X'; None when the value is not one of the registered platforms."""
+    return PLATFORM_ALIASES.get(re.sub(r'\s+','',value).casefold()) if isinstance(value,str) else None
+
+def platform_name(value):
+    """Canonical name when registered; any other platform stays the free text it was given as."""
+    return canonical_platform(value) or (value.strip() if isinstance(value,str) else value)
+
+# Platform profile: positioning (one) -> platform profile (one per platform, versioned) -> task and brief (inherit, record only this piece's exceptions).
+PLATFORM_CONFIRMATION = 'platform_profile'
+PLATFORM_FORMAT = obj(dict(content_form=S,length=S,title_style=S,cover=S,script_structure=S))
+PLATFORM_ROUTE = obj(dict(documents=arr(S),borrowed_from=nullable(enum(*PLATFORMS)),note=TXT))
+PLATFORM_FIELDS = obj(dict(audience_slice=S,tone_shift=S,format=PLATFORM_FORMAT,cta_habits=S,forbidden=arr(S),cadence=S,knowledge_route=PLATFORM_ROUTE))
+PLATFORM_PROFILE = obj(dict(id=dict(type='string',pattern=r'^PLAT-[A-Za-z0-9_.-]{1,94}$'),platform=enum(*PLATFORMS),version=dict(type='integer',minimum=1),previous_id=nullable(ID),positioning_id=nullable(ID),fields=PLATFORM_FIELDS,confirmation_ref=ID,created_at=TIME,extensions=ANY))
 TASK_STATES = ['collecting','options_ready','selection_pending','drafting','review_pending','approved','exported','archived','blocked']
-TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY))
-LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT)
+TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY,platform_profile_id=nullable(ID)),optional=('platform_profile_id',))
+LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE)
 SCHEMA = obj(dict(schema_version=enum(CURRENT_VERSION),learner_id=S,revision=I,parent_hash=nullable(S),synthetic=B,updated_at=TIME,profile_revision=I,active_positioning_id=nullable(ID),profile_sections=obj({k:nullable(S) for k in DIMENSIONS}),interview=obj(dict(mode=S,asked_count=I,confirmation_reserved=B)),conflicts=arr(obj(dict(id=ID,source_refs=IDS,status=enum('open','resolved'),resolution_ref=nullable(ID)))),settings=obj(dict(timezone=S,context_budget=I,weight_preset=S,speaking_rate=N,pause_seconds=N)),capabilities=ANY,extensions=ANY,**{k:arr(v) for k,v in LISTS.items()}))
 
 def check(value, schema, path='state'):
@@ -136,6 +162,23 @@ def validate(state):
         require(any(v is not None for v in e['change'].values()),'授权变更至少要指明个性化或公开中的一项')
         confirmation(state,e['confirmation_ref'],'consent_update',e['id'])
     for p in state['positionings']: refs(p['evidence_refs']); refs(p['fields']['credibility'],{f['id'] for f in state['facts']})
+    chains={};documents=None
+    for p in state['platform_profiles']:
+        chain=chains.setdefault(p['platform'],[])
+        require(p['version']==len(chain)+1 and p['previous_id']==(chain[-1]['id'] if chain else None),'平台档案只能逐版追加：version从1起连续，previous_id指向同一平台的上一版；旧版本不改写')
+        chain.append(p)
+        if p['positioning_id']: find(state['positionings'],p['positioning_id'])
+        route=p['fields']['knowledge_route']
+        if documents is None:
+            from common import read_json,SKILL
+            documents={m['document_id'] for m in read_json(SKILL/'knowledge/index.json')['methods']}
+        require(len(set(route['documents']))==len(route['documents']) and set(route['documents'])<=documents,'平台档案的知识路由含重复或不存在的方法文档')
+        require(route['borrowed_from']!=p['platform'],'知识路由不能标成借用自己')
+        require(len(set(p['fields']['forbidden']))==len(p['fields']['forbidden']),'平台档案的禁区重复')
+        require(any(t['id']==p['confirmation_ref'] for t in state['raw_turns']),'平台档案缺少本人确认原话',6)
+        confirmation(state,p['confirmation_ref'],PLATFORM_CONFIRMATION,p['id'])
+    def inherited(pid,task):
+        if pid: require(find(state['platform_profiles'],pid)['platform']==canonical_platform(task['platform']),'引用的平台档案不属于这个任务的平台')
     if state['active_positioning_id']:
         find(state['positionings'],state['active_positioning_id'])
         selections=[e for e in state['change_log'] if e['entity_type']=='positioning' and e['entity_id']==state['active_positioning_id'] and e['action']=='confirm']
@@ -147,6 +190,7 @@ def validate(state):
         registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
         require(any(r['task_type']==t['task_type'] and r['mode']==t['mode'] for r in registry),'任务类型或模式未注册')
         if t['positioning_id']: find(state['positionings'],t['positioning_id'])
+        inherited(t.get('platform_profile_id'),t)
         for key,pool in [('topic_id','topics'),('hook_id','hooks'),('brief_version_id','briefs')]:
             if t['selected_refs'][key]: find(t[pool],t['selected_refs'][key])
         if t['brief_ref']: find(t['briefs'],t['brief_ref'])
@@ -154,7 +198,8 @@ def validate(state):
             if t[key]: find(t['versions'],t[key])
         for b in t['briefs']:
             if b['parent_id']: find(t['briefs'],b['parent_id'])
-            f=b['fields']; require(f['platform']==t['platform'],'简报平台与任务不符')
+            f=b['fields']; require(platform_name(f['platform'])==platform_name(t['platform']),'简报平台与任务不符')
+            inherited(b.get('platform_profile_id'),t)
             refs(f['evidence_refs'],evidence_ids); refs(f['personal_material_refs'],{x['id'] for x in state['facts']})
             if f['selected_topic_id']: find(t['topics'],f['selected_topic_id'])
             if f['selected_hook_id']: find(t['hooks'],f['selected_hook_id'])

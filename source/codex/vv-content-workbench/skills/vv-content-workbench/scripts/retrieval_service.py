@@ -3,7 +3,8 @@ from __future__ import annotations
 import copy
 import re
 from common import *
-from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches
+from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches,platform_profile
+from schemas import PLATFORMS,canonical_platform,platform_name
 
 def methods(): return read_json(SKILL/'knowledge/index.json')['methods']
 
@@ -29,6 +30,36 @@ def weights(preset='general'):
         for k,v in row.items(): require(config['ranges'][k][0]<=v<=config['ranges'][k][1],'权重越界')
     require(preset in config['presets'],'未知权重preset')
     return config['presets'][preset]
+
+ROUTE_RANK=dict(platform=0,borrowed=0,any=0,general=1,module_fallback=2)
+
+def platform_route(state,platform):
+    """Which method documents a registered platform reads from: the knowledge route of its confirmed profile, else the built-in default. None for a platform outside the registry."""
+    name=canonical_platform(platform)
+    if not name: return None
+    profile=platform_profile(state,name) if state else None
+    route=profile['fields']['knowledge_route'] if profile else PLATFORMS[name]
+    return dict(platform=name,documents=list(route['documents']),borrowed_from=route['borrowed_from'],note=route['note'],source='platform_profile' if profile else 'default')
+
+def routed_methods(task_type,platform,state=None):
+    """Packaged methods for a module and platform as [(method,route label)], plus the platform route used.
+    A registered platform gets the documents on its route (platform, or borrowed when the route is another platform's) and the documents no platform owns (general).
+    When that leaves a module with nothing, its platform-neutral methods are given as module_fallback. Other platforms keep the plain rule: methods for that platform or for all."""
+    routes=read_json(SKILL/'knowledge/routes.json')
+    require(task_type is None or task_type in routes,'任务未注册')
+    wanted=set(routes[task_type]['documents']) if task_type else None
+    route=platform_route(state,platform) if platform else None
+    owned={d for row in PLATFORMS.values() for d in row['documents']}
+    chosen=[];fallback=[]
+    for m in methods():
+        if wanted is not None and m['document_id'] not in wanted: continue
+        if not platform: chosen.append((m,'any'))
+        elif route is None:
+            if m['platform'] in ('*',platform): chosen.append((m,'general' if m['platform']=='*' else 'platform'))
+        elif m['document_id'] in route['documents']: chosen.append((m,'borrowed' if route['borrowed_from'] else 'platform'))
+        elif m['platform']=='*' and m['document_id'] in owned: fallback.append((m,'module_fallback'))
+        elif m['platform']=='*': chosen.append((m,'general'))
+    return chosen or fallback,route
 
 def register(path,expected,data):
     def op(root,s):
@@ -72,24 +103,24 @@ def search(task,platform='',query='',limit=5,path=None):
     routes=read_json(SKILL/'knowledge/routes.json')
     require(task in routes,'任务未注册')
     terms=tokens(query); ranked=[]
-    for m in methods():
-        if m['document_id'] not in routes[task]['documents'] or (platform and m['platform'] not in ('*',platform)): continue
+    root,s=workspace(path)[::2] if path else (None,None)
+    routed,route=routed_methods(task,platform,s)
+    for m,label in routed:
         data=read_method(m['id']); body=data['body']; matched=terms & tokens(m['heading']+' '+ ' '.join(m['keywords'])+' '+body)
         score=len(matched)+2*len(terms & tokens(m['heading']))
         if score or not terms:
-            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=m['heading'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=['analysis','public_content','personalization'],read=False))
+            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=m['heading'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=['analysis','public_content','personalization'],read=False,route=label))
     if path:
-        root,_,s=workspace(path)
         # Candidates only need analysis/personalization consent; public reuse is decided per use via permitted_uses.
         for r,body in local_sources(root,s,public=False):
-            if platform and r['platform'] not in ('*',platform): continue
+            if platform and not scope_matches(r['platform'],platform,True): continue
             matched=terms & tokens(body)
-            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',permitted_uses=source_uses(r,s),read=False))
-    ranked.sort(key=lambda x:(-x['score'],x['source_id']))
+            if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',permitted_uses=source_uses(r,s),read=False,route='local'))
+    ranked.sort(key=lambda x:(-x['score'],ROUTE_RANK.get(x['route'],1),x['source_id']))
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
     remote=read_json(SKILL/'knowledge/remote-library.json')
     receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
-    return dict(status=status,candidates=ranked[:limit],retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
+    return dict(status=status,candidates=ranked[:limit],platform_route=route,retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
 
 def materialize(root,state,source_id,body,source_type,locator,used_for,mode,permitted_uses,version,origin=None,published_at=None):
     require(body.strip() and locator.strip() and used_for.strip(),'正文、定位与用途不能为空')
@@ -144,12 +175,12 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
     terms=tokens(query)
     facts=[f for f in state['facts'] if permitted(state,f,public)]
     facts.sort(key=lambda f:(-(10 if f['kind'] in ('product','audience') else 0)-len(tokens(f['text']) & terms),f['id']))
-    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and scope_matches(p['platform'],platform) and scope_matches(p['purpose'],purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
+    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and scope_matches(p['platform'],platform,True) and scope_matches(p['purpose'],purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
     position=next((p for p in state['positionings'] if p['id']==state['active_positioning_id']),None)
     permitted_sources={r['id'] for r in state['raw_turns'] if effective_scope(state,r)['use_for_personalization'] and (not public or effective_scope(state,r)['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in effective_uses(state,e) and (not public or 'public_content' in effective_uses(state,e))}
     if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
     task=find(state['tasks'],task_id) if task_id else None
-    if task: require(task['platform']==platform and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
+    if task: require(platform_name(task['platform'])==platform_name(platform) and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
     output=dict(learner_id=state['learner_id'],revision=state['revision'],profile_revision=state['profile_revision'],synthetic=state['synthetic'],active_positioning=position,task=None,facts=[],active_preferences=[],source_weights=weights(state['settings']['weight_preset']),degraded=False,omitted_count=0)
     if task:
         brief=find(task['briefs'],task['brief_ref']) if task['brief_ref'] else None
@@ -173,27 +204,24 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
 CARD_LIMIT=5
 
 def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
-    """Title-and-id cards of methods that apply to the task type and platform. Bodies are not returned: a card is a pointer to knowledge read, never evidence."""
-    routes=read_json(SKILL/'knowledge/routes.json')
-    require(task_type is None or task_type in routes,'任务未注册')
+    """Title-and-id cards of methods that apply to the task type and platform, following the platform's knowledge route (see routed_methods). Bodies are not returned: a card is a pointer to knowledge read, never evidence."""
     terms=tokens(query);cards=[]
-    for m in methods():
-        if platform and m['platform'] not in ('*',platform): continue
-        if task_type and m['document_id'] not in routes[task_type]['documents']: continue
+    for m,label in routed_methods(task_type,platform,state)[0]:
         if not task_type and not m['tasks']: continue
         body=read_method(m['id'])['body'];matched=terms & tokens(m['heading']+' '+' '.join(m['keywords'])+' '+body)
         score=len(matched)+2*len(terms & tokens(m['heading']))
-        if score or not terms: cards.append(dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],score=score,applicability='matched' if score else 'generic_fallback',read=False))
+        if score or not terms: cards.append(dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],score=score,applicability='matched' if score else 'generic_fallback',read=False,route=label))
     for r,body in local_sources(root,state,public=False):
-        if platform and r['platform'] not in ('*',platform): continue
+        if platform and not scope_matches(r['platform'],platform,True): continue
         matched=terms & tokens(body)
-        if matched: cards.append(dict(source_id=r['id'],heading=r['title'],document_id=r['id'],score=len(matched),applicability='matched',read=False))
-    cards.sort(key=lambda x:(-x['score'],x['source_id']))
+        if matched: cards.append(dict(source_id=r['id'],heading=r['title'],document_id=r['id'],score=len(matched),applicability='matched',read=False,route='local'))
+    cards.sort(key=lambda x:(-x['score'],ROUTE_RANK.get(x['route'],1),x['source_id']))
     return cards[:limit]
 
 def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=None):
-    """Authorized personal material, the method cards the host must read before writing (pointers, not evidence), and the inbox notes still waiting."""
+    """Authorized personal material, the platform profile this piece inherits (or the notice that the platform has none yet), what belongs to that platform, the method cards the host must read before writing (pointers, not evidence), and the inbox notes still waiting."""
     from inbox_service import summary
+    import platform_service
     root,_,s=workspace(path);inbox=summary(root)
     budget=budget or s['settings']['context_budget']
     task=find(s['tasks'],task_id) if task_id else None
@@ -201,13 +229,32 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     cards=method_cards(root,s,task_type,platform,query)
     status='matched' if any(c['score'] for c in cards) else ('generic_fallback' if cards else 'no_match')
     bundle_cmd=f"knowledge bundle --task-type {task_type or '<任务类型>'} --platform {platform} --purpose {purpose}"+(f' --query "{query}"' if query else '')
-    knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
-    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge,inbox=inbox),ensure_ascii=False))+2
+    knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,platform_route=platform_route(s,platform),next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
+    profile=platform_service.context_view(s,platform,task);materials=platform_service.materials(root,s,platform)
+    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge,inbox=inbox,platform_profile=profile,platform_materials=materials),ensure_ascii=False))+2
     output=personal_context(s,platform,purpose,task_id,query,budget-min(extra,max(0,budget-1024)))
+    output['platform_profile']=profile;output['platform_materials']=materials
     output['method_cards']=cards;output['knowledge']=knowledge;output['inbox']=inbox
-    # Over budget: shorten the note previews first (the count stays), then the cards.
-    while len(json.dumps(output,ensure_ascii=False))>budget and inbox['items']: inbox['items'].pop()
+    over=lambda:len(json.dumps(output,ensure_ascii=False))>budget
+    # Over budget: shorten the note previews first (the count stays), then the platform pointers, then the profile body (its ID and version stay), then the cards.
+    while over() and inbox['items']: inbox['items'].pop()
+    if materials:
+        for key in ('learnings','preferences'):
+            while over() and materials[key]: materials[key].pop();materials['truncated']=True
+    if over() and profile.get('fields'):
+        for key in ('confirmed_at','inherit_rule'): profile.pop(key,None)
+        profile.update(fields=None,truncated=True,next_action='档案正文没带上，运行 platform show --platform '+profile['platform'])
+    if over() and materials is not None and not any(materials[k] for k in ('learnings','preferences')): output['platform_materials']=None
+    # Still over: keep the notices themselves but in their shortest form, so the method cards are the last thing to go.
+    if over() and profile['status']=='missing': profile['next_action']='先 platform init --platform '+profile['platform']
+    route=knowledge['platform_route']
+    if over() and route: knowledge['platform_route']=dict(platform=route['platform'],note=route['note']) if route['note'] else None
+    if over():
+        for card in output['method_cards']: card.pop('route',None)
     while len(json.dumps(output,ensure_ascii=False))>budget and output['method_cards']: output['method_cards'].pop()
+    # Last resort so the budget holds: give up personal rows, counted as omitted.
+    while over() and (output['facts'] or output['active_preferences']):
+        (output['facts'] or output['active_preferences']).pop();output['omitted_count']+=1;output['degraded']=True
     return output
 
 def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):

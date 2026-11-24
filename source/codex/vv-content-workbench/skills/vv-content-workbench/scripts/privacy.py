@@ -23,6 +23,13 @@ def strings(value):
     if isinstance(value,dict):return set().union(*(strings(x) for x in value.values())) if value else set()
     return set()
 
+def cascade_view(key,row):
+    """A row as the ID cascade sees it. A task holds many objects, so a pointer from a task or brief to the platform profile it inherited must not drag the whole task into the purge of that profile; purge clears such pointers instead."""
+    if key!='tasks':return row
+    view=copy.deepcopy(row);view.pop('platform_profile_id',None)
+    for b in view.get('briefs',[]):b.pop('platform_profile_id',None)
+    return view
+
 def plan(root,object_id):
     snapshots=[read_json(p) for p in sorted(child(root,'records').glob('rev_*.json'))]
     latest=snapshots[-1];require(latest.get('schema_version')==CURRENT_VERSION,'旧档请先迁移')
@@ -49,7 +56,7 @@ def plan(root,object_id):
                 # A consent change covers several objects: it goes only with its confirming words or once all its objects go.
                 if rid not in ids and (row['confirmation_ref'] in ids or set(row['targets'])<=ids):ids.add(rid);changed=True
                 continue
-            if rid in ids or strings(row)&ids or any(t in serialized for t in texts if t):
+            if rid in ids or strings(cascade_view(key,row))&ids or any(t in serialized for t in texts if t):
                 if rid not in ids:ids.add(rid);changed=True
                 if row.get('session_id') and row['session_id'] not in ids:ids.add(row['session_id']);changed=True
                 if rid in ids:
@@ -123,6 +130,8 @@ def purge(path,object_id=None,confirm=False,resume=False):
                 if s['active_positioning_id'] in ids:s['active_positioning_id']=None
                 for task in s['tasks']:
                     task['requires_revalidation']=True
+                    for holder in [task,*task['briefs']]:
+                        if holder.get('platform_profile_id') in ids:holder['platform_profile_id']=None
                     for v in task['versions']:v['extensions']={}
             s['parent_hash']=digest(previous) if previous else None
             derive(s);check_snapshot(s);write_json(path,s)

@@ -2,14 +2,19 @@
 import copy
 from datetime import datetime,timezone
 from common import *
-from state_service import mutate,event,workspace
+from state_service import mutate,event,workspace,platform_profile
 from schemas import confirmation,check,BRIEF_FIELDS
+
+def profile_id(state,platform):
+    """ID of the platform profile version a task or brief on this platform inherits now; None while the platform has no confirmed profile."""
+    profile=platform_profile(state,platform)
+    return profile['id'] if profile else None
 
 def start(path,expected,data):
     def op(root,s):
         registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
         require(any(r['task_type']==data['task_type'] and r['mode']==data.get('mode') for r in registry),'模块或子模式未注册')
-        t=dict(id=data.get('id',uid('TASK')),content_id=uid('CONTENT'),task_type=data['task_type'],mode=data.get('mode'),platform=data['platform'],purpose=data['purpose'],state='collecting',source_profile_revision=s['profile_revision'],positioning_id=s['active_positioning_id'],selected_refs=dict(topic_id=None,hook_id=None,positioning_id=s['active_positioning_id'],brief_version_id=None),brief_ref=None,versions=[],topics=[],hooks=[],briefs=[],requires_revalidation=False,quality_state='not_checked',selected_version=None,published_version=None,extensions={})
+        t=dict(id=data.get('id',uid('TASK')),content_id=uid('CONTENT'),task_type=data['task_type'],mode=data.get('mode'),platform=data['platform'],purpose=data['purpose'],state='collecting',source_profile_revision=s['profile_revision'],positioning_id=s['active_positioning_id'],selected_refs=dict(topic_id=None,hook_id=None,positioning_id=s['active_positioning_id'],brief_version_id=None),brief_ref=None,versions=[],topics=[],hooks=[],briefs=[],requires_revalidation=False,quality_state='not_checked',selected_version=None,published_version=None,extensions={},platform_profile_id=profile_id(s,data['platform']))
         s['tasks'].append(t)
         return t
     return mutate(path,expected,op)
@@ -59,7 +64,7 @@ def brief(path,expected,task_id,fields):
         if f['mission']=='忠诚使命': f['mission_original']=f['mission'];f['mission']='trust'
         check(f,BRIEF_FIELDS)
         require(f['selected_topic_id']==t['selected_refs']['topic_id'] and f['selected_hook_id']==t['selected_refs']['hook_id'],'简报必须继承已选选题和钩子',6)
-        b=dict(id=uid('BRIEF'),created_at=now(),parent_id=t['brief_ref'],fields=f)
+        b=dict(id=uid('BRIEF'),created_at=now(),parent_id=t['brief_ref'],fields=f,platform_profile_id=profile_id(s,t['platform']))
         t['briefs'].append(b); t['brief_ref']=b['id'];t['selected_refs']['brief_version_id']=b['id'];t['state']='drafting'
         if t['versions']: t['requires_revalidation']=True
         event(s,'task',task_id,'select',b['id'],details=dict(stage='brief'))
@@ -97,6 +102,8 @@ def review(path,expected,task_id,version_id,data):
         if t['requires_revalidation']:
             require(data.get('revalidated_profile_revision')==s['profile_revision'],'请明确核对当前档案版本',6)
         t['requires_revalidation']=False;t['source_profile_revision']=s['profile_revision'];t['positioning_id']=s['active_positioning_id']
+        # Re-checked against the platform profile in force now.
+        t['platform_profile_id']=profile_id(s,t['platform'])
         t['state']='approved';t['quality_state']='review_complete';t['selected_version']=version_id
         event(s,'task',task_id,'approve',version_id,data['confirmation_event'],dict(text_hash=digest(v['text']),semantic_review_note=data['semantic_review_note'],claims_complete=True,profile_revision=s['profile_revision'],selected_refs=t['selected_refs'],reviewer=data.get('reviewer','user_and_host')))
         return dict(version_id=version_id,status='approved',meaning='用户审阅通过，不代表独立第三方事实核验')
