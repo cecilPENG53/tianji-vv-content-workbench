@@ -1,6 +1,6 @@
 # 天机工作台
 
-天机的网页那一面：在本机浏览器里看和管理自己的档案。现在有一页，“你的档案”。
+天机的网页那一面：在本机浏览器里看稿、点头、管理自己的档案。现在有三页：今天（`/`）、稿件（`/drafts`）、你的档案（`/profile`）。
 
 它是个薄壳。所有读写都是调用引擎的 `workbench.py` 命令拿 JSON，自己不读写 records，也不带引擎拷贝。不上云，不自带模型，只监听 127.0.0.1。
 
@@ -31,6 +31,30 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 
 ## 页面和引擎命令的对应
 
+今天
+
+| 板块 | 读 | 写 |
+|---|---|---|
+| 上次停在哪 | `status`（最近存过正文的那篇任务和它的最新版本） | 没有，按钮直达稿件页 |
+| 等你点头 | `status`（等确认的偏好、没选的选题或开头、等你看的稿、等核对的人物报告、没确认的定位） | 选一个选题或开头：`workflow select`；偏好点头：`preference add --replaces`（要确认一句话）；不用记：`privacy disable` |
+| 最近动态 | `status` 里的改动记录、版本、偏好、授权变更，加 `inbox list --status all` | 没有 |
+| 给天机留言 | `inbox list --status pending` | `inbox add --text` |
+
+稿件
+
+| 板块 | 读 | 写 |
+|---|---|---|
+| 列表 | `status` | 没有 |
+| 标题 | `status`，字数用 `tools title` 数 | 没有 |
+| 正文 | `status`（段落、逐句声明和它的依据、上一版） | 自己改几段存成新版本：`workflow add-version` |
+| 检查结果 | `artifact validate`，保存时用 `add-version` 返回的检查 | 没有 |
+| 这一版用了什么 | `status`（版本和简报上记的依据、事实、偏好、收藏） | 没有 |
+| 这篇的留言 | `inbox list --status pending`，只列指向这篇的 | 让天机改这段：`inbox add --text --target <版本编号>` |
+
+引擎现在不单独存标题，标题板块显示的是这篇的选题方向；版本的 `extensions` 里有 `title` 或 `titles` 时改用它。定稿要逐句核对，网页不做，回到对话里说。
+
+你的档案
+
 | 板块 | 读 | 写 |
 |---|---|---|
 | 人物事实 | `status` | 停用：`privacy disable --collection facts`；改授权：`consent update` |
@@ -44,15 +68,16 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 
 修改分两种，写完都从引擎重读一遍核对，再把结果告诉你：
 
-- 停用、留言、画像操作：点完先标记，5 秒内可以撤销，过了才调引擎写入。
-- 改授权、记偏好：引擎要求引用本人原话。页面先显示一句完整的话（比如“我确认：这段话可以写进公开内容。”），点“确认”才写入，并把显示过的这句话原样作为 `--quote` 交给引擎；引擎认得 `--via` 时带上 `--via workbench`。对应接口是先 `/api/consent/prepare` 或 `/api/preferences/prepare` 拿到这句话和一张凭条，再 `/api/confirm` 交回凭条。
+- 停用、留言、选选题或开头、画像操作：点完先标记，5 秒内可以撤销，过了才调引擎写入。
+- 存成新版本：改过的段落先只放在页面内存里，点“存成第 N 版”才写入。版本只能追加，存了就撤不回，所以没有 5 秒撤销；离开页面前会提醒还没存的改动。
+- 改授权、记偏好、给天机猜的偏好点头：引擎要求引用本人原话。页面先显示一句完整的话（比如“我确认：这段话可以写进公开内容。”），点“确认”才写入，并把显示过的这句话原样作为 `--quote` 交给引擎；引擎认得 `--via` 时带上 `--via workbench`。对应接口是先 `/api/consent/prepare`、`/api/preferences/prepare` 或 `/api/preferences/prepare-pending` 拿到这句话和一张凭条，再 `/api/confirm` 交回凭条。
 
 ## 文件
 
 - `serve.py`：网页服务和接口。
 - `bridge.py`：调用引擎、探测命令、每个动作和读回核对、`--demo` 的示例数据。
-- `views.py`：把引擎的 JSON 整理成页面要显示的样子（纯函数）。
-- `web/`：页面，原生 HTML、CSS、JS，没有构建步骤，不引用任何在线资源。
+- `views.py`：把引擎的 JSON 整理成档案页要显示的样子（纯函数）。`pages.py`：首页和稿件页的同类整理，包括把引擎的检查原因翻成大白话。
+- `web/`：三个页面（`home`、`drafts`、`profile`）各一份 HTML 和 JS，公共部分在 `common.js`，样式在 `app.css`。原生写法，没有构建步骤，不引用任何在线资源。
 - `tools/seed_synthetic.py`：灌合成工作区。`tools/shoot.py`：用本机 Chrome 或 Edge 真点一遍并截图。
 - `tests/`：接口和整理层的测试。`tests/fake_engine.py` 是测试替身，不是引擎。
 

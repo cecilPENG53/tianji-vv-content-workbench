@@ -101,7 +101,7 @@ class Seeder:
         return pid
 
 
-def seed(engine: Path, workspace: Path) -> dict:
+def seed(engine: Path, workspace: Path, long_title: bool = False) -> dict:
     s = Seeder(engine, workspace)
     s.run('init', '--workspace', str(workspace), '--synthetic')
 
@@ -170,7 +170,7 @@ def seed(engine: Path, workspace: Path) -> dict:
     topic = option('TOPIC', '第一次涨价，我是怎么跟老客人说的', '亲身故事')
     s.write('workflow', 'options', '--task-id', task, '--stage', 'topics', payload=[topic])
     s.write('workflow', 'select', '--task-id', task, '--stage', 'topic', '--option-id', topic['id'])
-    hook = option('HOOK', '上个月，我把拿铁涨了 3 块钱。', '具体数字开头')
+    hook = option('HOOK', '有位老客人看着新价目表，愣了三秒。', '画面开头')
     s.write('workflow', 'options', '--task-id', task, '--stage', 'hooks', payload=[hook])
     s.write('workflow', 'select', '--task-id', task, '--stage', 'hook', '--option-id', hook['id'])
     s.write('workflow', 'brief', '--task-id', task, payload=dict(
@@ -181,21 +181,50 @@ def seed(engine: Path, workspace: Path) -> dict:
         cta='', platform='douyin', format='单机位口播，约 60 秒', target_duration_seconds=60,
         production_constraints=dict(mode='single_camera'), assumptions=['具体数字以本人原话为准']))
 
+    # 两版稿子：第 2 版改了两段。逐句声明挂在“当面说”那一句上，依据是采访第 4 问的原话。
+    method = s.write('knowledge', 'read', '--source-id', 'M04-02', '--locator', '全文', '--used-for', '口播结构参考')['result']['evidence_id']
+
+    def draft(paragraphs):
+        segments = [dict(id='SEG-linxia-%d' % (i + 1), text=text) for i, text in enumerate(paragraphs)]
+        claim = dict(id=uid('CLAIM'), version_id='pending', text_span='站在吧台后面，一位一位当面说', claim_type='personal_fact',
+                     evidence_refs=[evidence], support_status='supported', review_note='和采访第 4 问的原话一致')
+        return s.write('workflow', 'add-version', '--task-id', task, payload=dict(
+            text='\n'.join(paragraphs), segments=segments, claims=[claim], evidence_refs=[evidence, method],
+            preference_ids=[prefs['spoken']]))['result']['version_id']
+
+    first = draft([hook['text'], '涨价那天我在门口贴了一张通知，然后站在吧台后面，一位一位当面说。',
+                   '豆子贵了，我不想换便宜的。', '后来我明白了一个道理。'])
+    second = draft([hook['text'], '涨价那天我没有贴通知，站在吧台后面，一位一位当面说。',
+                    '豆子贵了，我不想换便宜的。', '客人在意的不是那几块钱，是你有没有把他当回事。'])
+
+    # 另一个任务：天机给了三个选题，还没选。首页“等你点头”用。
+    waiting = s.write('workflow', 'start', payload=dict(task_type='topics', mode=None, platform='xiaohongshu',
+                                                         purpose='trust'))['result']['id']
+    choices = [option('TOPIC', '开店第三年，我删掉了菜单上一半的东西', '取舍故事'),
+               option('TOPIC', '今天有位客人问我，为什么不做外卖', '客人提问'),
+               option('TOPIC', '每周三下午闭店，我在后面烘豆子', '日常记录')]
+    if long_title:   # 一个超过 20 个字的候选，用来看“标题超字数”的样子
+        choices.append(option('TOPIC', '开店三年第一次涨价，我是这样一句一句跟每位老客人解释清楚的', '亲身故事'))
+    s.write('workflow', 'options', '--task-id', waiting, '--stage', 'topics', payload=choices)
+
     final = s.state()
     return dict(workspace=str(workspace), revision=final['revision'], facts=facts, preferences=prefs,
-                positioning=pos, task=task, session=session, turns=len(final['raw_turns']))
+                positioning=pos, task=task, session=session, turns=len(final['raw_turns']), versions=[first, second],
+                topic=topic['id'], hook=hook['id'], evidence=evidence, method_evidence=method, waiting_task=waiting,
+                waiting_topics=[c['id'] for c in choices], answers=answers)
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--workspace', required=True, help='一个还不存在或为空的目录')
     p.add_argument('--engine', default=str(REPO_ENGINE))
+    p.add_argument('--long-title', action='store_true', help='多加一个超过 20 个字的候选选题')
     a = p.parse_args()
     target = Path(a.workspace)
     if target.exists() and any(target.iterdir()):
         print('目录不是空的，不灌数据：' + str(target), file=sys.stderr)
         return 2
-    print(json.dumps(seed(Path(a.engine), target), ensure_ascii=False, indent=2))
+    print(json.dumps(seed(Path(a.engine), target, a.long_title), ensure_ascii=False, indent=2))
     return 0
 
 

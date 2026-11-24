@@ -42,20 +42,24 @@ class Pages(WithSite):
         self.assertEqual(self.site.host, '127.0.0.1')
         self.assertGreater(self.site.port, 0)
 
-    def test_index_is_served_with_token_and_strict_headers(self):
-        """首页能打开，带本次启动的口令，不让浏览器留缓存，不许加载站外资源。"""
-        status, headers, body = self.site.get('/')
-        page = body.decode('utf-8')
-        self.assertEqual(status, 200)
-        self.assertIn(self.site.token, page)
-        self.assertNotIn('__TIANJI_TOKEN__', page)
-        self.assertEqual(headers['Cache-Control'], 'no-store')
-        self.assertIn("default-src 'none'", headers['Content-Security-Policy'])
-        self.assertIn('你的档案', page)
+    def test_pages_are_served_with_token_and_strict_headers(self):
+        """三个页面都能打开，带本次启动的口令，不让浏览器留缓存，不许加载站外资源。"""
+        for path, title in (('/', '今天 · 天机工作台'), ('/drafts', '稿件 · 天机工作台'), ('/profile', '你的档案 · 天机工作台')):
+            status, headers, body = self.site.get(path)
+            page = body.decode('utf-8')
+            self.assertEqual(status, 200, path)
+            self.assertIn('<title>' + title + '</title>', page)
+            self.assertIn(self.site.token, page)
+            self.assertNotIn('__TIANJI_TOKEN__', page)
+            self.assertEqual(headers['Cache-Control'], 'no-store')
+            self.assertIn("default-src 'none'", headers['Content-Security-Policy'])
+            self.assertNotRegex(page, r'<[a-z]+[^>]*\sstyle=|<script(?![^>]*\ssrc=)')  # 没有内联样式和内联脚本
 
     def test_static_files_are_offline_only(self):
         """页面、样式、脚本里没有任何站外地址（CDN、在线字体），也不用浏览器本地存储。"""
-        for path in ('/', '/static/app.css', '/static/app.js', '/static/icon.svg'):
+        paths = ['/', '/drafts', '/profile'] + ['/static/' + name for name in serve.STATIC]
+        self.assertEqual(len(paths), 9)
+        for path in paths:
             status, _, body = self.site.get(path)
             self.assertEqual(status, 200, path)
             text = body.decode('utf-8')
@@ -69,13 +73,18 @@ class Pages(WithSite):
             self.assertEqual(self.site.get(path)[0], 404, path)
 
     def test_nav_has_no_dead_entries(self):
-        """导航里只放做好的页面：页面里每个站内链接都指向真实存在的板块。"""
-        page = self.site.get('/')[2].decode('utf-8')
-        ids = set(re.findall(r'id="([^"]+)"', page))
-        links = re.findall(r'href="#([^"]+)"', page)
-        self.assertTrue(links)
-        self.assertTrue(set(links) <= ids, set(links) - ids)
-        self.assertEqual(re.findall(r'class="nav-link[^"]*"', page), ['class="nav-link is-current"'])
+        """导航里只放做好的页面：三页互相都能点到，每页只有自己那一项亮着，页内链接都指向存在的板块。"""
+        for path in ('/', '/drafts', '/profile'):
+            page = self.site.get(path)[2].decode('utf-8')
+            nav = re.findall(r'<a href="([^"]+)" class="(nav-link[^"]*)"', page)
+            self.assertEqual([href for href, _ in nav], ['/', '/drafts', '/profile'], path)
+            self.assertEqual([href for href, cls in nav if 'is-current' in cls], [path])
+            for href, _ in nav:
+                self.assertEqual(self.site.get(href)[0], 200, href)
+            ids = set(re.findall(r'id="([^"]+)"', page))
+            anchors = set(re.findall(r'href="#([^"]+)"', page))
+            self.assertTrue(anchors <= ids, anchors - ids)
+        self.assertEqual(self.site.get('/index.html')[0], 404)
 
     def test_foreign_host_is_refused(self):
         """别的域名解析到本机（DNS 重绑定）时拒绝。"""

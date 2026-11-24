@@ -130,9 +130,14 @@ class Browser:
         self.call('Emulation.setDeviceMetricsOverride', width=width, height=height, deviceScaleFactor=scale, mobile=mobile)
 
     def open(self, url: str) -> None:
+        # 先回到空白页并等它真的到了，再去目标页：保证每次都是重新打开，也避免两次跳转抢在一起
+        self.call('Page.navigate', url='about:blank')
+        self.wait('location.href === "about:blank" && document.readyState === "complete"')
+        time.sleep(0.2)
         self.call('Page.navigate', url=url)
-        self.wait('document.querySelector("#b-facts") && document.querySelector("#b-facts").children.length > 0')
-        time.sleep(0.5)
+        # 每个页面读到数据、画完以后才会填页脚
+        self.wait('document.querySelector("#page-foot") && document.querySelector("#page-foot").children.length > 0 && location.href !== "about:blank"')
+        time.sleep(0.6)
 
     def wait(self, condition: str, seconds: float = 15) -> None:
         end = time.time() + seconds
@@ -395,17 +400,207 @@ def run_new(b: Browser, url: str, out: Path, tag: str) -> dict:
     return result
 
 
+TOAST = 'document.querySelector(".toast-text").textContent'
+COUNT = 'document.querySelector("#%s").textContent'
+
+
+def sections(b: Browser, out: Path, tag: str, name: str, ids: list) -> None:
+    for number, section in enumerate(ids, 1):
+        b.shot(out / ('%s%s-%d-%s.png' % (tag, name, number, section.replace('sec-', ''))), '#' + section)
+
+
+def run_home(b: Browser, url: str, out: Path, tag: str) -> dict:
+    """首页“今天”：四块逐个截图，点积木、选一个选题、确认一条猜的偏好、留一句话。会真的改这个工作区。"""
+    result = {}
+    blocks = ['sec-last', 'sec-waiting', 'sec-news', 'sec-inbox']
+    for name in VIEWPORTS:
+        b.viewport(name)
+        b.open(url)
+        result[name] = b.js(CHECKS)
+        b.shot(out / ('%shome-%s-0-full.png' % (tag, name)), full=True)
+        sections(b, out, tag + 'home-', name, blocks)
+    b.viewport('desktop')
+    b.open(url)
+    result['hero'] = b.js('document.querySelector("#hero-title").textContent')
+    result['waiting_before'] = b.js(COUNT % 'n-waiting')
+    result['news_first'] = b.js('document.querySelector(".news-text").textContent')
+    b.js('window.scrollTo(0, 0)')
+    b.hover('document.querySelector(".block-cyan")')
+    b.shot(out / (tag + 'home-block-hover.png'))
+    b.click('document.querySelector(".block-cyan")')
+    time.sleep(0.9)
+    result['lit'] = b.js('document.querySelector("#sec-waiting").classList.contains("is-lit")')
+    b.shot(out / (tag + 'home-block-lights-section.png'))
+
+    pick = 'document.querySelector(".opt")'
+    b.click(pick)
+    b.shot(out / (tag + 'home-pick-topic-1-pending-undo.png'))
+    b.click('document.querySelector("#undo")')
+    result['pick_undo_toast'] = b.js(TOAST)
+    result['waiting_after_undo'] = b.js(COUNT % 'n-waiting')
+    b.click(pick)
+    b.wait(WRITTEN, 20)
+    result['pick_toast'] = b.js(TOAST)
+    result['waiting_after_pick'] = b.js(COUNT % 'n-waiting')
+    b.shot(out / (tag + 'home-pick-topic-2-written.png'))
+
+    b.click(button('#b-waiting', '以后都这样'))
+    b.wait('document.querySelector("#confirm-yes")')
+    result['pref_sentence_shown'] = b.js(WORDS)
+    b.shot(out / (tag + 'home-confirm-preference-1-sentence.png'))
+    b.click('document.querySelector("#confirm-yes")')
+    b.wait(WRITTEN, 20)
+    result['pref_toast'] = b.js(TOAST)
+    result['waiting_after_pref'] = b.js(COUNT % 'n-waiting')
+    b.shot(out / (tag + 'home-confirm-preference-2-written.png'))
+
+    b.type('document.querySelector("#note")', '周三烘豆子那篇，帮我起个头')
+    b.click(button('#b-inbox', '存进留言箱'))
+    b.shot(out / (tag + 'home-inbox-1-pending-undo.png'))
+    b.wait(WRITTEN, 20)
+    result['note_toast'] = b.js(TOAST)
+    result['notes_after'] = b.js(COUNT % 'n-inbox')
+    b.shot(out / (tag + 'home-inbox-2-after.png'), '#sec-inbox')
+    b.open(url)
+    result['news_after'] = b.js('[...document.querySelectorAll(".news-text")].slice(0, 3).map((n) => n.textContent)')
+    b.shot(out / (tag + 'home-news-after.png'), '#sec-news')
+    b.click('[...document.querySelectorAll("#b-last a")].find((a) => a.textContent.trim() === "打开这篇稿")')
+    b.wait('location.pathname === "/drafts" && !document.querySelector("#d-one").hidden && document.querySelector("#b-body").children.length > 0')
+    result['opens_draft'] = b.js('document.querySelector("#d-title").textContent')
+    return result
+
+
+def para_button(number: int, text: str) -> str:
+    return '[...document.querySelectorAll("#b-body .para")][%d].querySelector(".para-actions").children[%d]' % (number - 1, 0 if text == '自己改' else 1)
+
+
+def run_drafts(b: Browser, url: str, out: Path, tag: str) -> dict:
+    """稿件页：列表、单篇各块截图；和上一版比、复制全文、自己改一段存成新版本、让天机改这段、改坏开头被拦下。会真的改这个工作区。"""
+    result = {}
+    base = url.rstrip('/')
+    blocks = ['sec-title', 'sec-body', 'sec-check', 'sec-used', 'sec-notes']
+    written = '[...document.querySelectorAll(".draft-card")].find((c) => c.textContent.includes("版 ·"))'
+    one = '!document.querySelector("#d-one").hidden && document.querySelector("#b-body").children.length > 0'
+    for name in VIEWPORTS:
+        b.viewport(name)
+        b.open(base + '/drafts')
+        result[name + '_list'] = b.js(CHECKS)
+        b.shot(out / ('%sdrafts-%s-0-list.png' % (tag, name)), full=True)
+        b.click(written)
+        b.wait(one)
+        time.sleep(0.5)
+        result[name + '_one'] = b.js(CHECKS)
+        b.shot(out / ('%sdrafts-%s-0-one-full.png' % (tag, name)), full=True)
+        sections(b, out, tag + 'drafts-', name, blocks)
+    b.viewport('desktop')
+    b.open(base + '/drafts')
+    b.hover(written)
+    b.shot(out / (tag + 'drafts-list-hover.png'))
+    b.click(written)
+    b.wait(one)
+    result['title'] = b.js('document.querySelector("#d-title").textContent')
+    result['sub'] = b.js('document.querySelector("#d-sub").textContent')
+    result['title_count'] = b.js('document.querySelector(".title-count").textContent')
+
+    b.click('document.querySelector("#toggle-diff")')
+    result['old_lines'] = b.js('[...document.querySelectorAll(".para-old")].map((p) => p.textContent)')
+    b.shot(out / (tag + 'drafts-compare-with-previous.png'), '#sec-body')
+    b.click('document.querySelector("#toggle-diff")')
+
+    b.call('Browser.grantPermissions', permissions=['clipboardReadWrite', 'clipboardSanitizedWrite'])
+    b.click('document.querySelector("#copy-all")')
+    result['copy_toast'] = b.js(TOAST)
+    result['clipboard'] = b.js('navigator.clipboard.readText()')
+
+    b.click(para_button(2, '让天机改这段'))
+    b.call('Input.insertText', text='改得更口语一点')
+    b.shot(out / (tag + 'drafts-ask-1-typing.png'), '#sec-body')
+    b.click(button('#b-body', '放进留言箱'))
+    b.wait(WRITTEN, 20)
+    result['ask_toast'] = b.js(TOAST)
+    result['notes'] = b.js('[...document.querySelectorAll("#b-notes .note-text")].map((n) => n.textContent)')
+    b.shot(out / (tag + 'drafts-ask-2-in-inbox.png'), '#sec-notes')
+
+    b.click(para_button(3, '自己改'))
+    b.js('(() => { const t = document.querySelector("#b-body textarea"); t.select(); })()')
+    b.call('Input.insertText', text='豆子贵了，我不想换成便宜的。')
+    b.shot(out / (tag + 'drafts-edit-1-editing.png'), '#sec-body')
+    b.click(button('#b-body', '改好了'))
+    result['save_button'] = b.js('document.querySelector("#save-version").textContent')
+    result['sub_dirty'] = b.js('document.querySelector("#d-sub").textContent')
+    b.js('window.scrollTo(0, 0)')
+    time.sleep(0.3)
+    b.shot(out / (tag + 'drafts-edit-2-unsaved.png'))
+    b.click('document.querySelector("#save-version")')
+    b.wait(WRITTEN, 30)
+    result['save_toast'] = b.js(TOAST)
+    result['sub_saved'] = b.js('document.querySelector("#d-sub").textContent')
+    result['check_after_save'] = b.js('document.querySelector(".check-label").textContent')
+    b.shot(out / (tag + 'drafts-edit-3-saved.png'))
+    b.click('document.querySelector("#toggle-diff")')
+    b.shot(out / (tag + 'drafts-edit-4-compare.png'), '#sec-body')
+    b.click('document.querySelector("#toggle-diff")')
+
+    b.js('(() => { const s = document.querySelector("#pick-version"); s.value = s.options[0].value; s.dispatchEvent(new Event("change")); })()')
+    b.wait('document.querySelector("#d-sub").textContent.startsWith("第 1 版")')
+    time.sleep(0.5)
+    result['old_version_note'] = b.js('document.querySelector("#b-body .wait").textContent')
+    result['old_version_can_edit'] = b.js('!!document.querySelector("#b-body .para-actions")')
+    b.shot(out / (tag + 'drafts-older-version-read-only.png'))
+    b.js('(() => { const s = document.querySelector("#pick-version"); s.value = s.options[s.options.length - 1].value; s.dispatchEvent(new Event("change")); })()')
+    b.wait('document.querySelector("#d-sub").textContent.startsWith("第 3 版")')
+    time.sleep(0.5)
+
+    b.click(para_button(1, '自己改'))
+    b.js('(() => { const t = document.querySelector("#b-body textarea"); t.select(); })()')
+    b.call('Input.insertText', text='上个月我做了一个决定。')
+    b.click(button('#b-body', '改好了'))
+    b.click('document.querySelector("#save-version")')
+    b.wait('document.querySelector(".toast-text") && document.querySelector(".toast-text").textContent.includes("已存成第 4 版")', 30)
+    result['blocked_toast'] = b.js(TOAST)
+    result['blocked_label'] = b.js('document.querySelector(".check-label").textContent')
+    result['blocked_reasons'] = b.js('[...document.querySelectorAll("#b-check li")].map((n) => n.textContent)')
+    b.shot(out / (tag + 'drafts-blocked-1-reasons.png'))
+    b.shot(out / (tag + 'drafts-blocked-2-check.png'), '#sec-check')
+    b.viewport('mobile')
+    b.open(base + '/drafts')
+    b.click(written)
+    b.wait(one)
+    b.click(para_button(2, '自己改'))
+    b.shot(out / (tag + 'drafts-mobile-editing.png'))
+    result['mobile_editing'] = b.js(CHECKS)
+    b.click(button('#b-body', '不改了'))
+    return result
+
+
+def run_titles(b: Browser, url: str, out: Path, tag: str) -> dict:
+    """标题超过 20 个字时的样子。打开的是还没选题的那篇（候选选题里有一条超长的）。"""
+    result = {}
+    base = url.rstrip('/')
+    for name in VIEWPORTS:
+        b.viewport(name)
+        b.open(base + '/drafts')
+        b.click('[...document.querySelectorAll(".draft-card")].find((c) => c.textContent.includes("还没有正文"))')
+        b.wait('!document.querySelector("#d-one").hidden && document.querySelector("#b-title").children.length > 0')
+        time.sleep(0.5)
+        result[name] = b.js('[...document.querySelectorAll(".title-row")].map((r) => [r.querySelector(".title-count").textContent, r.querySelector(".title-note").textContent, r.classList.contains("is-over")])')
+        b.shot(out / ('%sdrafts-%s-title-over-limit.png' % (tag, name)), '#sec-title')
+        b.shot(out / ('%sdrafts-%s-no-text-yet.png' % (tag, name)), full=True)
+    return result
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--url', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--set', choices=['static', 'disable', 'demo', 'new'], default='static')
+    p.add_argument('--set', choices=['static', 'disable', 'demo', 'new', 'home', 'drafts', 'titles'], default='static')
     p.add_argument('--tag', default='', help='文件名前缀')
     p.add_argument('--browser')
     a = p.parse_args()
     b = Browser(a.browser)
     try:
-        report = dict(static=run_static, disable=run_disable, demo=run_demo, new=run_new)[a.set](b, a.url, Path(a.out), a.tag)
+        report = dict(static=run_static, disable=run_disable, demo=run_demo, new=run_new, home=run_home, drafts=run_drafts,
+                      titles=run_titles)[a.set](b, a.url, Path(a.out), a.tag)
         report = dict(set=a.set, result=report, page_errors=b.errors)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         (Path(a.out) / (a.tag + a.set + '-checks.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')

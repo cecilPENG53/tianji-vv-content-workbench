@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tianji-token" content="__TIANJI_TOKEN__">
+<title>今天 · 天机工作台</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="night">
+<a class="skip" href="#main">跳到正文</a>
+<div class="shell">
+
+<nav class="nav" aria-label="主导航">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#0B0E1A" stroke-width="1.6"></circle><ellipse cx="11" cy="11" rx="9" ry="3.6" transform="rotate(-28 11 11)" stroke="#0B0E1A" stroke-width="1.4"></ellipse><circle cx="11" cy="11" r="2.4" fill="#0B0E1A"></circle></svg></span>
+    <span class="brand-text"><span class="brand-name">天机</span><span class="brand-sub">工作台</span></span>
+  </div>
+  <div class="nav-pages">
+    <a href="/" class="nav-link is-current" aria-current="page"><span class="nav-dot" aria-hidden="true"></span><span>今天</span></a>
+    <a href="/drafts" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>稿件</span></a>
+    <a href="/profile" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>你的档案</span></a>
+  </div>
+  <span class="nav-foot">资料存在这台电脑上，没有上传。</span>
+</nav>
+
+<main id="main" tabindex="-1">
+  <div class="home-top">
+    <span class="eyebrow" id="today-label"></span>
+    <div class="crumbs" id="crumbs"></div>
+    <button type="button" class="btn btn-night btn-sm" id="reload">重新读取</button>
+  </div>
+  <div id="load-error" class="load-error" role="alert" hidden></div>
+
+  <header class="hero">
+    <div class="hero-text">
+      <h1 id="hero-title">今天</h1>
+      <p class="lede" id="hero-sub"></p>
+    </div>
+    <div class="blocks-wrap" aria-label="四个板块">
+      <div class="blocks" id="blocks">
+        <span class="orbit orbit-a" aria-hidden="true"></span>
+        <span class="orbit orbit-b" aria-hidden="true"><i></i></span>
+        <span class="orbit orbit-c" aria-hidden="true"><i></i></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="card" id="sec-last" aria-labelledby="h-last">
+    <div class="card-head"><h2 id="h-last">上次停在哪</h2>
+      <span class="card-hint">最近动过的那篇稿子，和它还差什么。</span></div>
+    <div class="card-body" id="b-last"></div>
+  </section>
+
+  <div class="panels">
+    <section class="card" id="sec-waiting" aria-labelledby="h-waiting">
+      <div class="card-head"><h2 id="h-waiting">等你点头</h2><span class="count count-cyan" id="n-waiting"></span>
+        <span class="card-hint">天机做到一半、要你拿主意的事。</span></div>
+      <div class="card-body" id="b-waiting"></div>
+    </section>
+
+    <section class="card" id="sec-news" aria-labelledby="h-news">
+      <div class="card-head"><h2 id="h-news">最近动态</h2><span class="count count-lav" id="n-news"></span>
+        <span class="card-hint">对话里做过什么，都记在这里。</span></div>
+      <div class="card-body" id="b-news"></div>
+    </section>
+
+    <section class="card card-inbox" id="sec-inbox" aria-labelledby="h-inbox">
+      <div class="card-head"><h2 id="h-inbox">给天机留言</h2><span class="count count-orange" id="n-inbox"></span>
+        <span class="card-hint">写一句存在这里，回到对话里它会照着做。</span></div>
+      <div class="card-body" id="b-inbox"></div>
+    </section>
+  </div>
+
+  <footer class="page-foot" id="page-foot"></footer>
+</main>
+</div>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">这个页面需要浏览器开启 JavaScript 才能显示。</p></noscript>
+<script src="/static/common.js" defer></script>
+<script src="/static/home.js" defer></script>
+</body>
+</html>

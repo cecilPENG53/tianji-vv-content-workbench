@@ -1,0 +1,66 @@
+{
+  "set": "drafts",
+  "result": {
+    "desktop_list": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "desktop_one": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "mobile_list": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "mobile_one": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "title": "第一次涨价，我是怎么跟老客人说的",
+    "sub": "第 2 版 · 昨天 23:59 存的",
+    "title_count": "15 / 20",
+    "old_lines": [
+      "上一版：涨价那天我在门口贴了一张通知，然后站在吧台后面，一位一位当面说。",
+      "上一版：后来我明白了一个道理。"
+    ],
+    "copy_toast": "全文已复制，标题在第一行。",
+    "clipboard": "第一次涨价，我是怎么跟老客人说的\r\n\r\n有位老客人看着新价目表，愣了三秒。\r\n\r\n涨价那天我没有贴通知，站在吧台后面，一位一位当面说。\r\n\r\n豆子贵了，我不想换便宜的。\r\n\r\n客人在意的不是那几块钱，是你有没有把他当回事。",
+    "ask_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "notes": [
+      "第 2 段（“涨价那天我没有贴通知，站在吧…”）：改得更口语一点"
+    ],
+    "save_button": "存成第 3 版",
+    "sub_dirty": "第 2 版 · 昨天 23:59 存的 · 有改动还没存成新版本",
+    "save_toast": "已存成第 3 版。硬性检查通过。 已从引擎读回核对。",
+    "sub_saved": "第 3 版 · 今天 00:01 存的",
+    "check_after_save": "硬性检查通过",
+    "old_version_note": "你在看第 1 版，只能看。要改，请切回最新的第 3 版。",
+    "old_version_can_edit": false,
+    "blocked_toast": "已存成第 4 版。检查时被拦下了，原因写在“检查结果”里。 已从引擎读回核对。",
+    "blocked_label": "被拦下了",
+    "blocked_reasons": [
+      "开头不是你选定的那句了。想换开头，要回到对话里重新选。"
+    ],
+    "mobile_editing": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    }
+  },
+  "page_errors": []
+}

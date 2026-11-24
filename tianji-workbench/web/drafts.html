@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tianji-token" content="__TIANJI_TOKEN__">
+<title>稿件 · 天机工作台</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="shell">
+
+<nav class="nav" aria-label="主导航">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#0B0E1A" stroke-width="1.6"></circle><ellipse cx="11" cy="11" rx="9" ry="3.6" transform="rotate(-28 11 11)" stroke="#0B0E1A" stroke-width="1.4"></ellipse><circle cx="11" cy="11" r="2.4" fill="#0B0E1A"></circle></svg></span>
+    <span class="brand-text"><span class="brand-name">天机</span><span class="brand-sub">工作台</span></span>
+  </div>
+  <div class="nav-pages">
+    <a href="/" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>今天</span></a>
+    <a href="/drafts" class="nav-link is-current" aria-current="page"><span class="nav-dot" aria-hidden="true"></span><span>稿件</span></a>
+    <a href="/profile" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>你的档案</span></a>
+  </div>
+  <span class="nav-foot">资料存在这台电脑上，没有上传。</span>
+</nav>
+
+<main id="main" tabindex="-1">
+  <header class="page-head">
+    <div class="page-head-text">
+      <div class="crumbs" id="crumbs"></div>
+      <h1 id="d-title">稿件</h1>
+      <p class="lede" id="d-sub"></p>
+    </div>
+    <div class="page-head-actions" id="d-actions">
+      <button type="button" class="btn btn-sec" id="reload">重新读取</button>
+    </div>
+  </header>
+
+  <div id="load-error" class="load-error" role="alert" hidden></div>
+
+  <div class="draft-list" id="d-list" hidden></div>
+
+  <div class="draft-layout" id="d-one" hidden>
+    <div class="draft-main">
+      <section class="card" id="sec-title" aria-labelledby="h-title">
+        <div class="card-head"><h2 id="h-title">标题</h2>
+          <span class="card-hint">不超过 20 个字，标点和空格不算。字数是引擎数的。</span></div>
+        <div class="card-body" id="b-title"></div>
+      </section>
+      <section class="card" id="sec-body" aria-labelledby="h-body">
+        <div class="card-head"><h2 id="h-body">正文</h2>
+          <span class="card-hint">每段下面写着它的依据。可以自己改，也可以留言让天机改。</span></div>
+        <div class="card-body" id="b-body"></div>
+      </section>
+    </div>
+    <aside class="draft-side">
+      <section class="card" id="sec-check" aria-labelledby="h-check">
+        <div class="card-head"><h2 id="h-check">检查结果</h2></div>
+        <div class="card-body" id="b-check"></div>
+      </section>
+      <section class="card" id="sec-used" aria-labelledby="h-used">
+        <div class="card-head"><h2 id="h-used">这一版用了什么</h2></div>
+        <div class="card-body" id="b-used"></div>
+      </section>
+      <section class="card card-night" id="sec-notes" aria-labelledby="h-notes">
+        <div class="card-head"><h2 id="h-notes">这篇的留言</h2><span class="count count-orange" id="n-notes"></span></div>
+        <div class="card-body" id="b-notes"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="page-foot" id="page-foot"></footer>
+</main>
+</div>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">这个页面需要浏览器开启 JavaScript 才能显示。</p></noscript>
+<script src="/static/common.js" defer></script>
+<script src="/static/drafts.js" defer></script>
+</body>
+</html>

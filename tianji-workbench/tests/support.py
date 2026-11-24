@@ -66,6 +66,26 @@ def engine_json(workspace: Path, *args: str) -> dict:
     return json.loads(done.stdout)
 
 
+def engine_write(workspace: Path, *args: str, payload=None) -> dict:
+    """绕开网页，直接让真引擎写一步（给测试准备数据用）。"""
+    revision = engine_status(workspace)['revision']
+    extra = []
+    handle = None
+    if payload is not None:
+        handle = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8')
+        json.dump(payload, handle, ensure_ascii=False)
+        handle.close()
+        extra = ['--input', handle.name]
+    try:
+        done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(REAL_ENGINE), *args, '--workspace', str(workspace),
+                               '--expected-revision', str(revision), *extra], capture_output=True, encoding='utf-8')
+    finally:
+        if handle:
+            os.unlink(handle.name)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
 def engine_status(workspace: Path) -> dict:
     """绕开网页，直接问真引擎，用来核对网页写进去的东西。"""
     done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(REAL_ENGINE), 'status', '--workspace', str(workspace)],
@@ -128,6 +148,9 @@ class Site:
         assert status == 200, (status, data)
         done_status, done = self.post('/api/confirm', dict(ticket=data['ticket']))
         return data['sentence'], done_status, done
+
+    def page(self, path: str) -> dict:
+        return self.get_json(path)['page']
 
     def profile(self) -> dict:
         return self.get_json('/api/profile')['profile']

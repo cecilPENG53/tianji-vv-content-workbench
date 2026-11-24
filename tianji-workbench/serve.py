@@ -10,6 +10,7 @@ import json
 import secrets
 import sys
 import threading
+import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,7 +22,10 @@ sys.path.insert(0, str(HERE))
 import bridge  # noqa: E402
 
 WEB = HERE / 'web'
-STATIC = {'app.css': 'text/css; charset=utf-8', 'app.js': 'text/javascript; charset=utf-8', 'icon.svg': 'image/svg+xml'}
+SCRIPT = 'text/javascript; charset=utf-8'
+STATIC = {'app.css': 'text/css; charset=utf-8', 'common.js': SCRIPT, 'home.js': SCRIPT, 'drafts.js': SCRIPT,
+          'profile.js': SCRIPT, 'icon.svg': 'image/svg+xml'}
+PAGES = {'/': 'home.html', '/drafts': 'drafts.html', '/profile': 'profile.html'}
 MAX_BODY = 64 * 1024
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
@@ -29,10 +33,11 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 
 def routes(wb: bridge.Workbench) -> dict:
     """POST 路径 → 动作。每个动作收到已解析的 JSON。"""
-    return {
+    actions = {
         '/api/facts/disable': lambda d: wb.disable('facts', d.get('id')),
         '/api/preferences/disable': lambda d: wb.disable('preferences', d.get('id')),
         '/api/preferences/prepare': lambda d: wb.prepare_preference(d.get('rule'), d.get('platform'), d.get('purpose')),
+        '/api/preferences/prepare-pending': lambda d: wb.prepare_pending_preference(d.get('id')),
         '/api/consent/prepare': lambda d: wb.prepare_consent(d.get('id'), d.get('personalization'), d.get('public')),
         '/api/confirm': lambda d: wb.confirm(d.get('ticket')),
         '/api/inbox/add': lambda d: wb.inbox_add(d.get('text'), d.get('target')),
@@ -40,7 +45,11 @@ def routes(wb: bridge.Workbench) -> dict:
         '/api/portrait/reject': lambda d: wb.portrait_action('reject', d.get('id')),
         '/api/portrait/edit': lambda d: wb.portrait_action('edit', d.get('id'), d.get('statement')),
         '/api/portrait/delete': lambda d: wb.portrait_action('delete', d.get('id')),
+        '/api/drafts/save': lambda d: wb.save_version(d.get('task'), d.get('base'), d.get('paragraphs')),
+        '/api/options/select': lambda d: wb.select_option(d.get('task'), d.get('stage'), d.get('option')),
     }
+    # 页面可以说“写完不用顺带回整页档案”（首页、稿件页自己会重读）。
+    return {path: (lambda d, call=call: wb.act(lambda: call(d), d.get('view'))) for path, call in actions.items()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -91,14 +100,22 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if not self.local_only():
             return
-        path = self.path.split('?', 1)[0]
-        if path in ('/', '/index.html'):
-            page = (WEB / 'index.html').read_text(encoding='utf-8').replace('__TIANJI_TOKEN__', self.server.token)
+        path, _, query = self.path.partition('?')
+        wb = self.server.workbench
+        if path in PAGES:
+            page = (WEB / PAGES[path]).read_text(encoding='utf-8').replace('__TIANJI_TOKEN__', self.server.token)
             self.send(200, page.encode('utf-8'), 'text/html; charset=utf-8')
         elif path.startswith('/static/') and path[8:] in STATIC:
             self.send(200, (WEB / path[8:]).read_bytes(), STATIC[path[8:]])
         elif path == '/api/profile':
-            self.act(self.server.workbench.profile)
+            self.act(wb.profile)
+        elif path == '/api/home':
+            self.act(wb.home, 'page')
+        elif path == '/api/drafts':
+            self.act(wb.drafts, 'page')
+        elif path == '/api/draft':
+            asked = urllib.parse.parse_qs(query)
+            self.act(lambda: wb.draft((asked.get('task') or [None])[0], (asked.get('version') or [None])[0]), 'page')
         elif path == '/api/health':
             self.json(200, dict(ok=True, demo=self.server.workbench.demo))
         else:
@@ -128,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.act(lambda: action(data))
 
-    def act(self, call) -> None:
+    def act(self, call, key: str = 'profile') -> None:
         try:
             result = call()
         except bridge.EngineError as error:
@@ -138,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.verbose:
                 raise
         else:
-            self.json(200, result if 'ok' in result else dict(ok=True, profile=result))
+            self.json(200, result if 'ok' in result else {'ok': True, key: result})
 
     def log_message(self, fmt: str, *args) -> None:
         if self.server.verbose:

@@ -7,13 +7,16 @@ import re
 import secrets
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pages
 import views
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +28,8 @@ ID_PATTERN = re.compile(r'^[A-Za-z][A-Za-z0-9_.-]{0,99}$')
 FUTURE = {
     'preference.add': dict(rule=(['--rule'], True), platform=(['--platform'], False),
                            purpose=(['--purpose', '--scope'], False),
-                           quote=(['--quote', '--confirmation-text', '--raw-text'], False), via=(['--via'], False)),
+                           quote=(['--quote', '--confirmation-text', '--raw-text'], False), via=(['--via'], False),
+                           replaces=(['--replaces'], False)),
     'consent.update': dict(id=(['--target'], True), personalization=(['--personalization'], True),
                            public=(['--public'], True), quote=(['--quote'], True), via=(['--via'], False)),
     'consent.show': dict(id=(['--target'], True)),
@@ -94,8 +98,8 @@ class Engine:
         except subprocess.TimeoutExpired:
             raise EngineError('引擎没有在规定时间内回应。', 5, 504) from None
 
-    def run(self, *args: str) -> dict:
-        done = self._spawn([*args, '--workspace', str(self.workspace)])
+    def run(self, *args: str, workspace: bool = True) -> dict:
+        done = self._spawn([*args, '--workspace', str(self.workspace)] if workspace else list(args))
         if done.returncode != 0:
             raise self._error(done)
         try:
@@ -184,6 +188,21 @@ def demo_seed() -> dict:
     return dict(traits=traits, report=report, items=items)
 
 
+@contextmanager
+def input_file(payload):
+    """引擎有些命令只收 --input 文件。写一个临时文件，用完立刻删掉。"""
+    handle, name = tempfile.mkstemp(prefix='tianji-input-', suffix='.json')
+    try:
+        with os.fdopen(handle, 'w', encoding='utf-8') as f:
+            json.dump(payload, f, ensure_ascii=False)
+        yield name
+    finally:
+        try:
+            os.unlink(name)
+        except OSError:
+            pass
+
+
 class Workbench:
     """档案页要用到的全部动作。每个动作做完都从引擎重读一遍再回给页面。"""
 
@@ -193,6 +212,7 @@ class Workbench:
         self.commands = probe_all(engine)
         self.probed_at = self._engine_stamp()
         self.demo_data = demo_seed() if demo else None
+        self.view = 'profile'  # 写完以后顺带回给页面的数据：档案页要整页档案，别的页自己重读
         self.tickets = {}  # 等本人点“确认”的修改：凭条 → (过期时间, 那句话, 要做的事)
 
     # ---- 能力探测 ----
@@ -305,8 +325,167 @@ class Workbench:
             return views.inbox_view(dict(items=self.demo_data['items']))
         return None
 
+    def act(self, call, view=None):
+        """在锁里做一个动作。view 是页面说的“写完要不要顺带回整页档案”。"""
+        with self.lock:
+            self.view = 'none' if view == 'none' else 'profile'
+            try:
+                return call()
+            finally:
+                self.view = 'profile'
+
     def _done(self, message: str, verified: bool, **extra) -> dict:
-        return dict(ok=True, verified=verified, message=message, profile=self.profile(), **extra)
+        out = dict(ok=True, verified=verified, message=message, **extra)
+        if self.view == 'profile':
+            out['profile'] = self.profile()
+        return out
+
+    # ---- 读：首页和稿件页 ----
+    def _notes(self, status: str) -> list:
+        if self.feature('inbox')['state'] != 'ready':
+            return []
+        listed = self.engine.run(*self._future_args('inbox.list', status=status))
+        return listed.get('result', listed).get('items') or []
+
+    def _chrome(self, status: dict) -> dict:
+        state = status['state']
+        return dict(workspace=dict(name=views.file_name(status['workspace']), synthetic=bool(state.get('synthetic')),
+                                   revision=state['revision'], updated_at=state['updated_at']),
+                    demo=self.demo, features=self.features(), engine=self.engine_info())
+
+    def home(self) -> dict:
+        with self.lock:
+            self.refresh_commands()
+            status = self.engine.run('status')
+            features = self.features()
+            can_confirm = self.commands['preference.add']['state'] == 'ready' and '--replaces' in self.commands['preference.add']['flags']
+            page = pages.home_view(status, self._notes('all'), can_confirm)
+            page.update(self._chrome(status), inbox=self._inbox(features))
+            return page
+
+    def drafts(self) -> dict:
+        with self.lock:
+            self.refresh_commands()
+            status = self.engine.run('status')
+            page = pages.drafts_view(status['state'])
+            page.update(self._chrome(status))
+            return page
+
+    def draft(self, task_id, version_id=None) -> dict:
+        check_id(task_id)
+        if version_id is not None:
+            check_id(version_id)
+        with self.lock:
+            self.refresh_commands()
+            status = self.engine.run('status')
+            page = pages.draft_view(status['state'], task_id, version_id)
+            if page is None:
+                raise Refused('这篇稿子已经不在了。', 2, 404)
+            page.update(self._chrome(status))
+            version = page['version']
+            if version:
+                outcome = self.engine.run('artifact', 'validate', '--task-id=' + task_id, '--version-id=' + version['id'])
+                version['check'] = pages.validation_view(outcome)
+            page['titles']['items'] = self._check_titles(page['titles']['items'])
+            targets = set(page.pop('target_ids'))
+            notes = [n for n in self._notes('pending') if n.get('target') in targets]
+            page['notes'] = views.inbox_view(dict(items=notes)) if self.feature('inbox')['state'] == 'ready' else None
+            return page
+
+    def _check_titles(self, items: list) -> list:
+        """标题字数用引擎的 tools title 数，不自己数。"""
+        if not items:
+            return items
+        with input_file(dict(titles=[i['text'] for i in items])) as name:
+            checked = self.engine.run('tools', 'title', '--input=' + name, workspace=False)
+        for item, result in zip(items, checked['results']):
+            item.update(count=result['counted_characters'], limit=checked['limit'], ok=result['ok'], over_by=result['over_by'])
+        return items
+
+    # ---- 写：稿件 ----
+    def save_version(self, task_id, base_id, paragraphs) -> dict:
+        """自己改过几段，存成新版本。新版本从你看着的那一版出发，只换正文，依据和核对记录跟着带过去。"""
+        check_id(task_id)
+        check_id(base_id)
+        if not isinstance(paragraphs, list) or not paragraphs or not all(isinstance(p, dict) for p in paragraphs):
+            raise Refused('没有收到要保存的段落。')
+        with self.lock:
+            state = self.engine.run('status')['state']
+            task = next((t for t in state['tasks'] if t['id'] == task_id), None)
+            if task is None or not task['versions']:
+                raise Refused('这篇稿子已经不在了，页面已重新读取。', 2, 404)
+            base = task['versions'][-1]
+            if base['id'] != base_id:
+                raise Refused('这篇已经有更新的版本了（可能是对话里的天机刚存的）。请刷新，在最新一版上改。', 2, 409)
+            if [p.get('id') for p in paragraphs] != [s['id'] for s in base['segments']]:
+                raise Refused('段落和这一版对不上，请刷新后再改。', 2, 409)
+            segments = [dict(id=p['id'], text=clean_text(p.get('text'), 5000, '段落')) for p in paragraphs]
+            if [s['text'] for s in segments] == [s['text'] for s in base['segments']]:
+                raise Refused('没有改动，不用存新版本。')
+            text = '\n'.join(s['text'] for s in segments)
+            kept = [c for c in base['claims'] if c['text_span'] in text]
+            claims = [dict(c, id='CLAIM-' + uuid.uuid4().hex[:16], version_id='pending') for c in kept]
+            extensions = {k: v for k, v in (base.get('extensions') or {}).items() if k != 'measured_seconds'}
+            payload = dict(text=text, segments=segments, claims=claims, evidence_refs=base['evidence_refs'],
+                           preference_ids=base['preference_ids'], task_override=base['task_override'], shots=base['shots'],
+                           extensions=extensions, save_refs=base.get('save_refs', []))
+            with input_file(payload) as name:
+                result = self._write(['workflow', 'add-version', '--task-id=' + task_id, '--input=' + name])['result']
+            after = self.engine.run('status')['state']
+            saved = next((v for t in after['tasks'] if t['id'] == task_id for v in t['versions'] if v['id'] == result['version_id']), None)
+            verified = bool(saved) and saved['text'] == text
+            number = len(next(t for t in after['tasks'] if t['id'] == task_id)['versions'])
+            check = pages.validation_view(result['validation'])
+            message = '已存成第 %d 版。' % number + ('检查时被拦下了，原因写在“检查结果”里。' if not check['passed'] else '硬性检查通过。')
+            dropped = len(base['claims']) - len(kept)
+            if dropped:
+                message += '有 %d 条逐句核对记录对应的原句被你改掉了，没有带到新版本。' % dropped
+            return self._done(message if verified else '已提交给引擎，但没能读回这一版，请刷新后再看。', verified,
+                              version_id=result['version_id'], version_number=number, check=check)
+
+    def select_option(self, task_id, stage, option_id) -> dict:
+        """在天机给的候选里选一个选题或开头。只能第一次选；想换，要回到对话里说。"""
+        check_id(task_id)
+        check_id(option_id)
+        if stage not in ('topic', 'hook'):
+            raise Refused('只能选选题或开头。')
+        with self.lock:
+            state = self.engine.run('status')['state']
+            task = next((t for t in state['tasks'] if t['id'] == task_id), None)
+            key = stage + '_id'
+            if task is None or not any(o['id'] == option_id for o in task['topics' if stage == 'topic' else 'hooks']):
+                raise Refused('这个候选已经不在了，页面已重新读取。', 2, 404)
+            if task['selected_refs'][key] and task['selected_refs'][key] != option_id:
+                raise Refused('这一项已经选过了。想换，回到对话里跟天机说。', 2, 409)
+            if task['selected_refs'][key] != option_id:
+                self._write(['workflow', 'select', '--task-id=' + task_id, '--stage=' + stage, '--option-id=' + option_id])
+            after = self.engine.run('status')['state']
+            verified = next(t for t in after['tasks'] if t['id'] == task_id)['selected_refs'][key] == option_id
+            if not verified:
+                raise EngineError('引擎说写好了，但重新读出来还没选上。请刷新后再看。', 5, 500)
+            return self._done('选好了。回到对话里说“接着写”，天机就从这里往下做。', True)
+
+    def prepare_pending_preference(self, identifier) -> dict:
+        """天机猜的一条偏好，本人点头：先给出要确认的那句话。"""
+        check_id(identifier)
+        with self.lock:
+            self._future_args('preference.add')
+            if '--replaces' not in self.commands['preference.add']['flags']:
+                raise Refused('引擎还不支持在网页上确认这种偏好，网页没有写入任何东西。', 2, 501)
+            state = self.engine.run('status')['state']
+            pref = next((p for p in state['preferences'] if p['id'] == identifier), None)
+            if pref is None or views.effective_status(state, 'preferences', pref) != 'pending':
+                raise Refused('这一条已经不在等你确认了，页面已重新读取。', 2, 404)
+            sentence = '我确认：以后都这样——%s（用在：%s）' % (pref['rule'], views.scope_label(pref['platform'], pref['purpose']))
+            return self._ticket(sentence, lambda said: self._confirm_pending_preference(pref, said))
+
+    def _confirm_pending_preference(self, pref: dict, said: str) -> dict:
+        self._future_write('preference.add', rule=pref['rule'], platform=pref['platform'], purpose=pref['purpose'],
+                           replaces=pref['id'], quote=said, via='workbench')
+        state = self.engine.run('status')['state']
+        new = next((p for p in state['preferences'] if p.get('replaces') == pref['id']), None)
+        verified = bool(new) and views.effective_status(state, 'preferences', new) == 'active'
+        return self._done('记成长期偏好了，天机以后都照这条来。' if verified else '已提交给引擎，但没能读回核对，请到“你的档案”里看。', verified)
 
     # ---- 写：引擎现在就有的 ----
     def disable(self, collection: str, identifier: str) -> dict:
@@ -407,7 +586,7 @@ class Workbench:
             result = result.get('result', result)
             listed = self.engine.run(*self._future_args('inbox.list', status='pending'))
             listed = listed.get('result', listed)
-            verified = any(i.get('id') == result.get('id') for i in listed.get('items') or [])
+            verified = any(i.get('id') == result.get('id') and i.get('target') == target for i in listed.get('items') or [])
             return self._done('留言已存进留言箱。' if verified else '已提交给引擎，但留言箱里没读到这条，请刷新后再看。',
                               verified, id=result.get('id'))
 
