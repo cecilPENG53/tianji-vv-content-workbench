@@ -7,9 +7,9 @@
 
 | 路径 | 内容 | 能否修改 |
 |---|---|---|
-| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.2.2。**主要开发对象** | 可以，受白名单约束 |
+| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.2.6。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
-| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.2.9（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
+| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.2.10（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
 | `web-workbench/` | 本地网页版，WebCompanion 1.0.0 验收版 | 可以 |
 | `release/` | 历次构建产物（不进 git，安装包另传 GitHub Releases） | **只读**，不改、不覆盖 |
 | `inputs/` | 原始基线，例如 v0.1.2 | **只读** |
@@ -50,7 +50,7 @@
       python -B -X utf8 source/build_release.py --output release
       ```
    build 会就地改写几个文件：SKILL.md 标题里的版本号、`knowledge/index.json`、`package-manifest.json`、`plugin.json`。这是正常现象，改动要一起提交。
-   - 版本号注意：0.2.3 已经被本地知识库版用了。原版的下一个版本号先和我确认，建议用 0.2.4。
+   - 版本号注意：原版和本地版各自编号，互不对应（原版现在是 0.2.6，本地版是 0.2.10）。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批，下一个是 0.3.0。
 5. 每条需求提交一次 git，并在 `需求池.md` 里把它标成已完成，同时写上版本号。
 6. 安装或升级到 Claude Code，步骤见下一节。
 
@@ -77,7 +77,7 @@ Claude Code 的个人 skill 目录是 `%USERPROFILE%\.claude\skills\<skill名>\`
 ```python
 import sys
 from pathlib import Path
-pkg = Path(r'C:\Users\Cecil Peng\Documents\ChatGPT\天机\release\VV内容工作台_安装包_v0.2.2')
+pkg = Path(r'C:\Users\Cecil Peng\Documents\ChatGPT\天机\release\VV内容工作台_安装包_v0.2.6')
 sys.path.insert(0, str(pkg))
 import install                      # 安装包自带的 install.py（导入时不会自动执行）
 dst = Path.home() / '.claude' / 'skills' / 'vv-content-workbench'
