@@ -18,14 +18,14 @@ workbench.py connection verify-evidence --workspace <W> --evidence-id <E>
 workbench.py knowledge sync --workspace <W> --consent-ref <TURN> --max-documents 20
 workbench.py knowledge sync-status --workspace <W>
 workbench.py interview start --workspace <W> --type initial --expected-revision 0
-workbench.py interview append-turn --workspace <W> --input <turn.json> --expected-revision <N>
+workbench.py interview append-turn --workspace <W> --input <turn.json> [--via chat|workbench] --expected-revision <N>
 workbench.py interview transition --workspace <W> --session-id <ID> --input <state.json> --expected-revision <N>
 workbench.py profile append --workspace <W> --collection facts --input <fact.json> --expected-revision <N>
 workbench.py profile build --workspace <W> --expected-revision <N>
 workbench.py positioning confirm --workspace <W> --id <ID> --confirmation-event <TURN> --expected-revision <N>
-workbench.py preference add --workspace <W> --rule "<规则>" --quote "<本人原话>" [--platform <平台> ...] [--purpose <用途> ...] [--replaces <旧偏好ID>] [--no-public] [--no-personalization] --expected-revision <N>
+workbench.py preference add --workspace <W> --rule "<规则>" --quote "<本人原话>" [--platform <平台> ...] [--purpose <用途> ...] [--replaces <旧偏好ID>] [--no-public] [--no-personalization] [--via chat|workbench] --expected-revision <N>
 workbench.py preference list --workspace <W> [--all]
-workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] --expected-revision <N>
+workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] [--via chat|workbench] --expected-revision <N>
 workbench.py consent show --workspace <W> [--target <ID>]
 workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务或版本ID>]
 workbench.py inbox list --workspace <W> [--status pending|done|all]
@@ -45,6 +45,17 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
 确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update；target_id精确对应对象。`preference add`和`consent update`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+
+## 确认来源（--via）
+
+每句确认原话都记下它是在哪里给的，写在确认原话的`via`字段上（raw文件里同样有）：
+
+- `chat`：本人在对话里打的字。这是默认值，对话里的宿主不用加参数。
+- `workbench`：本人在天机工作台网页上点了确认按钮，按钮上显示的就是`--quote`这句话。只有网页壳调引擎时才传`--via workbench`。
+
+自己写确认原话的命令（`preference add`、`consent update`）直接带`--via`；先追加确认原话、再引用它的命令（定位确认、改选、审阅、学习库收藏等），在`interview append-turn`追加那句确认原话时带`--via`，或者在turn.json里写`"via"`。回执里的`confirmed_via`、`preference list`和`consent show`都会读出来。
+
+取值由scripts/schemas.py校验，只能是这两个；`via`只能出现在确认原话（kind=review_confirmation且带confirmation）上，写在别的原话上、或写成别的值，任何提交路径都拒绝。这个字段出现之前记录的确认原话没有`via`，读取时按`chat`处理，不需要迁移。宿主不能把自己代拟的话标成`workbench`，也不能把按钮文字以外的内容当成本人在网页上确认过。
 
 ## 长期偏好（preference add）
 

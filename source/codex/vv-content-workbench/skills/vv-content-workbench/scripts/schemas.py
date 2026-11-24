@@ -21,7 +21,10 @@ IDS = arr(ID)
 PERM = obj(dict(store_allowed=B, use_for_personalization=B, use_in_public_content=B, consent_event_id=nullable(ID)))
 DIMENSIONS = ['当前情况与目标','经历与能力','产品或服务','目标用户','故事与案例','观点与判断','表达习惯','发布条件']
 COVERAGE = obj({k:enum('unknown','partial','sufficient','skipped_by_user','not_applicable') for k in DIMENSIONS})
-TURN = obj(dict(id=ID,session_id=nullable(ID),kind=enum('assistant_question','user_answer','user_volunteered','review_confirmation'),sequence=I,created_at=TIME,raw_text=S,input_channel=enum('text','transcript','file'),question_ids=IDS,consent_scope=PERM,sha256=S,is_review=B,transcript_reviewed=B,confirmation=nullable(obj(dict(action=S,target_id=ID))),extensions=ANY))
+# via: where the person's confirming words were given. chat = typed in the conversation; workbench = a confirm button on the Tianji workbench page whose label is exactly these words.
+# Only confirmation turns carry it; a confirmation without it predates the field and reads as chat.
+VIA_VALUES = ('chat','workbench')
+TURN = obj(dict(id=ID,session_id=nullable(ID),kind=enum('assistant_question','user_answer','user_volunteered','review_confirmation'),sequence=I,created_at=TIME,raw_text=S,input_channel=enum('text','transcript','file'),question_ids=IDS,consent_scope=PERM,sha256=S,is_review=B,transcript_reviewed=B,confirmation=nullable(obj(dict(action=S,target_id=ID))),extensions=ANY,via=enum(*VIA_VALUES)),optional=('via',))
 SESSION = obj(dict(id=ID,session_type=enum('initial','supplement','story'),state=enum('not_started','interviewing','paused','review_pending','completed','partial_completed'),turn_refs=IDS,dimension_coverage=COVERAGE,confirmed_report_id=nullable(ID),extensions=ANY))
 FACT = obj(dict(id=ID,kind=enum('experience','capability','product','audience','opinion','goal','constraint'),section=enum(*DIMENSIONS),text=S,status=enum('self_reported','confirmed','inferred','disputed','superseded','retracted'),source_refs=IDS,valid_from=nullable(TIME),valid_to=nullable(TIME),permissions=PERM,previous_id=nullable(ID),extensions=ANY))
 PREF = obj(dict(id=ID,platform=S,purpose=S,rule=S,kind=enum('explicit','inferred'),status=enum('active','pending','superseded','disabled'),source_refs=IDS,confirmation_ref=nullable(ID),reference_id=nullable(ID),replaces=nullable(ID),created_at=TIME,permissions=PERM,extensions=ANY))
@@ -92,6 +95,7 @@ def validate(state):
         require(digest(turn['raw_text'])==turn['sha256'],'原话哈希不一致',5)
         require(turn['consent_scope']['store_allowed'],'未获准存储原话',4)
         require(len(turn['question_ids'])==len(set(turn['question_ids'])),'问题ID重复')
+        require('via' not in turn or (turn['kind']=='review_confirmation' and turn['confirmation'] is not None),'确认来源（via）只能记在确认原话上')
         if turn['session_id']: find(state['interview_sessions'],turn['session_id'])
     for e in state['evidence']:
         require(e['verification_state']=={'local':'verified_local','user_supplied':'user_supplied','host_reported':'host_reported','legacy':'legacy_unverified'}[e['access_mode']],'读取模式与核验级别不匹配')
@@ -178,3 +182,11 @@ def confirmation(state, ref, action, target):
     turn=find(state['raw_turns'],ref)
     require(turn['kind']=='review_confirmation' and turn['confirmation']==dict(action=action,target_id=target),'确认事件与本次操作不对应',6)
     return turn
+
+def confirmed_via(turn):
+    """Where a confirmation was given; one recorded before the field existed was typed in the conversation."""
+    return turn.get('via','chat')
+
+def check_via(value):
+    require(value in VIA_VALUES,'确认来源（via）只能是 chat（本人在对话里打的字）或 workbench（本人在天机工作台网页上点了显示这句话的确认按钮）')
+    return value

@@ -6,7 +6,7 @@ import sys
 sys.dont_write_bytecode=True
 from common import *
 from state_service import initialize,workspace,commit as save
-from schemas import CURRENT_VERSION
+from schemas import CURRENT_VERSION,VIA_VALUES
 from retrieval_service import methods,read_method,search
 
 def doctor(path):
@@ -29,6 +29,7 @@ def parser():
         c=(group or sub).add_parser(name);c.add_argument('--workspace',required=True)
         if mutating:c.add_argument('--expected-revision','--expected',dest='expected',type=int,required=True)
         return c
+    def via(c):c.add_argument('--via',choices=list(VIA_VALUES),help='本人这句确认原话是在哪里给的：chat=对话里打的字（默认）；workbench=天机工作台网页上显示这句话的确认按钮')
     for name in ('init','status','doctor','context','repair','migrate','import-state'):
         c=cmd(name)
         if name=='init':c.add_argument('--learner-id');c.add_argument('--synthetic',action='store_true')
@@ -48,7 +49,7 @@ def parser():
         c=cmd(name,groups['connection'])
         if name=='verify-evidence':c.add_argument('--evidence-id',required=True)
     c=cmd('start',groups['interview'],True);c.add_argument('--type',default='initial',choices=['initial','supplement','story'])
-    c=cmd('append-turn',groups['interview'],True);c.add_argument('--input',required=True)
+    c=cmd('append-turn',groups['interview'],True);c.add_argument('--input',required=True);via(c)
     c=cmd('transition',groups['interview'],True);c.add_argument('--session-id',required=True);c.add_argument('--input',required=True)
     c=cmd('build',groups['profile'],True)
     c=cmd('append',groups['profile'],True);c.add_argument('--collection',required=True);c.add_argument('--input',required=True)
@@ -57,10 +58,10 @@ def parser():
     c=cmd('list',groups['inbox']);c.add_argument('--status',default='pending',choices=['pending','done','all'])
     c=cmd('done',groups['inbox']);c.add_argument('--id',required=True)
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
-    c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input')
+    c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
     c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
     c=cmd('update',groups['consent'],True);c.add_argument('--target',action='append',default=[]);c.add_argument('--session-id');c.add_argument('--with-facts',action='store_true')
-    c.add_argument('--quote');c.add_argument('--personalization',choices=['yes','no']);c.add_argument('--public',choices=['yes','no']);c.add_argument('--input')
+    c.add_argument('--quote');c.add_argument('--personalization',choices=['yes','no']);c.add_argument('--public',choices=['yes','no']);c.add_argument('--input');via(c)
     c=cmd('show',groups['consent']);c.add_argument('--target',action='append',default=[])
     for name in ('start','options','select','brief','add-version','review'):
         c=cmd(name,groups['workflow'],True)
@@ -115,7 +116,7 @@ def run(a):
     if a.command=='interview':
         import interview_service as m
         if a.action=='start':return m.start(a.workspace,a.expected,a.type)
-        if a.action=='append-turn':return m.append_turn(a.workspace,a.expected,read_json(a.input))
+        if a.action=='append-turn':return m.append_turn(a.workspace,a.expected,read_json(a.input),a.via)
         if a.action=='transition':return m.transition(a.workspace,a.expected,a.session_id,**read_json(a.input))
     if a.command=='profile':
         import profile_service as m
@@ -132,7 +133,7 @@ def run(a):
         import profile_service as m
         if a.action=='list':return m.list_preferences(a.workspace,a.all)
         data=read_json(a.input) if a.input else {}
-        for key,value in (('rule',a.rule),('quote',a.quote),('platform',a.platform),('purpose',a.purpose),('replaces',a.replaces)):
+        for key,value in (('rule',a.rule),('quote',a.quote),('platform',a.platform),('purpose',a.purpose),('replaces',a.replaces),('via',a.via)):
             if value is not None:data[key]=value
         if a.no_personalization:data['use_for_personalization']=False
         if a.no_public:data['use_in_public_content']=False
@@ -142,7 +143,7 @@ def run(a):
         if a.action=='show':return m.show_consent(a.workspace,a.target)
         data=read_json(a.input) if a.input else {}
         if a.target:data['targets']=a.target
-        for key,value in (('session_id',a.session_id),('quote',a.quote),('with_facts',a.with_facts or None)):
+        for key,value in (('session_id',a.session_id),('quote',a.quote),('with_facts',a.with_facts or None),('via',a.via)):
             if value is not None:data[key]=value
         for key,value in (('use_for_personalization',a.personalization),('use_in_public_content',a.public)):
             if value is not None:data[key]=value=='yes'

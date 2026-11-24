@@ -1203,6 +1203,12 @@
           },
           "transcript_reviewed": {
             "type": "boolean"
+          },
+          "via": {
+            "enum": [
+              "chat",
+              "workbench"
+            ]
           }
         },
         "required": [

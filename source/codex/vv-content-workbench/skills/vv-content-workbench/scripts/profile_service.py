@@ -1,7 +1,7 @@
 """Personal facts, explicit positioning and rebuildable profile views."""
 from common import *
 from state_service import mutate,workspace,active,event,effective_status,effective_scope,effective_permissions,scope_values,DIMS
-from schemas import confirmation,DIMENSIONS
+from schemas import confirmation,DIMENSIONS,check_via,confirmed_via
 
 def append(path,expected,collection,row):
     require(collection in ('facts','preferences','positionings','profile_reports','conflicts'),'不支持的档案集合')
@@ -43,11 +43,12 @@ def build(path,expected):
 
 STORE_ONLY=dict(store_allowed=True,use_for_personalization=False,use_in_public_content=False,consent_event_id=None)
 
-def confirmation_turn(root,state,quote,action,target_id,scope=None,input_channel='text'):
-    """Write the person's confirming words as a review_confirmation turn (snapshot row and raw file) inside the caller's transaction."""
+def confirmation_turn(root,state,quote,action,target_id,scope=None,input_channel='text',via='chat'):
+    """Write the person's confirming words as a review_confirmation turn (snapshot row and raw file) inside the caller's transaction.
+    via says where the words were given: chat (typed in the conversation) or workbench (a confirm button on the workbench page showing exactly these words)."""
     from interview_service import make_turn
     from schemas import check,TURN
-    turn=make_turn(quote,dict(scope or STORE_ONLY),kind='review_confirmation',confirmation_value=dict(action=action,target_id=target_id),input_channel=input_channel)
+    turn=make_turn(quote,dict(scope or STORE_ONLY),kind='review_confirmation',confirmation_value=dict(action=action,target_id=target_id),input_channel=input_channel,via=check_via(via or 'chat'))
     reject_secrets(turn);check(turn,TURN)
     state['raw_turns'].append(turn)
     write_json(child(root,'raw/'+turn['id']+'.json'),turn,True)
@@ -59,7 +60,7 @@ def consent_of(state,identifier):
     fact=None if turn else next((x for x in state['facts'] if x['id']==identifier),None)
     require(turn is not None or fact is not None,f'找不到原话或事实 {identifier}；授权变更只支持这两类')
     recorded=turn['consent_scope'] if turn else fact['permissions'];current=effective_scope(state,turn) if turn else effective_permissions(state,fact)
-    history=[dict(consent_event_id=e['id'],change=e['change'],confirmation_ref=e['confirmation_ref'],confirmed_by=find(state['raw_turns'],e['confirmation_ref'])['raw_text'],created_at=e['created_at']) for e in state['consent_events'] if identifier in e['targets']]
+    history=[dict(consent_event_id=e['id'],change=e['change'],confirmation_ref=e['confirmation_ref'],confirmed_by=find(state['raw_turns'],e['confirmation_ref'])['raw_text'],confirmed_via=confirmed_via(find(state['raw_turns'],e['confirmation_ref'])),created_at=e['created_at']) for e in state['consent_events'] if identifier in e['targets']]
     return dict(id=identifier,type='raw_turn' if turn else 'fact',recorded={k:recorded[k] for k in ('store_allowed',)+DIMS},effective={k:current[k] for k in ('store_allowed',)+DIMS},history=history)
 
 def update_consent(path,expected,data):
@@ -67,7 +68,7 @@ def update_consent(path,expected,data):
     quote=str(data.get('quote') or '').strip()
     require(quote,'需要本人确认这次授权变更的原话（quote）；助手不能替本人决定',6)
     require(data.get('store_allowed') is None,'存储授权不在这里改；不想再保存的内容用 privacy purge 清除',4)
-    change={k:data.get(k) for k in DIMS}
+    change={k:data.get(k) for k in DIMS};via=check_via(data.get('via') or 'chat')
     require(all(v is None or type(v) is bool for v in change.values()) and any(v is not None for v in change.values()),'至少指明个性化（use_for_personalization）或公开（use_in_public_content）中的一项，取值为true或false')
     def op(root,s):
         targets=list(dict.fromkeys(data.get('targets') or []))
@@ -84,12 +85,12 @@ def update_consent(path,expected,data):
             targets+=[x['id'] for x in s['facts'] if x['id'] not in chosen and (x['permissions']['consent_event_id'] in chosen or chosen&set(x['source_refs']))]
         before={i:consent_of(s,i)['effective'] for i in targets}
         cid=data.get('id') or uid('CONSENT')
-        turn=confirmation_turn(root,s,quote,'consent_update',cid,input_channel=data.get('input_channel','text'))
+        turn=confirmation_turn(root,s,quote,'consent_update',cid,input_channel=data.get('input_channel','text'),via=via)
         s['consent_events'].append(dict(id=cid,targets=targets,change=change,confirmation_ref=turn['id'],created_at=now(),extensions={}))
         rows=[dict(id=i,type='raw_turn' if i in turns else 'fact',before=before[i],after=consent_of(s,i)['effective']) for i in targets]
         chosen=set(targets)
         narrower=[x['id'] for x in s['facts'] if x['id'] not in chosen and x['permissions']['consent_event_id'] in chosen and any(change[k] and not x['permissions'][k] for k in DIMS)]
-        return dict(consent_event_id=cid,confirmation_turn_id=turn['id'],raw_file='raw/'+turn['id']+'.json',change=change,targets=rows,
+        return dict(consent_event_id=cid,confirmation_turn_id=turn['id'],raw_file='raw/'+turn['id']+'.json',confirmed_via=via,change=change,targets=rows,
                     facts_still_narrower=narrower,
                     note='原话和事实本身没有改写；之后的过滤、检索和质量门禁都按最新授权判断。放宽后要把原话当公开证据引用，需重新 knowledge read 取得新回执。'+('facts_still_narrower里的事实登记时授权更窄，要一并放宽请把它们列入targets或加--with-facts。' if narrower else ''))
     return mutate(path,expected,op)
@@ -102,7 +103,7 @@ def show_consent(path,targets=None):
 def preference_view(state,p):
     perm=effective_permissions(state,p);status=effective_status(state,'preferences',p)
     return dict(id=p['id'],rule=p['rule'],platform=p['platform'],purpose=p['purpose'],applies_to=dict(platforms=scope_values(p['platform']),purposes=scope_values(p['purpose'])),
-                status=status,active=p['status']=='active' and active(state,'preferences',p),replaces=p['replaces'],confirmation_ref=p['confirmation_ref'],created_at=p['created_at'],
+                status=status,active=p['status']=='active' and active(state,'preferences',p),replaces=p['replaces'],confirmation_ref=p['confirmation_ref'],confirmed_via=next((confirmed_via(t) for t in state['raw_turns'] if t['id']==p['confirmation_ref']),None),created_at=p['created_at'],
                 permissions={k:perm[k] for k in ('store_allowed',)+DIMS},used_by_context=p['status']=='active' and active(state,'preferences',p) and all(perm[k] for k in DIMS))
 
 def add_preference(path,expected,data):
@@ -117,7 +118,7 @@ def add_preference(path,expected,data):
         scope[key]='*' if '*' in values else '/'.join(values)
     flags={k:data.get(k,True) for k in DIMS}
     require(all(type(v) is bool for v in flags.values()),'use_for_personalization、use_in_public_content 取值为true或false')
-    replaces=data.get('replaces')
+    replaces=data.get('replaces');via=check_via(data.get('via') or 'chat')
     def op(root,s):
         pid=data.get('id') or uid('PREF')
         if replaces:
@@ -126,7 +127,7 @@ def add_preference(path,expected,data):
             require(effective_status(s,'preferences',old) not in ('superseded','disabled'),f'偏好 {replaces} 已经被替代或停用，不能再被替代；用 preference list 查看当前生效的偏好',6)
         if data.get('reference_id'):find(s['references'],data['reference_id'])
         granted=dict(store_allowed=True,consent_event_id=None,**flags)
-        turn=confirmation_turn(root,s,quote,'preference',pid,scope=granted,input_channel=data.get('input_channel','text'))
+        turn=confirmation_turn(root,s,quote,'preference',pid,scope=granted,input_channel=data.get('input_channel','text'),via=via)
         s['preferences'].append(dict(id=pid,platform=scope['platform'],purpose=scope['purpose'],rule=rule,kind='explicit',status='active',source_refs=[turn['id']],confirmation_ref=turn['id'],
                                      reference_id=data.get('reference_id'),replaces=replaces,created_at=now(),permissions={**granted,'consent_event_id':turn['id']},extensions={}))
         if replaces:event(s,'preference',replaces,'supersede',related_id=pid,confirmation_ref=turn['id'])
@@ -137,7 +138,7 @@ def add_preference(path,expected,data):
     pref=find(saved['preferences'],result['preference_id']);turn=find(saved['raw_turns'],result['confirmation_turn_id'])
     view=preference_view(saved,pref)
     result['preference']=pref
-    result['readback']=dict(preference_saved=True,confirmation_saved=turn['confirmation']==dict(action='preference',target_id=pref['id']),confirmed_by=turn['raw_text'],
+    result['readback']=dict(preference_saved=True,confirmation_saved=turn['confirmation']==dict(action='preference',target_id=pref['id']),confirmed_by=turn['raw_text'],confirmed_via=confirmed_via(turn),
                             raw_file_matches=read_json(child(root,result['raw_file']))==turn,active=view['active'],applies_to=view['applies_to'],permissions=view['permissions'],used_by_context=view['used_by_context'],
                             replaced_status=effective_status(saved,'preferences',find(saved['preferences'],replaces)) if replaces else None,revision=saved['revision'])
     if not view['used_by_context']:result['readback']['note']='这条偏好没有同时获准个性化和公开创作，context不会带出它'
