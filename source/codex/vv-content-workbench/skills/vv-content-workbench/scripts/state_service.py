@@ -39,7 +39,9 @@ def workspace(path):
     require(config.get('kind')==NAME,'不是VV工作区',5)
     state=read_records(child(root,'records'))
     require(state['learner_id']==config['learner_id'],'工作区标记与身份不符',5)
-    require(state.get('schema_version')==CURRENT_VERSION and all(k in state for k in LISTS),f"工作区数据格式是{state.get('schema_version')}，本版本需要{CURRENT_VERSION}：旧档需要先 migrate --dry-run 查看将发生什么，再显式 migrate --apply",6)
+    require(state.get('schema_version')==CURRENT_VERSION,f"工作区数据格式是{state.get('schema_version')}，本版本需要{CURRENT_VERSION}：旧档需要先 migrate --dry-run 查看将发生什么，再显式 migrate --apply",6)
+    lacking=[k for k in LISTS if k not in state]
+    require(not lacking,'工作区缺少本版本新增的集合（'+'、'.join(lacking)+'）：先 migrate --dry-run 查看将发生什么，再显式 migrate --apply',6)
     validate(state)
     validate_files(root,state)
     return root,config,state
@@ -96,6 +98,16 @@ def effective_uses(state, evidence):
         for k,use in (('use_for_personalization','personalization'),('use_in_public_content','public_content')):
             if not scope[k] and use in uses: uses.remove(use)
     return uses
+
+def scope_values(value):
+    """Alternatives in a preference's platform or purpose: '口播稿/Vlog' -> ['口播稿','Vlog']. Separators are / 、 , ; | in half or full width."""
+    parts=re.split(r'[/／、,，;；|｜]',value) if isinstance(value,str) else [str(x) for x in (value or [])]
+    return list(dict.fromkeys(p.strip() for p in parts if p.strip()))
+
+def scope_matches(stored, requested):
+    """A preference applies when its platform (or purpose) is '*' or shares one alternative with the request, ignoring case."""
+    have={p.casefold() for p in scope_values(stored)}
+    return '*' in have or bool(have & {p.casefold() for p in scope_values(requested)})
 
 def profile_signature(state):
     return digest(dict(facts=[{**f,'permissions':effective_permissions(state,f)} for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
@@ -181,8 +193,11 @@ def validate_new_evidence(root,old,state):
 def validate_files(root,state):
     for turn in state['raw_turns']:
         path=child(root,'raw/'+turn['id']+'.json')
-        require(read_json(path)==turn,'原始文件与快照不一致',5)
+        require(path.exists(),f"原话文件 raw/{turn['id']}.json 不存在：快照引用了这条原话，但文件没有写入。原话请先用 interview append-turn 追加（它同时写文件和快照）；记长期偏好用 preference add，改授权用 consent update，这两条命令会自己写确认原话。不要直接 commit 带新原话的整份快照；如果是原有文件丢失，请从备份恢复",5)
+        require(read_json(path)==turn,f"原话文件 raw/{turn['id']}.json 与快照不一致",5)
     for e in state['evidence']:
+        for name in (e['snapshot_ref'],e['receipt_ref']):
+            require(child(root,name).exists(),f"证据文件 {name} 不存在：新证据请用 knowledge read 或 knowledge ingest 登记，不要直接 commit；如果是原有文件丢失，请从备份恢复",5)
         body=child(root,e['snapshot_ref']).read_bytes()
         require(digest(body)==e['content_hash'],'证据快照哈希不一致',5)
         require(e['excerpt'] in body.decode('utf-8'),'摘录不在读取快照内',5)
@@ -190,6 +205,7 @@ def validate_files(root,state):
         require(receipt=={k:e[k] for k in ('evidence_id','source_id','content_hash','accessed_at','access_mode','verification_state')},'来源读取回执不一致',5)
     for task in state['tasks']:
         for v in task['versions']:
+            require(child(root,v['text_ref']).exists(),f"作品正文文件 {v['text_ref']} 不存在：新稿件版本请用 workflow add-version 保存，不要直接 commit；如果是原有文件丢失，请从备份恢复",5)
             require(child(root,v['text_ref']).read_text(encoding='utf-8')==v['text'],'作品正文文件与快照不一致',5)
 
 def commit(path,incoming,expected_revision,_token=None):

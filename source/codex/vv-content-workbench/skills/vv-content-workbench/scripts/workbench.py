@@ -42,7 +42,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','consent','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
@@ -53,6 +53,9 @@ def parser():
     c=cmd('build',groups['profile'],True)
     c=cmd('append',groups['profile'],True);c.add_argument('--collection',required=True);c.add_argument('--input',required=True)
     c=cmd('confirm',groups['positioning'],True);c.add_argument('--id',required=True);c.add_argument('--confirmation-event',required=True)
+    c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
+    c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input')
+    c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
     c=cmd('update',groups['consent'],True);c.add_argument('--target',action='append',default=[]);c.add_argument('--session-id');c.add_argument('--with-facts',action='store_true')
     c.add_argument('--quote');c.add_argument('--personalization',choices=['yes','no']);c.add_argument('--public',choices=['yes','no']);c.add_argument('--input')
     c=cmd('show',groups['consent']);c.add_argument('--target',action='append',default=[])
@@ -118,6 +121,15 @@ def run(a):
     if a.command=='positioning':
         from profile_service import confirm_positioning
         return confirm_positioning(a.workspace,a.expected,a.id,a.confirmation_event)
+    if a.command=='preference':
+        import profile_service as m
+        if a.action=='list':return m.list_preferences(a.workspace,a.all)
+        data=read_json(a.input) if a.input else {}
+        for key,value in (('rule',a.rule),('quote',a.quote),('platform',a.platform),('purpose',a.purpose),('replaces',a.replaces)):
+            if value is not None:data[key]=value
+        if a.no_personalization:data['use_for_personalization']=False
+        if a.no_public:data['use_in_public_content']=False
+        return m.add_preference(a.workspace,a.expected,data)
     if a.command=='consent':
         import profile_service as m
         if a.action=='show':return m.show_consent(a.workspace,a.target)

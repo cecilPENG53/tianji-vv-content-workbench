@@ -63,8 +63,10 @@ def workspace_root(path):
 def read_json(path):
     try:
         return json.loads(no_links(path).read_text(encoding='utf-8-sig'))
+    except FileNotFoundError:
+        raise WorkbenchError(f'找不到文件 {Path(path).name}；请检查路径或先运行生成它的命令', 5) from None
     except (OSError, UnicodeError, json.JSONDecodeError):
-        raise WorkbenchError('无法读取完整 JSON；请运行 repair 诊断（原文件保留）', 5) from None
+        raise WorkbenchError(f'无法读取完整 JSON（{Path(path).name}）；请运行 repair 诊断（原文件保留）', 5) from None
 
 def write_bytes(path, data, exclusive=False):
     path = no_links(path)

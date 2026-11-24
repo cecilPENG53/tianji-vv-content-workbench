@@ -120,6 +120,7 @@
     "tests/test_learning.py",
     "tests/test_library_sync.py",
     "tests/test_migration_v03.py",
+    "tests/test_preference.py",
     "tools/run_demo.py",
     "validation/acceptance-matrix.json",
     "validation/automated-tests.json",

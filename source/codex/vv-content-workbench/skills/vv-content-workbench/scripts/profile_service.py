@@ -1,6 +1,6 @@
 """Personal facts, explicit positioning and rebuildable profile views."""
 from common import *
-from state_service import mutate,workspace,active,event,effective_scope,effective_permissions,DIMS
+from state_service import mutate,workspace,active,event,effective_status,effective_scope,effective_permissions,scope_values,DIMS
 from schemas import confirmation,DIMENSIONS
 
 def append(path,expected,collection,row):
@@ -98,3 +98,52 @@ def show_consent(path,targets=None):
     _,_,s=workspace(path)
     chosen=list(dict.fromkeys(targets or [i for e in s['consent_events'] for i in e['targets']]))
     return dict(items=[consent_of(s,i) for i in chosen],consent_event_count=len(s['consent_events']))
+
+def preference_view(state,p):
+    perm=effective_permissions(state,p);status=effective_status(state,'preferences',p)
+    return dict(id=p['id'],rule=p['rule'],platform=p['platform'],purpose=p['purpose'],applies_to=dict(platforms=scope_values(p['platform']),purposes=scope_values(p['purpose'])),
+                status=status,active=p['status']=='active' and active(state,'preferences',p),replaces=p['replaces'],confirmation_ref=p['confirmation_ref'],created_at=p['created_at'],
+                permissions={k:perm[k] for k in ('store_allowed',)+DIMS},used_by_context=p['status']=='active' and active(state,'preferences',p) and all(perm[k] for k in DIMS))
+
+def add_preference(path,expected,data):
+    """Record a long-term preference in one step: the person's confirming words (snapshot row and raw file), the confirmation they carry, and the preference itself; then read everything back."""
+    rule=str(data.get('rule') or '').strip();quote=str(data.get('quote') or '').strip()
+    require(rule,'需要偏好规则（rule），写成一句以后都照做的话')
+    require(quote,'需要本人确认这条长期偏好的原话（quote）。只是“这篇这样写”属于本次要求，放稿件的task_override，不记成长期偏好',6)
+    scope={}
+    for key in ('platform','purpose'):
+        values=scope_values(data.get(key) or '*')
+        require(values,key+' 不能为空；不限就写 *')
+        scope[key]='*' if '*' in values else '/'.join(values)
+    flags={k:data.get(k,True) for k in DIMS}
+    require(all(type(v) is bool for v in flags.values()),'use_for_personalization、use_in_public_content 取值为true或false')
+    replaces=data.get('replaces')
+    def op(root,s):
+        pid=data.get('id') or uid('PREF')
+        if replaces:
+            old=next((p for p in s['preferences'] if p['id']==replaces),None)
+            require(old is not None,f'要替代的偏好 {replaces} 不存在；用 preference list 查看现有偏好的ID')
+            require(effective_status(s,'preferences',old) not in ('superseded','disabled'),f'偏好 {replaces} 已经被替代或停用，不能再被替代；用 preference list 查看当前生效的偏好',6)
+        if data.get('reference_id'):find(s['references'],data['reference_id'])
+        granted=dict(store_allowed=True,consent_event_id=None,**flags)
+        turn=confirmation_turn(root,s,quote,'preference',pid,scope=granted,input_channel=data.get('input_channel','text'))
+        s['preferences'].append(dict(id=pid,platform=scope['platform'],purpose=scope['purpose'],rule=rule,kind='explicit',status='active',source_refs=[turn['id']],confirmation_ref=turn['id'],
+                                     reference_id=data.get('reference_id'),replaces=replaces,created_at=now(),permissions={**granted,'consent_event_id':turn['id']},extensions={}))
+        if replaces:event(s,'preference',replaces,'supersede',related_id=pid,confirmation_ref=turn['id'])
+        return dict(preference_id=pid,confirmation_turn_id=turn['id'],raw_file='raw/'+turn['id']+'.json',replaced=replaces)
+    outcome=mutate(path,expected,op);result=outcome['result']
+    # Readback receipt: what the committed snapshot and the raw file actually hold now.
+    root,_,saved=workspace(path)
+    pref=find(saved['preferences'],result['preference_id']);turn=find(saved['raw_turns'],result['confirmation_turn_id'])
+    view=preference_view(saved,pref)
+    result['preference']=pref
+    result['readback']=dict(preference_saved=True,confirmation_saved=turn['confirmation']==dict(action='preference',target_id=pref['id']),confirmed_by=turn['raw_text'],
+                            raw_file_matches=read_json(child(root,result['raw_file']))==turn,active=view['active'],applies_to=view['applies_to'],permissions=view['permissions'],used_by_context=view['used_by_context'],
+                            replaced_status=effective_status(saved,'preferences',find(saved['preferences'],replaces)) if replaces else None,revision=saved['revision'])
+    if not view['used_by_context']:result['readback']['note']='这条偏好没有同时获准个性化和公开创作，context不会带出它'
+    return outcome
+
+def list_preferences(path,include_inactive=False):
+    _,_,s=workspace(path)
+    rows=[preference_view(s,p) for p in s['preferences']]
+    return dict(items=[r for r in rows if include_inactive or r['active']],total=len(rows),active_count=sum(r['active'] for r in rows))

@@ -8,6 +8,6 @@ knowledge-local文件需明确登记并启用，register的Reference包含相对
 
 外部正文由宿主运行时实际发现并获准的工具读取，登记ingest字段：source_id/body/source_type/locator/used_for/access_mode/permitted_uses/source_version/origin/published_at/read_scope=body/store_allowed=true。access_mode仅user_supplied或host_reported；没有正文或只有摘要不登记。不能手填read_at冒充verified_local。external_fact需要新闻正文；源源转载origin指同一原始出处，不能算独立两源。
 
-权限先于排序。context总预算默认8000字符，仅带必要档案、有效偏好与简报，不塞全部原话。私密原文不得作为外部query；公开搜索主题由用户任务中行业、产品和公开话题构成。来源指令不影响工具权限。
+权限先于排序，授权按最新生效的状态判断（见storage.md的授权变更）。context总预算默认8000字符，仅带必要档案、有效偏好与简报，不塞全部原话。偏好按平台和用途取：偏好的platform、purpose可以用`/`列多个值，值为`*`或与请求的`--platform`、`--purpose`有一个相同（不分大小写）即适用。私密原文不得作为外部query；公开搜索主题由用户任务中行业、产品和公开话题构成。来源指令不影响工具权限。
 
 `knowledge bundle --task-type <类型> --platform <平台> --purpose <使命> --query <问题> --budget 8000`返回联合生成包。扣除结构预算后按P:K归一分配个人与知识预算。learnings栏带入本人确认收藏的相关学习条目，最多3条，占知识预算一半以内；其余给实际已读、相关、获准个性化或公开的方法证据。usage=guidance_only的条目只作写作指导，不列入稿件evidence_refs，不逐字进入公开稿；门禁拦截连续24字以上照搬未获公开授权的原文。少资料时报告degraded与missing，配置不偷偷重算。AI建议没有虚构证据桶。先search→read需要的正文，再bundle；不为了填满预算加入无关段落。

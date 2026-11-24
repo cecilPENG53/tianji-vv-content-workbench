@@ -23,6 +23,8 @@ workbench.py interview transition --workspace <W> --session-id <ID> --input <sta
 workbench.py profile append --workspace <W> --collection facts --input <fact.json> --expected-revision <N>
 workbench.py profile build --workspace <W> --expected-revision <N>
 workbench.py positioning confirm --workspace <W> --id <ID> --confirmation-event <TURN> --expected-revision <N>
+workbench.py preference add --workspace <W> --rule "<规则>" --quote "<本人原话>" [--platform <平台> ...] [--purpose <用途> ...] [--replaces <旧偏好ID>] [--no-public] [--no-personalization] --expected-revision <N>
+workbench.py preference list --workspace <W> [--all]
 workbench.py consent update --workspace <W> --target <原话或事实ID> [--target ...] [--session-id <采访ID>] [--with-facts] --quote "<本人原话>" [--personalization yes|no] [--public yes|no] --expected-revision <N>
 workbench.py consent show --workspace <W> [--target <ID>]
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
@@ -39,7 +41,25 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
-确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update；target_id精确对应对象。`consent update`会自己把本人原话写成确认原话和raw文件，不需要先append-turn。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update；target_id精确对应对象。`preference add`和`consent update`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+
+## 长期偏好（preference add）
+
+本人明确说“以后都这样”“记成偏好”时用。只是“这篇这样写”属于本次要求，放稿件的task_override，不记成长期偏好。
+
+- 一条命令写好三样：本人原话的确认原话（review_confirmation，confirmation={action:preference,target_id:<偏好ID>}）、它的raw文件、一条kind=explicit、status=active的偏好。不需要先append-turn，也不要用commit提交整份快照来加偏好。
+- `--rule`是以后照做的那句规则，`--quote`是本人原话，两样都必须有；没有原话就拒绝（退出码6），什么都不写。也可以用`--input <json>`，字段为rule、quote、platform、purpose、replaces、use_for_personalization、use_in_public_content、reference_id。
+- 适用范围写在platform和purpose里，各自可以有多个值：`--purpose 口播稿 --purpose Vlog`，或者一个值里用`/`隔开，保存成`口播稿/Vlog`。不写就是`*`，表示全部。
+- 匹配规则（context和bundle取偏好时用）：把偏好的platform、purpose按`/ 、 , ; |`（全角半角都算）拆成若干个值；值是`*`，或者其中一个和请求的平台、用途相同（不分大小写），这条偏好就适用。所以`context --purpose 口播稿`能读到purpose写成`口播稿/Vlog`的偏好。只做拆分后的整词比较，`口播`读不到`口播稿`。以前保存的偏好按同一规则匹配，不需要改数据。
+- `--replaces <旧偏好ID>`在同一次提交里替代旧偏好：旧的变成superseded，并追加一条引用这句原话的supersede事件。旧ID不存在或已被替代、停用时拒绝，并提示用`preference list`查ID。
+- 偏好是写作规则，本人确认记成长期偏好就按“可用于个性化和公开创作”保存；规则本身不会当正文发布。本人明确说只记不用时加`--no-public`或`--no-personalization`，这样的偏好context不会带出，回执里used_by_context为false。
+- 返回里的readback是提交后重新读出来的：偏好和确认原话是否已保存、raw文件是否与快照一致、是否生效、适用范围、授权、被替代的旧偏好现在的状态、当前revision。`preference list`列出生效的偏好，`--all`连被替代和停用的一起列。
+- 新偏好生效算档案变化：profile_revision加1，已有任务标requires_revalidation。
+
+文件缺失时的报错会直接说缺哪个文件、该用哪条命令：
+- “原话文件 raw/TURN-xxx.json 不存在”：快照引用了一条没写文件的原话，通常是直接commit了带新原话的快照。原话用interview append-turn追加，偏好用preference add，授权用consent update。
+- “证据文件 … 不存在”用knowledge read或knowledge ingest登记；“作品正文文件 … 不存在”用workflow add-version保存。原来就有的文件丢了，从备份恢复。
+- “找不到文件 xxx.json”是`--input`给的路径不对。只有JSON本身读不出来时才提示运行repair。
 
 ## 授权变更（consent update）
 

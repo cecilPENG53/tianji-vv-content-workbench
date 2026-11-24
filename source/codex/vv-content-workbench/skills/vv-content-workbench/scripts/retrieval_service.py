@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import re
 from common import *
-from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses
+from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches
 
 def methods(): return read_json(SKILL/'knowledge/index.json')['methods']
 
@@ -144,7 +144,7 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
     terms=tokens(query)
     facts=[f for f in state['facts'] if permitted(state,f,public)]
     facts.sort(key=lambda f:(-(10 if f['kind'] in ('product','audience') else 0)-len(tokens(f['text']) & terms),f['id']))
-    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and p['platform'] in ('*',platform) and p['purpose'] in ('*',purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
+    prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and scope_matches(p['platform'],platform) and scope_matches(p['purpose'],purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
     position=next((p for p in state['positionings'] if p['id']==state['active_positioning_id']),None)
     permitted_sources={r['id'] for r in state['raw_turns'] if effective_scope(state,r)['use_for_personalization'] and (not public or effective_scope(state,r)['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in effective_uses(state,e) and (not public or 'public_content' in effective_uses(state,e))}
     if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
