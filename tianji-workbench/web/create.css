@@ -201,6 +201,19 @@ body:not(.night) .c-st-chip.t-wait { background: #D9F6FB; color: #0B4A57; }
 .c-set .btn-row { margin-top: auto; }
 .c-chosen { padding: 16px 18px; border-radius: 18px; background: var(--ok-bg); color: var(--ok-ink); display: flex; flex-direction: column; gap: 4px; }
 .c-chosen b { font-size: 18px; overflow-wrap: anywhere; }
+/* 两套方法的来源标注 */
+.chip-set { min-height: 26px; padding: 1px 10px; background: #E4F9FC; color: #0B5563; font-weight: 700; flex: none; }
+.chip-set.is-b { background: #FFEDE6; color: var(--warn-ink); }
+.c-cand-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 14px; font-weight: 700; color: var(--violet-ink); line-height: 1.5; }
+.c-cand-a > span:last-child { display: block; }
+/* 内容升华：按原文位置一处一处列 */
+.c-place { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; border: 2px solid var(--line); background: var(--soft); min-width: 0; }
+.c-place-head { display: flex; align-items: center; gap: 10px; }
+.c-anchor { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 14px; border-left: 4px solid var(--lav); border-radius: 0 12px 12px 0; background: #fff; min-width: 0; }
+.c-anchor-text { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.c-box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--violet); background: #fff; color: #fff; display: grid; place-items: center; font-size: 14px; flex: none; }
+.c-check.is-on .c-box { background: var(--violet); }
+.c-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .c-ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 
 @media (max-width: 520px) {

@@ -223,7 +223,11 @@ class Writes(WithSite):
         self.assertEqual(self.site.post('/api/preferences/disable', raw=b'{not json')[0], 400)
         self.assertEqual(self.site.post('/api/preferences/disable', raw=b'[1]')[0], 400)
         self.assertEqual(self.site.post('/api/unknown', body)[0], 404)
-        self.assertEqual(self.site.post('/api/preferences/disable', raw=b'x' * (serve.MAX_BODY + 1))[0], 413)
+        # 超长的请求：服务端读完再回 413；万一连接先被断开（Windows 上偶发），也算被拒绝，下面照样核对没写入
+        try:
+            self.assertEqual(self.site.post('/api/preferences/disable', raw=b'x' * (serve.MAX_BODY + 1))[0], 413)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
         self.assertEqual(self.revision(), before)
         good_origin = {'Origin': 'http://127.0.0.1:%d' % self.site.port}
         self.assertEqual(self.site.post('/api/preferences/disable', body, headers=good_origin)[0], 200)

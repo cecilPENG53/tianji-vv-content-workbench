@@ -10,7 +10,7 @@
   const CN = ['一', '二', '三', '四', '五', '六'];
   const ui = {
     intent: '', ability: '', rhythm: 'step', sel: {}, note: '',   // 首页
-    method: {}, seen: {}, kept: {}, open: {}, ask: '',             // 流程页
+    method: {}, seen: {}, kept: {}, open: {}, ask: '', checked: {}, // 流程页
   };
 
   const route = () => {
@@ -178,7 +178,8 @@
           h('dt', {}, '你给'), h('dd', { text: m.gives }),
           h('dt', {}, '你拿到'), h('dd', { text: m.gets }),
           h('dt', { class: 'is-stop' }, '等你的地方'), h('dd', { id: 'c-stops', text: once && m.stops_once ? m.stops_once : m.stops }),
-          h('dt', {}, '它会看'), h('dd', { text: m.reads })),
+          h('dt', {}, '它会看'), h('dd', { text: m.reads }),
+          m.uses && m.uses.length ? [h('dt', {}, '天机里用的'), h('dd', { id: 'c-uses', text: m.uses.join('、') })] : null),
         m.has_rhythm ? h('p', { class: 'quiet' }, '现在选的节奏是“' + data.rhythms[ui.rhythm].label + '”，在上面的主线那里可以换。') : null),
       h('div', { class: 'c-start-col' }, right.flat().filter(Boolean)));
   }
@@ -214,11 +215,22 @@
     if (extra) return extra.label;
     const found = allItems(g).find((x) => x.item.id === id);
     if (!found) return '';
+    if (found.item.label) return found.item.label;
     const first = g.columns[0] ? found.item.fields[g.columns[0].key] : '';
     if (g.kind === 'openings') return '第 ' + found.s.n + ' 法「' + found.s.name + '」的第 ' + found.k + ' 案';
     if (g.kind === 'topics') return '第 ' + found.s.n + ' 法「' + found.s.name + '」的' + first;
     if (found.item.name && first && g.kind === 'choice') return found.item.name + '——' + (first.length <= 40 ? first : first.slice(0, 39) + '…');
     return found.item.name || first || '选定的那个';
+  }
+
+  const labels = (g, ids) => ids.map((id) => itemLabel(g, id)).filter(Boolean).join('、');
+  const manyWords = (g, ids) => (ids.length > 1 ? '就要这 ' + ids.length + ' 项：' : '就它了：') + labels(g, ids);
+
+  // 可以多选的组：勾好以后一次选定
+  function pickMany(g, ids) {
+    if (ids.length === 1) { pick(g, ids[0]); return; }
+    schedule({ kind: 'pick', id: g.id, items: ids, delegate: false, path: '/api/create/select',
+      body: { group: g.id, items: ids }, label: '“' + manyWords(g, ids) + '”' });
   }
 
   function pick(g, itemId, delegate) {
@@ -239,7 +251,8 @@
   function groupState(g, data) {
     const pend = pendingPick(g);
     const chosen = g.declined ? 'declined' : g.delegated ? 'delegate' : g.selected;
-    return { pend, chosen, picked: pend ? (pend.delegate ? 'delegate' : pend.item) : chosen,
+    const many = pend ? (pend.items || (pend.item ? [pend.item] : [])) : (g.selected_items && g.selected_items.length ? g.selected_items : (g.selected ? [g.selected] : []));
+    return { pend, chosen, picked: pend ? (pend.delegate ? 'delegate' : (pend.items ? pend.items[0] : pend.item)) : chosen, many,
       canPick: can(data, 'select') && !chosen && !pend && !app.busy && !g.replaced_by };
   }
 
@@ -247,9 +260,25 @@
     if (!st.chosen) return null;
     const say = '接着做《' + flow.title + '》';
     return h('div', { class: 'c-chosen pop', role: 'status' },
-      h('span', {}, '你选的'), h('b', { text: st.chosen === 'declined' ? '这一组都不要' : st.chosen === 'delegate' ? '交给天机挑' : itemLabel(g, st.chosen) }),
-      h('span', {}, g.status === 'merged' ? '天机已经把它合进稿子了，到“稿件”里看。' : '往下要天机动笔。回到对话里说这句话，它就从这里接着做：'),
+      h('span', {}, '你选的'), h('b', { text: st.chosen === 'declined' ? '这一组都不要' : st.chosen === 'delegate' ? '交给天机挑' : labels(g, st.many) }),
+      h('span', {}, g.status === 'merged' ? mergedWords(g, st) : '往下要天机动笔。回到对话里说这句话，它就从这里接着做：'),
       h('div', { class: 'c-ask-row' }, h('b', { text: say }), copyButton(say, '复制这句话', 'btn-sec')));
+  }
+
+  function mergedWords(g, st) {
+    const merged = g.merged_items || [];
+    if (st.many.length > 1 && merged.length && merged.length < st.many.length) return '天机把其中 ' + merged.length + ' 项合进稿子了：' + labels(g, merged) + '。到“稿件”里看。';
+    return '天机已经把' + (st.many.length > 1 ? '这几项' : '它') + '合进稿子了，到“稿件”里看。';
+  }
+
+  // 两套方法各出一半时，每个候选标明用的哪套
+  const setChip = (g, item) => (item.set_name && g.method_sets.length ? h('span', { class: 'chip chip-set' + (g.method_sets[0].id === item.method_set ? '' : ' is-b'), text: item.set_name }) : null);
+  function splitNote(g) {
+    if (!g.method_sets.length) return null;
+    const items = allItems(g).map((x) => x.item);
+    const counts = g.method_sets.map((m) => m.name + ' ' + items.filter((i) => i.method_set === m.id).length + ' 个');
+    return h('div', { class: 'row-meta', id: 'c-split' }, g.split_evenly.length ? h('span', { class: 'chip chip-kind' }, '两套各半') : null,
+      h('span', { class: 'quiet' }, '这一组用了' + (g.method_sets.length > 1 ? '两套方法：' : '：') + counts.join('，') + '。每个候选上标着用的哪套。'));
   }
 
   function optionButton(st, id, parts) {
@@ -258,6 +287,7 @@
       'aria-pressed': on ? 'true' : 'false', disabled: !st.canPick, onclick: parts.pick },
       h('span', { class: 'c-opt-top' }, parts.n ? h('span', { class: 'c-opt-n' }, parts.n) : null, h('span', { text: parts.tag }),
         h('span', { class: 'c-opt-mark' }, on ? (st.pend ? '✓ 马上选定' : '✓ 选了') : (st.canPick ? '选这个' : ''))),
+      parts.set || null,
       parts.title ? h('span', { class: 'c-opt-title', text: parts.title }) : null,
       parts.note ? h('span', { class: 'c-opt-note', text: parts.note }) : null);
   }
@@ -282,7 +312,7 @@
         out.push(grid);
       }
       for (const item of s.items) {
-        grid.append(optionButton(st, item.id, { n: g.kind === 'topics' ? s.n : '', tag: g.kind === 'topics' ? s.name : item.name,
+        grid.append(optionButton(st, item.id, { n: g.kind === 'topics' ? s.n : '', tag: g.kind === 'topics' ? s.name : item.name, set: setChip(g, item),
           title: a ? item.fields[a.key] : '', note: b ? item.fields[b.key] : '', pick: () => pick(g, item.id) }));
       }
     }
@@ -344,12 +374,14 @@
     seen.add(at);
     const s = g.sections[at];
     const go = (i) => { ui.method[g.id] = (i + g.sections.length) % g.sections.length; T.render(); };
-    const word = g.kind === 'openings' ? '法' : '类';
+    const one = g.sections.length === 1;   // 只有一组（比如两套方法各出几个混在一起）：不摆左边的目录和翻页
+    const word = one ? '组' : g.kind === 'openings' ? '法' : '类';
     const rows = s.items.map((item) => {
       const isKept = kept.includes(item.id);
       const isPicked = st.picked === item.id;
+      const tag = g.method_sets.length > 1 || (item.name && item.name !== s.name) ? h('span', { class: 'c-cand-tag' }, setChip(g, item), item.name ? h('span', { text: item.name }) : null) : null;
       return h('div', { class: 'c-cand' + (isPicked ? ' is-picked' : isKept ? ' is-kept' : ''), id: 'cand-' + item.id },
-        h('p', { class: 'c-cand-a', text: a ? item.fields[a.key] : '' }),
+        h('p', { class: 'c-cand-a' }, tag, h('span', { text: a ? item.fields[a.key] : '' })),
         h('p', { class: 'c-cand-b', text: b ? item.fields[b.key] : '' }),
         h('div', { class: 'c-cand-act' }, isPicked ? h('span', { class: 'chip chip-ok' }, st.pend ? '✓ 马上选定' : '✓ 选了这个')
           : (st.chosen || g.replaced_by) ? null
@@ -359,7 +391,8 @@
     const tray = allItems(g).filter((x) => kept.includes(x.item.id)).map((x) => {
       const on = st.picked === x.item.id;
       return h('div', { class: 'c-kept pop' + (on ? ' is-picked' : ''), id: 'kept-' + x.item.id },
-        h('span', { class: 'chip chip-kind' }, '第 ' + x.s.n + ' ' + word + ' ' + x.s.name + ' · 第 ' + x.k + ' 案'),
+        h('span', { class: 'chip chip-kind' }, g.method_sets.length > 1 ? itemLabel(g, x.item.id) : '第 ' + x.s.n + ' ' + word + ' ' + x.s.name + ' · 第 ' + x.k + ' 案'),
+        setChip(g, x.item),
         h('p', { class: 'c-kept-text', text: a ? x.item.fields[a.key] : '' }),
         b ? h('p', { class: 'quiet', text: b.label + '：' + x.item.fields[b.key] }) : null,
         h('div', { class: 'btn-row' },
@@ -369,11 +402,11 @@
     });
     return [
       h('div', { class: 'row-meta' },
-        h('span', { class: 'chip', id: 'c-seen' }, seen.size + ' / ' + g.sections.length + ' ' + word + '看过'),
+        one ? null : h('span', { class: 'chip', id: 'c-seen' }, seen.size + ' / ' + g.sections.length + ' ' + word + '看过'),
         h('span', { class: 'chip chip-kind', id: 'c-kept-n' }, kept.length + ' / ' + MAX_KEPT + ' 个留下'),
-        h('span', { class: 'quiet' }, '一次只看一' + word + '，顺眼的先留下，最后在留下的几个里定。这里不打分、不排名。')),
+        h('span', { class: 'quiet' }, (one ? '' : '一次只看一' + word + '，') + '顺眼的先留下，最后在留下的几个里定。这里不打分、不排名。')),
       h('div', { class: 'c-picker' },
-        h('div', { class: 'c-methods', role: 'group', 'aria-label': '全部' + g.sections.length + word }, g.sections.map((m, i) => {
+        one ? null : h('div', { class: 'c-methods', role: 'group', 'aria-label': '全部' + g.sections.length + word }, g.sections.map((m, i) => {
           const n = m.items.filter((x) => kept.includes(x.id)).length;
           return h('button', { type: 'button', class: 'c-method' + (i === at ? ' is-on' : '') + (seen.has(i) ? ' is-seen' : ''), id: 'method-' + m.n,
             'aria-pressed': i === at ? 'true' : 'false', onclick: () => go(i) },
@@ -384,8 +417,8 @@
           h('div', { class: 'c-stage-head' },
             h('div', { class: 'c-stage-name' }, h('span', { class: 'c-stage-n' }, pad(s.n)),
               h('div', {}, h('div', { class: 'c-stage-title', id: 'c-stage-title', text: s.name }),
-                h('span', { class: 'quiet' }, '第 ' + (at + 1) + ' / ' + g.sections.length + ' ' + word + ' · 这一' + word + '的 ' + s.items.length + ' 个'))),
-            h('div', { class: 'btn-row' },
+                h('span', { class: 'quiet' }, (one ? '' : '第 ' + (at + 1) + ' / ' + g.sections.length + ' ' + word + ' · ') + '这一' + word + '的 ' + s.items.length + ' 个'))),
+            one ? null : h('div', { class: 'btn-row' },
               h('button', { type: 'button', class: 'btn btn-sec btn-sm', id: 'c-prev', onclick: () => go(at - 1) }, '上一' + word),
               h('button', { type: 'button', class: 'btn btn-pri btn-sm', id: 'c-next', onclick: () => go(at + 1) }, '下一' + word))),
           h('div', { class: 'c-cand-head', 'aria-hidden': 'true' }, h('span', { text: a ? a.label : '' }), h('span', { text: b ? b.label : '' }), h('span', {})),
@@ -405,6 +438,55 @@
     ];
   }
 
+  // 内容升华和别的可以多选的组：按原文位置一处一处列，勾好再一次选定。不能多选的组点一个就是选定。
+  function placesGroup(g, st) {
+    const multi = g.multiple;
+    const checked = ui.checked[g.id] || (ui.checked[g.id] = []);
+    const shown = st.chosen || st.pend ? st.many : checked;
+    const full = multi && g.max_select && checked.length >= g.max_select;
+    const toggle = (id) => {
+      const at = checked.indexOf(id);
+      if (at >= 0) checked.splice(at, 1);
+      else if (full) { T.toast('这一组最多选 ' + g.max_select + ' 项。先去掉一项再勾。', { life: 3500, bad: true }); return; }
+      else checked.push(id);
+      T.render();
+    };
+    const merged = g.merged_items || [];
+    const places = g.sections.map((s) => h('div', { class: 'c-place', id: 'place-' + s.n },
+      h('div', { class: 'c-place-head' }, h('span', { class: 'c-opt-n' }, s.n), h('span', { class: 'c-block-title', text: s.name || '第 ' + s.n + ' 处' })),
+      s.lead.map((l) => h('div', { class: 'c-anchor' }, h('span', { class: 'c-item-k', text: l.label || '原文' }), h('span', { class: 'c-anchor-text', text: '“' + l.text + '”' }))),
+      h('div', { class: 'c-opts' }, s.items.map((item) => {
+        const on = shown.includes(item.id);
+        const done = st.chosen || st.pend;
+        const mark = merged.includes(item.id) ? '✓ 已合进稿子' : on && done ? (st.pend ? '✓ 马上选定' : '✓ 选了') : multi ? (on ? '✓ 勾上了' : (st.canPick && !full ? '勾上' : '')) : (st.canPick ? '选这个' : '');
+        return h('button', { type: 'button', class: 'c-opt c-check' + (on ? ' is-on' : ''), id: 'opt-' + item.id, role: multi ? 'checkbox' : null,
+          'aria-checked': multi ? (on ? 'true' : 'false') : null, 'aria-pressed': multi ? null : (on ? 'true' : 'false'),
+          disabled: !st.canPick || (multi && full && !on), onclick: () => (multi ? toggle(item.id) : pick(g, item.id)) },
+          h('span', { class: 'c-opt-top' }, multi ? h('span', { class: 'c-box', 'aria-hidden': 'true' }, on ? '✓' : '') : null,
+            h('span', { text: item.name || '补充' }), h('span', { class: 'c-opt-mark' }, mark)),
+          setChip(g, item),
+          h('span', { class: 'c-opt-title', text: g.columns[0] ? item.fields[g.columns[0].key] : '' }),
+          g.columns[1] && item.fields[g.columns[1].key] ? h('span', { class: 'c-opt-note', text: item.fields[g.columns[1].key] }) : null);
+      }))));
+    const out = [h('div', { class: 'row-meta' },
+      h('span', { class: 'chip chip-kind', id: 'c-check-n' }, multi ? (st.chosen ? '选了 ' + st.many.length + ' 项' : '勾了 ' + checked.length + (g.max_select ? ' / 最多 ' + g.max_select : '') + ' 项') : '选一个'),
+      h('span', { class: 'quiet' }, multi ? '按原文顺序列出可以补的地方。想用哪几条就勾哪几条，只勾一条也行，勾好点下面的按钮。' : '按原文顺序列出可以补的地方，点一个就是选定。'))];
+    out.push(...places);
+    const alone = Object.assign({}, st, { canPick: st.canPick && !checked.length });
+    const extras = g.extras.map((e) => optionButton(alone, e.id,
+      { extra: true, tag: '单独选', title: e.label, note: e.note || (checked.length ? '这个只能单独选；要选它，先把上面的勾去掉' : ''), pick: () => pick(g, e.id) }));
+    if (g.allow_delegate) extras.push(optionButton(alone, 'delegate', { extra: true, tag: '交给它', title: '你决定', note: '让天机替我定，只管这一次', pick: () => pick(g, null, true) }));
+    if (extras.length) out.push(h('div', { class: 'c-opts' }, extras));
+    if (multi && st.canPick) {
+      const words = checked.length ? manyWords(g, checked) : '';
+      out.push(h('div', { class: 'c-confirm', id: 'c-confirm' },
+        h('button', { type: 'button', class: 'btn btn-pri', id: 'c-confirm-btn', disabled: !checked.length, onclick: () => pickMany(g, [...checked]) },
+          checked.length ? '就要这 ' + checked.length + ' 项' : '先勾上想要的'),
+        words ? h('span', { class: 'quiet' }, '点下去，记成你说的：', h('b', { id: 'c-confirm-words', text: '“' + words + '”' })) : null));
+    }
+    return out;
+  }
+
   function groupBlock(block, data, flow, askable) {
     if (block.wait) return h('p', { class: 'wait', text: block.wait });
     if (block.error) return h('p', { class: 'wait', text: '这一组候选没读出来：' + block.error });
@@ -412,12 +494,13 @@
     if (!g) return h('p', { class: 'c-dashed' }, '这一站有一组候选，点上面这一站的方块就能看。');
     const st = groupState(g, data);
     const body = g.kind === 'vlog_sets' ? setsGroup(g, st)
+      : (g.multiple || g.kind === 'uplift') ? placesGroup(g, st)
       : (g.kind === 'topics' || g.kind === 'choice') ? listGroup(g, st) : pickerGroup(g, st, data, flow, askable);
     return h('div', { class: 'c-block', id: 'group-' + g.id },
       h('div', { class: 'c-sec-head' }, h('span', { class: 'c-block-title', text: g.title })),
       g.replaced_by ? h('p', { class: 'wait' }, '这一组已经被新的一组候选替代了，这里只留着看。') : null,
       g.kept_error ? h('p', { class: 'wait', text: g.kept_error }) : null,
-      chosenBox(g, st, flow), can(data, 'select') ? null : T.waitNote(data.create.select), body,
+      chosenBox(g, st, flow), can(data, 'select') ? null : T.waitNote(data.create.select), splitNote(g), body,
       g.note ? h('p', { class: 'quiet', text: g.note }) : null);
   }
 

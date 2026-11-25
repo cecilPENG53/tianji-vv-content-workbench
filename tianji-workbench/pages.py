@@ -205,12 +205,29 @@ def draft_view(state: dict, task_id: str, version_id: str | None = None) -> dict
         page['version'] = dict(id=version['id'], number=number, saved_at=version['created_at'], is_latest=number == len(versions),
                                has_previous=version['parent_version_id'] is not None,
                                changed_count=sum(r['old'] is not None for r in rows),
-                               paragraphs=rows, used=used_view(state, task, version, catalog))
+                               paragraphs=rows, used=used_view(state, task, version, catalog),
+                               reminders=(version.get('validation_receipt') or {}).get('reminders') or [])
     return page
 
 
-def validation_view(outcome: dict) -> dict:
+REMINDER_TITLE = '这几处经历档案里没有，看一眼即可'
+REMINDER_NOTE = '为表达设计的故事和情节可以留着，它们不会写回你的档案当成事实。拿来当真实证明的效果、客户反馈、数据和资历，照样要有依据，没有会被拦下。'
+
+
+def reminders_view(raw) -> list:
+    """为表达设计的经历：引擎只提醒、不拦。[{claim_id, text_span}] 里只取原句。"""
+    out = []
+    for r in raw if isinstance(raw, list) else []:
+        span = r.get('text_span') if isinstance(r, dict) else None
+        if isinstance(span, str) and span.strip() and span.strip() not in out:
+            out.append(span.strip()[:300])
+    return out[:30]
+
+
+def validation_view(outcome: dict, saved_reminders=None) -> dict:
+    """saved_reminders：这一版存的时候检查记下的提醒（validation_receipt.reminders），现查的结果里没有时用它。"""
     blockers = [plain(b) for b in outcome.get('blockers') or []]
+    reminders = reminders_view(outcome.get('experience_reminders')) if 'experience_reminders' in outcome else reminders_view(saved_reminders)
     duration = outcome.get('duration') or {}
     seconds = duration.get('estimated_seconds')
     return dict(passed=not blockers,
@@ -218,6 +235,8 @@ def validation_view(outcome: dict) -> dict:
                 summary='这一版有 %d 处要改，改过再存一版。' % len(blockers) if blockers
                 else '字面上的硬性检查过了。讲事实的句子对不对，还要天机逐句核对、你再看一遍。',
                 blockers=blockers, warnings=[plain(w) for w in outcome.get('warnings') or []],
+                reminders=reminders, reminder_title=REMINDER_TITLE if reminders else '',
+                reminder_note=REMINDER_NOTE if reminders else '',
                 seconds=round(seconds) if isinstance(seconds, (int, float)) else None)
 
 

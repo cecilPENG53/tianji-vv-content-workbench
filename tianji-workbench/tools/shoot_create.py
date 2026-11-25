@@ -369,17 +369,142 @@ def run_walk(b: Browser, url: str, out: Path) -> dict:
     return result
 
 
+R027 = dict(opening='FLOW-8e1256a598c44192', vlog='FLOW-b9a0adde8fa74bcb', uplift='FLOW-8cbd4a7cf9df437a', situation='FLOW-a342e3cc2784418b',
+            prop='FLOW-539bea1e30204f36', prop_task='TASK-616ba911884e4938', situation_task='TASK-df62d03375054a7b', vlog_task='TASK-5674fe604eb64344')
+STATION_CHIP = 'document.querySelector("#h-station").nextElementSibling.textContent'
+
+
+def flow_by_title(b: Browser, url: str, title: str) -> str:
+    b.open(url + 'create')
+    href = b.js('[...document.querySelectorAll("#sec-flows a")].find((a) => a.textContent.includes(%s)).getAttribute("href")' % json.dumps(title))
+    return url + href.lstrip('/')
+
+
+def run_r027(b: Browser, url: str, out: Path) -> dict:
+    """R-027 第一批要网页配合的：多选、内容升华、两套各半、Vlog 第 4 站画幅。对着复制的联调工作区，会真写这份副本。"""
+    result = {}
+    flow = lambda fid: url + 'create#flow=' + fid
+    # 1. 一组还没选的多选（内容升华，最多 3 项）：勾、超上限、额外选项不能一起选、确认
+    up = flow_by_title(b, url, '合成：网页上勾选补充')
+    for view in VIEWPORTS:
+        b.viewport(view)
+        b.open(up)
+        b.wait(FLOW_READY)
+        result['uplift_open_' + view] = b.js(CHECKS)
+        b.shot(out / ('r027-uplift-open-%s-full.png' % view), full=True)
+    b.viewport('desktop')
+    b.open(up)
+    b.wait(FLOW_READY)
+    opts = '[...document.querySelectorAll("#sec-station .c-place .c-opt")]'
+    result['uplift_places'] = b.js('[...document.querySelectorAll("#sec-station .c-place")].map((x) => x.querySelector(".c-anchor-text").textContent + "｜" + [...x.querySelectorAll(".c-opt")].map((o) => o.querySelector(".c-opt-top span:nth-child(2)").textContent).join("、"))')
+    for k in (0, 1, 2):
+        b.click('%s[%d]' % (opts, k))
+    result['uplift_full'] = b.js('[document.querySelector("#c-check-n").textContent, %s.map((o) => o.disabled), document.querySelector(".c-opt.is-extra").disabled]' % opts)
+    b.shot(out / 'r027-uplift-1-three-checked.png', '#sec-station')
+    b.click('%s[1]' % opts)
+    b.click('%s[3]' % opts)
+    result['uplift_words'] = text(b, '#c-confirm-words')
+    b.click('document.querySelector("#c-confirm-btn")')
+    result['uplift_pending_toast'] = b.js('document.querySelector(".toast-text").textContent')
+    b.shot(out / 'r027-uplift-2-pending-undo.png')
+    result['uplift_toast'] = settle(b)
+    b.wait('document.querySelector(".c-chosen")')
+    result['uplift_chosen'] = b.js('document.querySelector(".c-chosen b").textContent')
+    result['uplift_after'] = b.js('[document.querySelector("#c-check-n").textContent, %s.map((o) => o.querySelector(".c-opt-mark").textContent), !!document.querySelector("#c-confirm"), %s]' % (opts, STATION_CHIP))
+    b.shot(out / 'r027-uplift-3-picked.png', '#sec-station')
+    # 2. 已经选了两项并合稿的那条
+    b.open(flow(R027['uplift']))
+    b.wait(FLOW_READY)
+    result['uplift_merged'] = b.js('[document.querySelector(".c-chosen").innerText.replace(/\\s+/g, " "), %s.map((o) => o.querySelector(".c-opt-mark").textContent)]' % opts)
+    b.shot(out / 'r027-uplift-merged.png', '#sec-station')
+    # 3. 两套各半的 6 个开头：标注、留下、定一个
+    for view in VIEWPORTS:
+        b.viewport(view)
+        b.open(flow(R027['opening']))
+        b.wait(FLOW_READY)
+        result['opening_' + view] = b.js(CHECKS)
+        b.shot(out / ('r027-opening-%s-full.png' % view), full=True)
+    b.viewport('desktop')
+    b.open(flow(R027['opening']))
+    b.wait(FLOW_READY)
+    result['opening_split'] = text(b, '#c-split')
+    result['opening_rows'] = b.js('[...document.querySelectorAll("#sec-station .c-cand .c-cand-tag")].map((x) => x.textContent)')
+    result['opening_rail'] = b.js('[!!document.querySelector(".c-methods"), !!document.querySelector("#c-next")]')
+    b.click('[...document.querySelectorAll("#sec-station .c-cand .btn")][4]')
+    b.wait('document.querySelector("#c-kept-n").textContent.startsWith("1 ")')
+    b.shot(out / 'r027-opening-1-kept.png', '#sec-station')
+    b.click('document.querySelector("#c-tray .c-kept .btn-pri")')
+    result['opening_pending_toast'] = b.js('document.querySelector(".toast-text").textContent')
+    result['opening_toast'] = settle(b)
+    b.wait('document.querySelector(".c-chosen")')
+    result['opening_chosen'] = b.js('document.querySelector(".c-chosen b").textContent')
+    b.shot(out / 'r027-opening-2-picked.png', '#sec-station')
+    # 4. Vlog 第 4 站：画幅几选一
+    b.open(flow(R027['vlog']))
+    b.wait(FLOW_READY)
+    result['vlog_4_before'] = b.js('[document.querySelector("#h-station").textContent, %s, [...document.querySelectorAll("#sec-station .c-opt")].map((x) => x.textContent.replace(/\\s+/g, " ").trim())]' % STATION_CHIP)
+    b.shot(out / 'r027-vlog-4-1-choose.png', '#sec-station')
+    b.click('[...document.querySelectorAll("#sec-station .c-opt")].find((x) => x.textContent.includes("9:16"))')
+    result['vlog_pending_toast'] = b.js('document.querySelector(".toast-text").textContent')
+    result['vlog_toast'] = settle(b)
+    b.wait('document.querySelector(".c-chosen")')
+    result['vlog_4_after'] = b.js('[document.querySelector(".c-chosen b").textContent, %s, document.querySelector("#c-flow-status").textContent]' % STATION_CHIP)
+    b.shot(out / 'r027-vlog-4-2-picked.png', '#sec-station')
+    return result
+
+
+def run_r027b(b: Browser, url: str, out: Path) -> dict:
+    """接着 r027：天机在 Vlog 第 4 站存了“故事板还没做”以后，不显示成已完成；稿件页的经历提醒；目录里的“天机里用的”。只读。"""
+    result = {}
+    for view in VIEWPORTS:
+        b.viewport(view)
+        b.open(url + 'create#flow=' + R027['vlog'])
+        b.wait(FLOW_READY)
+        result['vlog_' + view] = b.js(CHECKS)
+        b.shot(out / ('r027-vlog-4-3-storyboard-note-%s-full.png' % view), full=True)
+    b.viewport('desktop')
+    b.open(url + 'create#flow=' + R027['vlog'])
+    b.wait(FLOW_READY)
+    result['vlog_4_note'] = b.js('[document.querySelector("#c-flow-status").textContent, %s, [...document.querySelectorAll("#sec-station .c-item")].map((x) => x.textContent), (document.querySelector(".c-flow-head .lede") || {}).textContent]' % STATION_CHIP)
+    b.shot(out / 'r027-vlog-4-3-storyboard-note.png', '#sec-station')
+    b.open(url + 'create')
+    result['vlog_home_row'] = b.js('[...document.querySelectorAll("#sec-flows .c-flow")].map((x) => x.textContent.replace(/\\s+/g, " ")).find((x) => x.includes("Vlog"))')
+    for name in ('prop', 'situation', 'vlog'):
+        for view in VIEWPORTS:
+            b.viewport(view)
+            b.open(url + 'drafts#task=' + R027[name + '_task'])
+            b.wait('document.querySelector("#b-check") && document.querySelector("#b-check").children.length > 0', 25)
+            result['draft_%s_%s' % (name, view)] = b.js(CHECKS)
+            if view == 'desktop':
+                result['draft_' + name] = b.js('[document.querySelector("#b-check .check-label").textContent, (document.querySelector("#b-reminders") || {innerText: ""}).innerText, [...document.querySelectorAll("#b-check h3")].map((x) => x.textContent)]')
+                b.shot(out / ('r027-draft-%s-check.png' % name), '#b-check')
+            b.shot(out / ('r027-draft-%s-%s-full.png' % (name, view)), full=True)
+    b.viewport('desktop')
+    # 道具那篇的第 2 版：效果数据没有依据，照样拦
+    b.open(url + 'drafts#task=' + R027['prop_task'])
+    b.wait('document.querySelector("#b-check .check-label")', 25)
+    result['draft_prop_latest'] = b.js('[document.querySelector("#b-check .check-label").textContent, [...document.querySelectorAll("#b-check li")].map((x) => x.textContent)]')
+    # 方法目录：新模块的“天机里用的”
+    b.open(url + 'create')
+    for mod in ('prop', 'uplift', 'vlog'):
+        b.click('document.querySelector("#mod-%s")' % mod)
+        b.wait('document.querySelector("#h-start")')
+        result['uses_' + mod] = b.js('[document.querySelector("#h-start").textContent, (document.querySelector("#c-uses") || {}).textContent, [...document.querySelectorAll(".c-facts dd")][1].textContent]')
+    b.shot(out / 'r027-home-start-vlog.png', '#sec-start')
+    return result
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--url', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--set', choices=['demo', 'real', 'pages', 'walk'], default='demo')
+    p.add_argument('--set', choices=['demo', 'real', 'pages', 'walk', 'r027', 'r027b'], default='demo')
     p.add_argument('--browser')
     a = p.parse_args()
     out = Path(a.out)
     b = Browser(a.browser)
     try:
-        report = dict(set=a.set, result=dict(demo=run_demo, real=run_real, pages=run_pages, walk=run_walk)[a.set](b, a.url, out), page_errors=b.errors)
+        report = dict(set=a.set, result=dict(demo=run_demo, real=run_real, pages=run_pages, walk=run_walk, r027=run_r027, r027b=run_r027b)[a.set](b, a.url, out), page_errors=b.errors)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         (out / ('create-%s-checks.json' % a.set)).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     finally:

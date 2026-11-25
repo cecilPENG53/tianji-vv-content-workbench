@@ -258,6 +258,84 @@ class RealEngine(WithSite):
         shown = engine_json(self.workspace, 'candidates', 'show', '--id', loose)['group']
         self.assertEqual((shown['delegated'], shown['selection']['confirmed_by']), (True, '这一组交给天机挑'))
 
+    def save_uplift(self, flow_id: str, **extra) -> dict:
+        group = dict(kind='uplift', title='按原文位置的补充，可以选几项', multiple=True, columns=[dict(key='text', label='补充')],
+                     extras=[dict(label='都不补，原文就好')],
+                     sections=[dict(n=1, name='第 1 处', lead=[dict(label='在这句之后', text='涨价那天我一晚没睡。')],
+                                    items=[dict(name='理性金句', fields=dict(text='价格是说给客人听的承诺。')), dict(name='理论拔高', fields=dict(text='定价就是定位。'))]),
+                               dict(n=2, name='第 2 处', lead=[dict(label='在这句之后', text='老客人说：没事，你值得。')],
+                                    items=[dict(name='感性金句', fields=dict(text='被理解的那一刻，比涨价还难开口。'))])], **extra)
+        return support.engine_write(self.workspace, 'candidates', 'save', '--flow', flow_id, payload=group)['result']
+
+    def test_multiple_pick_is_real(self):
+        """可以多选的组（内容升华）：一次选两项，经引擎写入，记下的原话是按钮上那句；额外选项不能和候选一起选；超过上限被拒。"""
+        fid = self.start_flow('uplift', '关店那篇补金句')
+        saved = self.save_uplift(fid, max_select=2)
+        gid, ids, extra = saved['group_id'], [i for s in saved['options'] for i in s['ids']], saved['extra_ids'][0]
+        group = group_of(self.site.page('/api/create/flow?id=' + fid), 1)['group']
+        self.assertEqual((group['multiple'], group['max_select'], group['kind'], group['selected_items']), (True, 2, 'uplift', []))
+        self.assertEqual(group['sections'][0]['lead'], [dict(label='在这句之后', text='涨价那天我一晚没睡。')])
+        self.assertEqual([i['label'] for s in group['sections'] for i in s['items']], ['第 1 处的理性金句', '第 1 处的理论拔高', '第 2 处的感性金句'])
+        self.assertEqual(self.site.post('/api/create/select', dict(group=gid, items=[ids[0], extra]))[0], 400)
+        self.assertEqual(self.site.post('/api/create/select', dict(group=gid, items=ids))[0], 400)
+        self.assertEqual(self.site.post('/api/create/select', dict(group=gid, items=[ids[0], ids[0]]))[0], 400)
+        self.assertEqual(engine_json(self.workspace, 'candidates', 'show', '--id', gid)['group']['status'], 'open')
+        status, data = self.site.post('/api/create/select', dict(group=gid, items=[ids[0], ids[2]], view='none'))
+        self.assertEqual((status, data['verified'], data['said']), (200, True, '就要这 2 项：第 1 处的理性金句、第 2 处的感性金句'))
+        shown = engine_json(self.workspace, 'candidates', 'show', '--id', gid)['group']
+        self.assertEqual((shown['selected_items'], shown['selection']['confirmed_by'], shown['selection']['confirmed_via']),
+                         ([ids[0], ids[2]], '就要这 2 项：第 1 处的理性金句、第 2 处的感性金句', 'workbench'))
+        group = group_of(self.site.page('/api/create/flow?id=' + fid), 1)['group']
+        self.assertEqual((group['selected_items'], views.selected_label(group)), ([ids[0], ids[2]], '第 1 处的理性金句、第 2 处的感性金句'))
+        self.assertEqual(self.site.post('/api/create/select', dict(group=gid, items=[ids[0], ids[2]]))[1]['verified'], True)   # 同样的再点一次不重复写
+        self.assertEqual(self.site.post('/api/create/select', dict(group=gid, items=[ids[1]]))[0], 409)
+        # 合稿只合其中一项：页面读到 merged_items
+        support.engine_write(self.workspace, 'candidates', 'merge', '--group', gid, '--item', ids[2])
+        group = group_of(self.site.page('/api/create/flow?id=' + fid), 1)['group']
+        self.assertEqual((group['status'], group['merged_items']), ('merged', [ids[2]]))
+
+    def test_extra_alone_and_single_pick_in_multiple_group(self):
+        """可以多选的组里也能只选一项，或者单独选额外选项。"""
+        fid = self.start_flow('uplift', '只补一句')
+        first = self.save_uplift(fid)
+        status, data = self.site.post('/api/create/select', dict(group=first['group_id'], items=[first['options'][1]['ids'][0]], view='none'))
+        self.assertEqual((status, data['said']), (200, '就它了：第 2 处的感性金句'))
+        second = self.save_uplift(self.start_flow('uplift', '都不补'))
+        status, data = self.site.post('/api/create/select', dict(group=second['group_id'], item=second['extra_ids'][0], view='none'))
+        self.assertEqual((status, data['said']), (200, '就它了：都不补，原文就好'))
+        self.assertEqual(engine_json(self.workspace, 'candidates', 'show', '--id', second['group_id'])['group']['selected_items'], [second['extra_ids'][0]])
+
+    def test_two_method_sets_are_labelled(self):
+        """两套方法各出一半：每个候选标明用的哪套，组上说明两套各半，按钮那句话带上方法套的名字。"""
+        fid = self.start_flow('opening', '涨价那篇的 4 个开头')
+        group = dict(kind='openings', title='两套各 2 个', allow_delegate=True, columns=[dict(key='text', label='文案'), dict(key='scene', label='画面')],
+                     sections=[dict(n=1, name='开头候选', items=[dict(name=n, method_set=m, fields=dict(text='开头%d' % k, scene='吧台'))
+                                                              for k, (n, m) in enumerate([('问题型', 'tianji'), ('场景型', 'tianji'), ('反常', 'sixteen'), ('情绪说破', 'sixteen')], 1)])],
+                     expect=dict(total=4, split_evenly=['tianji', 'sixteen']))
+        saved = support.engine_write(self.workspace, 'candidates', 'save', '--flow', fid, payload=group)['result']
+        ids = saved['options'][0]['ids']
+        g = group_of(self.site.page('/api/create/flow?id=' + fid), 1)['group']
+        names = {m['id']: m['name'] for m in g['method_sets']}
+        self.assertEqual((sorted(names), g['split_evenly']), (['sixteen', 'tianji'], ['tianji', 'sixteen']))
+        self.assertEqual([i['set_name'] for i in g['sections'][0]['items']], [names['tianji']] * 2 + [names['sixteen']] * 2)
+        self.assertEqual(g['sections'][0]['items'][2]['label'], names['sixteen'] + '「反常」（第 3 个）')
+        status, data = self.site.post('/api/create/select', dict(group=g['id'], item=ids[2], view='none'))
+        self.assertEqual((status, data['said']), (200, '就它了：' + names['sixteen'] + '「反常」（第 3 个）'))
+
+    def test_draft_reminders_do_not_block(self):
+        """为表达设计的经历：稿件页列成提醒，不算拦下；当真实证明用的照样拦。"""
+        task = support.engine_write(self.workspace, 'workflow', 'start', payload=dict(task_type='prop_design', mode=None, platform='douyin', purpose='trust'))['result']['id']
+        story = '我第一次学做咖啡，是在外婆家的老灶台边等水开'
+        claim = dict(id='C-story', version_id='pending', text_span=story, claim_type='personal_fact', evidence_refs=[], support_status='unsupported', review_note='为表达设计')
+        support.engine_write(self.workspace, 'workflow', 'add-version', '--task-id', task, payload=dict(text='这两只杯子。' + story + '。', claims=[claim]))
+        check = self.site.page('/api/draft?task=' + task)['version']['check']
+        self.assertEqual((check['passed'], check['blockers'], check['reminders'], check['reminder_title']), (True, [], [story], '这几处经历档案里没有，看一眼即可'))
+        proof = '涨价后老客人复购率反而提升了30%'
+        support.engine_write(self.workspace, 'workflow', 'add-version', '--task-id', task,
+                             payload=dict(text='合成：' + proof + '。', claims=[dict(claim, id='C-proof', text_span=proof)]))
+        check = self.site.page('/api/draft?task=' + task)['version']['check']
+        self.assertEqual((check['passed'], check['reminders']), (False, []))
+
 
 class Demo(WithSite):
     """--demo，引擎还没有流程和候选命令（替身模拟旧引擎）：虚构示例，点什么都不写进资料。"""

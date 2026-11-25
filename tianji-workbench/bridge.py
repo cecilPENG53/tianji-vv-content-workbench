@@ -397,7 +397,7 @@ class Workbench:
             version = page['version']
             if version:
                 outcome = self.engine.run('artifact', 'validate', '--task-id=' + task_id, '--version-id=' + version['id'])
-                version['check'] = pages.validation_view(outcome)
+                version['check'] = pages.validation_view(outcome, version.pop('reminders', None))
             page['titles']['items'] = self._check_titles(page['titles']['items'])
             targets = set(page.pop('target_ids'))
             notes = [n for n in self._notes('pending') if n.get('target') in targets]

@@ -43,11 +43,16 @@ DEMO_NOTE = '这一块是示例数据，人物和内容都是虚构的。在这�
 SELECTED = '选好了。回到对话里说“接着做”，天机就从这里往下做。'
 
 
-def pick_words(group: dict, item_id, delegate: bool) -> str:
+def pick_words(group: dict, items: list, delegate: bool) -> str:
     """按钮点下去时记成本人说的那句话；页面上标记和反馈条显示的也是这句。"""
     if delegate:
         return '这一组交给天机挑'
-    return '就它了：' + views.selected_label(dict(group, selected=item_id, delegated=False, declined=False))
+    said = views.selected_label(dict(group, selected=items[0], selected_items=list(items), delegated=False, declined=False))
+    return ('就要这 %d 项：' % len(items) if len(items) > 1 else '就它了：') + said
+
+
+def chosen_ids(group: dict) -> set:
+    return set(group['selected_items'] or ([group['selected']] if group['selected'] else []))
 
 
 class Creation:
@@ -109,6 +114,9 @@ class Creation:
         for key, value in values.items():
             flag = next((c for c in FUTURE[command][key][0] if c in flags), None)
             if not flag or value is None or value is False:
+                continue
+            if isinstance(value, list):   # 可以写几次的参数，比如多选时的 --item
+                args.extend(flag + '=' + str(v) for v in value)
                 continue
             args.append(flag if value is True else flag + '=' + str(value))
         return args
@@ -224,31 +232,49 @@ class Creation:
         raise Refused('没有这个页面。', 2, 404)
 
     # ---- 写 ----
-    def select(self, group_id, item_id=None, delegate=False) -> dict:
-        """记下本人在一组候选里选了哪个，或者交给天机挑。只能第一次选；想换，要回到对话里说。"""
+    def select(self, group_id, item_id=None, delegate=False, items=None) -> dict:
+        """记下本人在一组候选里选了哪个（可以多选的组是哪几个），或者交给天机挑。只能第一次选；想换，要回到对话里说。"""
         check_id(group_id)
         delegate = delegate is True
-        if not delegate:
-            check_id(item_id)
+        if delegate:
+            items = []
+        else:
+            items = list(items) if isinstance(items, list) and items else [item_id]
+            if len(items) > 30:
+                raise Refused('一次选的太多了。')
+            for i in items:
+                check_id(i)
+            if len(set(items)) != len(items):
+                raise Refused('同一个候选不能选两次。')
         self.refresh()
         demo = self.showing_demo()
         if not demo and not self._ready('select'):
             raise Refused(WAITING['select'], 2, 501)
         group = self._group(group_id)
-        known = {i['id'] for s in group['sections'] for i in s['items']} | {e['id'] for e in group['extras']}
+        options = {i['id'] for s in group['sections'] for i in s['items']}
+        known = options | {e['id'] for e in group['extras']}
         if group['replaced_by']:
             raise Refused('这一组已经被新的一组候选替代了，页面已重新读取，请在新的那组里选。', 2, 409)
         if delegate and not group['allow_delegate']:
             raise Refused('这一组不能交给天机挑，要你自己选一个。')
-        if not delegate and item_id not in known:
+        if any(i not in known for i in items):
             raise Refused('这个候选已经不在了，页面已重新读取。', 2, 404)
-        same = group['delegated'] if delegate else group['selected'] == item_id
+        if len(items) > 1:
+            if not group['multiple']:
+                raise Refused('这一组只能选一个。')
+            if any(i not in options for i in items):
+                raise Refused('“不换”这类额外选项只能单独选，不能和候选一起勾。')
+            if group['max_select'] and len(items) > group['max_select']:
+                raise Refused('这一组最多选 %d 个。' % group['max_select'])
+        same = group['delegated'] if delegate else chosen_ids(group) == set(items)
         if (group['selected'] or group['delegated'] or group['declined']) and not same:
             raise Refused('这一组已经选过了。想换，回到对话里跟天机说。', 2, 409)
-        words = pick_words(group, item_id, delegate)
+        words = pick_words(group, items, delegate)
         if demo:
             raw = self._demo()['groups'][group_id]
-            raw.update(selected=None if delegate else item_id, delegated=delegate, status='selected')
+            raw.update(selected=items[0] if items else None, delegated=delegate, status='selected')
+            if raw.get('multiple'):
+                raw['selected_items'] = list(items)
             flow = self._demo()['flows'].get(raw.get('flow_id'))
             for s in (flow or {}).get('stations', []):
                 if s['n'] == raw.get('station') and s['state'] == 'current':
@@ -257,9 +283,9 @@ class Creation:
             after = self._group(group_id)
             return dict(ok=True, verified=False, demo=True, message=SELECTED + '（示例数据，没有写进你的资料）', label=views.selected_label(after), said=words)
         if not same:
-            self._write('candidates.select', group=group_id, item=None if delegate else item_id, delegate=delegate, quote=words, via='workbench')
+            self._write('candidates.select', group=group_id, item=items or None, delegate=delegate, quote=words, via='workbench')
         after = self._group(group_id)
-        verified = after['delegated'] if delegate else after['selected'] == item_id
+        verified = after['delegated'] if delegate else chosen_ids(after) == set(items)
         if not verified:
             raise EngineError('引擎说写好了，但重新读出来还没选上。请刷新后再看。', 5, 500)
         return dict(ok=True, verified=True, message='记下了你点的：“%s”。回到对话里说“接着做”，天机就从这里往下做。' % words if not same else SELECTED,
@@ -308,7 +334,7 @@ class Creation:
 def actions(creation: Creation) -> dict:
     """POST 路径 → 动作，并进 serve.routes。"""
     return {
-        '/api/create/select': lambda d: creation.select(d.get('group'), d.get('item'), d.get('delegate')),
+        '/api/create/select': lambda d: creation.select(d.get('group'), d.get('item'), d.get('delegate'), d.get('items')),
         '/api/create/keep': lambda d: creation.keep(d.get('group'), d.get('item'), d.get('keep')),
         '/api/create/ask': lambda d: creation.ask(d.get('text'), d.get('target')),
     }

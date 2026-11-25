@@ -29,6 +29,7 @@ STATIC = {'app.css': 'text/css; charset=utf-8', 'common.js': SCRIPT, 'home.js': 
 PAGES = {'/': 'home.html', '/create': 'create.html', '/drafts': 'drafts.html', '/saves': 'saves.html', '/profile': 'profile.html',
          '/platforms': 'platforms.html'}
 MAX_BODY = 64 * 1024
+DRAIN_LIMIT = 1024 * 1024   # 超长的请求读完再拒绝的上限；更大的直接断开
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
@@ -140,6 +141,13 @@ class Handler(BaseHTTPRequestHandler):
         length = self.headers.get('Content-Length', '')
         size = int(length) if length.isdigit() else -1
         if size < 0 or size > MAX_BODY:
+            # 先把发来的内容读完（最多 1 MB、不解析）再回 413：否则对方还在发就被断开，在 Windows 上收到的是连接中止而不是这句话。
+            left = size if 0 < size <= DRAIN_LIMIT else 0
+            while left > 0:
+                chunk = self.rfile.read(min(left, 64 * 1024))
+                if not chunk:
+                    break
+                left -= len(chunk)
             self.close_connection = True
             self.fail(413, '内容太长或缺少长度。')
             return

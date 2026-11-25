@@ -145,6 +145,11 @@
     if (!c) { $('b-check').replaceChildren(h('p', { class: 'empty' }, '还没有正文，没有可检查的。')); return; }
     const body = [h('p', { class: 'check-label ' + (c.passed ? 'is-ok' : 'is-bad') }, c.label), h('p', { text: c.summary })];
     if (c.blockers.length) body.push(h('div', { class: 'group' }, h('h3', {}, '被拦的原因'), h('ul', { class: 'sub-list' }, c.blockers.map((b) => h('li', { text: b })))));
+    if (c.reminders && c.reminders.length) {   // 为表达设计的经历：只提醒，不拦
+      body.push(h('div', { class: 'group', id: 'b-reminders' }, h('h3', {}, c.reminder_title),
+        h('ul', { class: 'sub-list' }, c.reminders.map((r) => h('li', { text: '“' + r + '”' }))),
+        c.reminder_note ? h('p', { class: 'quiet', text: c.reminder_note }) : null));
+    }
     if (c.warnings.length) body.push(h('div', { class: 'group' }, h('h3', {}, '要留意的'), h('ul', { class: 'sub-list' }, c.warnings.map((b) => h('li', { text: b })))));
     if (c.seconds) body.push(h('p', { class: 'quiet' }, '照正常语速念出来，大约 ' + c.seconds + ' 秒。'));
     if (dirty()) body.push(h('p', { class: 'quiet' }, '这是对已存的这一版的检查。你刚改的内容要存成新版本后才会检查。'));
