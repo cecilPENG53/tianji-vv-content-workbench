@@ -342,5 +342,8 @@ def selected_label(group: dict) -> str:
                     return '第 %d 法「%s」的第 %d 案' % (s['n'], s['name'], k) if group['kind'] == 'openings' else '%s的第 %d 个' % (s['name'], k)
                 if group['kind'] == 'topics':
                     return '第 %d 法「%s」的%s' % (s['n'], s['name'], item['fields'].get('title') or '')
-                return item['name'] or next((v for v in item['fields'].values() if v), '选定的那个')
+                first = next((v for v in item['fields'].values() if v), '')
+                if item['name'] and first and group['kind'] == 'choice':
+                    return item['name'] + '——' + (first if len(first) <= 40 else first[:39] + '…')
+                return item['name'] or first or '选定的那个'
     return ''

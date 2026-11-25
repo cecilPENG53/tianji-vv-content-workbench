@@ -217,6 +217,7 @@
     const first = g.columns[0] ? found.item.fields[g.columns[0].key] : '';
     if (g.kind === 'openings') return '第 ' + found.s.n + ' 法「' + found.s.name + '」的第 ' + found.k + ' 案';
     if (g.kind === 'topics') return '第 ' + found.s.n + ' 法「' + found.s.name + '」的' + first;
+    if (found.item.name && first && g.kind === 'choice') return found.item.name + '——' + (first.length <= 40 ? first : first.slice(0, 39) + '…');
     return found.item.name || first || '选定的那个';
   }
 
@@ -509,7 +510,8 @@
           h('span', { class: 'chip ' + status.cls, id: 'c-flow-status' }, status.text),
           data.task_id ? h('a', { class: 'chip chip-kind', href: '/drafts#task=' + encodeURIComponent(data.task_id) }, '这条的稿子在“稿件”里') : null),
         h('h1', { id: 'c-flow-title', text: data.title }),
-        h('p', { class: 'lede' }, (ended ? '这条停在第 ' : '走到第 ') + data.current + ' ' + data.unit + '，共 ' + data.total + ' ' + data.unit + '。点下面的方块，随时回看每一' + data.unit + '交了什么。'),
+        h('p', { class: 'lede' }, (data.state === 'done' ? '这条已经做完，共 ' + data.total + ' ' + data.unit
+          : (ended ? '这条停在第 ' : '走到第 ') + data.current + ' ' + data.unit + '，共 ' + data.total + ' ' + data.unit) + '。点下面的方块，随时回看每一' + data.unit + '交了什么。'),
         data.draft_note ? h('p', { class: 'quiet', text: data.draft_note }) : null),
       h('div', { class: 'c-rail', role: 'group', 'aria-label': '路线' }, data.stations.map((st) => stationButton(st, {
         on: st.n === data.view, cls: 's-' + st.state, state: { done: '做完了', current: '现在在这', pending: '还没到' }[st.state], chip: stationChip(st, data),

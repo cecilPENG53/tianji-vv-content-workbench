@@ -282,17 +282,104 @@ def run_pages(b: Browser, url: str, out: Path) -> dict:
     return result
 
 
+def run_walk(b: Browser, url: str, out: Path) -> dict:
+    """对着主会话的联调工作区（复制的那份）：每条流程打开看一遍，能点的真点。会写这份副本。"""
+    result = {}
+    ip, mk, vl, once, done = ('FLOW-577613dc91884922', 'FLOW-eb75196845aa4ea6', 'FLOW-1b843282f4744acc',
+                              'FLOW-11f6ea10b0294387', 'FLOW-2467f5cf39034681')
+    flow = lambda fid, n=None: url + 'create#flow=' + fid + ('&station=%d' % n if n else '')
+    b.open(url + 'create')
+    result['flows'] = b.js('[...document.querySelectorAll("#sec-flows .c-flow")].map((x) => x.querySelector(".c-flow-title").textContent + "｜" + [...x.querySelectorAll(".chip")].map((c) => c.textContent).join("｜"))')
+    b.shot(out / 'walk-home-flows.png', '#sec-flows')
+
+    # 停在第 7 站、48 个开头没选、已留下 1 个的那条
+    for view in VIEWPORTS:
+        b.viewport(view)
+        b.open(flow(ip))
+        b.wait(FLOW_READY)
+        result['ip_' + view] = b.js(CHECKS)
+        b.shot(out / ('walk-ip-openings-%s-full.png' % view), full=True)
+    b.viewport('desktop')
+    b.open(flow(ip))
+    b.wait(FLOW_READY)
+    result['ip_kept_start'] = text(b, '#c-kept-n')
+    result['ip_notes'] = b.js('[...document.querySelectorAll("#sec-notes .note-text")].map((x) => x.textContent)')
+    b.click('document.querySelector("#method-5")')
+    b.click('document.querySelector(".c-cand .btn")')
+    b.wait('!document.querySelector("#c-kept-n").textContent.startsWith(%s)' % json.dumps(result['ip_kept_start'][:2]))
+    result['ip_kept_after'] = text(b, '#c-kept-n')
+    b.shot(out / 'walk-ip-openings-1-kept.png', '#sec-station')
+    b.click('[...document.querySelectorAll("#c-tray .c-kept")].at(-1).querySelector(".btn-pri")')
+    result['ip_pending_toast'] = b.js('document.querySelector(".toast-text").textContent')
+    b.shot(out / 'walk-ip-openings-2-pick-pending-undo.png')
+    result['ip_pick_toast'] = settle(b)
+    b.wait('document.querySelector(".c-chosen")')
+    result['ip_chosen'] = b.js('document.querySelector(".c-chosen b").textContent')
+    result['ip_keep_buttons_after'] = b.js('[...document.querySelectorAll("#sec-station .c-cand .btn, #c-tray .btn-sec")].map((x) => x.textContent)')
+    result['ip_status_after'] = text(b, '#c-flow-status')
+    b.shot(out / 'walk-ip-openings-3-picked.png', '#sec-station')
+
+    # 获客：第 2 环节等选方向
+    b.open(flow(mk))
+    b.wait(FLOW_READY)
+    result['mk_view'] = text(b, '#h-station')
+    result['mk_options'] = b.js('[...document.querySelectorAll("#sec-station .c-opt")].map((x) => x.textContent.replace(/\\s+/g, " ").trim().slice(0, 40))')
+    b.shot(out / 'walk-mk-1-choose.png', '#sec-station')
+    b.click('[...document.querySelectorAll("#sec-station .c-opt")].find((x) => !x.disabled && !x.classList.contains("is-extra"))')
+    result['mk_pick_toast'] = settle(b)
+    b.wait('document.querySelector(".c-chosen")')
+    result['mk_chosen'] = b.js('document.querySelector(".c-chosen b").textContent')
+    b.shot(out / 'walk-mk-2-picked.png', '#sec-station')
+    station(b, 1)
+    b.shot(out / 'walk-mk-station-1.png', '#sec-station')
+
+    # Vlog：第 2 步已选套并合稿；第 3 步是表格和链接
+    for view in VIEWPORTS:
+        b.viewport(view)
+        b.open(flow(vl))
+        b.wait(FLOW_READY)
+        result['vlog_' + view] = b.js(CHECKS)
+        b.shot(out / ('walk-vlog-%s-full.png' % view), full=True)
+    b.viewport('desktop')
+    b.open(flow(vl))
+    b.wait(FLOW_READY)
+    result['vlog_view'] = text(b, '#h-station')
+    result['vlog_blocks'] = b.js('[document.querySelectorAll("#sec-station .c-table").length, document.querySelectorAll("#sec-station .c-link").length, [...document.querySelectorAll("#sec-station .c-link a")].length]')
+    b.shot(out / 'walk-vlog-station-3.png', '#sec-station')
+    station(b, 2)
+    result['vlog_station_2'] = b.js('[(document.querySelector(".c-chosen b") || {}).textContent, (document.querySelector(".c-chosen span:nth-of-type(2)") || {}).textContent, document.querySelectorAll(".c-set").length, document.querySelectorAll(".c-set .btn-pri:not([disabled])").length]')
+    b.shot(out / 'walk-vlog-station-2-merged.png', '#sec-station')
+
+    # 一口气的 IP：第 7 站由天机挑
+    b.open(flow(once))
+    b.wait(FLOW_READY)
+    result['once_head'] = b.js('[...document.querySelectorAll(".c-flow-head .chip")].map((x) => x.textContent)')
+    result['once_chips'] = b.js('[...document.querySelectorAll(".c-rail .c-st-chip")].map((x) => x.textContent)')
+    result['once_chosen'] = b.js('(document.querySelector(".c-chosen b") || {}).textContent')
+    b.shot(out / 'walk-once-full.png', full=True)
+
+    # 已经做完的那条：不在“做到一半的”里，按地址打开
+    b.open(flow(done))
+    b.wait(FLOW_READY)
+    result['done_status'] = text(b, '#c-flow-status')
+    result['done_lede'] = text(b, '.c-flow-head .lede')
+    result['done_notes'] = b.js('[...document.querySelectorAll("#sec-notes .note-text")].map((x) => x.textContent)')
+    result['done_station_7'] = b.js('[(document.querySelector(".c-chosen b") || {}).textContent, (document.querySelector(".c-chosen span:nth-of-type(2)") || {}).textContent]')
+    b.shot(out / 'walk-done-full.png', full=True)
+    return result
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--url', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--set', choices=['demo', 'real', 'pages'], default='demo')
+    p.add_argument('--set', choices=['demo', 'real', 'pages', 'walk'], default='demo')
     p.add_argument('--browser')
     a = p.parse_args()
     out = Path(a.out)
     b = Browser(a.browser)
     try:
-        report = dict(set=a.set, result=dict(demo=run_demo, real=run_real, pages=run_pages)[a.set](b, a.url, out), page_errors=b.errors)
+        report = dict(set=a.set, result=dict(demo=run_demo, real=run_real, pages=run_pages, walk=run_walk)[a.set](b, a.url, out), page_errors=b.errors)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         (out / ('create-%s-checks.json' % a.set)).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     finally:
