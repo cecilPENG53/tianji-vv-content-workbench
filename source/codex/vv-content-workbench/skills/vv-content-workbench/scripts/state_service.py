@@ -5,9 +5,9 @@ import os
 import re
 from pathlib import Path
 from common import *
-from schemas import validate, DIMENSIONS, confirmation, CURRENT_VERSION, LISTS, canonical_platform, platform_name
+from schemas import validate, DIMENSIONS, confirmation, CURRENT_VERSION, LISTS, canonical_platform, platform_name, open_groups
 
-FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups','inbox')
+FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups','inbox','marks')
 # Snapshots of these formats carry a parent hash; 0.1 snapshots do not.
 CHAINED = ('0.2',CURRENT_VERSION)
 
@@ -178,6 +178,14 @@ def preserve(old,new):
         require(n['results'][:len(o['results'])]==o['results'],'流程每一站的成果只能追加新版本，不改写历史')
         require(n['version_ids'][:len(o['version_ids'])]==o['version_ids'] and o['task_id'] in (None,n['task_id']),'流程已关联的任务和稿件版本不能改掉')
         require(o['state']=='active' or n==o,'已结束的流程不能再改；要接着做请新开一条')
+        # One step at a time: a station with candidates the person has not chosen from cannot be left or closed as done.
+        if o['rhythm']=='step' and o['state']=='active' and (n['current']!=o['current'] or n['state']=='done'):
+            require(not open_groups(new,o['id'],o['current']),'这一站还有本人没选的候选组：一步步做（step）的流程要等本人选了才能往下走或结束',6)
+    for o in old['candidate_groups']:
+        n=find(new['candidate_groups'],o['id']);fixed=lambda g:{k:v for k,v in g.items() if k not in ('history','merged')}
+        require(fixed(n)==fixed(o),'候选组存下以后内容不能改；要换就另存一组并写明替代哪一组')
+        require(n['history'][:len(o['history'])]==o['history'],'候选的选择记录只能追加，不能改写')
+        require(o['merged'] is None or n['merged']==o['merged'],'已合稿的候选组不能再改')
     if old['active_positioning_id']!=new['active_positioning_id']:
         events=[e for e in new['change_log'][len(old['change_log']):] if e['entity_type']=='positioning' and e['action']=='confirm' and e['entity_id']==new['active_positioning_id']]
         require(events,'生效定位必须有本人确认',6)

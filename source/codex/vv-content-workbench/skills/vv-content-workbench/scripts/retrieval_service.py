@@ -219,9 +219,10 @@ def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
     return cards[:limit]
 
 def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=None):
-    """Authorized personal material, the platform profile this piece inherits (or the notice that the platform has none yet), what belongs to that platform, the method cards the host must read before writing (pointers, not evidence), and the inbox notes still waiting."""
+    """Authorized personal material, the platform profile this piece inherits (or the notice that the platform has none yet), what belongs to that platform, the method cards the host must read before writing (pointers, not evidence), the inbox notes still waiting, and the creation flows in progress."""
     from inbox_service import summary
     import platform_service
+    import flow_service
     root,_,s=workspace(path);inbox=summary(root)
     budget=budget or s['settings']['context_budget']
     task=find(s['tasks'],task_id) if task_id else None
@@ -230,14 +231,15 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     status='matched' if any(c['score'] for c in cards) else ('generic_fallback' if cards else 'no_match')
     bundle_cmd=f"knowledge bundle --task-type {task_type or '<任务类型>'} --platform {platform} --purpose {purpose}"+(f' --query "{query}"' if query else '')
     knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,platform_route=platform_route(s,platform),next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
-    profile=platform_service.context_view(s,platform,task);materials=platform_service.materials(root,s,platform)
-    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge,inbox=inbox,platform_profile=profile,platform_materials=materials),ensure_ascii=False))+2
+    profile=platform_service.context_view(s,platform,task);materials=platform_service.materials(root,s,platform);flows=flow_service.context_view(s)
+    extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge,inbox=inbox,platform_profile=profile,platform_materials=materials,flows=flows),ensure_ascii=False))+2
     output=personal_context(s,platform,purpose,task_id,query,budget-min(extra,max(0,budget-1024)))
     output['platform_profile']=profile;output['platform_materials']=materials
-    output['method_cards']=cards;output['knowledge']=knowledge;output['inbox']=inbox
+    output['method_cards']=cards;output['knowledge']=knowledge;output['inbox']=inbox;output['flows']=flows
     over=lambda:len(json.dumps(output,ensure_ascii=False))>budget
-    # Over budget: shorten the note previews first (the count stays), then the platform pointers, then the profile body (its ID and version stay), then the cards.
+    # Over budget: shorten the note previews first (the count stays), then the flows in progress (down to ID and position, then fewer; the count stays), then the platform pointers, then the profile body (its ID and version stay), then the cards.
     while over() and inbox['items']: inbox['items'].pop()
+    flow_service.shrink(flows,over)
     if materials:
         for key in ('saves','learnings','preferences'):
             while over() and materials[key]: materials[key].pop();materials['truncated']=True

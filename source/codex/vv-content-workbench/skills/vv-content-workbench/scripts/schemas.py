@@ -33,7 +33,7 @@ REFERENCE = obj(dict(id=ID,title=S,path=nullable(S),origin=nullable(S),author_or
 POSITION_FIELDS = obj({k:S for k in ['industry','audience','need','service','goal','role','difference','boundaries','feasibility']} | dict(credibility=IDS,content_pillars=arr(S)))
 POSITION = obj(dict(id=ID,created_at=TIME,profile_revision=I,fields=POSITION_FIELDS,evidence_refs=IDS,assumptions=arr(S),previous_id=nullable(ID),extensions=ANY))
 REPORT = obj(dict(id=ID,created_at=TIME,text=S,source_refs=IDS,positioning_ids=IDS,extensions=ANY))
-EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile','save','flow'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
+EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile','save','flow','candidate_group'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
 OPTION = obj(dict(id=ID,text=S,mechanism=S,evidence_refs=IDS,personal_refs=IDS,scores=obj(dict(personal=N,knowledge=N,ai_suggestion=N)),reasons=obj(dict(personal=S,knowledge=S,ai_suggestion=S)),assumptions=arr(S),tradeoff=S,extensions=ANY))
 BRIEF_FIELDS = obj(dict(audience=S,mission=enum('acquisition','trust','conversion','service','community'),mission_original=nullable(S),selected_topic_id=nullable(ID),selected_hook_id=nullable(ID),stance=S,takeaway=S,arguments=arr(obj(dict(text=S,kind=enum('fact','interpretation','advice','hypothesis'),evidence_refs=IDS))),personal_material_refs=IDS,evidence_refs=IDS,tone=S,forbidden_patterns=arr(S),cta=TXT,platform=S,format=S,target_duration_seconds=nullable(N),production_constraints=ANY,assumptions=arr(S),platform_exceptions=arr(S)),optional=('platform_exceptions',))
 # platform_profile_id: the platform profile version this brief inherited; fields.platform_exceptions lists only what this piece does differently from it.
@@ -106,11 +106,28 @@ BLOCK_LIMITS = dict(blocks=40,items=60,text=4000,label=60,warn=300,title=80,note
 FLOW_STATION = obj(dict(n=POS,name=S))
 FLOW_RESULT = obj(dict(id=ID,station=POS,version=POS,blocks=arr(dict(anyOf=list(BLOCKS.values()))),drafted_by=enum('host'),created_at=TIME))
 FLOW = obj(dict(id=FLOW_ID,module=SLUG,title=S,rhythm=enum(*RHYTHMS),rhythm_ref=nullable(ID),state=enum('active','done','abandoned'),current=POS,waiting=B,stations=arr(FLOW_STATION),results=arr(FLOW_RESULT),task_id=nullable(ID),version_ids=IDS,created_at=TIME,updated_at=TIME,ended_at=nullable(TIME),extensions=ANY))
+# Candidate group: options the host drafted for one station, for the person to choose from on the workbench page or in the conversation.
+# The content is fixed once saved; the choice is an append-only history of the person's confirmations; merged is set once, after a choice.
+CANDIDATE_CONFIRMATION = 'select_candidate'
+REOPEN_CONFIRMATION = 'reopen_candidates'
+LEAD = arr(obj(dict(label=TXT,text=S),optional=('label',)))
+CAND_ITEM = obj(dict(id=ID,fields=ANY,name=TXT,lead=LEAD,rows=arr(arr(TXT))),optional=('name','lead','rows'))
+CAND_SECTION = obj(dict(n=POS,name=TXT,category=TXT,lead=LEAD,items=arr(CAND_ITEM)),optional=('category','lead'))
+CAND_EXTRA = obj(dict(id=ID,label=S,note=TXT),optional=('note',))
+# Optional self-check the host declares, e.g. 16 sections of 3: when declared it is enforced; the engine itself knows no method's numbers.
+CAND_EXPECT = obj(dict(sections=POS,items_per_section=POS,total=POS),optional=('sections','items_per_section','total'))
+CAND_EVENT = obj(dict(action=enum('select','reopen'),item_id=nullable(ID),delegated=B,declined=B,confirmation_ref=ID,created_at=TIME))
+CAND_MERGE = obj(dict(item_id=ID,version_id=nullable(ID),merged_at=TIME))
+CANDIDATE_GROUP = obj(dict(id=GROUP_ID,flow_id=FLOW_ID,station=POS,kind=SLUG,title=S,columns=arr(obj(dict(key=SLUG,label=S))),row_columns=arr(S),sections=arr(CAND_SECTION),extras=arr(CAND_EXTRA),allow_delegate=B,expect=nullable(CAND_EXPECT),replaces=nullable(GROUP_ID),history=arr(CAND_EVENT),merged=nullable(CAND_MERGE),drafted_by=enum('host'),created_at=TIME,extensions=ANY))
+GROUP_LIMITS = dict(title=120,columns=6,column=20,sections=40,section_name=60,category=40,items=30,field=4000,name=80,lead=6,lead_label=40,lead_text=600,rows=200,cell=600,extras=6,extra_label=40,extra_note=200)
+# "Kept to compare" marks live one file per group under marks/, outside the records chain (like inbox notes), so ticking them on the page never moves the revision.
+KEEP_MARKS = obj(dict(group_id=GROUP_ID,kept=IDS,updated_at=TIME))
 # Confirmations that say what to do with other people's content or with drafts. None of them is a statement about the person, so none can prove a personal fact.
-NOT_FACT_CONFIRMATIONS = {SAVE_CONFIRMATION:'收藏的是别人的内容，点头收藏的那句话不能证明个人事实',FLOW_ONCE_CONFIRMATION:'要求一口气做完的那句话是对流程的安排，不能证明个人事实'}
+NOT_FACT_CONFIRMATIONS = {SAVE_CONFIRMATION:'收藏的是别人的内容，点头收藏的那句话不能证明个人事实',FLOW_ONCE_CONFIRMATION:'要求一口气做完的那句话是对流程的安排，不能证明个人事实',
+                          CANDIDATE_CONFIRMATION:'候选是宿主生成的草稿，选候选的那句确认不能证明个人事实',REOPEN_CONFIRMATION:'候选是宿主生成的草稿，重开候选的那句确认不能证明个人事实'}
 TASK_STATES = ['collecting','options_ready','selection_pending','drafting','review_pending','approved','exported','archived','blocked']
 TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY,platform_profile_id=nullable(ID)),optional=('platform_profile_id',))
-LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE,saves=SAVE,flows=FLOW)
+LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE,saves=SAVE,flows=FLOW,candidate_groups=CANDIDATE_GROUP)
 SCHEMA = obj(dict(schema_version=enum(CURRENT_VERSION),learner_id=S,revision=I,parent_hash=nullable(S),synthetic=B,updated_at=TIME,profile_revision=I,active_positioning_id=nullable(ID),profile_sections=obj({k:nullable(S) for k in DIMENSIONS}),interview=obj(dict(mode=S,asked_count=I,confirmation_reserved=B)),conflicts=arr(obj(dict(id=ID,source_refs=IDS,status=enum('open','resolved'),resolution_ref=nullable(ID)))),settings=obj(dict(timezone=S,context_budget=I,weight_preset=S,speaking_rate=N,pause_seconds=N)),capabilities=ANY,extensions=ANY,**{k:arr(v) for k,v in LISTS.items()}))
 
 def check(value, schema, path='state'):
@@ -158,7 +175,9 @@ def validate(state):
         require(len(turn['question_ids'])==len(set(turn['question_ids'])),'问题ID重复')
         require('via' not in turn or (turn['kind']=='review_confirmation' and turn['confirmation'] is not None),'确认来源（via）只能记在确认原话上')
         if turn['session_id']: find(state['interview_sessions'],turn['session_id'])
+    drafts={f['id'] for f in state['flows']}|{r['id'] for f in state['flows'] for r in f['results']}|{g['id'] for g in state['candidate_groups']}|{i for g in state['candidate_groups'] for i in option_ids(g)}
     for e in state['evidence']:
+        require(e['source_type']!='personal' or e['source_id'] not in drafts,'流程成果和候选是宿主生成的草稿，不是本人原话，不能登记成本人的证据')
         require(e['verification_state']=={'local':'verified_local','user_supplied':'user_supplied','host_reported':'host_reported','legacy':'legacy_unverified'}[e['access_mode']],'读取模式与核验级别不匹配')
     for f in state['facts']:
         require(f['source_refs'],'事实必须有可定位来源'); refs(f['source_refs'])
@@ -268,7 +287,7 @@ def validate(state):
             t=find(state['tasks'],e['entity_id']);v=find(t['versions'],e['related_id'])
             confirmation(state,e['confirmation_ref'],'approve_version',v['id'])
             require(e['details'].get('text_hash')==digest(v['text']) and e['details'].get('claims_complete') is True and bool(e['details'].get('semantic_review_note')),'审阅事件缺少当前正文与逐句覆盖检查',6)
-    validate_flows(state)
+    validate_flows(state);validate_groups(state)
     from interview_service import validate_sessions
     validate_sessions(state)
     return state
@@ -344,7 +363,7 @@ def check_blocks(blocks, where='这一站的成果'):
 def validate_flows(state):
     """Flows: stations numbered from 1, the current station inside them, results as append-only versions per station, a once flow backed by the person's own words, links that resolve."""
     versions={t['id']:{v['id'] for v in t['versions']} for t in state['tasks']}
-    groups={g['id']:g for g in state.get('candidate_groups',[])}
+    groups={g['id']:g for g in state['candidate_groups']}
     for f in state['flows']:
         where='流程 '+f['id'];total=len(f['stations'])
         require(1<=total<=STATION_MAX and [s['n'] for s in f['stations']]==list(range(1,total+1)),f'{where} 的站点要从1起连续编号，最多{STATION_MAX}站')
@@ -367,3 +386,95 @@ def validate_flows(state):
                     require(g is not None and g['flow_id']==f['id'] and g['station']==r['station'],f"{where} 第{r['station']}站引用的候选组 {b['group_id']} 不存在，或不属于这条流程的这一站；先 candidates save 存候选，再引用它")
         require(f['task_id'] is None or f['task_id'] in versions,where+' 关联的任务不存在')
         require(len(set(f['version_ids']))==len(f['version_ids']) and (not f['version_ids'] or (f['task_id'] is not None and set(f['version_ids'])<=versions[f['task_id']])),where+' 关联的稿件版本必须是它所关联任务里的版本，不能重复')
+
+def group_status(group):
+    """open, selected (the person chose one or handed the choice to the host), declined (the person wants none of them) or merged."""
+    if group['merged']: return 'merged'
+    last=group['history'][-1] if group['history'] else None
+    if last is None or last['action']!='select': return 'open'
+    return 'declined' if last['declined'] else 'selected'
+
+def replaced_groups(state):
+    """Old group ID -> the group saved in its place."""
+    return {g['replaces']:g['id'] for g in state['candidate_groups'] if g['replaces']}
+
+def open_groups(state, flow_id, station):
+    """Candidate groups on one station that still wait for the person's choice."""
+    replaced=replaced_groups(state)
+    return [g for g in state['candidate_groups'] if g['flow_id']==flow_id and g['station']==station and g['id'] not in replaced and group_status(g)=='open']
+
+def option_ids(group):
+    return [i['id'] for s in group['sections'] for i in s['items']]+[e['id'] for e in group['extras']]
+
+def check_group_content(g, where='候选组'):
+    """Generic structure of a candidate group: unique option ids, fields named by the columns, sizes the page can show, and the expected structure when the host declared one."""
+    L=GROUP_LIMITS;short=lambda value,key:len(value or '')<=L[key]
+    require(short(g['title'],'title'),f"{where} 的 title 最长{L['title']}字")
+    keys=[c['key'] for c in g['columns']]
+    require(len(keys)<=L['columns'] and len(set(keys))==len(keys) and all(short(c['label'],'column') for c in g['columns']),f"{where} 的 columns 最多{L['columns']}列，key 不能重复，label 最长{L['column']}字")
+    width=len(g['row_columns'])
+    require(width<=L['columns'] and all(c.strip() and short(c,'column') for c in g['row_columns']),f"{where} 的 row_columns 最多{L['columns']}列，列名不能为空、最长{L['column']}字")
+    numbers=[s['n'] for s in g['sections']]
+    require(1<=len(numbers)<=L['sections'] and all(a<b for a,b in zip(numbers,numbers[1:])),f"{where} 要有1到{L['sections']}个 section，n 从小到大、不重复")
+    lead_ok=lambda rows:len(rows)<=L['lead'] and all(short(x.get('label'),'lead_label') and short(x['text'],'lead_text') for x in rows)
+    sizes=f"name 最长{L['section_name']}字、category 最长{L['category']}字；lead 最多{L['lead']}条，每条 label 最长{L['lead_label']}字、text 最长{L['lead_text']}字"
+    for s in g['sections']:
+        at=f"{where}第{s['n']}组"
+        require(1<=len(s['items'])<=L['items'],f"{at}要有1到{L['items']}个候选")
+        require(short(s['name'],'section_name') and short(s.get('category'),'category') and lead_ok(s.get('lead',[])),f'{at}的 {sizes}')
+        for item in s['items']:
+            fields=item['fields'];it=f"{at}的候选 {item['id']}"
+            require(all(isinstance(k,str) and isinstance(v,str) for k,v in fields.items()) and set(fields)<=set(keys),f"{it} 的 fields 只能用 columns 里的 key（{'、'.join(keys) or '这一组没有列'}），值是文字")
+            require(all(short(v,'field') for v in fields.values()) and short(item.get('name'),'name') and lead_ok(item.get('lead',[])),f"{it} 每个字段最长{L['field']}字，name 最长{L['name']}字，lead 最多{L['lead']}条")
+            rows=item.get('rows',[])
+            require(not rows or width,f'{it} 带了 rows：组上要写 row_columns 说明每一列是什么')
+            require(len(rows)<=L['rows'] and all(len(r)==width and all(short(c,'cell') for c in r) for r in rows),f"{it} 的 rows 最多{L['rows']}行，每行的格数等于 row_columns 的列数（{width}），每格最长{L['cell']}字")
+            require(any(v.strip() for v in fields.values()) or rows or (item.get('name') or '').strip(),f'{it} 是空的')
+    require(len(g['extras'])<=L['extras'] and all(short(e['label'],'extra_label') and short(e.get('note'),'extra_note') for e in g['extras']),f"{where} 的 extras 最多{L['extras']}个，label 最长{L['extra_label']}字、note 最长{L['extra_note']}字")
+    ids=option_ids(g)
+    require(len(set(ids))==len(ids),where+' 里候选和额外选项的 id 必须互不相同')
+    expect=g['expect'] or {};counts=[len(s['items']) for s in g['sections']];problems=[]
+    if 'sections' in expect and len(counts)!=expect['sections']: problems.append(f"声明{expect['sections']}组，实际{len(counts)}组")
+    if 'items_per_section' in expect:
+        off=[str(s['n']) for s in g['sections'] if len(s['items'])!=expect['items_per_section']]
+        if off: problems.append(f"声明每组{expect['items_per_section']}个，第{'、'.join(off)}组不是")
+    if 'total' in expect and sum(counts)!=expect['total']: problems.append(f"声明共{expect['total']}个，实际{sum(counts)}个")
+    require(not problems,where+' 和它声明的期望结构（expect）不符：'+'；'.join(problems))
+    return g
+
+def validate_groups(state):
+    """Candidate groups: tied to a station of an existing flow, sound structure, one choice at a time and each backed by the person's confirmation, merged only after a choice and only with what the person chose."""
+    flows={f['id']:f for f in state['flows']};versions={v['id'] for t in state['tasks'] for v in t['versions']};by_id={g['id']:g for g in state['candidate_groups']};replaced={}
+    for g in state['candidate_groups']:
+        where='候选组 '+g['id'];flow=flows.get(g['flow_id'])
+        require(flow is not None and g['station']<=len(flow['stations']),where+' 必须关联到一条现有流程的某一站')
+        check_group_content(g,where)
+        if g['replaces']:
+            old=by_id.get(g['replaces'])
+            require(old is not None and old['id']!=g['id'] and (old['flow_id'],old['station'])==(g['flow_id'],g['station']) and g['replaces'] not in replaced,where+' 只能替代同一条流程同一站的另一组，一组只能被替代一次')
+            replaced[g['replaces']]=g['id']
+        options=set(option_ids(g));status='open';used=set()
+        for e in g['history']:
+            ref=e['confirmation_ref']
+            if e['action']=='select':
+                require(status=='open',where+' 已经选过了：选择只能做一次，想换要本人明确说重开（candidates reopen）或由宿主另存一组',6)
+                require((e['item_id'] is not None)+e['delegated']+e['declined']==1,where+' 的一次选择只能是三者之一：选定一个、交给天机挑、都不要')
+                require(e['item_id'] is None or e['item_id'] in options,where+' 选定的候选不在这一组里')
+                require(not e['delegated'] or g['allow_delegate'],where+' 不允许交给天机挑，要本人自己选',6)
+                # In a once flow the person's words asking for one go also cover "you pick"; every other choice needs its own confirmation.
+                if not (e['delegated'] and flow['rhythm']=='once' and ref==flow['rhythm_ref']):
+                    require(ref not in used,where+' 的每次选择都要有它自己的确认原话',6)
+                    confirmation(state,ref,CANDIDATE_CONFIRMATION,g['id'])
+                status='declined' if e['declined'] else 'selected'
+            else:
+                require(status in ('selected','declined') and e['item_id'] is None and not e['delegated'] and not e['declined'],where+'：只有选过的候选组才能重开')
+                require(ref not in used,where+' 的每次重开都要有它自己的确认原话',6)
+                confirmation(state,ref,REOPEN_CONFIRMATION,g['id'])
+                status='open'
+            used.add(ref)
+        if g['merged']:
+            require(status=='selected',where+'：合稿（merged）之前必须有本人的选择或委托；还没选、或本人说都不要的候选组不能标成已合稿',6)
+            last=g['history'][-1];merged=g['merged']
+            require(merged['item_id'] in options,where+' 合稿要写明实际用的是这一组里的哪个候选')
+            require(last['delegated'] or merged['item_id']==last['item_id'],where+' 合稿用的必须是本人选定的那个；本人没有交给天机挑，宿主不能换',6)
+            require(merged['version_id'] is None or merged['version_id'] in versions,where+' 合稿关联的稿件版本不存在')

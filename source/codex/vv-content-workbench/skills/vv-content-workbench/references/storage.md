@@ -34,7 +34,7 @@ workbench.py platform list --workspace <W>
 workbench.py platform show --workspace <W> --platform <平台> [--all-versions]
 workbench.py platform init --workspace <W> --platform <平台>
 workbench.py platform save --workspace <W> --platform <平台> --input <profile.json> --quote "<本人确认原话>" [--via chat|workbench] --expected-revision <N>
-workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务或版本ID>]
+workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务、版本、流程或候选组的ID>]
 workbench.py inbox list --workspace <W> [--status pending|done|all]
 workbench.py inbox done --workspace <W> --id <INBOX-ID>
 workbench.py modules list [--workspace <W>]
@@ -46,6 +46,12 @@ workbench.py flow link --workspace <W> --id <FLOW-ID> [--task-id <任务ID>] [--
 workbench.py flow end --workspace <W> --id <FLOW-ID> [--abandon] --expected-revision <N>
 workbench.py flow list --workspace <W> [--all]
 workbench.py flow show --workspace <W> --id <FLOW-ID> [--all-versions]
+workbench.py candidates save --workspace <W> --flow <FLOW-ID> [--station <第几站>] --input <group.json> [--replaces <旧的CAND-ID>] --expected-revision <N>
+workbench.py candidates show --workspace <W> --id <CAND-ID>
+workbench.py candidates select --workspace <W> --group <CAND-ID> (--item <候选ID> | --delegate | --none) [--quote "<本人原话>"] [--via chat|workbench] --expected-revision <N>
+workbench.py candidates keep --workspace <W> --group <CAND-ID> --item <候选ID> [--remove]
+workbench.py candidates reopen --workspace <W> --group <CAND-ID> --quote "<本人原话>" [--via chat|workbench] --expected-revision <N>
+workbench.py candidates merge --workspace <W> --group <CAND-ID> [--item <实际用的候选ID>] [--version-id <合稿后的版本ID>] --expected-revision <N>
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
 workbench.py workflow options --workspace <W> --task-id <T> --stage topics --input <options.json> --expected-revision <N>
 workbench.py workflow select --workspace <W> --task-id <T> --stage topic --option-id <ID> --expected-revision <N>
@@ -60,7 +66,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 完整JSON字段见schemas/record.schema.json，与scripts/schemas.py由同一结构生成。调用脚本函数make_turn、blank可构造原话和空白默认值。事实追加接口接受完整Fact；定位完整Positioning；options是Option数组；简报输入是Brief.fields；draft至少含text，可带segments/shots/claims/evidence_refs/task_override/extensions/save_refs（这一版实际用到的收藏ID）；review包含confirmation_event、text_hash、claims_complete=true、semantic_review_note，档案变化时带revalidated_profile_revision。
 
-确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile、save_item；target_id精确对应对象。`preference add`、`consent update`、`platform save`和`saves add`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
+确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile、save_item、flow_once、select_candidate、reopen_candidates；target_id精确对应对象。`preference add`、`consent update`、`platform save`、`saves add`、`flow start --rhythm once`、`candidates select`和`candidates reopen`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。
 
 ## 确认来源（--via）
 
@@ -147,7 +153,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 留言箱放“等对话里来处理”的请求：天机工作台（网页）上需要AI做的事存成留言，用户也可以自己留。对话里读出来照做，做完标记已处理。
 
-- `inbox add --text "<留言>" [--target <任务或版本ID>]`返回`{"id":"INBOX-…","status":"pending"}`。留言不能为空，最长2000字，疑似密钥拒收；给了target就必须是现有的任务ID或版本ID。
+- `inbox add --text "<留言>" [--target <ID>]`返回`{"id":"INBOX-…","status":"pending"}`。留言不能为空，最长2000字，疑似密钥拒收；给了target就必须是现有的任务ID、版本ID、流程ID（`FLOW-…`）或候选组ID（`CAND-…`），`inbox list`原样返回。
 - `inbox list [--status pending|done|all]`返回`{"items":[{"id","text","target","created_at","status"}]}`，按留下的时间从早到晚；不写`--status`只列未处理的。
 - `inbox done --id <INBOX-ID>`标记已处理，返回id、status和done_at；重复标记不报错。
 - `context`的输出带`inbox`栏：pending_count是未处理条数，items是最早的3条（每条正文最多120字，truncated标明是否截断），有未处理留言时next_action写明下一步。上下文预算不够时先减留言预览，条数保留。
@@ -176,7 +182,27 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - `flow list`返回`{"flows":[{id,module,title,rhythm,current,total,waiting,updated_at,state}],"active_count","total"}`，只列进行中的，最近动过的在前；`--all`带出已结束的。`flow show --id`返回`{"flow":{id,module,title,rhythm,current,updated_at,stations,total,waiting,state,module_name,task_id,version_ids,rhythm_ref,created_at,ended_at,drafted_by,note}}`，stations每项`{n,name,state,waiting,blocks,result_id,version,saved_at}`：state是done、current或pending，blocks是这一站最新一版成果，还没到的站为空；`--all-versions`每站多一个versions列表。
 - 写入：records的集合flows，一行`{id,module,title,rhythm,rhythm_ref,state,current,waiting,stations[{n,name}],results[{id,station,version,blocks,drafted_by,created_at}],task_id,version_ids,created_at,updated_at,ended_at}`。站点名在开流程时从目录抄一份存下，目录以后改名不影响已有流程。
 - 校验（任何提交路径）：站点从1起连续、当前站在范围内；once流程必须有对应它自己ID的flow_once确认原话，step流程不能有；成果每站的version连续、drafted_by只能是host、blocks符合上面的形状和上限，group块指向的候选组必须存在且属于这条流程的这一站；关联的任务和版本必须存在，版本必须属于关联的任务。commit改不了也删不了已存的成果，改不了流程的本事、标题、节奏和站点，改不了已结束的流程。
-- 流程成果是宿主生成的草稿，不是本人原话。要求一口气做完的那句确认原话不能作为个人事实的来源。
+- 流程成果是宿主生成的草稿，不是本人原话。要求一口气做完的那句确认原话不能作为个人事实的来源；流程、成果的ID不能登记成本人证据的来源。
+- `context`的输出带`flows`栏：active_count是进行中的流程数，items是最近动过的3条，每条`{id,module,title,rhythm,current,total,station,waiting,open_groups,to_merge,updated_at,next_action}`。open_groups是当前站还等本人选的候选组；to_merge是本人已经选了（或交给天机挑）、宿主还没合稿的候选组，带selected、delegated和label；next_action写明下一步。有进行中的流程时先接着做，不重复开。流程标题或候选称呼里含未获准公开的事实原文时，这一条只带id和位置，withheld说明原因。上下文预算不够时排在留言预览之后舍弃：先把每条缩成id、current、total、waiting（标truncated），再减条数，active_count保留。
+
+## 候选组（candidates）
+
+宿主在某一站出的一组候选，本人在天机工作台上点选，或在对话里选。怎么存、选了之后怎么接着做见[创作流程手册](modules/creation-flow.md)。
+
+- `candidates save --flow <FLOW-ID> [--station <N>] --input <json>`：输入字段kind（小写英文短名；网页认得openings、topics、choice、vlog_sets、props、situations、uplift）、title、columns[{key,label}]、row_columns[]、sections[{n,name,category,lead[{label,text}],items[{id,fields{},name,lead,rows[][]}]}]、extras[{id,label,note}]、allow_delegate、expect{sections,items_per_section,total}。候选和额外选项的id不写时生成`OPT-…`。只能存到已经到了的站；step流程存在当前站时把流程标成在等本人。`--replaces`指明这一组替代同一站的哪一组旧候选：旧的一组不再出现在`flow show`里，也不能再选。回执带group（不含候选正文的概况）、options（每个section的n、name和候选ID，顺序同输入）和extra_ids；候选全文用`candidates show`读。输入里写selected、delegated、status、history、merged、kept、drafted_by会被拒绝。
+- 通用校验：候选和额外选项的id组内唯一；fields的key必须在columns里、值是文字；section的n从小到大不重复；候选不能是空的；带rows时组上要有row_columns，每行格数等于列数。上限：title 120字；columns和row_columns各6列、列名20字；40个section，每个30个候选，name 60字、category 40字；字段4000字、候选name 80字；lead 6条（label 40字、text 600字）；rows 200行、每格600字；extras 6个（label 40字、note 200字）。
+- 期望结构：引擎不知道哪种方法该出几个（没有写死“十六法必须48个”）。输入里声明了expect就按它校验：sections是section数，items_per_section是每个section的候选数，total是总数，三项都可省；不符时拒绝并说明差在哪。
+- `candidates show --id <CAND-ID>`返回`{"group":{id,flow_id,station,kind,title,columns,sections,extras,allow_delegate,selected,delegated,status,declined,row_columns,count,kept_count,expect,replaces,replaced_by,selection,merged_item,merged_version_id,created_at,drafted_by,note}}`。sections每项`{n,name,category,lead,items[{id,fields,kept,rows,name,lead}]}`。status是open、selected（本人选了一个或交给天机挑）、declined（本人说都不要）或merged；selected是本人选的候选ID，没选或委托时为null；selection带确认原话、确认来源和by_rhythm（是否凭一口气流程的原话委托）。
+- `candidates select --group <CAND-ID>`加`--item <ID>`、`--delegate`或`--none`三者之一。写入：同一次提交里追加确认原话（confirmation={action:select_candidate,target_id:<CAND-ID>}，连同raw文件）、候选组history的一条select记录和一条select事件；当前站再没有等本人选的候选组时，流程的在等本人标记清掉。原话的来源：对话里选（via=chat）必须带`--quote`，没有就拒绝（退出码6）；网页点选（`--via workbench`）可以不带`--quote`，引擎写成“在天机工作台点选：<候选的称呼>（<CAND-ID>）”，网页传了按钮上的话就用网页传的。`--delegate`要求这一组allow_delegate=true；once流程里不带`--quote`的`--delegate`引用本人开流程时的flow_once原话，不另写原话。选择只能做一次，已经选过、已被替代、流程已结束都拒绝。
+- `candidates keep --group <CAND-ID> --item <候选ID> [--remove]`：“留下来比一比”的标记，读回在候选的kept上。存放在工作区`marks/<CAND-ID>.json`（group_id、kept、updated_at，由scripts/schemas.py的KEEP_MARKS校验），不进records快照，不改revision，不需要`--expected-revision`。只能标这一组里的候选（额外选项不行），选定、合稿或被替代后不能再标。标记文件被手改坏时，`candidates show`照常返回，kept全为false，kept_error说明是哪个文件。
+- `candidates reopen --group <CAND-ID> --quote "<本人原话>"`：本人明确要换时重开，追加确认原话（action:reopen_candidates）和一条reopen记录，之前的选择留在history里。只有selected、declined的组能重开，merged的不能。
+- `candidates merge --group <CAND-ID> [--item <ID>] [--version-id <V>]`：合稿后把这一组标成merged。只有status=selected的组能标；本人选了哪个只能合哪个（`--item`可省），本人交给天机挑的必须用`--item`写明实际用的候选；`--version-id`可选，必须是现有的稿件版本。流程结束之前做。
+- step流程的硬规则：当前站还有没选、没被替代的候选组时，`flow advance`和不带`--abandon`的`flow end`拒绝（退出码6）；once流程不受这条限制。
+- 写入：records的集合candidate_groups，一行`{id,flow_id,station,kind,title,columns,row_columns,sections,extras,allow_delegate,expect,replaces,history[{action,item_id,delegated,declined,confirmation_ref,created_at}],merged{item_id,version_id,merged_at},drafted_by,created_at}`。内容存下以后不能改，history只能追加，merged只能设一次。
+- 校验（任何提交路径）：候选组必须关联现有流程的某一站；每次选择都要有对应这一组ID的select_candidate确认原话（once流程里的委托可以引用这条流程的flow_once原话），一句确认只能用一次；选过不能再选，重开要有reopen_candidates确认原话；没有选择不能merged，merged的候选必须是本人选的那个或委托后宿主写明的那个；drafted_by只能是host。commit改不了候选内容、删不了候选组、改不了选择记录，也不能让step流程越过没选的候选组。
+- 候选是宿主生成的草稿，不是本人原话：候选组、候选和流程成果的ID不能作为事实的来源，也不能登记成本人证据的来源；select_candidate、reopen_candidates这两类确认原话不能作为个人事实的来源，也不在consent update的范围内。
+- 清除：`privacy purge --object-id <FLOW-ID>`连同这条流程的成果、候选组、选候选和重开的确认原话、相关事件、`marks/`里的标记和指向它们的留言一起清除；once流程的flow_once原话被清除时，这条流程也一起清除。`privacy purge --object-id <CAND-ID>`只清这一组及它的确认原话、标记和留言，所在流程保留，成果里指向它的group块去掉。清除任务时，关联它的流程保留，task_id和version_ids清空，候选组merged里指向它版本的version_id清空。流程成果或候选里原样引用了被清除的原话、事实时，整条流程或整组候选一起清除。预览里的flows_removed、candidate_groups_removed列出会整条清除的，flows_unlinked列出保留但清空关联的流程。
+
 
 ## 状态与恢复
 
@@ -192,12 +218,12 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 0.2→0.3：
 - dry-run不写任何文件，返回from_schema/to_schema、old_revision/new_revision、will_add（新快照文件名、新增集合、新增目录）、kept_unchanged（各集合原有条数）、steps、warnings、backup、rollback。
-- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、platform_profiles、saves，目录inbox，一条migrate事件，工作区标记format_version。
+- apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、platform_profiles、saves、flows、candidate_groups，目录inbox、marks，一条migrate事件，工作区标记format_version。
 - apply任何一步失败都自动回滚：删除新快照、还原标记、移除本次新建的备份和空目录，目录与迁移前逐字节一致。报错写明“已自动回滚到迁移前状态”和原因（退出码5），可以直接重试。
 - 安装器（install.py、Install-Codex.ps1）在用户明确给出工作区路径时自动走这一套：先dry-run，再把records和工作区标记另存到`backups/pre-upgrade-<日期-时间>`，然后apply；失败时核对records与升级前逐字节一致后删掉这份临时备份，技能恢复成原来的版本。安装器的备份和上面的`backups/migration-*`互不覆盖；`--no-migrate`只给预览、什么都不改。没给工作区路径时安装器不碰资料，由宿主在第一次打开时按上面的顺序做。
 - 迁移后0.2版引擎读不了这个工作区。要退回旧版引擎，先`migrate --rollback --confirm`：把迁移前的快照链放回，迁移后的快照另存到`backups/pre-rollback-*`。只回退最近一次迁移，不会连续退到更早的格式。
 - 引擎开发：新集合登记到scripts/schemas.py的LISTS即可，blank自动带空集合，migrate会给缺这个集合的旧工作区补上；不需要为每个集合写迁移步骤。
-- 数据格式已经是0.3、但缺少后来新增集合的工作区（例如用只有consent_events的0.3引擎建的，或在flows加入之前建的），业务命令同样以退出码6提示“缺少本版本新增的集合”；`migrate --dry-run`、`migrate --apply`会同版本补齐空集合，规则与上面相同。
+- 数据格式已经是0.3、但缺少后来新增集合的工作区（例如用只有consent_events的0.3引擎建的，或在flows、candidate_groups加入之前建的），业务命令同样以退出码6提示“缺少本版本新增的集合”；`migrate --dry-run`、`migrate --apply`会同版本补齐空集合，规则与上面相同。
 
 0.1→0.3一步完成：旧资料原样保留在extensions.legacy_v01及backups/migration-v01；无原始问答不补造；旧来源legacy_unverified，公开/个性化权限待重新确认。`migrate --rollback --confirm`保留当前快照到受控备份后恢复旧链。
 

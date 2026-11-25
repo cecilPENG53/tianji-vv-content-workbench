@@ -48,8 +48,8 @@ def add(path,text,target=None):
     require(len(text)<=TEXT_LIMIT,f'留言最长{TEXT_LIMIT}字；更长的内容请直接在对话里说')
     reject_secrets(text)
     if target is not None:
-        known={t['id'] for t in state['tasks']}|{v['id'] for t in state['tasks'] for v in t['versions']}
-        require(target in known,f'留言指向的 {target} 不是现有的任务ID或版本ID')
+        known={t['id'] for t in state['tasks']}|{v['id'] for t in state['tasks'] for v in t['versions']}|{f['id'] for f in state['flows']}|{g['id'] for g in state['candidate_groups']}
+        require(target in known,f'留言指向的 {target} 不是现有的任务ID、版本ID、流程ID或候选组ID')
     item=dict(id=uid('INBOX'),text=text,target=target,created_at=now(),status='pending',done_at=None)
     check(item,INBOX_ITEM,'留言')
     destination=note_path(root,item['id'])

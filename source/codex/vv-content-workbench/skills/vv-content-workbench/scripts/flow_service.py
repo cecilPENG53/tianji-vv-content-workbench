@@ -2,8 +2,8 @@
 from __future__ import annotations
 import copy
 from common import *
-from state_service import workspace,mutate,event
-from schemas import FLOW,FLOW_ONCE_CONFIRMATION,RHYTHMS,STATION_MAX,check,check_blocks,check_via,confirmed_via
+from state_service import workspace,mutate,event,effective_permissions
+from schemas import FLOW,FLOW_ONCE_CONFIRMATION,RHYTHMS,STATION_MAX,check,check_blocks,check_via,confirmed_via,group_status,replaced_groups,open_groups
 import modules_service
 
 DRAFT_NOTE='流程里每一站的成果是宿主生成的草稿，不是本人原话，也不能当本人事实的来源。'
@@ -37,8 +37,16 @@ def station_state(flow,n):
     return 'done' if flow['state']=='done' else 'current'
 
 def station_blocks(state,flow,n,result):
-    """What the page draws for one station: the blocks of its latest saved result."""
-    return copy.deepcopy(result['blocks']) if result else []
+    """What the page draws for one station: the blocks of its latest saved result, then every candidate group of that station the result does not place itself. A group that was replaced is left out."""
+    replaced=replaced_groups(state)
+    blocks=[b for b in copy.deepcopy(result['blocks'] if result else []) if b['type']!='group' or b['group_id'] not in replaced]
+    placed={b['group_id'] for b in blocks if b['type']=='group'}
+    return blocks+[dict(type='group',group_id=g['id']) for g in state['candidate_groups'] if g['flow_id']==flow['id'] and g['station']==n and g['id'] not in placed and g['id'] not in replaced]
+
+def hold(state,flow,doing):
+    """One step at a time: a station with candidates the person has not chosen from cannot be left."""
+    waiting=open_groups(state,flow['id'],flow['current']) if flow['rhythm']=='step' else []
+    require(not waiting,f"第{flow['current']}站还有本人没选的候选组（{'、'.join(g['id'] for g in waiting)}），一步步做的流程不能{doing}：等本人在网页上选，或把本人在对话里的选择用 candidates select 记下（本人说这一组都不要就 --none）。助手不能替本人选",6)
 
 def row(flow):
     """One line of flow list."""
@@ -124,6 +132,7 @@ def advance(path,expected,flow_id,to=None):
         target=previous+1 if to is None else to
         require(type(target) is int and 1<=target<=total,f'没有第{target}站；这条流程共{total}站，最后一站做完用 flow end')
         require(target!=previous,f'已经在第{previous}站')
+        hold(s,flow,'往下走')
         flow['current']=target;flow['waiting']=False;touch(flow)
         event(s,'flow',flow_id,'transition',details=dict(station=target,previous=previous))
         return dict(flow_id=flow_id,current=target,previous=previous,total=total,station_name=flow['stations'][target-1]['name'],waiting=False)
@@ -158,6 +167,7 @@ def end(path,expected,flow_id,abandon=False):
     """Close the flow: done when the work was finished, abandoned when the person dropped it. A closed flow is kept and cannot be changed."""
     def op(root,s):
         flow=active_flow(s,flow_id)
+        if not abandon:hold(s,flow,'按做完结束（本人不做了用 --abandon）')
         flow['state']='abandoned' if abandon else 'done';flow['waiting']=False;flow['ended_at']=now();touch(flow)
         event(s,'flow',flow_id,'transition',details=dict(state=flow['state'],station=flow['current']))
         return dict(flow_id=flow_id,state=flow['state'],current=flow['current'],total=len(flow['stations']),ended_at=flow['ended_at'])
@@ -173,3 +183,38 @@ def listing(path,include_ended=False):
 def show(path,identifier,all_versions=False):
     _,_,s=workspace(path)
     return dict(flow=view(s,get(s,identifier),all_versions))
+
+CONTEXT_LIMIT=3
+
+def context_view(state):
+    """For context: the flows in progress, most recently touched first, each with where it stands and what the host does next."""
+    from candidates_service import choice
+    active=sorted((f for f in state['flows'] if f['state']=='active'),key=lambda f:f['updated_at'],reverse=True);replaced=replaced_groups(state);items=[]
+    private=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content']] if active else []
+    for flow in active[:CONTEXT_LIMIT]:
+        n=flow['current'];name=flow['stations'][n-1]['name'];fid=flow['id'];once=flow['rhythm']=='once'
+        onward='flow end 结束这条流程' if n==len(flow['stations']) else 'flow advance 到下一站'
+        groups=[g for g in state['candidate_groups'] if g['flow_id']==fid and g['id'] not in replaced]
+        unchosen=[g['id'] for g in groups if g['station']==n and group_status(g)=='open']
+        chosen=[dict(group_id=g['id'],station=g['station'],**choice(g)) for g in groups if group_status(g)=='selected']
+        if chosen:
+            c=chosen[0];said='交给天机挑' if c['delegated'] else '选定了“'+c['label']+'”'
+            hint=f"本人已经在候选组 {c['group_id']} 里{said}：candidates show --id {c['group_id']} 读出来，照它合稿（稿件用 workflow add-version 存），再 candidates merge --group {c['group_id']}，然后 {onward}"
+        elif unchosen and once:hint=f"一口气的流程不停下来问本人：第{n}站“{name}”的候选组 {'、'.join(unchosen)} 用 candidates select --group <CAND-ID> --delegate 记下由天机挑（这一组要允许交给天机挑，否则仍然要本人自己选），合稿后 candidates merge --item <实际用的候选ID>，再 {onward}"
+        elif unchosen:hint=f"停在第{n}站“{name}”等本人选：候选组 {'、'.join(unchosen)} 还没选。本人在网页上点选，或在对话里说了选哪个后用 candidates select 记下原话；不要替本人选"
+        elif flow['waiting']:hint=f'停在第{n}站“{name}”等本人拿主意；本人回话后接着做，再 {onward}'
+        else:hint=f'接着做第{n}站“{name}”：做完 flow save-station 存成果，'+('直接 ' if once else '给本人看过再 ')+onward
+        item=dict(id=fid,module=flow['module'],title=flow['title'],rhythm=flow['rhythm'],current=n,total=len(flow['stations']),station=name,waiting=flow['waiting'],open_groups=unchosen,to_merge=chosen,updated_at=flow['updated_at'],next_action=hint)
+        # A fact the person has not cleared for public use must not reach a public draft through a flow's title or an option's name either.
+        if any(text in json.dumps(item,ensure_ascii=False) for text in private):item=dict(id=fid,current=n,total=len(flow['stations']),waiting=flow['waiting'],withheld='标题或候选的称呼里含未获准公开的事实原文，没有带进上下文；用 flow show 读')
+        items.append(item)
+    out=dict(active_count=len(active),items=items)
+    if active:out['next_action']='有进行中的流程：同一件事接着做，不重复开；flow show --id <FLOW-ID> 读各站已经存下的成果'+('；其余的用 flow list 查看' if len(active)>len(items) else '')
+    return out
+
+def shrink(view,over):
+    """When context is over budget: first each flow down to its ID and position, then fewer flows. The count stays; flow list has the rest."""
+    if over() and view['items']:
+        view['items']=[{k:i[k] for k in ('id','current','total','waiting')} for i in view['items']];view['truncated']=True
+        view['next_action']='flow list 查看进行中的流程'
+    while over() and view['items']:view['items'].pop()
