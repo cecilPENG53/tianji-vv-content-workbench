@@ -208,6 +208,9 @@ def run_real(b: Browser, url: str, out: Path) -> dict:
     result['flow_error'] = text(b, '#load-error')
     result['flow_back_link'] = b.js('!!document.querySelector("#c-view a[href=\\"/create\\"]")')
     b.shot(out / 'create-flow-not-available.png')
+    # 这一步浏览器控制台会记一条 501，是预期内的：单独记下，不算页面出错
+    result['expected_console'] = [e for e in b.errors if '501' in e]
+    b.errors[:] = [e for e in b.errors if '501' not in e]
     return result
 
 

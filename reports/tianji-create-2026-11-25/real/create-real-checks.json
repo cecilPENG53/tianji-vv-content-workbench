@@ -1,0 +1,79 @@
+{
+  "set": "real",
+  "result": {
+    "create-home_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "create-home_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "modules": 11,
+    "nav": [
+      "今天",
+      "创作*",
+      "稿件",
+      "你的档案"
+    ],
+    "flows_card": "流程走到哪一站、每一站交了什么，这部分等引擎更新后出现。现在想知道进度，回到对话里问天机。",
+    "intent_answer": "该点：开头处理一次给你 48 个开头挑。去下面开始",
+    "intent_lights": [
+      "开头处理"
+    ],
+    "chips_step": [
+      "给你看成果",
+      "给你看成果",
+      "有热点时等你选",
+      "给你看成果",
+      "等你拿主意",
+      "给你看成果",
+      "等你拿主意"
+    ],
+    "chips_once": [
+      "不停",
+      "不停",
+      "不停",
+      "不停",
+      "不停",
+      "不停",
+      "只交完整终稿"
+    ],
+    "rhythm_note": "一口气给成品：路上一站都不停。每一站该做的方法天机照样做完，包括 48 个开头，只是不摆出来问你，最后直接给完整终稿。",
+    "station_detail_once": [
+      "第 5 站 · 最终选题 · 这一站交给你",
+      "把十九个新题和原题摆在一起，等你拍板。",
+      "你要做的",
+      "不用停。这一步天机自己拿主意，不来问你。"
+    ],
+    "station_detail_step": [
+      "第 5 站 · 最终选题 · 这一站交给你",
+      "把十九个新题和原题摆在一起，等你拍板。",
+      "你要做的",
+      "定一个；也可以保留原题，或者说“你决定”。"
+    ],
+    "start_title": "道具设计",
+    "sentence": "用道具设计，给我这篇稿想道具。补充：我一个人在店里拍，尽量用现成的东西",
+    "save_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "notes_before_after": [
+      0,
+      1
+    ],
+    "note_saved": [
+      "用道具设计，给我这篇稿想道具。补充：我一个人在店里拍，尽量用现成的东西"
+    ],
+    "flows_wait": "流程走到哪一站、每一站交了什么，这部分等引擎更新后出现。现在想知道进度，回到对话里问天机。",
+    "flow_error": "没读到资料：流程走到哪一站、每一站交了什么，这部分等引擎更新后出现。现在想知道进度，回到对话里问天机。",
+    "flow_back_link": true,
+    "expected_console": [
+      "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+    ]
+  },
+  "page_errors": []
+}
