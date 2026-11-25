@@ -27,13 +27,15 @@ FUTURE = {
 }
 FEATURES = {
     'modules': ['modules.list'],
-    'flows': ['flow.list', 'flow.show', 'candidates.show'],
+    'flows': ['flow.list', 'flow.show'],
+    'candidates': ['candidates.show'],
     'select': ['candidates.select'],
     'keep': ['candidates.keep'],
 }
 WAITING = {
     'modules': '',
     'flows': '流程走到哪一站、每一站交了什么，这部分等引擎更新后出现。现在想知道进度，回到对话里问天机。',
+    'candidates': '这一站有一组候选，引擎还不能把候选交给网页显示，这部分等引擎更新后出现。现在想看候选、想选哪个，回到对话里说。',
     'select': '候选现在只能看。在网页上点着选，这部分等引擎更新后出现；现在想选哪个，回到对话里说。',
     'keep': '留下来比的那几个，现在只记在这个页面里，刷新就没了。',
 }
@@ -71,8 +73,8 @@ class Creation:
         return all(self.commands[c]['state'] == 'ready' for c in FEATURES[name])
 
     def showing_demo(self) -> bool:
-        """引擎已经有流程命令时，带了 --demo 也显示真数据。"""
-        return self.wb.demo and not self._ready('flows')
+        """带了 --demo、而引擎的流程和候选还没到齐时，整块用示例（48 个开头这种要候选才看得到）。到齐了就显示真数据。"""
+        return self.wb.demo and not (self._ready('flows') and self._ready('candidates'))
 
     def feature(self, name: str) -> dict:
         if name != 'modules' and self.showing_demo():
@@ -179,28 +181,32 @@ class Creation:
             numbers = [s['n'] for s in page['stations']]
             asked = int(station) if isinstance(station, str) and station.isdigit() else None
             page['view'] = asked if asked in numbers else (page['current'] if page['current'] in numbers else (numbers[0] if numbers else 0))
-            targets = {flow_id}
+            targets = {flow_id} | ({page['task_id']} if page['task_id'] else set())
+            candidates = self.showing_demo() or self._ready('candidates')
             for s in page['stations']:
                 for block in s['blocks']:
                     if block['type'] != 'group':
                         continue
                     targets.add(block['group_id'])
-                    if s['n'] == page['view']:
+                    if not candidates:
+                        block['wait'] = WAITING['candidates']
+                    elif s['n'] == page['view']:
                         try:
                             block['group'] = self._group(block['group_id'])
                         except EngineError as error:
                             block['error'] = error.message
             page.update(self._chrome())
-            page['notes'] = self._notes(targets, page['features'])
+            page['notes'] = self._notes(targets, page['features'], flow_id)
             return page
 
-    def _notes(self, targets: set, features: dict) -> dict | None:
-        """这条流程名下、还等天机处理的留言。"""
+    def _notes(self, targets: set, features: dict, flow_id: str) -> dict | None:
+        """这条流程名下、还等天机处理的留言：指向它（或它的候选组、它关联的稿件）的，加上文字里点了它编号的。"""
         if self.showing_demo():
             return bridge.views.inbox_view(dict(items=[n for n in self._demo()['notes'] if n['target'] in targets]))
         if features['inbox']['state'] != 'ready':
             return None
-        return bridge.views.inbox_view(dict(items=[n for n in self.wb._notes('pending') if n.get('target') in targets]))
+        return bridge.views.inbox_view(dict(items=[n for n in self.wb._notes('pending')
+                                                   if n.get('target') in targets or flow_id in (n.get('text') or '')]))
 
     def read(self, path: str, asked: dict) -> dict:
         def first(key):
@@ -284,7 +290,18 @@ class Creation:
             data['notes'].append(dict(id='INBOX-demo' + uuid.uuid4().hex[:8], text=text, target=target,
                                       created_at=datetime.now(timezone.utc).isoformat(), status='pending'))
             return dict(ok=True, verified=False, demo=True, message='示例留言已加上（没有写进你的资料）。')
-        return self.wb.inbox_add(text, target)
+        try:
+            return self.wb.inbox_add(text, target)
+        except EngineError as error:
+            # 引擎的留言箱只认任务和版本的编号时：流程关联了稿件就挂到那篇稿上，没有就不挂，在话里点明是哪条流程。
+            if error.code != 2 or not target.startswith(('FLOW-', 'CAND-')):
+                raise
+        flow_id = target if target.startswith('FLOW-') else self._group(target)['flow_id']
+        flow = views.flow_view(self._flow_raw(flow_id), self._modules()[0]) if flow_id else None
+        if flow and flow['task_id']:
+            return self.wb.inbox_add(text, flow['task_id'])
+        label = '关于创作流程《%s》（%s）：' % (flow['title'], flow_id) if flow else ''
+        return self.wb.inbox_add(clean_text(label + text, 2000, '留言'), None)
 
 
 def actions(creation: Creation) -> dict:

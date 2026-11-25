@@ -197,20 +197,73 @@ def run_demo(b: Browser, url: str, out: Path) -> dict:
 
 
 def run_real(b: Browser, url: str, out: Path) -> dict:
+    """真引擎：方法目录和流程进度是真的，候选还没有。工作区里要先有流程（见验证说明里的准备步骤）。"""
     result = {}
     run_home(b, url, out, result, False)
     b.open(url + 'create')
-    result['flows_wait'] = b.js('(document.querySelector("#sec-flows .wait") || {}).textContent')
-    b.shot(out / 'create-home-flows-waiting-engine.png', '#sec-flows')
-    # 引擎还没有流程命令：直接打开一条流程的地址，页面如实说读不出来
+    result['catalog_flag'] = b.js('[...document.querySelectorAll(".crumbs .pill")].map((x) => x.textContent)')
+    result['flows'] = b.js('[...document.querySelectorAll("#sec-flows .c-flow")].map((x) => x.querySelector(".c-flow-title").textContent + "｜" + [...x.querySelectorAll(".chip")].map((c) => c.textContent).join("｜"))')
+    b.shot(out / 'create-home-flows-real.png', '#sec-flows')
+    b.click('[...document.querySelectorAll("#sec-flows .c-flow")].find((x) => x.textContent.includes("第一次涨价")).querySelector("a")')
+    b.wait(FLOW_READY)
+    time.sleep(0.6)
+    result['flow_title'] = text(b, '#c-flow-title')
+    result['flow_status'] = text(b, '#c-flow-status')
+    result['flow_view'] = text(b, '#h-station')
+    result['flow_chips'] = b.js('[...document.querySelectorAll(".c-rail .c-st-chip")].map((x) => x.textContent)')
+    result['flow_items'] = b.js('[...document.querySelectorAll("#sec-station .c-item-k")].map((x) => x.textContent)')
+    for view in VIEWPORTS:
+        b.viewport(view)
+        b.open(b.js('location.href'))
+        b.wait(FLOW_READY)
+        result['flow_' + view] = b.js(CHECKS)
+        b.shot(out / ('create-flow-real-%s-0-full.png' % view), full=True)
+    b.viewport('desktop')
+    b.open(b.js('location.href'))
+    b.wait(FLOW_READY)
+    station(b, 1)
+    result['station_1_warn'] = b.js('[...document.querySelectorAll("#sec-station .chip-warn")].map((x) => x.textContent)')
+    b.shot(out / 'create-flow-real-station-1.png', '#sec-station')
+    b.type('document.querySelector("#c-ask")', '第 1 站把原话再补全一点')
+    b.click('document.querySelector("#c-ask-save")')
+    result['ask_toast'] = settle(b)
+    result['ask_notes'] = b.js('[...document.querySelectorAll("#sec-notes .note-text")].map((x) => x.textContent)')
+    b.shot(out / 'create-flow-real-ask-note.png', '#sec-notes')
+    station(b, 4)
+    result['station_4'] = text(b, '#sec-station .c-dashed')
+    b.open(url + 'create')
+    b.click('[...document.querySelectorAll("#sec-flows .c-flow")].find((x) => x.textContent.includes("闭店日")).querySelector("a")')
+    b.wait(FLOW_READY)
+    time.sleep(0.6)
+    result['vlog_empty'] = text(b, '#sec-station .c-dashed')
+    b.shot(out / 'create-flow-real-vlog-empty.png', '#sec-station')
+    # 不存在的流程：页面如实说读不出来，给一个回首页的链接（浏览器会记一条 404，是预期内的）
     b.call('Page.navigate', url=url + 'create#flow=FLOW-none')
     b.wait('!document.querySelector("#load-error").hidden')
     result['flow_error'] = text(b, '#load-error')
     result['flow_back_link'] = b.js('!!document.querySelector("#c-view a[href=\\"/create\\"]")')
-    b.shot(out / 'create-flow-not-available.png')
-    # 这一步浏览器控制台会记一条 501，是预期内的：单独记下，不算页面出错
-    result['expected_console'] = [e for e in b.errors if '501' in e]
-    b.errors[:] = [e for e in b.errors if '501' not in e]
+    b.shot(out / 'create-flow-not-found.png')
+    result['expected_console'] = [e for e in b.errors if '404' in e]
+    b.errors[:] = [e for e in b.errors if '404' not in e]
+    return result
+
+
+def run_pages(b: Browser, url: str, out: Path) -> dict:
+    """六页各打开一次：桌面和手机，检查排版、导航，存整页截图。"""
+    result = {}
+    for path, name in (('', 'home'), ('create', 'create'), ('drafts', 'drafts'), ('saves', 'saves'), ('profile', 'profile'), ('platforms', 'platforms')):
+        for view in VIEWPORTS:
+            b.viewport(view)
+            b.open(url + path)
+            checks = b.js(CHECKS)
+            checks['nav'] = b.js('[...document.querySelectorAll(".nav-link")].map((a) => a.textContent.trim() + (a.classList.contains("is-current") ? "*" : ""))')
+            checks['nav_reaches_bottom'] = b.js('''(() => { if (innerWidth < 960) return null;
+              const y = document.documentElement.scrollHeight - 4; scrollTo(0, y);
+              const el = document.elementFromPoint(100, innerHeight - 4); const bg = getComputedStyle(el).backgroundColor + getComputedStyle(document.querySelector(".shell")).backgroundImage;
+              scrollTo(0, 0); return document.documentElement.scrollHeight > innerHeight ? bg : "页面不够长"; })()''')
+            result['%s_%s' % (name, view)] = checks
+            b.shot(out / ('page-%s-%s.png' % (name, view)), full=True)
+    b.viewport('desktop')
     return result
 
 
@@ -218,13 +271,13 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--url', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--set', choices=['demo', 'real'], default='demo')
+    p.add_argument('--set', choices=['demo', 'real', 'pages'], default='demo')
     p.add_argument('--browser')
     a = p.parse_args()
     out = Path(a.out)
     b = Browser(a.browser)
     try:
-        report = dict(set=a.set, result=dict(demo=run_demo, real=run_real)[a.set](b, a.url, out), page_errors=b.errors)
+        report = dict(set=a.set, result=dict(demo=run_demo, real=run_real, pages=run_pages)[a.set](b, a.url, out), page_errors=b.errors)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         (out / ('create-%s-checks.json' % a.set)).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     finally:

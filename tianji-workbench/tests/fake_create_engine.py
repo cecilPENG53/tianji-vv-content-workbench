@@ -7,7 +7,8 @@ flow list / flow show / candidates show / candidates select / candidates keep（
 
 环境变量：
 - TIANJI_FAKE_CREATE=other：candidates select 的参数故意和网页预期的不一样，测“命令在但形状对不上”。
-- TIANJI_FAKE_MODULES=1：再补一条 modules list，测“引擎给了目录就用引擎的”。
+- TIANJI_FAKE_MODULES=1：由替身给一份自己的 modules list，测“引擎给了目录就用引擎的”。
+- TIANJI_FAKE_CREATE=none：假装是还没有 modules、flow、candidates 的旧引擎，测“命令不存在时不显示、不假装成功”。
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ REAL = Path(os.environ.get('TIANJI_REAL_ENGINE') or Path(__file__).resolve().par
             'source/codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py')
 SHAPE = os.environ.get('TIANJI_FAKE_CREATE', 'expected')
 GROUPS = ('flow', 'candidates') + (('modules',) if os.environ.get('TIANJI_FAKE_MODULES') else ())
+HIDDEN = ('modules', 'flow', 'candidates')
 MODULES = [
     dict(id='ip', name='IP人设视频全流程', group='route', use='替身目录里的主线', shape='七站', gives='材料', gets='终稿', stops='三处',
          reads='定位', prompt='一步步带我做一条 IP 人设视频', prompt_once='一口气给我终稿',
@@ -146,6 +148,9 @@ def value(argv: list, flag: str):
 
 def main() -> int:
     argv = sys.argv[1:]
+    if SHAPE == 'none' and argv and argv[0] in HIDDEN:
+        print("workbench.py: error: argument command: invalid choice: '%s'" % argv[0], file=sys.stderr)
+        return 2
     if argv and argv[0] in GROUPS:
         return create(argv)
     target = value(argv, '--target')

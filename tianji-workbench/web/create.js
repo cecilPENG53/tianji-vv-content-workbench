@@ -404,6 +404,7 @@
   }
 
   function groupBlock(block, data, flow, askable) {
+    if (block.wait) return h('p', { class: 'wait', text: block.wait });
     if (block.error) return h('p', { class: 'wait', text: '这一组候选没读出来：' + block.error });
     const g = block.group;
     if (!g) return h('p', { class: 'c-dashed' }, '这一站有一组候选，点上面这一站的方块就能看。');
@@ -494,13 +495,18 @@
     const s = data.stations.find((x) => x.n === data.view);
     const say = '接着做《' + data.title + '》';
     const notes = data.notes === null ? [T.waitNote(data.features.inbox)] : [T.noteList(data.notes.items, '这条还没有留言。'), T.sayBox()];
+    const ended = data.state !== 'active';
+    const status = ended ? { text: data.state === 'done' ? '已经做完' : '放弃了', cls: 'chip-off' }
+      : data.waiting ? { text: '等你拿主意', cls: 'chip-warn' } : { text: '该天机接着做了', cls: 'chip-ok' };
     $('c-view').replaceChildren(
       h('header', { class: 'c-flow-head' },
         h('div', { class: 'row-meta' }, h('span', { class: 'chip chip-kind' }, data.module_name),
           data.has_rhythm ? h('span', { class: 'chip' }, data.rhythm_label) : null,
-          h('span', { class: 'chip ' + (data.waiting ? 'chip-warn' : 'chip-ok') }, data.waiting ? '等你拿主意' : '该天机接着做了')),
+          h('span', { class: 'chip ' + status.cls, id: 'c-flow-status' }, status.text),
+          data.task_id ? h('a', { class: 'chip chip-kind', href: '/drafts#task=' + encodeURIComponent(data.task_id) }, '这条的稿子在“稿件”里') : null),
         h('h1', { id: 'c-flow-title', text: data.title }),
-        h('p', { class: 'lede' }, '走到第 ' + data.current + ' ' + data.unit + '，共 ' + data.total + ' ' + data.unit + '。点下面的方块，随时回看每一' + data.unit + '交了什么。')),
+        h('p', { class: 'lede' }, (ended ? '这条停在第 ' : '走到第 ') + data.current + ' ' + data.unit + '，共 ' + data.total + ' ' + data.unit + '。点下面的方块，随时回看每一' + data.unit + '交了什么。'),
+        data.draft_note ? h('p', { class: 'quiet', text: data.draft_note }) : null),
       h('div', { class: 'c-rail', role: 'group', 'aria-label': '路线' }, data.stations.map((st) => stationButton(st, {
         on: st.n === data.view, cls: 's-' + st.state, state: { done: '做完了', current: '现在在这', pending: '还没到' }[st.state], chip: stationChip(st, data),
         pick: () => { location.hash = flowLink(data.id, st.n).split('#')[1]; } }))),

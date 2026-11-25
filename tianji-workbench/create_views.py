@@ -218,10 +218,12 @@ def flow_row(raw, by_id: dict) -> dict | None:
     stations = raw.get('stations') if isinstance(raw.get('stations'), list) else []
     total = number(raw.get('total')) or len(stations) or (len(known['stations']) if known else 0)
     rhythm = raw.get('rhythm') if raw.get('rhythm') in RHYTHMS else 'step'
-    return dict(id=text(raw['id'], 100), module=module, module_name=known['name'] if known else (module or '创作流程'),
+    state = raw.get('state') if raw.get('state') in ('done', 'abandoned') else 'active'
+    return dict(id=text(raw['id'], 100), module=module, state=state, demo=False, task_id=text(raw.get('task_id'), 100),
+                module_name=known['name'] if known else (text(raw.get('module_name'), 40) or module or '创作流程'),
                 title=text(raw.get('title'), 120) or '还没起名的一条', rhythm=rhythm, rhythm_label=RHYTHMS[rhythm]['label'],
                 has_rhythm=bool(known and known.get('prompt_once')), current=number(raw.get('current')), total=total,
-                unit=UNITS.get(module, '步'), waiting=raw.get('waiting') is True, updated_at=text(raw.get('updated_at'), 40))
+                unit=UNITS.get(module, '步'), waiting=raw.get('waiting') is True and state == 'active', updated_at=text(raw.get('updated_at'), 40))
 
 
 def flows_view(raw, modules: list) -> list:
@@ -272,12 +274,13 @@ def flow_view(raw, modules: list) -> dict | None:
         n = number(s.get('n')) or i + 1
         hint = defs[n - 1] if 0 < n <= len(defs) else None
         state = s.get('state') if s.get('state') in ('done', 'current', 'pending') else ('done' if n < page['current'] else 'current' if n == page['current'] else 'pending')
-        stations.append(dict(n=n, name=text(s.get('name'), 60) or (hint['name'] if hint else '第 %d %s' % (n, page['unit'])),
-                             state=state, waiting=s.get('waiting') is True and state == 'current',
+        stations.append(dict(n=n, saved_at=text(s.get('saved_at'), 40), version=number(s.get('version')), name=text(s.get('name'), 60) or (hint['name'] if hint else '第 %d %s' % (n, page['unit'])),
+                             state=state, waiting=s.get('waiting') is True and state == 'current' and page['state'] == 'active',
                              gives=hint['gives'] if hint else '', you=hint['you'] if hint else '',
                              stop=hint['stop'] if hint else 'none',
                              blocks=[b for b in (block_view(b) for b in (s.get('blocks') if isinstance(s.get('blocks'), list) else [])) if b][:40]))
-    page.update(stations=stations[:20], total=len(stations) or page['total'], rhythm_note=RHYTHMS[page['rhythm']]['note'], credit=CREDIT)
+    page.update(stations=stations[:20], total=len(stations) or page['total'], rhythm_note=RHYTHMS[page['rhythm']]['note'], credit=CREDIT,
+                draft_note=text(flow.get('note'), 300))
     return page
 
 

@@ -1,0 +1,127 @@
+{
+  "set": "real",
+  "result": {
+    "create-home_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "create-home_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "modules": 11,
+    "nav": [
+      "今天",
+      "创作*",
+      "稿件",
+      "收藏箱",
+      "你的档案",
+      "平台"
+    ],
+    "flows_card": "周一闭店日的 Vlog",
+    "intent_answer": "该点：开头处理一次给你 48 个开头挑。去下面开始",
+    "intent_lights": [
+      "开头处理"
+    ],
+    "chips_step": [
+      "给你看成果",
+      "给你看成果",
+      "有热点时等你选",
+      "给你看成果",
+      "等你拿主意",
+      "给你看成果",
+      "等你拿主意"
+    ],
+    "chips_once": [
+      "不停",
+      "不停",
+      "不停",
+      "不停",
+      "不停",
+      "不停",
+      "只交完整终稿"
+    ],
+    "rhythm_note": "一口气给成品：路上一站都不停。每一站该做的方法天机照样做完，包括 48 个开头，只是不摆出来问你，最后直接给完整终稿。",
+    "station_detail_once": [
+      "第 5 站 · 最终选题 · 这一站交给你",
+      "把强化出来的新题和原题摆在一起，等你拍板",
+      "你要做的",
+      "不用停。这一步天机自己拿主意，不来问你。"
+    ],
+    "station_detail_step": [
+      "第 5 站 · 最终选题 · 这一站交给你",
+      "把强化出来的新题和原题摆在一起，等你拍板",
+      "你要做的",
+      "定一个；也可以保留原题，或者说“你决定”"
+    ],
+    "start_title": "道具设计",
+    "sentence": "用道具设计，给我这篇稿想道具。补充：我一个人在店里拍，尽量用现成的东西",
+    "save_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "notes_before_after": [
+      0,
+      1
+    ],
+    "note_saved": [
+      "用道具设计，给我这篇稿想道具。补充：我一个人在店里拍，尽量用现成的东西"
+    ],
+    "catalog_flag": [
+      "资料文件夹：create-ws-real",
+      "合成工作区，里面是演练数据"
+    ],
+    "flows": [
+      "周一闭店日的 Vlog｜Vlog设计｜走到第 1 步，共 4 步｜该天机接着做了｜今天 16:11",
+      "第一次涨价，我是怎么跟老客人说的｜IP人设视频全流程｜走到第 2 站，共 7 站｜一步步带我做｜等你拿主意｜今天 16:11"
+    ],
+    "flow_title": "第一次涨价，我是怎么跟老客人说的",
+    "flow_status": "等你拿主意",
+    "flow_view": "第 2 站 · 需求与兴趣",
+    "flow_chips": [
+      "做完了",
+      "等你拿主意",
+      "还没到",
+      "还没到",
+      "到时等你选",
+      "还没到",
+      "到时等你选"
+    ],
+    "flow_items": [
+      "主要给谁看",
+      "他们为什么想看"
+    ],
+    "flow_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "flow_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "station_1_warn": [
+      "提醒：这句是效果，要有依据。"
+    ],
+    "ask_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "ask_notes": [
+      "关于创作流程《第一次涨价，我是怎么跟老客人说的》（FLOW-ffdbc0e75968435e）：第 1 站把原话再补全一点"
+    ],
+    "station_4": "还没到这一站。",
+    "vlog_empty": "天机还没把这一步的成果存进来。回到对话里说“接着做《周一闭店日的 Vlog》”。",
+    "flow_error": "没读到资料：这条流程读不出来。引擎的原话：流程 FLOW-none 不存在；用 flow list --all 查看现有流程的ID",
+    "flow_back_link": true,
+    "expected_console": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  "page_errors": []
+}

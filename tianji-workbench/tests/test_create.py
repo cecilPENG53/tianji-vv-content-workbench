@@ -99,11 +99,9 @@ class Shapes(unittest.TestCase):
         self.assertEqual([len(i['rows']) for i in sets['sections'][0]['items']], [15, 15, 15])
 
 
-class NoEngineYet(WithSite):
-    """真引擎现在还没有流程和候选的命令。"""
-
+class Pages(WithSite):
     def test_page_and_static_files(self):
-        """/create 能打开，带令牌和安全头；别的三页的导航里都有“创作”。"""
+        """/create 能打开，带令牌和安全头；别的页的导航里都有“创作”。"""
         status, headers, body = self.site.get('/create')
         html = body.decode('utf-8')
         self.assertEqual(status, 200)
@@ -115,25 +113,27 @@ class NoEngineYet(WithSite):
             status, headers, _ = self.site.get('/static/' + name)
             self.assertEqual((status, headers['Content-Type'].split(';')[0]), (200, kind))
         self.assertEqual(self.site.get('/static/create_demo.json')[0], 404)
-        for path in ('/', '/drafts', '/profile'):
+        for path in ('/', '/drafts', '/saves', '/profile', '/platforms'):
             self.assertIn('<a href="/create" class="nav-link">', self.site.get(path)[2].decode('utf-8'), path)
+
+    def test_writes_need_token(self):
+        status, data = self.site.post('/api/create/select', dict(group=OPENINGS, item='X'), headers={'X-Tianji-Token': 'wrong'})
+        self.assertEqual(status, 403)
+
+
+class OldEngine(WithSite):
+    """引擎还没有 modules、flow、candidates 这三组命令时（替身模拟旧引擎）。"""
+    engine = FAKE
+    env = {'TIANJI_FAKE_CREATE': 'none'}
 
     def test_home_works_without_new_commands(self):
         """首页不等引擎：11 样本事来自内置目录；流程这一块如实说在等引擎更新。"""
         page = self.site.page('/api/create')
         self.assertEqual((len(page['modules']), page['catalog_source'], page['flows']), (11, 'builtin', None))
-        self.assertEqual({k: v['state'] for k, v in page['create'].items()}, dict(modules='missing', flows='missing', select='missing', keep='missing'))
+        self.assertEqual({k: v['state'] for k, v in page['create'].items()},
+                         dict(modules='missing', flows='missing', candidates='missing', select='missing', keep='missing'))
         self.assertIn('等引擎更新后出现', page['create']['flows']['note'])
-        self.assertEqual((page['credit'], page['workspace']['synthetic'], page['inbox']['pending_count'] >= 0), ('VVAI 调整整理', True, True))
-
-    def test_start_goes_to_the_real_inbox(self):
-        """发起一件事就是把那句话存进留言箱：真写进引擎，再读得回来。"""
-        prompt = next(m for m in self.site.page('/api/create')['modules'] if m['id'] == 'topics')['prompt']
-        status, data = self.site.post('/api/inbox/add', dict(text=prompt + '。补充：只要长青系列', view='none'))
-        self.assertEqual((status, data['verified']), (200, True))
-        listed = engine_json(self.workspace, 'inbox', 'list', '--status', 'pending')
-        self.assertIn(prompt + '。补充：只要长青系列', [i['text'] for i in listed.get('result', listed)['items']])
-        self.assertIn(prompt + '。补充：只要长青系列', [i['text'] for i in self.site.page('/api/create')['inbox']['items']])
+        self.assertEqual((page['credit'], page['workspace']['synthetic']), ('VVAI 调整整理', True))
 
     def test_flow_and_writes_are_refused_not_faked(self):
         """没有命令时：流程读不了、选择写不了，都明说，什么都不写。"""
@@ -148,9 +148,79 @@ class NoEngineYet(WithSite):
         self.assertEqual(self.site.get('/api/create/nothing')[0], 404)
         self.assertEqual(self.revision(), before)
 
-    def test_writes_need_token(self):
-        status, data = self.site.post('/api/create/select', dict(group=OPENINGS, item='X'), headers={'X-Tianji-Token': 'wrong'})
-        self.assertEqual(status, 403)
+
+class RealEngine(WithSite):
+    """真引擎：已经有方法目录和流程，还没有候选。"""
+
+    def start_flow(self, module='ip', title='第一次涨价，我是怎么跟老客人说的') -> str:
+        return support.engine_write(self.workspace, 'flow', 'start', '--module', module, '--title', title)['result']['flow_id']
+
+    def save(self, flow_id: str, blocks: list) -> None:
+        support.engine_write(self.workspace, 'flow', 'save-station', '--id', flow_id, payload=dict(blocks=blocks))
+
+    def test_catalog_comes_from_engine(self):
+        """方法目录从引擎读：11 样本事、六组、两条主线的站点，和内置的一致。"""
+        page = self.site.page('/api/create')
+        self.assertEqual({k: v['state'] for k, v in page['create'].items()},
+                         dict(modules='ready', flows='ready', candidates='missing', select='missing', keep='missing'))
+        self.assertEqual((page['catalog_source'], len(page['modules']), page['routes'], page['flows']), ('engine', 11, ['ip', 'marketing'], []))
+        self.assertEqual([g['id'] for g in page['groups']], ['base', 'topic', 'route', 'shared', 'addon', 'other'])
+        stations = {m['id']: len(m['stations']) for m in page['modules'] if m['stations']}
+        self.assertEqual(stations, dict(ip=7, marketing=8, vlog=4))
+        self.assertTrue(all(i['to'] for i in page['intents']))
+
+    def test_flow_progress_is_real(self):
+        """引擎里开一条流程、存第 1 站的成果、标成等本人：首页列出来，流程页照引擎读回的样子画。"""
+        fid = self.start_flow()
+        self.save(fid, [dict(type='items', items=[dict(label='你的原话', text='涨价前一晚没睡好。', warn='提醒：这句是效果，要有依据。')]),
+                        dict(type='table', title='对照', columns=['原话', '用在哪'], rows=[['没睡好', '开头']])])
+        support.engine_write(self.workspace, 'flow', 'wait', '--id', fid)
+        row = next(f for f in self.site.page('/api/create')['flows'] if f['id'] == fid)
+        self.assertEqual((row['module_name'], row['current'], row['total'], row['unit'], row['waiting'], row['state']), ('IP人设视频全流程', 1, 7, '站', True, 'active'))
+        page = self.site.page('/api/create/flow?id=' + fid)
+        first = page['stations'][0]
+        self.assertEqual((page['view'], first['state'], first['waiting'], first['version']), (1, 'current', True, 1))
+        self.assertEqual([b['type'] for b in first['blocks']], ['items', 'table'])
+        self.assertEqual(first['blocks'][0]['items'][0]['warn'], '提醒：这句是效果，要有依据。')
+        self.assertTrue(first['gives'] and page['draft_note'])
+        self.assertEqual([s['state'] for s in page['stations'][1:]], ['pending'] * 6)
+        self.assertEqual(self.site.get('/api/create/flow?id=FLOW-none')[0], 404)
+
+    def test_ended_flow(self):
+        """结束的流程不在“做到一半的”里，打开它不再显示在等你。"""
+        fid = self.start_flow('vlog', '周一闭店日')
+        support.engine_write(self.workspace, 'flow', 'wait', '--id', fid)
+        support.engine_write(self.workspace, 'flow', 'end', '--id', fid)
+        self.assertEqual(self.site.page('/api/create')['flows'], [])
+        page = self.site.page('/api/create/flow?id=' + fid)
+        self.assertEqual((page['state'], page['waiting'], page['stations'][0]['waiting'], page['unit']), ('done', False, False, '步'))
+
+    def test_ask_falls_back_when_inbox_refuses_flow_ids(self):
+        """引擎的留言箱还不认流程编号：留言照样存进去，话里点明是哪条流程，流程页读得回来。"""
+        fid = self.start_flow()
+        status, data = self.site.post('/api/create/ask', dict(text='第 1 站再细一点', target=fid, view='none'))
+        self.assertEqual((status, data['verified']), (200, True))
+        listed = engine_json(self.workspace, 'inbox', 'list', '--status', 'pending')
+        item = next(i for i in listed.get('result', listed)['items'] if '第 1 站再细一点' in i['text'])
+        self.assertEqual((item['target'], item['text']), (None, '关于创作流程《第一次涨价，我是怎么跟老客人说的》（%s）：第 1 站再细一点' % fid))
+        self.assertEqual([n['text'] for n in self.site.page('/api/create/flow?id=' + fid)['notes']['items']], [item['text']])
+
+    def test_start_goes_to_the_real_inbox(self):
+        """发起一件事就是把那句话存进留言箱：真写进引擎，再读得回来。"""
+        prompt = next(m for m in self.site.page('/api/create')['modules'] if m['id'] == 'topics')['prompt']
+        status, data = self.site.post('/api/inbox/add', dict(text=prompt + '。补充：只要长青系列', view='none'))
+        self.assertEqual((status, data['verified']), (200, True))
+        listed = engine_json(self.workspace, 'inbox', 'list', '--status', 'pending')
+        self.assertIn(prompt + '。补充：只要长青系列', [i['text'] for i in listed.get('result', listed)['items']])
+        self.assertIn(prompt + '。补充：只要长青系列', [i['text'] for i in self.site.page('/api/create')['inbox']['items']])
+
+    def test_candidates_are_refused_not_faked(self):
+        """还没有候选命令：选择、留下写不了，明说，什么都不写。"""
+        before = self.revision()
+        for path in ('/api/create/select', '/api/create/keep'):
+            status, data = self.site.post(path, dict(group=OPENINGS, item='OPT-demo-open-1-1', keep=True))
+            self.assertEqual((status, data['ok']), (501, False), path)
+        self.assertEqual(self.revision(), before)
 
 
 class Demo(WithSite):
@@ -161,8 +231,8 @@ class Demo(WithSite):
         page = self.site.page('/api/create')
         self.assertEqual({f['id']: (f['current'], f['total'], f['unit'], f['waiting']) for f in page['flows']},
                          {IP: (7, 7, '站', True), MK: (2, 8, '环节', True), VLOG: (2, 4, '步', True)})
-        self.assertEqual({k: v['state'] for k, v in page['create'].items() if k != 'modules'}, dict(flows='demo', select='demo', keep='demo'))
-        self.assertEqual(page['catalog_source'], 'builtin')
+        self.assertEqual({k: v['state'] for k, v in page['create'].items() if k != 'modules'}, dict(flows='demo', candidates='demo', select='demo', keep='demo'))
+        self.assertEqual(page['catalog_source'], 'engine')
 
     def test_flow_resolves_only_the_viewed_station(self):
         """打开一条流程默认看当前这一站；只有正在看的这一站才去取候选组。"""
@@ -239,7 +309,7 @@ class WithEngine(WithSite):
 
     def test_reads_from_engine(self):
         page = self.site.page('/api/create')
-        self.assertEqual({k: v['state'] for k, v in page['create'].items()}, dict(modules='missing', flows='ready', select='ready', keep='ready'))
+        self.assertEqual({k: v['state'] for k, v in page['create'].items()}, dict(modules='ready', flows='ready', candidates='ready', select='ready', keep='ready'))
         self.assertEqual(sorted(f['id'] for f in page['flows']), sorted([IP, MK, VLOG]))
         flow = self.site.page('/api/create/flow?id=' + IP)
         self.assertEqual((flow['view'], group_of(flow, 7)['group']['count']), (7, 48))

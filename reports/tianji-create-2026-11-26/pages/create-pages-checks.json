@@ -1,0 +1,198 @@
+{
+  "set": "pages",
+  "result": {
+    "home_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天*",
+        "创作",
+        "稿件",
+        "收藏箱",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": "rgba(0, 0, 0, 0)linear-gradient(to right, rgba(0, 0, 0, 0) 235px, rgba(255, 255, 255, 0.1) 235px, rgba(255, 255, 255, 0.1) 236px, rgba(0, 0, 0, 0) 236px)"
+    },
+    "home_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天*",
+        "创作",
+        "稿件",
+        "收藏箱",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": null
+    },
+    "create_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作*",
+        "稿件",
+        "收藏箱",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": "rgba(0, 0, 0, 0)linear-gradient(to right, rgba(0, 0, 0, 0) 235px, rgba(255, 255, 255, 0.1) 235px, rgba(255, 255, 255, 0.1) 236px, rgba(0, 0, 0, 0) 236px)"
+    },
+    "create_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作*",
+        "稿件",
+        "收藏箱",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": null
+    },
+    "drafts_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件*",
+        "收藏箱",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": "页面不够长"
+    },
+    "drafts_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件*",
+        "收藏箱",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": null
+    },
+    "saves_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件",
+        "收藏箱*",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": "rgb(11, 14, 26)linear-gradient(to right, rgb(11, 14, 26) 236px, rgba(0, 0, 0, 0) 236px)"
+    },
+    "saves_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件",
+        "收藏箱*",
+        "你的档案",
+        "平台"
+      ],
+      "nav_reaches_bottom": null
+    },
+    "profile_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件",
+        "收藏箱",
+        "你的档案*",
+        "平台"
+      ],
+      "nav_reaches_bottom": "rgb(11, 14, 26)linear-gradient(to right, rgb(11, 14, 26) 236px, rgba(0, 0, 0, 0) 236px)"
+    },
+    "profile_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件",
+        "收藏箱",
+        "你的档案*",
+        "平台"
+      ],
+      "nav_reaches_bottom": null
+    },
+    "platforms_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件",
+        "收藏箱",
+        "你的档案",
+        "平台*"
+      ],
+      "nav_reaches_bottom": "rgb(11, 14, 26)linear-gradient(to right, rgb(11, 14, 26) 236px, rgba(0, 0, 0, 0) 236px)"
+    },
+    "platforms_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0,
+      "nav": [
+        "今天",
+        "创作",
+        "稿件",
+        "收藏箱",
+        "你的档案",
+        "平台*"
+      ],
+      "nav_reaches_bottom": null
+    }
+  },
+  "page_errors": []
+}
