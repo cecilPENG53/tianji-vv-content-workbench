@@ -21,7 +21,7 @@ FUTURE = {
     'flow.show': dict(id=(['--id', '--flow-id', '--flow'], True)),
     'candidates.show': dict(id=(['--id', '--group', '--group-id'], True)),
     'candidates.select': dict(group=(['--group', '--group-id', '--id'], True), item=(['--item', '--item-id', '--option-id'], True),
-                              delegate=(['--delegate'], True), via=(['--via'], False)),
+                              delegate=(['--delegate'], True), quote=(['--quote'], False), via=(['--via'], False)),
     'candidates.keep': dict(group=(['--group', '--group-id', '--id'], True), item=(['--item', '--item-id', '--option-id'], True),
                             remove=(['--remove'], True)),
 }
@@ -41,6 +41,13 @@ WAITING = {
 }
 DEMO_NOTE = '这一块是示例数据，人物和内容都是虚构的。在这里点的东西不会写进你的资料。'
 SELECTED = '选好了。回到对话里说“接着做”，天机就从这里往下做。'
+
+
+def pick_words(group: dict, item_id, delegate: bool) -> str:
+    """按钮点下去时记成本人说的那句话；页面上标记和反馈条显示的也是这句。"""
+    if delegate:
+        return '这一组交给天机挑'
+    return '就它了：' + views.selected_label(dict(group, selected=item_id, delegated=False, declined=False))
 
 
 class Creation:
@@ -238,6 +245,7 @@ class Creation:
         same = group['delegated'] if delegate else group['selected'] == item_id
         if (group['selected'] or group['delegated'] or group['declined']) and not same:
             raise Refused('这一组已经选过了。想换，回到对话里跟天机说。', 2, 409)
+        words = pick_words(group, item_id, delegate)
         if demo:
             raw = self._demo()['groups'][group_id]
             raw.update(selected=None if delegate else item_id, delegated=delegate, status='selected')
@@ -247,14 +255,15 @@ class Creation:
                     s['waiting'] = False
                     flow.update(waiting=False, updated_at=datetime.now(timezone.utc).isoformat())
             after = self._group(group_id)
-            return dict(ok=True, verified=False, demo=True, message=SELECTED + '（示例数据，没有写进你的资料）', label=views.selected_label(after))
+            return dict(ok=True, verified=False, demo=True, message=SELECTED + '（示例数据，没有写进你的资料）', label=views.selected_label(after), said=words)
         if not same:
-            self._write('candidates.select', group=group_id, item=None if delegate else item_id, delegate=delegate, via='workbench')
+            self._write('candidates.select', group=group_id, item=None if delegate else item_id, delegate=delegate, quote=words, via='workbench')
         after = self._group(group_id)
         verified = after['delegated'] if delegate else after['selected'] == item_id
         if not verified:
             raise EngineError('引擎说写好了，但重新读出来还没选上。请刷新后再看。', 5, 500)
-        return dict(ok=True, verified=True, message=SELECTED, label=views.selected_label(after))
+        return dict(ok=True, verified=True, message='记下了你点的：“%s”。回到对话里说“接着做”，天机就从这里往下做。' % words if not same else SELECTED,
+                    label=views.selected_label(after), said=words)
 
     def keep(self, group_id, item_id, keep=True) -> dict:
         """“留下来比一比”的标记。"""
@@ -268,6 +277,8 @@ class Creation:
         group = self._group(group_id)
         if not any(i['id'] == item_id for s in group['sections'] for i in s['items']):
             raise Refused('这个候选已经不在了，页面已重新读取。', 2, 404)
+        if group['selected'] or group['delegated'] or group['declined'] or group['replaced_by']:
+            raise Refused('这一组已经选定或被替代了，不用再留下来比。', 2, 409)
         if demo:
             for s in self._demo()['groups'][group_id]['sections']:
                 for i in s['items']:

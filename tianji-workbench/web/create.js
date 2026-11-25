@@ -223,7 +223,7 @@
   function pick(g, itemId, delegate) {
     schedule({ kind: 'pick', id: g.id, item: itemId, delegate: !!delegate, path: '/api/create/select',
       body: delegate ? { group: g.id, delegate: true } : { group: g.id, item: itemId },
-      label: delegate ? '准备交给天机挑' : '已选：' + itemLabel(g, itemId) });
+      label: delegate ? '“这一组交给天机挑”' : '“就它了：' + itemLabel(g, itemId) + '”' });
   }
 
   function leaveNote(text, target) {
@@ -351,6 +351,7 @@
         h('p', { class: 'c-cand-a', text: a ? item.fields[a.key] : '' }),
         h('p', { class: 'c-cand-b', text: b ? item.fields[b.key] : '' }),
         h('div', { class: 'c-cand-act' }, isPicked ? h('span', { class: 'chip chip-ok' }, st.pend ? '✓ 马上选定' : '✓ 选了这个')
+          : (st.chosen || g.replaced_by) ? null
           : h('button', { type: 'button', class: 'btn btn-sm ' + (isKept ? 'btn-dark' : 'btn-sec'), 'aria-pressed': isKept ? 'true' : 'false',
             onclick: () => toggleKeep(g, data, item, !isKept) }, isKept ? '✓ 已留下' : '留下')));
     });
@@ -363,7 +364,7 @@
         h('div', { class: 'btn-row' },
           st.canPick || on ? h('button', { type: 'button', class: 'btn btn-sm ' + (on ? 'btn-dark' : 'btn-pri'), disabled: !st.canPick,
             onclick: () => pick(g, x.item.id) }, on ? (st.pend ? '✓ 马上选定' : '✓ 就它了') : '就用这个') : null,
-          on ? null : h('button', { type: 'button', class: 'btn btn-sec btn-sm', onclick: () => toggleKeep(g, data, x.item, false) }, '拿掉')));
+          on || st.chosen || st.pend || g.replaced_by ? null : h('button', { type: 'button', class: 'btn btn-sec btn-sm', onclick: () => toggleKeep(g, data, x.item, false) }, '拿掉')));
     });
     return [
       h('div', { class: 'row-meta' },
