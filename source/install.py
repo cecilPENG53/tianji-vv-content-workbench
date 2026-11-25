@@ -29,7 +29,7 @@ HOSTS={'codex':dict(label='Codex',skills='.agents/skills',backups='.agents/vv-co
 KEEP_BACKUPS=2
 PREVIOUS=NAME+'.previous-'
 LEGACY_DEFAULT_WORKSPACE='Documents/VV-Content-Workbench'
-COLLECTION_NAMES={'consent_events':'授权变更记录','platform_profiles':'平台档案','saves':'收藏箱'}
+COLLECTION_NAMES={'consent_events':'授权变更记录','platform_profiles':'平台档案','saves':'收藏箱','flows':'创作流程','candidate_groups':'候选'}
 
 def detect_hosts(profile):
     """Which AI hosts this profile already uses; neither found means both. Commands on PATH only count for the real home folder."""

@@ -209,6 +209,8 @@ class Distribution(unittest.TestCase):
         self.assertEqual(new['raw_turns'],old['raw_turns']);self.assertEqual(new['facts'],old['facts'])
         text='\n'.join(result['messages'])
         for needle in ('0.2 格式','已经升级到 0.3',str(backup),'收藏箱','平台档案','一个字都没改'):self.assertIn(needle,text)
+        added=result['migration']['preview']['will_add']['collections'];self.assertEqual(set(added),{'consent_events','platform_profiles','saves','flows','candidate_groups'})
+        for key in added:self.assertIn(self.installer.COLLECTION_NAMES[key],text);self.assertNotIn(key,text)
         self.assertTrue((workspace/'CLAUDE.md').exists());self.assert_profile_clean(profile,'codex',backups=1)
         again=self.installer.install(profile,workspace,upgrade=True)
         self.assertTrue(again['existing_preserved']);self.assertIsNone(again['migration']);self.assertIn('不需要升级','\n'.join(again['messages']))
@@ -419,7 +421,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual((workspace/'CLAUDE.md').read_bytes(),(skill/'assets/workspace-CLAUDE.md').read_bytes())
         self.assertIn('$'+NAME,agents);self.assertNotIn('/'+NAME,agents);self.assertIn('/'+NAME,claude);self.assertNotIn('$'+NAME,claude)
         for text in (agents,claude):
-            for needle in ('收藏箱','saves add','平台档案','platform init','留言箱','inbox done','workbench.py'):self.assertIn(needle,text)
+            for needle in ('收藏箱','saves add','平台档案','platform init','留言箱','inbox done','创作流程','flow show','“创作”页','workbench.py'):self.assertIn(needle,text)
         (workspace/'CLAUDE.md').write_text('# 我自己写的说明\n',encoding='utf-8');(workspace/'AGENTS.md').unlink()
         again=run(skill,['init','--workspace',str(workspace)])
         self.assertTrue(again['existing_preserved']);self.assertEqual(again['instructions_written'],['AGENTS.md'])
