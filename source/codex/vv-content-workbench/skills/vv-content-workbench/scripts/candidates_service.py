@@ -122,9 +122,12 @@ def save(path,expected,flow_id,station,data,replaces=None):
     result['group']=brief(shown)
     # The IDs the engine gave the options, in the order they were sent; select and merge take these.
     result['options']=[dict(n=s['n'],name=s['name'],ids=[i['id'] for i in s['items']]) for s in shown['sections']];result['extra_ids']=[e['id'] for e in shown['extras']]
-    result['next_action']=('这一组已经显示在网页的这一站上，等本人选：本人在网页上点选，或在对话里说了选哪个后用 candidates select --group '+gid+' --item <候选ID> --quote "<本人原话>" 记下。不要替本人选。' if result['flow_waiting']
-                           else '一口气流程不停下来问本人：candidates select --group '+gid+' --delegate 记下由天机挑（引用本人开流程时的原话），合稿后 candidates merge --group '+gid+' --item <实际用的候选ID>。' if result['group']['allow_delegate']
-                           else '这一组不在当前等本人的站上；需要本人选时让本人到网页的这一站选，或在对话里选。')
+    by_person='本人在网页上点选，或在对话里说了选哪个后用 candidates select --group '+gid+' --item <候选ID> --quote "<本人原话>" 记下。不要替本人选。'
+    once=find(saved['flows'],flow_id)['rhythm']=='once'
+    result['next_action']=('一口气的流程不停下来问本人：candidates select --group '+gid+' --delegate 记下由天机挑（引用本人开流程时的原话），合稿后 candidates merge --group '+gid+' --item <实际用的候选ID>。' if once and shown['allow_delegate']
+                           else '这一组不允许交给天机挑，一口气的流程里也要本人自己选：'+by_person if once
+                           else '这一组已经显示在网页的这一站上，等本人选：'+by_person if result['flow_waiting']
+                           else '这一组存在已经走过的第'+str(result['station'])+'站，流程没有因此停下；需要本人选时，'+by_person)
     return outcome
 
 def show(path,identifier):

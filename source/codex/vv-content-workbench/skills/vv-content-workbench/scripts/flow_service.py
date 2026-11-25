@@ -192,16 +192,18 @@ def context_view(state):
     active=sorted((f for f in state['flows'] if f['state']=='active'),key=lambda f:f['updated_at'],reverse=True);replaced=replaced_groups(state);items=[]
     private=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content']] if active else []
     for flow in active[:CONTEXT_LIMIT]:
-        n=flow['current'];name=flow['stations'][n-1]['name'];fid=flow['id']
+        n=flow['current'];name=flow['stations'][n-1]['name'];fid=flow['id'];once=flow['rhythm']=='once'
+        onward='flow end 结束这条流程' if n==len(flow['stations']) else 'flow advance 到下一站'
         groups=[g for g in state['candidate_groups'] if g['flow_id']==fid and g['id'] not in replaced]
         unchosen=[g['id'] for g in groups if g['station']==n and group_status(g)=='open']
         chosen=[dict(group_id=g['id'],station=g['station'],**choice(g)) for g in groups if group_status(g)=='selected']
         if chosen:
             c=chosen[0];said='交给天机挑' if c['delegated'] else '选定了“'+c['label']+'”'
-            hint=f"本人已经在候选组 {c['group_id']} 里{said}：candidates show --id {c['group_id']} 读出来，照它合稿（稿件用 workflow add-version 存），再 candidates merge --group {c['group_id']}，然后 flow advance 或 flow end"
+            hint=f"本人已经在候选组 {c['group_id']} 里{said}：candidates show --id {c['group_id']} 读出来，照它合稿（稿件用 workflow add-version 存），再 candidates merge --group {c['group_id']}，然后 {onward}"
+        elif unchosen and once:hint=f"一口气的流程不停下来问本人：第{n}站“{name}”的候选组 {'、'.join(unchosen)} 用 candidates select --group <CAND-ID> --delegate 记下由天机挑（这一组要允许交给天机挑，否则仍然要本人自己选），合稿后 candidates merge --item <实际用的候选ID>，再 {onward}"
         elif unchosen:hint=f"停在第{n}站“{name}”等本人选：候选组 {'、'.join(unchosen)} 还没选。本人在网页上点选，或在对话里说了选哪个后用 candidates select 记下原话；不要替本人选"
-        elif flow['waiting']:hint=f'停在第{n}站“{name}”等本人拿主意；本人回话后接着做，再 flow advance'
-        else:hint=f'接着做第{n}站“{name}”：做完 flow save-station 存成果，'+('直接 flow advance 往下走，路上不停' if flow['rhythm']=='once' else '给本人看过再 flow advance')
+        elif flow['waiting']:hint=f'停在第{n}站“{name}”等本人拿主意；本人回话后接着做，再 {onward}'
+        else:hint=f'接着做第{n}站“{name}”：做完 flow save-station 存成果，'+('直接 ' if once else '给本人看过再 ')+onward
         item=dict(id=fid,module=flow['module'],title=flow['title'],rhythm=flow['rhythm'],current=n,total=len(flow['stations']),station=name,waiting=flow['waiting'],open_groups=unchosen,to_merge=chosen,updated_at=flow['updated_at'],next_action=hint)
         # A fact the person has not cleared for public use must not reach a public draft through a flow's title or an option's name either.
         if any(text in json.dumps(item,ensure_ascii=False) for text in private):item=dict(id=fid,current=n,total=len(flow['stations']),waiting=flow['waiting'],withheld='标题或候选的称呼里含未获准公开的事实原文，没有带进上下文；用 flow show 读')

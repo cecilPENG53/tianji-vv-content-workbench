@@ -308,8 +308,13 @@ class Candidates(unittest.TestCase):
         row=rt.context(self.f.path,'douyin','trust')['flows']['items'][0]
         self.assertEqual((row['waiting'],row['open_groups'],row['to_merge']),(False,[],[dict(group_id=gid,station=7,selected=item,delegated=False,declined=False,label='「合成法8」第2个')]))
         self.assertIn('candidates merge --group '+gid,row['next_action']);self.assertIn('「合成法8」第2个',row['next_action'])
+        self.assertIn('flow end',row['next_action']);self.assertNotIn('flow advance',row['next_action'])
         cs.merge(self.f.path,self.f.rev,gid);row=rt.context(self.f.path,'douyin','trust')['flows']['items'][0]
-        self.assertEqual(row['to_merge'],[]);self.assertIn('flow save-station',row['next_action'])
+        self.assertEqual(row['to_merge'],[]);self.assertIn('flow save-station',row['next_action']);self.assertIn('flow end',row['next_action']);self.assertNotIn('flow advance',row['next_action'])
+        early=self.flow('marketing','还在前面的一条',2);self.assertIn('flow advance',rt.context(self.f.path,'douyin','trust')['flows']['items'][0]['next_action']);fl.end(self.f.path,self.f.rev,early,True)
+        direct=self.flow('marketing','一口气的一条',2,rhythm='once',quote='一口气做完');pending=self.save(direct,choice_group(allow_delegate=True))
+        hint=rt.context(self.f.path,'douyin','trust')['flows']['items'][0]['next_action'];self.assertIn('--delegate',hint);self.assertNotIn('等本人选',hint);self.assertIn('--delegate',pending['next_action'])
+        self.assertIn('本人自己选',self.save(direct,choice_group())['next_action']);fl.end(self.f.path,self.f.rev,direct,True)
         fl.wait(self.f.path,self.f.rev,fid);self.assertIn('等本人拿主意',rt.context(self.f.path,'douyin','trust')['flows']['items'][0]['next_action'])
         more=[self.flow('opening',f'另外第{i}条开头') for i in range(4)]
         crowded=rt.context(self.f.path,'douyin','trust')['flows']
