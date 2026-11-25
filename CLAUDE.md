@@ -7,7 +7,7 @@
 
 | 路径 | 内容 | 能否修改 |
 |---|---|---|
-| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.3.0（数据格式 0.3）。**主要开发对象** | 可以，受白名单约束 |
+| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.4.0（数据格式 0.3）。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
 | `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.3.0，与原版 v0.3.0 功能对齐（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
 | `tianji-workbench/` | 天机工作台（本机网页，只用标准库，只调引擎命令）。启动：`python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>`，测试：`tianji-workbench/tests/run_tests.py --output <报告>` | 可以 |
@@ -52,7 +52,7 @@
       python -B -X utf8 source/build_release.py --output release
       ```
    build 会就地改写几个文件：SKILL.md 标题里的版本号、`knowledge/index.json`、`package-manifest.json`、`plugin.json`。这是正常现象，改动要一起提交。
-   - 版本号注意：原版和本地版各自编号，互不对应（原版现在是 0.3.0，本地版也是 0.3.0，但这只是这一次碰巧相同）。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批确定。
+   - 版本号注意：原版和本地版各自编号，互不对应（原版现在是 0.4.0，本地版是 0.3.0）。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批确定。
 5. 每条需求提交一次 git，并在 `需求池.md` 里把它标成已完成，同时写上版本号。
 6. 安装或升级到 Claude Code，步骤见下一节。
 
