@@ -53,23 +53,23 @@ class ModuleCatalog(unittest.TestCase):
 
     @covers('MOD03','R028')
     def test_catalog_maps_onto_existing_modules_without_changing_them(self):
-        """Every capability says which existing workflow module it corresponds to or calls (empty when there is none); the names resolve in the registry and the registry itself is as it was."""
+        """Every capability says which workflow module it corresponds to or calls; the names resolve in the registry. R-027 batch 1 added four task types to the registry for the four new modules, and the catalog maps each new module onto its own task type."""
         registry=read_json(SKILL/'assets/workflow-registry.json');known={r['task_type']:r['display_name'] for r in reversed(registry['modules'])}
-        self.assertEqual((len(registry['modules']),registry['schema_version'],registry['status']),(23,'0.2','IMPLEMENTED_WITH_HOST_SEMANTIC_CONTRACTS'))
+        self.assertEqual((len(registry['modules']),registry['schema_version'],registry['status']),(27,'0.2','IMPLEMENTED_WITH_HOST_SEMANTIC_CONTRACTS'))
         mods=self.by_id()
         for m in mods.values():
             for used in m['uses_modules']:self.assertEqual(used['name'],known[used['task_type']],m['id'])
         self.assertEqual(mods['opening']['uses_modules'],[dict(task_type='hooks',name='钩子')])
         self.assertIn('topics',[u['task_type'] for u in mods['topics']['uses_modules']]);self.assertIn('writing',[u['task_type'] for u in mods['ip']['uses_modules']])
         self.assertEqual([u['task_type'] for u in mods['analysis']['uses_modules']],['benchmark'])
-        for new in ('prop','situation','uplift','vlog'):self.assertEqual(mods[new]['uses_modules'],[],new)
+        for new,task in (('prop','prop_design'),('situation','situation_design'),('uplift','content_uplift'),('vlog','vlog_design')):self.assertEqual([u['task_type'] for u in mods[new]['uses_modules']],[task],new)
 
     @covers('MOD04','R028')
     def test_catalog_holds_structure_only_and_is_checked(self):
         """The packaged catalog has no method body and no source name other than the VVAI credit; a wrong credit, duplicate id, unknown module, over-long text, broken station numbering or a main line without stations is refused, and a damaged file is reported instead of half-used."""
         raw=(SKILL/ms.CATALOG).read_text(encoding='utf-8');data=json.loads(raw);types={r['task_type'] for r in ms.registry()}
         self.assertEqual(data['credit'],'VVAI 调整整理')
-        for banned in ('安先生','an-opening','an-personal','老师'):self.assertNotIn(banned,raw)
+        for banned in ('安'+'先生','an'+'-opening','an'+'-personal','老'+'师'):self.assertNotIn(banned,raw)
         def texts(value):
             if isinstance(value,str):yield value
             elif isinstance(value,dict):

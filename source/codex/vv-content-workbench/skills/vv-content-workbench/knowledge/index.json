@@ -1115,6 +1115,798 @@
       ],
       "updated_at": "2026-09-25",
       "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "一、道具设计怎么用",
+      "id": "M07-01",
+      "keywords": [
+        "一、道具设计怎么用",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "二、让道具对这批观众成立",
+      "id": "M07-02",
+      "keywords": [
+        "二、让道具对这批观众成立",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "三、三类道具",
+      "id": "M07-03",
+      "keywords": [
+        "三、三类道具",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "四、构思要求",
+      "id": "M07-04",
+      "keywords": [
+        "四、构思要求",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "五、固定交付：九个方案逐项说优缺点",
+      "id": "M07-05",
+      "keywords": [
+        "五、固定交付：九个方案逐项说优缺点",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "六、选定后融合原稿",
+      "id": "M07-06",
+      "keywords": [
+        "六、选定后融合原稿",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M07",
+      "file": "knowledge/07_道具设计.md",
+      "heading": "七、交付前检查",
+      "id": "M07-07",
+      "keywords": [
+        "七、交付前检查",
+        "道具设计",
+        "道具",
+        "比喻型",
+        "载体型",
+        "准备型"
+      ],
+      "platform": "*",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "prop_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "一、情境设计怎么用",
+      "id": "M08-01",
+      "keywords": [
+        "一、情境设计怎么用",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "二、六条判断规则",
+      "id": "M08-02",
+      "keywords": [
+        "二、六条判断规则",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "三、四个方案的配比与差异",
+      "id": "M08-03",
+      "keywords": [
+        "三、四个方案的配比与差异",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "四、切入点、开场与每案三项",
+      "id": "M08-04",
+      "keywords": [
+        "四、切入点、开场与每案三项",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "五、人群比较与邀选",
+      "id": "M08-05",
+      "keywords": [
+        "五、人群比较与邀选",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "六、选定后全文情境化",
+      "id": "M08-06",
+      "keywords": [
+        "六、选定后全文情境化",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M08",
+      "file": "knowledge/08_情境设计.md",
+      "heading": "七、内部检查与交付前检查",
+      "id": "M08-07",
+      "keywords": [
+        "七、内部检查与交付前检查",
+        "情境设计",
+        "情境",
+        "对镜头",
+        "第三方记录",
+        "开场"
+      ],
+      "platform": "*",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "situation_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M09",
+      "file": "knowledge/09_内容升华.md",
+      "heading": "一、内容升华怎么用",
+      "id": "M09-01",
+      "keywords": [
+        "一、内容升华怎么用",
+        "内容升华",
+        "升华",
+        "金句",
+        "理论拔高",
+        "排比"
+      ],
+      "platform": "*",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "content_uplift"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M09",
+      "file": "knowledge/09_内容升华.md",
+      "heading": "二、识别段落，保护原意，挑补充位置",
+      "id": "M09-02",
+      "keywords": [
+        "二、识别段落，保护原意，挑补充位置",
+        "内容升华",
+        "升华",
+        "金句",
+        "理论拔高",
+        "排比"
+      ],
+      "platform": "*",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "content_uplift"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M09",
+      "file": "knowledge/09_内容升华.md",
+      "heading": "三、理性金句与理论拔高",
+      "id": "M09-03",
+      "keywords": [
+        "三、理性金句与理论拔高",
+        "内容升华",
+        "升华",
+        "金句",
+        "理论拔高",
+        "排比"
+      ],
+      "platform": "*",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "content_uplift"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M09",
+      "file": "knowledge/09_内容升华.md",
+      "heading": "四、感性金句",
+      "id": "M09-04",
+      "keywords": [
+        "四、感性金句",
+        "内容升华",
+        "升华",
+        "金句",
+        "理论拔高",
+        "排比"
+      ],
+      "platform": "*",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "content_uplift"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M09",
+      "file": "knowledge/09_内容升华.md",
+      "heading": "五、排比与交付格式",
+      "id": "M09-05",
+      "keywords": [
+        "五、排比与交付格式",
+        "内容升华",
+        "升华",
+        "金句",
+        "理论拔高",
+        "排比"
+      ],
+      "platform": "*",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "content_uplift"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M09",
+      "file": "knowledge/09_内容升华.md",
+      "heading": "六、询问采用、整合与交付前核对",
+      "id": "M09-06",
+      "keywords": [
+        "六、询问采用、整合与交付前核对",
+        "内容升华",
+        "升华",
+        "金句",
+        "理论拔高",
+        "排比"
+      ],
+      "platform": "*",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "content_uplift"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "一、Vlog设计怎么用",
+      "id": "M10-01",
+      "keywords": [
+        "一、Vlog设计怎么用",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "二、入口分流与方向形成",
+      "id": "M10-02",
+      "keywords": [
+        "二、入口分流与方向形成",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "三、人物暗线与整体感觉",
+      "id": "M10-03",
+      "keywords": [
+        "三、人物暗线与整体感觉",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "四、每套50个候选，选出15个完整场景",
+      "id": "M10-04",
+      "keywords": [
+        "四、每套50个候选，选出15个完整场景",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "五、三套之间的差异与大纲交付",
+      "id": "M10-05",
+      "keywords": [
+        "五、三套之间的差异与大纲交付",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "六、选套后的四列分镜",
+      "id": "M10-06",
+      "keywords": [
+        "六、选套后的四列分镜",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "七、10首参考音乐",
+      "id": "M10-07",
+      "keywords": [
+        "七、10首参考音乐",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "八、联网选材与时效核对",
+      "id": "M10-08",
+      "keywords": [
+        "八、联网选材与时效核对",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M10",
+      "file": "knowledge/10_Vlog设计.md",
+      "heading": "九、故事板、现场与边界",
+      "id": "M10-09",
+      "keywords": [
+        "九、故事板、现场与边界",
+        "Vlog设计",
+        "Vlog",
+        "场景",
+        "分镜",
+        "参考音乐"
+      ],
+      "platform": "*",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "vlog_design"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "一、开头十六法怎么用",
+      "id": "M11-01",
+      "keywords": [
+        "一、开头十六法怎么用",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "二、第1—4法",
+      "id": "M11-02",
+      "keywords": [
+        "二、第1—4法",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "三、第5—8法",
+      "id": "M11-03",
+      "keywords": [
+        "三、第5—8法",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "四、第9—12法",
+      "id": "M11-04",
+      "keywords": [
+        "四、第9—12法",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "五、第13—16法",
+      "id": "M11-05",
+      "keywords": [
+        "五、第13—16法",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "六、精准欲望词与关键词",
+      "id": "M11-06",
+      "keywords": [
+        "六、精准欲望词与关键词",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
+    },
+    {
+      "document_id": "M11",
+      "file": "knowledge/11_开头十六法.md",
+      "heading": "七、表格交付、逐案检查与回改",
+      "id": "M11-07",
+      "keywords": [
+        "七、表格交付、逐案检查与回改",
+        "开头十六法",
+        "开头",
+        "十六法",
+        "钩子",
+        "精准词"
+      ],
+      "platform": "*",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53",
+      "source_type": "local_snapshot",
+      "tasks": [
+        "hooks"
+      ],
+      "updated_at": "2026-11-25",
+      "version": "1.0"
     }
   ],
   "version": "0.1.2"

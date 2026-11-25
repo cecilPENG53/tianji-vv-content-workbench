@@ -54,6 +54,16 @@
     },
     {
       "display_name": "钩子",
+      "method_sets": [
+        {
+          "id": "tianji",
+          "name": "天机开头公式"
+        },
+        {
+          "id": "sixteen",
+          "name": "开头十六法"
+        }
+      ],
       "mode": null,
       "required_shared_services": [
         "state",
@@ -233,6 +243,70 @@
       "task_type": "review",
       "uses_weighted_candidates": true,
       "weight_preset": "general"
+    },
+    {
+      "brief_required": false,
+      "display_name": "道具设计",
+      "experience_check": "remind",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "prop_design",
+      "uses_weighted_candidates": false,
+      "weight_preset": "general"
+    },
+    {
+      "brief_required": false,
+      "display_name": "情境设计",
+      "experience_check": "remind",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "situation_design",
+      "uses_weighted_candidates": false,
+      "weight_preset": "general"
+    },
+    {
+      "brief_required": false,
+      "display_name": "内容升华",
+      "experience_check": "remind",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "content_uplift",
+      "uses_weighted_candidates": false,
+      "weight_preset": "general"
+    },
+    {
+      "brief_required": false,
+      "display_name": "Vlog设计",
+      "experience_check": "remind",
+      "mode": null,
+      "required_shared_services": [
+        "state",
+        "permissions",
+        "evidence",
+        "retrieval",
+        "quality"
+      ],
+      "task_type": "vlog_design",
+      "uses_weighted_candidates": false,
+      "weight_preset": "personal_story"
     },
     {
       "display_name": "title",

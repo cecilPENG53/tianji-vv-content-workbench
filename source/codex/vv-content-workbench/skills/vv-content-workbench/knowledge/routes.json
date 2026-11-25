@@ -15,6 +15,12 @@
     ],
     "workflow": "references/workflows.md"
   },
+  "content_uplift": {
+    "documents": [
+      "M09"
+    ],
+    "workflow": "references/workflows.md"
+  },
   "cover": {
     "documents": [
       "M02",
@@ -26,7 +32,13 @@
   "hooks": {
     "documents": [
       "M03",
-      "M04"
+      "M04",
+      "M11"
+    ],
+    "featured": [
+      "M11-01",
+      "M03-08",
+      "M04-04"
     ],
     "workflow": "references/workflows.md"
   },
@@ -77,6 +89,12 @@
     ],
     "workflow": "references/workflows.md"
   },
+  "prop_design": {
+    "documents": [
+      "M07"
+    ],
+    "workflow": "references/workflows.md"
+  },
   "review": {
     "documents": [
       "M02",
@@ -115,6 +133,12 @@
     ],
     "workflow": "references/workflows.md"
   },
+  "situation_design": {
+    "documents": [
+      "M08"
+    ],
+    "workflow": "references/workflows.md"
+  },
   "storyboard": {
     "documents": [
       "M05"
@@ -139,6 +163,12 @@
     "documents": [
       "M03",
       "M04"
+    ],
+    "workflow": "references/workflows.md"
+  },
+  "vlog_design": {
+    "documents": [
+      "M10"
     ],
     "workflow": "references/workflows.md"
   },

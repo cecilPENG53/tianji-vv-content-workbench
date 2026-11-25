@@ -41,6 +41,41 @@
       "permission_basis": "用户提供原包用于本次优化和交付",
       "distribution_scope": "保留原包内容；进一步公开再分发所需权利由发布者确认",
       "sha256": "bdd9fcf39f5ec566ad8925729c410789c55538587866a0bfeccbf38219f684e0"
+    },
+    {
+      "file": "knowledge/07_道具设计.md",
+      "owner": "VVAI 调整整理",
+      "permission_basis": "方法作者授权分发、改写和摘录，由 VVAI 调整整理（2026-11-24 本人转述）",
+      "distribution_scope": "随天机安装包分发给学员",
+      "sha256": "f0493facd0d90e204a1a23daf809efd4abd9bcb3c9f1b279b424f317436da797"
+    },
+    {
+      "file": "knowledge/08_情境设计.md",
+      "owner": "VVAI 调整整理",
+      "permission_basis": "方法作者授权分发、改写和摘录，由 VVAI 调整整理（2026-11-24 本人转述）",
+      "distribution_scope": "随天机安装包分发给学员",
+      "sha256": "e3cab959522bc37e2dd6ee0aaf385299193b93b9f8d08eaa82fae36a790d5fc3"
+    },
+    {
+      "file": "knowledge/09_内容升华.md",
+      "owner": "VVAI 调整整理",
+      "permission_basis": "方法作者授权分发、改写和摘录，由 VVAI 调整整理（2026-11-24 本人转述）",
+      "distribution_scope": "随天机安装包分发给学员",
+      "sha256": "7cf577fc0f3d7059ee423960f95d49f1e7f61c7fe42d48ff4cb36d964ac19ddf"
+    },
+    {
+      "file": "knowledge/10_Vlog设计.md",
+      "owner": "VVAI 调整整理",
+      "permission_basis": "方法作者授权分发、改写和摘录，由 VVAI 调整整理（2026-11-24 本人转述）",
+      "distribution_scope": "随天机安装包分发给学员",
+      "sha256": "fba369d36ad8d1a796936a789e9030524f7d987d8ebbef5e31d8431d30ce277d"
+    },
+    {
+      "file": "knowledge/11_开头十六法.md",
+      "owner": "VVAI 调整整理",
+      "permission_basis": "方法作者授权分发、改写和摘录，由 VVAI 调整整理（2026-11-24 本人转述）",
+      "distribution_scope": "随天机安装包分发给学员",
+      "sha256": "5cf21c9167383532f70e19c9d5e463fa86dcc64323b8ffb5c38ced17dc76ba53"
     }
   ],
   "remote": "仅保留原有目录配置；本轮未下载远程全文或扩张授权",
