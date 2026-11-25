@@ -37,7 +37,7 @@ def make_manifest(skill, version):
         rel = path.relative_to(skill).as_posix()
         require(not any(x in path.relative_to(skill).parts for x in ('__pycache__','records','.env','raw','outputs')), '拒绝打包运行资料')
         files.append(dict(path=rel, sha256=sha(path)))
-    manifest = dict(name=NAME, version=version, base_version='0.2.2', edition='local', schema_version='0.2', files=files)
+    manifest = dict(name=NAME, version=version, base_version=read_json(ROOT/'version.json')['base_version'], edition='local', schema_version='0.3', files=files)
     write_json(skill/'package-manifest.json', manifest)
     return manifest
 

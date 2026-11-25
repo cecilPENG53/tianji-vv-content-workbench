@@ -1,4 +1,4 @@
-"""Installer v0.2.6: environment check, Codex and Claude Code targets, rollback across hosts."""
+"""Installer: environment check, Codex and Claude Code targets, rollback across hosts."""
 import json
 import subprocess
 import sys
@@ -87,14 +87,8 @@ class InstallerHosts(unittest.TestCase):
         old = self.profile / '.agents/skills' / NAME
         old.mkdir(parents=True)
         (old / 'package-manifest.json').write_text(json.dumps(dict(name=NAME, version='0.0.1', files=[])), encoding='utf-8')
-        real = self.installer.install_one
-
-        def flaky(profile, host, manifest, upgrade, fail_at=None):
-            return real(profile, host, manifest, upgrade, 'switch' if host == 'claude' else None)
-
-        with patch.object(self.installer, 'install_one', side_effect=flaky):
-            with self.assertRaises(OSError):
-                self.installer.install(self.profile, self.f.path, upgrade=True, hosts=('codex', 'claude'))
+        with self.assertRaises(OSError):
+            self.installer.install(self.profile, self.f.path, upgrade=True, fail_at='switch:claude', hosts=('codex', 'claude'))
         self.assertEqual(json.loads((old / 'package-manifest.json').read_text(encoding='utf-8'))['version'], '0.0.1')
         self.assertFalse((self.profile / '.claude/skills' / NAME).exists())
         leftovers = [p.name for p in (self.profile / '.claude/skills').iterdir()] if (self.profile / '.claude/skills').exists() else []

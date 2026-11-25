@@ -27,6 +27,6 @@ if __name__=='__main__':
     suite=unittest.defaultTestLoader.discover(str(ROOT/'tests'),pattern='test_*.py')
     result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite)
     output=Path(args.output).resolve();output.parent.mkdir(parents=True,exist_ok=True)
-    value=dict(version=json.loads((ROOT/'source/version.json').read_text(encoding='utf-8'))['version'],edition='local',base_version='0.2.2',executed_at=datetime.now(timezone.utc).isoformat(),python=platform.python_version(),os=platform.platform(),passed=sum(r['status']=='PASS' for r in result.records),failed=len(result.errors)+len(result.failures),skipped=len(result.skipped),tests=result.records,scope='Offline synthetic business tests; native Codex/WorkBuddy UI import and live model output quality are not covered')
+    value=dict(version=json.loads((ROOT/'source/version.json').read_text(encoding='utf-8'))['version'],edition='local',base_version=json.loads((ROOT/'source/version.json').read_text(encoding='utf-8'))['base_version'],executed_at=datetime.now(timezone.utc).isoformat(),python=platform.python_version(),os=platform.platform(),passed=sum(r['status']=='PASS' for r in result.records),failed=len(result.errors)+len(result.failures),skipped=len(result.skipped),tests=result.records,scope='Offline synthetic business tests; native Codex/WorkBuddy UI import and live model output quality are not covered')
     output.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     sys.exit(0 if result.wasSuccessful() else 1)

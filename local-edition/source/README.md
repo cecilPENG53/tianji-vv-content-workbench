@@ -30,7 +30,7 @@ $src = '<用户给的路径>'; $d = "$env:USERPROFILE\Downloads\tianji-install";
 
 - **Windows**：上面那条命令最后一步就是 `powershell -NoProfile -ExecutionPolicy Bypass -File "<包目录>\Install-Codex.ps1"`。
 
-  它会：检查安装包、Python 3.10+（没有就自动静默安装，仅当前用户、需联网）、磁盘空间、路径长度、Codex / Claude Code、技能目录写入权限、资料工作区；然后装到检测到的 Codex（`~/.agents/skills`）和/或 Claude Code（`~/.claude/skills`），两个都没检测到就两边都放。重复运行是安全的：同版本保持不变，旧版本自动备份，个人资料不动。安装 Python 可能需要 1—2 分钟，请等命令结束，不要中途重试。
+  它会：检查安装包、Python 3.10+（没有就自动静默安装，仅当前用户、需联网）、磁盘空间、路径长度、Codex / Claude Code、技能目录写入权限、资料工作区；然后装到检测到的 Codex（`~/.agents/skills`）和/或 Claude Code（`~/.claude/skills`），两个都没检测到就两边都放。重复运行是安全的：同版本保持不变，旧版本自动备份（只留最近 2 份）；资料工作区是旧格式时先备份 records 再升级格式，失败自动还原。安装 Python 可能需要 1—2 分钟，请等命令结束，不要中途重试。
 
 - **macOS / Linux**：先 `unzip "<zip路径>" -d ~/Downloads/tianji-install`，再进入里面的 `<包目录>`。需要 Python 3.10+（`python3 --version`）；没有的话告诉用户先安装 Python，不要自行用 sudo 安装。
 

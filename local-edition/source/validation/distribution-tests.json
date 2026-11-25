@@ -3,11 +3,11 @@
     "codex_workbuddy_file_parity": {
       "Codex_本地版插件.zip": {
         "identical": true,
-        "sha256": "c8b97d3e5d1957a85c376b53e8eae427c82c9f27142b601ca798983acb042b20"
+        "sha256": "4a8589d6e5d6408a54179494531e22ac4fce2b6eed2c5b971a80ddfab56c1e3e"
       },
       "WorkBuddy_本地版技能.zip": {
         "identical": true,
-        "sha256": "311d022cba555fee63fb7533d9872f2eadfb6be45c9eb669b5b458d4157c45d1"
+        "sha256": "f93b63732a6a5ee1580b8a94b36e1a9379fccbe2aad60f08ab73580da21a300b"
       }
     },
     "deterministic_archive": true,

@@ -1,11 +1,11 @@
 {
-  "version": "0.2.10",
+  "version": "0.3.0",
   "edition": "local",
-  "base_version": "0.2.2",
-  "executed_at": "2026-11-02T11:46:19.301351+00:00",
+  "base_version": "0.3.0",
+  "executed_at": "2026-11-25T07:38:42.051186+00:00",
   "python": "3.12.14",
-  "os": "Windows-11-10.0.26200-SP0",
-  "passed": 64,
+  "os": "Windows-11-10.0.26300-SP0",
+  "passed": 146,
   "failed": 0,
   "skipped": 0,
   "tests": [
@@ -13,448 +13,1022 @@
       "test": "test_acceptance.Acceptance.test_all_original_methods",
       "status": "PASS",
       "description": "All 63 original method IDs resolve and their whole-file hashes match.",
-      "seconds": 1.234,
+      "seconds": 1.153,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_all_write_paths_and_types",
       "status": "PASS",
       "description": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.",
-      "seconds": 0.636,
+      "seconds": 0.565,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_brief_and_segments",
       "status": "PASS",
       "description": "Mission and constraints survive reread; subtitle/timing errors block export.",
-      "seconds": 0.788,
+      "seconds": 0.786,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_cas_and_identity",
       "status": "PASS",
       "description": "A second stale writer, another learner and synthetic flip are rejected.",
-      "seconds": 0.258,
+      "seconds": 0.256,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_claim_and_hook_gates",
       "status": "PASS",
       "description": "Unsupported personal success/unread URL/hook replacement cannot approve.",
-      "seconds": 1.461,
+      "seconds": 2.851,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_context_budget_at_scale",
       "status": "PASS",
       "description": "1000 facts stay under total serialized context budget and prioritize product.",
-      "seconds": 0.851,
+      "seconds": 1.447,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_corruption_and_filename",
       "status": "PASS",
       "description": "Corrupt newest JSON and renamed revision both fail visibly.",
-      "seconds": 0.196,
+      "seconds": 0.223,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_entire_version_immutable",
       "status": "PASS",
       "description": "Deep version fields and nested extensions cannot mutate; append works.",
-      "seconds": 1.332,
+      "seconds": 2.475,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_external_provenance_and_remote_scope",
       "status": "PASS",
       "description": "Hand-edited connected and search snippets never become verified readbacks.",
-      "seconds": 1.224,
+      "seconds": 1.947,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_fact_correction_and_invalidation",
       "status": "PASS",
       "description": "Same fact ID cannot change source/text; new correction invalidates tasks.",
-      "seconds": 1.854,
+      "seconds": 3.297,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_hotspot_dates_and_reposts",
       "status": "PASS",
       "description": "Event/publication/retrieval dates separate; common origin is single_source.",
-      "seconds": 0.44,
+      "seconds": 0.856,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_init_fault_recovery",
       "status": "PASS",
       "description": "Fault before/after marker resumes same identity without empty overwrite.",
-      "seconds": 0.422,
+      "seconds": 0.562,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_injection_and_secret_input",
       "status": "PASS",
       "description": "Source instructions stay inert text; obvious secret input is not stored.",
-      "seconds": 0.336,
+      "seconds": 0.5,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_interview_history",
       "status": "PASS",
       "description": "Empty completed rejected; raw wording/count retained across supplement.",
-      "seconds": 0.947,
+      "seconds": 1.815,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_launch_and_metric_boundaries",
       "status": "PASS",
       "description": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
-      "seconds": 0.134,
+      "seconds": 0.209,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_live_and_dead_locks",
       "status": "PASS",
       "description": "Active PID cannot be released; known dead PID plus exact token can.",
-      "seconds": 0.264,
+      "seconds": 0.403,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_migration_rollback",
       "status": "PASS",
       "description": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.",
-      "seconds": 0.694,
+      "seconds": 1.168,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_paths",
       "status": "PASS",
       "description": "Skill-contained workspace, traversal, absolute paths and links rejected.",
-      "seconds": 0.151,
+      "seconds": 0.278,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_personal_knowledge_lifecycle",
       "status": "PASS",
       "description": "Only enabled authorized body text searchable; frozen evidence survives edits.",
-      "seconds": 1.969,
+      "seconds": 3.385,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_position_confirm_atomic",
       "status": "PASS",
       "description": "Candidate doesn't activate; matching user confirmation activates atomically.",
-      "seconds": 1.228,
+      "seconds": 2.253,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_preference_confirmation_and_override",
       "status": "PASS",
       "description": "Inferred preference cannot be active; explicit scoped preference can.",
-      "seconds": 1.701,
+      "seconds": 2.84,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_privacy_purge",
       "status": "PASS",
       "description": "Private raw text excluded, disable works, purge clears snapshots/backups.",
-      "seconds": 0.742,
+      "seconds": 1.03,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_question_limit",
       "status": "PASS",
       "description": "Two question IDs count twice; the 30th question is reserved for review.",
-      "seconds": 4.487,
+      "seconds": 8.568,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_real_approval_and_export",
       "status": "PASS",
       "description": "Approved export requires exact-version confirmation and fresh semantic review.",
-      "seconds": 1.569,
+      "seconds": 3.134,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_repeat_init",
       "status": "PASS",
       "description": "Repeated init preserves identity, original text and the latest revision.",
-      "seconds": 0.32,
+      "seconds": 0.595,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_routes_and_weights",
       "status": "PASS",
       "description": "Douyin cover/writing and every module have routes; weights validate.",
-      "seconds": 0.141,
+      "seconds": 0.249,
       "detail": null
     },
     {
       "test": "test_acceptance.Acceptance.test_timing_counterexample",
       "status": "PASS",
       "description": "Original 515 Chinese characters at 65 seconds require compression/longer brief.",
-      "seconds": 0.096,
+      "seconds": 0.172,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_candidates_are_host_drafts_not_the_persons_words",
+      "status": "PASS",
+      "description": "Candidate text is a host draft: the group, its options and the confirmation that chose among them cannot be the source of a personal fact, cannot be registered as the person's evidence, and no commit path can relabel a group as written by the person.",
+      "seconds": 4.809,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_changing_a_choice_takes_the_persons_words_or_a_new_group",
+      "status": "PASS",
+      "description": "A choice is changed only by reopening the group with the person's own words (the earlier choice stays in the history) or by saving a new group in its place; a replaced group drops off the station and can no longer be chosen from.",
+      "seconds": 3.971,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_command_line",
+      "status": "PASS",
+      "description": "The whole path from the command line with the flags the workbench page uses: save, show, keep (no revision), select with --via workbench, merge, the inbox note on the group, and --help for every command the page probes.",
+      "seconds": 4.132,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_context_carries_flows_in_progress_within_budget",
+      "status": "PASS",
+      "description": "context lists the flows in progress with where each stands, whether it waits for the person and what the host does next; a choice made on the page shows up as something to merge; closed flows are left out; the total budget still holds and the count stays.",
+      "seconds": 11.166,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_delegating_and_declining",
+      "status": "PASS",
+      "description": "\"You pick\" is only recorded when the group allows it and the person said so; \"none of these\" is recorded the same way and is not a selection.",
+      "seconds": 1.853,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_inbox_notes_can_point_at_flows_and_groups",
+      "status": "PASS",
+      "description": "inbox add accepts a flow ID or a candidate group ID as its target and inbox list returns it unchanged; an unknown one is refused.",
+      "seconds": 1.003,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_keep_marks_do_not_move_the_revision",
+      "status": "PASS",
+      "description": "candidates keep ticks or unticks a candidate as kept to compare; it reads back on the item, is stored beside the records so the revision does not move, refuses unknown options, and is closed once the group is chosen.",
+      "seconds": 1.872,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_merge_only_what_the_person_chose",
+      "status": "PASS",
+      "description": "The host reads the choice back and marks the group merged: refused before any choice, only with the option the person chose, and with the option actually used when the person handed the choice over; a merged group is final.",
+      "seconds": 5.974,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_purge_takes_flows_and_groups_and_leaves_what_only_pointed_at_them",
+      "status": "PASS",
+      "description": "privacy purge of a group removes it, the confirmations that chose in it, its keep marks and the notes about it, and its flow stays; purging a task only clears the flow's link; purging a flow removes all of it; purging words a flow quotes removes that flow; the preview says which.",
+      "seconds": 26.424,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_save_and_show_have_the_agreed_shape",
+      "status": "PASS",
+      "description": "candidates save stores a group of 48 placeholder openings on the flow's current station, gives every option an ID, marks the step flow as waiting, and the group appears on that station in flow show; candidates show returns the agreed fields with nothing selected yet and marks the group as a host draft.",
+      "seconds": 3.229,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_schema_guards_every_commit_path",
+      "status": "PASS",
+      "description": "A direct commit cannot change or delete a saved group, rewrite the choice history, record a choice without the person's confirmation for that group, choose twice, mark a group merged without a choice or with another option, or detach a group from its flow.",
+      "seconds": 12.167,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_selection_is_the_persons_confirmation_and_happens_once",
+      "status": "PASS",
+      "description": "candidates select records the person's choice as a confirmation turn: a click on the workbench page (via workbench, the click itself is the words) or their words in the conversation; without either it is refused; the group reads back as selected, the flow stops waiting, and a second choice is refused.",
+      "seconds": 5.813,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_step_flows_wait_for_the_choice_and_once_flows_do_not",
+      "status": "PASS",
+      "description": "A step flow cannot advance or be closed as done while its current station has candidates the person has not chosen from (it can be abandoned); a once flow keeps going, and \"you pick\" there rests on the words that asked for one go.",
+      "seconds": 14.761,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_structure_rules_are_generic_and_declared_expectations_are_enforced",
+      "status": "PASS",
+      "description": "The engine checks structure only (unique option IDs, fields named by the columns, sizes); it knows no method's numbers, but a declared expectation such as 16 sections of 3 is enforced; selection, status and keep marks cannot be written by the host; nothing is written on refusal.",
+      "seconds": 5.094,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_workspace_written_before_candidates_gains_them_by_migrate",
+      "status": "PASS",
+      "description": "A 0.3 workspace written before candidate groups existed is refused with the missing collection named; migrate adds it empty, and the packaged template and schema carry it.",
+      "seconds": 1.884,
+      "detail": null
+    },
+    {
+      "test": "test_consent.Consent.test_command_line",
+      "status": "PASS",
+      "description": "consent update / consent show run from the command line and answer in JSON; a missing quote is refused with exit code 6.",
+      "seconds": 1.708,
+      "detail": null
+    },
+    {
+      "test": "test_consent.Consent.test_evidence_reads_follow_current_consent",
+      "status": "PASS",
+      "description": "A raw turn read as evidence carries public use only while consent stands; with-facts widens facts drawn from the named turns.",
+      "seconds": 6.721,
+      "detail": null
+    },
+    {
+      "test": "test_consent.Consent.test_later_all_fine_unblocks_the_statement_without_rewriting_it",
+      "status": "PASS",
+      "description": "Storage-only at the start, \"都可以\" a few turns later: after consent update the final draft may reuse that statement, the raw turn is untouched and the trail is readable.",
+      "seconds": 5.901,
+      "detail": null
+    },
+    {
+      "test": "test_consent.Consent.test_purge_keeps_other_targets_and_reports_reverted_consent",
+      "status": "PASS",
+      "description": "Purging one target leaves the change in force for the others; purging the confirming words removes the change and the preview says whose consent reverts.",
+      "seconds": 5.195,
+      "detail": null
+    },
+    {
+      "test": "test_consent.Consent.test_schema_enforces_confirmation_targets_and_history",
+      "status": "PASS",
+      "description": "A consent change needs the person's words, may only name their statements or facts, cannot touch storage, and cannot be forged or edited through commit.",
+      "seconds": 5.719,
+      "detail": null
+    },
+    {
+      "test": "test_consent.Consent.test_withdrawal_takes_effect_everywhere",
+      "status": "PASS",
+      "description": "Withdrawing public consent blocks new drafts and draft export, drops derived facts from public context, and outlives an earlier direct grant.",
+      "seconds": 7.713,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_commit_cannot_clear_revalidation",
       "status": "PASS",
       "description": "Full-state commit cannot fake approved state or clear stale profile flag.",
-      "seconds": 1.135,
+      "seconds": 3.788,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_context_returns_method_cards_and_bundle_hint",
       "status": "PASS",
       "description": "context lists title-and-id method cards for the task type and platform (bundled LKB- segments included when the query hits them), marks them unread, and names the knowledge bundle step; without a task type it asks for one.",
-      "seconds": 1.063,
+      "seconds": 2.956,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_forged_local_read_and_quality_receipt",
       "status": "PASS",
       "description": "A fabricated local evidence receipt and claimed quality pass are rejected.",
-      "seconds": 0.831,
+      "seconds": 2.792,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_legacy_duplicate_and_nonascii_ids",
       "status": "PASS",
       "description": "Legacy IDs preserved when valid, incompatible IDs mapped without data loss.",
-      "seconds": 0.101,
+      "seconds": 0.296,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_position_commit_failure_is_atomic",
       "status": "PASS",
       "description": "Failure before snapshot commit leaves positioning pointer/profile unchanged.",
-      "seconds": 0.981,
+      "seconds": 3.129,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_private_export_and_impossible_shot_timing",
       "status": "PASS",
       "description": "Draft export still blocks private text; timecodes cannot hide fast narration.",
-      "seconds": 1.29,
+      "seconds": 4.226,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_purge_evidence_upstream_and_resume",
       "status": "PASS",
       "description": "Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
-      "seconds": 0.523,
+      "seconds": 1.943,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_reference_cannot_support_my_experience",
       "status": "PASS",
       "description": "Reference-content evidence cannot prove the creator's first-person results.",
-      "seconds": 0.986,
+      "seconds": 3.623,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_schema_parity_and_module_start",
       "status": "PASS",
       "description": "Emitted JSON schema equals runtime structure; every declared mode starts.",
-      "seconds": 3.389,
+      "seconds": 10.195,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_short_private_reply_does_not_block_draft",
       "status": "PASS",
       "description": "A confirmation reply like '6' or a two-character private answer no longer blocks a draft that contains the same characters; a real private statement still does.",
-      "seconds": 2.349,
+      "seconds": 7.558,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_title_length_counts_only_letters_and_digits",
       "status": "PASS",
       "description": "Titles: CJK, letters and digits count one; punctuation, emoji and spaces do not; over 20 fails.",
-      "seconds": 0.206,
+      "seconds": 0.409,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_title_rule_in_skill_and_methods",
       "status": "PASS",
       "description": "SKILL.md requires the title check; Xiaohongshu method no longer defers title length to the platform.",
-      "seconds": 0.096,
+      "seconds": 0.341,
       "detail": null
     },
     {
       "test": "test_edge_cases.Edges.test_weighted_retrieval_budget",
       "status": "PASS",
       "description": "Weighted bundle uses only actually read evidence and reports empty buckets.",
-      "seconds": 0.48,
+      "seconds": 1.566,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_advance_wait_and_end",
+      "status": "PASS",
+      "description": "flow advance moves to the next or a named station and clears the waiting mark; flow wait marks the current station as waiting for the person; flow end closes the flow as done or abandoned and a closed flow cannot be changed.",
+      "seconds": 6.8,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_command_line",
+      "status": "PASS",
+      "description": "flow start / save-station / advance / wait / link / end / list / show from the command line, with the flags the workbench page probes for.",
+      "seconds": 4.24,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_flow_can_point_at_a_task_and_its_drafts",
+      "status": "PASS",
+      "description": "A flow may be tied to an existing task at start or later, and to draft versions of that task; the links are optional, only added, and must resolve.",
+      "seconds": 5.876,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_list_and_show_have_the_agreed_shape",
+      "status": "PASS",
+      "description": "flow list returns id, module, title, rhythm, current, total, waiting and updated_at for flows in progress, newest first (--all adds closed ones); flow show returns every station with n, name, state, waiting and blocks, and stations not yet reached have no blocks.",
+      "seconds": 2.916,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_once_needs_the_persons_own_words",
+      "status": "PASS",
+      "description": "A once flow is only opened with the person's words asking for it, recorded as a confirmation; without them nothing is written; step flows carry no quote; a capability without a one-go version cannot be once; the words cannot be used as a personal fact.",
+      "seconds": 3.385,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_schema_guards_every_commit_path",
+      "status": "PASS",
+      "description": "A direct commit cannot rewrite or delete a saved result, change a flow's identity, rhythm or stations, reopen a closed flow, skip a version number, point past the last station or store a malformed block.",
+      "seconds": 5.12,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_start_takes_stations_from_the_catalog",
+      "status": "PASS",
+      "description": "flow start opens a step flow on a catalog capability: the main line gets its seven stations by name, a capability without stations gets one station or the host's own names; unknown capabilities, empty titles and custom stations on a main line are refused.",
+      "seconds": 2.698,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_station_results_are_blocks_saved_as_versions",
+      "status": "PASS",
+      "description": "flow save-station stores the four block types for a station that has been reached; saving again adds a version and the earlier one stays; the result is marked as a host draft; a station not yet reached and malformed or oversized blocks are refused.",
+      "seconds": 1.944,
+      "detail": null
+    },
+    {
+      "test": "test_flow.CreationFlow.test_workspace_written_before_flows_gains_them_by_migrate",
+      "status": "PASS",
+      "description": "A 0.3 workspace written before flows existed is refused with the missing collection named; migrate adds it empty and keeps every record; new blank records and the packaged template carry it.",
+      "seconds": 1.193,
+      "detail": null
+    },
+    {
+      "test": "test_inbox.Inbox.test_add_and_list",
+      "status": "PASS",
+      "description": "inbox add stores one checked note file and answers {id,status}; the records revision does not move; list returns the five fields, oldest first; a target must be an existing task or version.",
+      "seconds": 1.974,
+      "detail": null
+    },
+    {
+      "test": "test_inbox.Inbox.test_command_line",
+      "status": "PASS",
+      "description": "inbox add / list / done from the command line return exactly the documented JSON.",
+      "seconds": 1.146,
+      "detail": null
+    },
+    {
+      "test": "test_inbox.Inbox.test_context_reports_pending_notes",
+      "status": "PASS",
+      "description": "context carries the pending count and the oldest three notes, shortened, with what to do next; handled notes drop out; the budget still holds.",
+      "seconds": 0.519,
+      "detail": null
+    },
+    {
+      "test": "test_inbox.Inbox.test_done_and_status_filter",
+      "status": "PASS",
+      "description": "inbox done marks one note handled; pending, done and all filters agree; done twice is harmless; unknown or malformed IDs are refused.",
+      "seconds": 0.528,
+      "detail": null
+    },
+    {
+      "test": "test_inbox.Inbox.test_notes_are_schema_checked",
+      "status": "PASS",
+      "description": "A hand-edited note with an unknown field, a bad status or a mismatched ID is reported by file name; context still answers and carries the error.",
+      "seconds": 0.8,
+      "detail": null
+    },
+    {
+      "test": "test_inbox.Inbox.test_privacy_purge_removes_notes",
+      "status": "PASS",
+      "description": "Purging a note deletes only that file; purging a task or a private fact also removes the notes that point at it or quote it.",
+      "seconds": 3.205,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_check_only_cli_installs_nothing",
       "status": "PASS",
       "description": "`install.py --check-only` prints the report and leaves both skill folders untouched.",
-      "seconds": 0.506,
+      "seconds": 0.561,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_detects_hosts_from_profile_folders",
       "status": "PASS",
       "description": "Only the hosts actually present are chosen; none present means both.",
-      "seconds": 0.1,
+      "seconds": 0.321,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_environment_report_lists_every_check",
       "status": "PASS",
       "description": "The pre-install check reports Python, package, disk, path, both hosts and the workspace, each with a fix.",
-      "seconds": 0.418,
+      "seconds": 0.961,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_environment_works_before_profile_folders_exist",
       "status": "PASS",
       "description": "A brand-new profile path (nothing created yet) still gets a disk-space reading instead of crashing.",
-      "seconds": 0.463,
+      "seconds": 0.966,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_failed_second_host_rolls_back_the_first",
       "status": "PASS",
       "description": "If switching one host fails, the other host's new copy is removed and its old copy restored.",
-      "seconds": 8.657,
+      "seconds": 23.294,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_installs_to_both_hosts_and_writes_claude_md",
       "status": "PASS",
       "description": "Both copies are verified; workspace gets AGENTS.md and CLAUDE.md; personal records stay unchanged.",
-      "seconds": 15.619,
+      "seconds": 49.539,
       "detail": null
     },
     {
       "test": "test_installer_hosts.InstallerHosts.test_readme_for_ai_points_at_real_entry_points",
       "status": "PASS",
       "description": "README's AI steps name files that ship in the package and flags the installers really accept.",
-      "seconds": 0.183,
+      "seconds": 0.37,
+      "detail": null
+    },
+    {
+      "test": "test_installer_upgrade.InstallerUpgrade.test_failed_migration_restores_records_and_skill",
+      "status": "PASS",
+      "description": "A failed migration leaves the workspace byte for byte as it was and keeps the old skill; a retry then succeeds.",
+      "seconds": 52.739,
+      "detail": null
+    },
+    {
+      "test": "test_installer_upgrade.InstallerUpgrade.test_no_migrate_previews_and_changes_nothing",
+      "status": "PASS",
+      "description": "With automatic migration off, an old workspace gets a preview; skill and records stay exactly as they were.",
+      "seconds": 41.032,
+      "detail": null
+    },
+    {
+      "test": "test_installer_upgrade.InstallerUpgrade.test_old_skill_backups_keep_latest_two",
+      "status": "PASS",
+      "description": "Only the two newest local-edition copies survive in the backup folder; the original edition's copies and anything else there are untouched.",
+      "seconds": 34.97,
+      "detail": null
+    },
+    {
+      "test": "test_installer_upgrade.InstallerUpgrade.test_powershell_upgrades_and_migrates_by_default",
+      "status": "PASS",
+      "description": "Install-Codex.ps1 upgrades and migrates an old workspace with no extra switches; -NoMigration only previews.",
+      "seconds": 63.043,
+      "detail": null
+    },
+    {
+      "test": "test_installer_upgrade.InstallerUpgrade.test_switch_failure_after_migration_undoes_both",
+      "status": "PASS",
+      "description": "If replacing the skill fails after the records were migrated, the migration is rolled back and the old skill is back.",
+      "seconds": 42.466,
+      "detail": null
+    },
+    {
+      "test": "test_installer_upgrade.InstallerUpgrade.test_upgrade_migrates_old_workspace_automatically",
+      "status": "PASS",
+      "description": "A 0.2 workspace is backed up, migrated to 0.3, every old file kept byte for byte, and the change explained in plain Chinese.",
+      "seconds": 40.051,
       "detail": null
     },
     {
       "test": "test_learning.Learning.test_bundle_brings_relevant_learnings_as_guidance",
       "status": "PASS",
       "description": "Bundle includes matching confirmed learnings (at most 3, within budget) with usage labels and the work boundary.",
-      "seconds": 4.337,
+      "seconds": 12.568,
       "detail": null
     },
     {
       "test": "test_learning.Learning.test_disable_and_purge",
       "status": "PASS",
       "description": "Disabled learnings leave the bundle; purge removes the note file, transcript evidence and reference.",
-      "seconds": 0.691,
+      "seconds": 1.145,
       "detail": null
     },
     {
       "test": "test_learning.Learning.test_honest_inputs",
       "status": "PASS",
       "description": "Host-watched video must state what was actually seen; link-only, unknown kind or task type are refused.",
-      "seconds": 0.384,
+      "seconds": 1.169,
       "detail": null
     },
     {
       "test": "test_learning.Learning.test_learning_tag_cannot_bypass_confirmation",
       "status": "PASS",
       "description": "A reference tagged as a learning without its save_learning confirmation is rejected on any commit path.",
-      "seconds": 0.204,
+      "seconds": 0.716,
       "detail": null
     },
     {
       "test": "test_learning.Learning.test_quality_gate_blocks_verbatim_copy_of_guidance_sources",
       "status": "PASS",
       "description": "A draft repeating 24+ consecutive characters of a non-public source is blocked; a paraphrase is not.",
-      "seconds": 1.475,
+      "seconds": 5.232,
       "detail": null
     },
     {
       "test": "test_learning.Learning.test_save_requires_matching_confirmation_and_keeps_note_and_source",
       "status": "PASS",
       "description": "Saving needs the user's own save_learning confirmation for this exact ID; note, transcript and consent are stored.",
-      "seconds": 0.629,
+      "seconds": 1.518,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_all_relative_links_resolve_after_copy",
       "status": "PASS",
       "description": null,
-      "seconds": 0.418,
+      "seconds": 0.724,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_every_source_byte_and_segment_is_verifiable",
       "status": "PASS",
       "description": null,
-      "seconds": 1.101,
+      "seconds": 1.882,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_image_only_page_is_discoverable_without_fake_ocr",
       "status": "PASS",
       "description": null,
-      "seconds": 0.403,
+      "seconds": 0.805,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_integrity_error_is_visible",
       "status": "PASS",
       "description": null,
-      "seconds": 1.382,
+      "seconds": 4.42,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_local_sync_cannot_start_remote_access",
       "status": "PASS",
       "description": null,
-      "seconds": 0.104,
+      "seconds": 0.325,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_long_manual_enters_bounded_bundle_with_original_locator",
       "status": "PASS",
       "description": null,
-      "seconds": 0.731,
+      "seconds": 1.745,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_navigation_does_not_pretend_to_be_method_content",
       "status": "PASS",
       "description": null,
-      "seconds": 0.093,
+      "seconds": 0.326,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_network_and_lark_process_are_unnecessary",
       "status": "PASS",
       "description": null,
-      "seconds": 1.171,
+      "seconds": 2.592,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_old_workspace_and_original_install_are_preserved",
       "status": "PASS",
       "description": null,
-      "seconds": 8.494,
+      "seconds": 21.045,
       "detail": null
     },
     {
       "test": "test_local_library.LocalLibrary.test_update_snapshot_keeps_input_and_rejects_broken_links",
       "status": "PASS",
       "description": null,
-      "seconds": 0.144,
+      "seconds": 0.412,
+      "detail": null
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_apply_keeps_every_old_record_and_hash",
+      "status": "PASS",
+      "description": "Apply appends one 0.3 snapshot; old snapshot files, raw files, record content and hashes stay identical, and the workspace works again.",
+      "seconds": 2.703,
+      "detail": null
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_dry_run_reports_plan_and_changes_nothing",
+      "status": "PASS",
+      "description": "A 0.2 workspace is refused until migrated; dry run names what will be added and kept, and writes nothing.",
+      "seconds": 0.736,
+      "detail": null
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_failed_apply_rolls_back_to_the_exact_prior_state",
+      "status": "PASS",
+      "description": "A fault at any step of apply restores the pre-migration tree byte for byte and says so; a retry then succeeds.",
+      "seconds": 3.585,
+      "detail": null
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_framework_takes_collections_added_later",
+      "status": "PASS",
+      "description": "A collection registered after a workspace was written is reported, added empty by migrate, and present in new blank records; 0.1 records convert straight to the current format.",
+      "seconds": 1.98,
+      "detail": null
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_manual_rollback_restores_old_chain_once",
+      "status": "PASS",
+      "description": "migrate --rollback --confirm puts the 0.2 chain back, keeps the 0.3 snapshots aside, and does not roll back twice.",
+      "seconds": 3.396,
+      "detail": null
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_purge_after_migration_rewrites_old_format_snapshots",
+      "status": "PASS",
+      "description": "Privacy purge still works across the 0.2 snapshots kept in the chain, and the migration backup cannot bring purged data back.",
+      "seconds": 2.18,
+      "detail": null
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_catalog_holds_structure_only_and_is_checked",
+      "status": "PASS",
+      "description": "The packaged catalog has no method body and no source name other than the VVAI credit; a wrong credit, duplicate id, unknown module, over-long text, broken station numbering or a main line without stations is refused, and a damaged file is reported instead of half-used.",
+      "seconds": 0.011,
+      "detail": null
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_catalog_maps_onto_existing_modules_without_changing_them",
+      "status": "PASS",
+      "description": "Every capability says which existing workflow module it corresponds to or calls (empty when there is none); the names resolve in the registry and the registry itself is as it was.",
+      "seconds": 0.004,
+      "detail": null
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_command_line",
+      "status": "PASS",
+      "description": "modules list from the command line prints the catalog as JSON, with or without --workspace, and answers --help so a shell can probe for it.",
+      "seconds": 0.494,
+      "detail": null
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_list_returns_the_eleven_capabilities",
+      "status": "PASS",
+      "description": "modules list returns eleven entries in the agreed shape: id, name, group, one-line use, deliverable, what you give and get, where it waits, what it reads and the sentence to copy; the two main lines also carry the one-go sentence.",
+      "seconds": 0.004,
+      "detail": null
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_stations_only_for_the_main_lines_and_vlog",
+      "status": "PASS",
+      "description": "Only the two main lines and Vlog list stations: seven, eight and four, numbered from 1, each with a name, what it hands over, what the person does and a stop kind.",
+      "seconds": 0.002,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_command_line",
+      "status": "PASS",
+      "description": "platform list / init / save / show from the command line, and context before and after the profile exists.",
+      "seconds": 1.457,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_context_carries_profile_or_says_it_is_missing",
+      "status": "PASS",
+      "description": "context names the missing profile and the platform init step; once confirmed it carries the profile and pointers to what was filed under that platform; a private fact does not ride along in the profile.",
+      "seconds": 6.403,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_init_asks_and_suggests_without_writing",
+      "status": "PASS",
+      "description": "platform init writes nothing: it returns the questions to ask, starting values traced to the positioning or the platform's method document, and what still has no answer; 视频号 says its methods are borrowed, X says it has none.",
+      "seconds": 3.992,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_method_cards_follow_the_platform_route",
+      "status": "PASS",
+      "description": "小红书 reads 02, 抖音 04 and 05, 视频号 borrows 04 and 05 and says so, 朋友圈 reads 06, X has no method document and says so; search and bundle use the same route; a confirmed profile's own route wins.",
+      "seconds": 2.22,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_platform_names_have_one_spelling",
+      "status": "PASS",
+      "description": "xhs, 小红书 and xiaohongshu are one platform, 推特 and twitter are X; the five platforms are listed; a preference filed under one spelling is read under the others; an unknown platform gets no profile.",
+      "seconds": 2.158,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_purge_removes_a_version_without_taking_tasks",
+      "status": "PASS",
+      "description": "Purging a profile version removes it, later versions and its confirming words; tasks that inherited it stay and lose only the pointer; the earlier version is current again.",
+      "seconds": 3.546,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_save_needs_own_words_and_keeps_versions",
+      "status": "PASS",
+      "description": "platform save needs the person's confirming words and every field; it records the confirmation and version 1; saving again appends version 2 and leaves version 1 as it was.",
+      "seconds": 2.032,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_schema_guards_every_commit_path",
+      "status": "PASS",
+      "description": "A profile row cannot be committed without its own confirmation, under a non-canonical or unknown platform name, with a version gap or a route to a document that does not exist; an earlier version cannot be rewritten.",
+      "seconds": 4.692,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_tasks_inherit_a_version_and_are_rechecked_when_it_changes",
+      "status": "PASS",
+      "description": "A task and its brief record the profile version they inherit; a new version marks that platform's tasks in progress for revalidation and leaves others alone; review binds the task to the current version; a brief can list this piece's exceptions.",
+      "seconds": 7.036,
+      "detail": null
+    },
+    {
+      "test": "test_preference.Preference.test_command_line",
+      "status": "PASS",
+      "description": "preference add / preference list from the command line, with repeated --purpose and a replacement.",
+      "seconds": 1.348,
+      "detail": null
+    },
+    {
+      "test": "test_preference.Preference.test_missing_raw_file_error_names_file_and_command",
+      "status": "PASS",
+      "description": "Committing a snapshot whose confirming words were never written says which raw file is missing and which command writes it, instead of pointing at repair.",
+      "seconds": 0.639,
+      "detail": null
+    },
+    {
+      "test": "test_preference.Preference.test_needs_own_words_and_respects_permission_flags",
+      "status": "PASS",
+      "description": "No quote or no rule is refused and nothing is written; a preference saved without public use is stored but not handed to context, and the receipt says so.",
+      "seconds": 0.949,
+      "detail": null
+    },
+    {
+      "test": "test_preference.Preference.test_one_step_writes_confirmation_raw_file_and_preference",
+      "status": "PASS",
+      "description": "preference add alone records the confirming words, their raw file and an active preference, and returns a readback receipt; context reads it for each purpose it lists.",
+      "seconds": 1.317,
+      "detail": null
+    },
+    {
+      "test": "test_preference.Preference.test_replacing_an_old_preference",
+      "status": "PASS",
+      "description": "--replaces supersedes the named preference in the same step; a missing or already replaced ID is refused with a message that names it.",
+      "seconds": 1.689,
+      "detail": null
+    },
+    {
+      "test": "test_preference.Preference.test_scope_matching_reads_existing_combined_purposes",
+      "status": "PASS",
+      "description": "A preference stored earlier with purpose “口播稿／Vlog、短视频” is read by context for any one of them; unrelated purposes and platforms still miss.",
+      "seconds": 1.85,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_bundle_brings_a_few_relevant_saves_as_guidance",
+      "status": "PASS",
+      "description": "knowledge bundle brings at most three saves chosen by platform, tags and word overlap, names each save, marks them guidance only and keeps them inside their share of the knowledge budget alongside learnings and methods.",
+      "seconds": 20.626,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_command_line",
+      "status": "PASS",
+      "description": "saves add / list / show from the command line, the bundle that brings the save in, the version that records using it, and the promotion hint.",
+      "seconds": 5.755,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_copy_gate_covers_saved_originals",
+      "status": "PASS",
+      "description": "A draft that repeats 24 or more consecutive characters of a saved original is blocked like any guidance-only source; borrowing the idea in one's own words is not.",
+      "seconds": 3.357,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_list_and_show_answer_what_was_saved",
+      "status": "PASS",
+      "description": "saves list finds entries by words, tags and platform (any spelling), newest first or best match first; saves show returns the original text and the nod that saved it.",
+      "seconds": 4.728,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_no_nod_no_content_or_thin_labels_are_refused",
+      "status": "PASS",
+      "description": "Without the person's nod nothing is saved; a link with no content, a host account with no stated scope, a missing gist, fewer than 3 or more than 5 tags, untyped tags and secrets are refused; nothing is written.",
+      "seconds": 1.809,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_purge_deletes_the_original_and_keeps_the_drafts",
+      "status": "PASS",
+      "description": "privacy purge of a save removes its row, original text, nod and any learning entry made from it from every file; drafts that drew on it stay and only lose the pointer.",
+      "seconds": 7.418,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_schema_guards_every_commit_path",
+      "status": "PASS",
+      "description": "A save row cannot be committed without its own nod, as public, with thin tags or a foreign original; saves are append-only; someone else's content and the nod that saved it cannot become the person's own fact.",
+      "seconds": 12.041,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_three_light_ways_in_each_with_a_nod",
+      "status": "PASS",
+      "description": "A pasted text, a link with text, and the host's account of a screenshot can each be saved with a gist, 3 to 5 tags and a short nod; the nod is recorded as a confirmation, the original is kept, and the save is personal use only.",
+      "seconds": 2.721,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_used_saves_are_counted_and_proposed_for_the_learning_library",
+      "status": "PASS",
+      "description": "A saved version records the saves it drew on; a save used at least once is marked suggest_promote in saves list and bundle with the learning save step; promotion still needs the breakdown and the person's own confirmation.",
+      "seconds": 9.155,
+      "detail": null
+    },
+    {
+      "test": "test_saves.SaveBox.test_workspace_written_before_the_save_box_gains_it_by_migrate",
+      "status": "PASS",
+      "description": "A 0.3 workspace written before the save box existed is refused with the missing collections named; migrate adds them empty, keeps every record, and saving then works.",
+      "seconds": 1.78,
+      "detail": null
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_command_line",
+      "status": "PASS",
+      "description": "--via on preference add, consent update and interview append-turn; the default is chat and an unknown value is refused before anything is written.",
+      "seconds": 2.678,
+      "detail": null
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_confirming_commands_record_where_the_words_were_given",
+      "status": "PASS",
+      "description": "preference add and consent update write via on the confirmation turn and its raw file: chat unless told otherwise, workbench when the page button gave the words; receipts and listings read it back.",
+      "seconds": 2.892,
+      "detail": null
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_prepared_confirmations_and_older_records",
+      "status": "PASS",
+      "description": "A confirmation appended for commands that cite a prepared turn (positioning confirm and the like) can be marked with append-turn --via; a confirmation recorded without via reads as chat.",
+      "seconds": 4.291,
+      "detail": null
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_schema_refuses_other_values_on_every_path",
+      "status": "PASS",
+      "description": "A via outside chat/workbench is refused by the commands, by append-turn and by a direct commit, and nothing is written; via on a turn that is not a confirmation is refused too.",
+      "seconds": 0.99,
       "detail": null
     },
     {
       "test": "test_workspace_relocation.WorkspaceRelocation.test_copied_workspace_keeps_records_learnings_and_evidence",
       "status": "PASS",
       "description": "After copying the folder elsewhere: same records, doctor passes, learnings and read evidence still work, no old path inside.",
-      "seconds": 4.277,
+      "seconds": 9.74,
       "detail": null
     }
   ],

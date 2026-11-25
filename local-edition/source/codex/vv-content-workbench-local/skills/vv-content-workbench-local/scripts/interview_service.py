@@ -36,13 +36,24 @@ def start(path,expected,session_type='initial'):
         return session
     return mutate(path,expected,op)
 
-def make_turn(raw_text,permissions,session_id=None,kind='user_volunteered',question_ids=None,confirmation_value=None,is_review=False,input_channel='text'):
-    return dict(id=uid('TURN'),session_id=session_id,kind=kind,sequence=0,created_at=now(),raw_text=raw_text,input_channel=input_channel,question_ids=question_ids or [],consent_scope=permissions,sha256=digest(raw_text),is_review=is_review,transcript_reviewed=input_channel!='transcript',confirmation=confirmation_value,extensions={})
+def make_turn(raw_text,permissions,session_id=None,kind='user_volunteered',question_ids=None,confirmation_value=None,is_review=False,input_channel='text',via=None):
+    turn=dict(id=uid('TURN'),session_id=session_id,kind=kind,sequence=0,created_at=now(),raw_text=raw_text,input_channel=input_channel,question_ids=question_ids or [],consent_scope=permissions,sha256=digest(raw_text),is_review=is_review,transcript_reviewed=input_channel!='transcript',confirmation=confirmation_value,extensions={})
+    # The confirmation source (chat or workbench button) is written only when the caller states it.
+    if via is not None:turn['via']=via
+    return turn
 
-def append_turn(path,expected,data):
+def append_turn(path,expected,data,via=None):
     from state_service import mutate
     def op(root,s):
         turn=dict(data)
+        if via is not None:
+            from schemas import check_via
+            require(turn.get('kind')=='review_confirmation' and turn.get('confirmation'),'--via 只用于确认原话（kind=review_confirmation 且带 confirmation）；采访问答不标确认来源')
+            turn['via']=check_via(via)
+        require('via' not in turn or (turn.get('kind')=='review_confirmation' and turn.get('confirmation')),'确认来源（via）只能记在确认原话上')
+        if 'via' in turn:
+            from schemas import check_via
+            check_via(turn['via'])
         reject_secrets(turn)
         if turn['session_id']:
             session=find(s['interview_sessions'],turn['session_id'])
@@ -53,7 +64,11 @@ def append_turn(path,expected,data):
         from schemas import check,TURN
         check(turn,TURN); validate_sessions(s)
         write_json(child(root,'raw/'+turn['id']+'.json'),turn,True)
-        return dict(turn_id=turn['id'],asked_count=question_count(s,session) if turn['session_id'] else 0)
+        result=dict(turn_id=turn['id'],asked_count=question_count(s,session) if turn['session_id'] else 0)
+        if turn.get('confirmation'):
+            from schemas import confirmed_via
+            result['confirmed_via']=confirmed_via(turn)
+        return result
     return mutate(path,expected,op)
 
 def transition(path,expected,session_id,state,coverage=None,report_id=None):

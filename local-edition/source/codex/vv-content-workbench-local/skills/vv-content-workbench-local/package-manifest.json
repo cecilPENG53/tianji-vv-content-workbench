@@ -1,5 +1,5 @@
 {
-  "base_version": "0.2.2",
+  "base_version": "0.3.0",
   "edition": "local",
   "files": [
     {
@@ -8,7 +8,7 @@
     },
     {
       "path": "assets/blank-record.json",
-      "sha256": "1638c3c8b6aa5eb439ce0e4c53e6e7f219fb9afb24aba8b5c60ae47c411e4fe6"
+      "sha256": "fe2da5de414ecf46403aa554e5e3b029d5b5cfcf950bd6b912b17a799f99f0f5"
     },
     {
       "path": "assets/demo-fixtures/creators.json",
@@ -17,6 +17,10 @@
     {
       "path": "assets/demo-fixtures/timing-counterexample.json",
       "sha256": "af3e7bb02a8db6b2ec197220781e172228985c78d86af018a5c53735eccc69e6"
+    },
+    {
+      "path": "assets/module-catalog.json",
+      "sha256": "25c3bdf522ecbb27970db3536d2c09787452bb75ccd8677f7d43c8c7719d1280"
     },
     {
       "path": "assets/source-weights.json",
@@ -28,7 +32,11 @@
     },
     {
       "path": "assets/workspace-AGENTS.md",
-      "sha256": "63b8825c8e044e90369bfa085dc7a0799b020b913716a8f4c19b1904e3787966"
+      "sha256": "484a3aa514e76c5df587355583b6e811bb48096a05a6e077b3d6f443482cd046"
+    },
+    {
+      "path": "assets/workspace-CLAUDE.md",
+      "sha256": "75fab943668de60bf558cd13c8ea9e5faa18ed64fd0ee6fdaaf4aec9e0775330"
     },
     {
       "path": "knowledge/00_阅读导航.md",
@@ -864,11 +872,11 @@
     },
     {
       "path": "references/architecture.md",
-      "sha256": "8af8400f4f51b9ea893848441f900d276f6df36906999008cfe8c53da73253c0"
+      "sha256": "6a46acfbc410e5c33d6f074d2a4f0d544e78b52b02fac15bc27f1b0f58d0d322"
     },
     {
       "path": "references/core-policy.md",
-      "sha256": "d8a8371fb8ab94b4e44b60c59ceb57ddc745d8f7779199a1399c380abe9c66e9"
+      "sha256": "f24ec145c4b0190695f98593c0fc883ff76d72252a60a04d3532d9b45cae7eb8"
     },
     {
       "path": "references/demo.md",
@@ -876,7 +884,7 @@
     },
     {
       "path": "references/interview.md",
-      "sha256": "bc3d640ccab8acae305224f4e90fcfe51486a27b38efe9276298c3af9c2e8165"
+      "sha256": "e30f0ef874a9582dab779f70db009bef74dd79f25abdaf6a8716d9a3a3cd3022"
     },
     {
       "path": "references/local-library.md",
@@ -889,6 +897,10 @@
     {
       "path": "references/modules/content-brief.md",
       "sha256": "21c8c835c0d4ec8cda7c97d2306f0c109ba9060da838cd7a6c0acd7821414c09"
+    },
+    {
+      "path": "references/modules/creation-flow.md",
+      "sha256": "c0ddc40510235d05ea53ea8e848bacd093f03f2396d69f71958c7b0752cb767b"
     },
     {
       "path": "references/modules/hooks.md",
@@ -912,7 +924,11 @@
     },
     {
       "path": "references/modules/learning.md",
-      "sha256": "0c57a6c1dff3880cddff0084774783d50db8c7f9eaff4756546fe95fc1e7f006"
+      "sha256": "08d8eb67d86043f282e015259b4cbd8493f8e5e0dc22c2ab1841fcb997cc1375"
+    },
+    {
+      "path": "references/modules/platform-profile.md",
+      "sha256": "4238ac5d192bb72d7bae6dcac7306639c5e854a883c4a5c27a5c99f854f47a26"
     },
     {
       "path": "references/modules/positioning.md",
@@ -935,6 +951,10 @@
       "sha256": "0d8462febdf0a37b7fbe864aaf0efdd6662c8453a9c1886c644da305c5483794"
     },
     {
+      "path": "references/modules/saves.md",
+      "sha256": "8bf0b36634cccdc3ec73f2e9dc1d203696c35dc228260d8d640a6cf52b768254"
+    },
+    {
       "path": "references/modules/secondary-creation.md",
       "sha256": "b84fc5169fd05dc26df2097a4afe719edba771c1d62b901fbb080de7132cdf18"
     },
@@ -952,35 +972,47 @@
     },
     {
       "path": "references/retrieval.md",
-      "sha256": "2f97b86e9f26a74e433bd9f72589181dadc85af4b1727c24bd36e71da54b34a1"
+      "sha256": "3ee40ef4823544aeca83dbaa60e8b7b3010843f68c44bc9a22730e977a85c18d"
     },
     {
       "path": "references/storage.md",
-      "sha256": "25fc5b6d44858abe33b8dfdd6c67a885ce0a5e5967ba35c109782e96eae67edd"
+      "sha256": "2aa18dbbeeb8fcf74ab5aba9bdf58d911ecec2c4d0a696396d32c45b981d6175"
     },
     {
       "path": "references/workflows.md",
-      "sha256": "0211329e9a2b3389d8eb5215ef085697773ef649faf4dbbae200ea0782c698e0"
+      "sha256": "18e1fcf38ddaa8098233bc192c7d4083c4d874a319fb2f165366287a5f02871e"
     },
     {
       "path": "schemas/record.schema.json",
-      "sha256": "bdf2fa7317b8bde64e0f5401017423866b441d99fbc0fb0267ae1a737cb4884c"
+      "sha256": "b56df2caf3d46f9cba8dde31d6d6591b4b71041e07e6250b4bcd765ef791aa45"
+    },
+    {
+      "path": "scripts/candidates_service.py",
+      "sha256": "1c7143a216b51e573a496fcee7c87873886f175ea86ac26009aa5f969b786616"
     },
     {
       "path": "scripts/common.py",
-      "sha256": "5ff47359c047de4b1db6078d0ac03973ec1c4b028f91af2e1195686a565a5368"
+      "sha256": "b40daf9f7b30a765bbf644c2f80e07b81a29af65d1bee85b96888b83046d95a4"
     },
     {
       "path": "scripts/duration.py",
       "sha256": "633d277249a9945ce786684b3b7b5e522a185fd4077d588f6fa84f8b6ae83f70"
     },
     {
+      "path": "scripts/flow_service.py",
+      "sha256": "b380a4758144bef1ced98783daadd82cc2f99155c70417e50f1b7a820ac11201"
+    },
+    {
+      "path": "scripts/inbox_service.py",
+      "sha256": "6fe43368fca7f4f5f597c3e96212db3df77462cd6fd05a7c48a3514c130ed1b7"
+    },
+    {
       "path": "scripts/interview_service.py",
-      "sha256": "739e2e0a87d67a52d22d5b8352d0141bd3899885e39d2f6f3f6e6346f0214389"
+      "sha256": "938d9e37fb66edc17e7d9b734175dfd166e2092b3c11440aaa400569879323be"
     },
     {
       "path": "scripts/learning_service.py",
-      "sha256": "53f59ad75ee8f06556e4a3bbec513b2502e4c2879c6cfd31cf58f64277e4cf12"
+      "sha256": "7bf25d7baf6d2e0934841430830df4d3b2bc7d6584f693e8a4c79b46745cdf52"
     },
     {
       "path": "scripts/local_library.py",
@@ -988,19 +1020,27 @@
     },
     {
       "path": "scripts/migration.py",
-      "sha256": "227eea2dc2274f55d67c633dc5ac2b33400995069418ac19b1302e78c7257153"
+      "sha256": "fcbbb51f1d6cf5a8bc28ff48e883db8b366f59105300158f4e7d9815767a9e7f"
+    },
+    {
+      "path": "scripts/modules_service.py",
+      "sha256": "b92bba83e14f6a486ae8862b4c9e3ea7b6845a04a5f63cac290388b64336ee23"
+    },
+    {
+      "path": "scripts/platform_service.py",
+      "sha256": "3b726c3226a2af86f880ac5b027b48fec139c9fe3db485cc205c3b02cddaf176"
     },
     {
       "path": "scripts/privacy.py",
-      "sha256": "2eca54fcc9e256150029405d2cd435203b0dd068d56dd42894c872795b484d0c"
+      "sha256": "fff30c01c8ad5e4855ffae1d24c7358c7f0c49ef49948232bb0585e1bd8d1d47"
     },
     {
       "path": "scripts/profile_service.py",
-      "sha256": "62413cb116c3d2c7e795a55b948de3081e54289ed757e80ee7ca41b2d7b22286"
+      "sha256": "5b0e5aab114eb1f3d3055825fb6ee6aa4fa45506834818fb26bc037c3ab94976"
     },
     {
       "path": "scripts/quality_service.py",
-      "sha256": "c7d83c46ce9c606a592ab672677ad21476446810b3723d801e0c29c0fbecc3ae"
+      "sha256": "c92f36c3345ea77283d17f483dc7799624c7e9684a0facccaf0305a8896db26a"
     },
     {
       "path": "scripts/record_store.py",
@@ -1008,34 +1048,38 @@
     },
     {
       "path": "scripts/repair.py",
-      "sha256": "7129618613a12e9b370b1eb370401350f931666b6fad1c547704d251347d7e6a"
+      "sha256": "b3b2370dd5cbb84c16fa51008148cd589832e60e75f3fcc648c1f302765c75cc"
     },
     {
       "path": "scripts/retrieval_service.py",
-      "sha256": "9a34a13825c47f9b11e7fc542226ce11579e0b0d9521a3f71f0f555daac1f7e7"
+      "sha256": "0195f9b977ef40c5eb959192a32565ed5bed21706cdbd878661a94e3b2cdb6f6"
+    },
+    {
+      "path": "scripts/saves_service.py",
+      "sha256": "93f1b7c3fc180b1f0a86381f6ed8969f278c64459287b4a455dff1b88c00a880"
     },
     {
       "path": "scripts/schemas.py",
-      "sha256": "c808edd4ac23f4c35ed0f6b737ef19c3feae60f9a655e59d70003abe2fc2928b"
+      "sha256": "a5a75234ce034cba5c6750037987e1c9637bb764a0b65e72f7a08898863bbe36"
     },
     {
       "path": "scripts/state_service.py",
-      "sha256": "c35a5e73ee158364f4aa95b8a99e92b3dadcd8e908f0ad8aa9c98dcb700f4f88"
+      "sha256": "9798cf8179ed9633a7a81b2dee3c99170134e97abbf4457df84ede3cf4eb2fef"
     },
     {
       "path": "scripts/workbench.py",
-      "sha256": "49864a9dc6f7b123e4d1ab47b62929afd7ff321edfd47e89a6be173fc7385595"
+      "sha256": "ffa52e1f7026bae1b60f06f9df1fb2258db17680d2ed79e7f3678b7e7625a474"
     },
     {
       "path": "scripts/workflow_service.py",
-      "sha256": "53f0fe30259d5c45342171ec0593760fa8276463740adf0a2df4ccd27baebea0"
+      "sha256": "d8a0ea366f8e3507f99f58eb25a5172fe7b098dd1255234824183313d878afc1"
     },
     {
       "path": "SKILL.md",
-      "sha256": "3ecf1be28e50fa85c06f9553979f1ade02d78ca257f60a76d566a9733eb7421d"
+      "sha256": "5794a3b93c7292817a3df66da5220a90bcd99dfbf5d0801d1f3cf310a34b7a6e"
     }
   ],
   "name": "vv-content-workbench-local",
-  "schema_version": "0.2",
-  "version": "0.2.10"
+  "schema_version": "0.3",
+  "version": "0.3.0"
 }

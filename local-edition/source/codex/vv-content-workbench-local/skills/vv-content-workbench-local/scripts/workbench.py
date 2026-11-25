@@ -6,6 +6,7 @@ import sys
 sys.dont_write_bytecode=True
 from common import *
 from state_service import initialize,workspace,commit as save
+from schemas import CURRENT_VERSION,VIA_VALUES
 from retrieval_service import methods,read_method,search
 
 def doctor(path):
@@ -20,7 +21,7 @@ def doctor(path):
     write_json(probe,dict(checked_at=now(),revision=s['revision']),True)
     require(read_json(probe)['revision']==s['revision'],'存储读回失败',5)
     local=library_status();remote=connection_status(path)
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition='local',storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail',library=local),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration='0.2',write_readback=True,receipt=str(probe),local_ok=not failures and not local['failures'])
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition='local',storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail',library=local),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=str(probe),local_ok=not failures and not local['failures'])
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
@@ -28,6 +29,7 @@ def parser():
         c=(group or sub).add_parser(name);c.add_argument('--workspace',required=True)
         if mutating:c.add_argument('--expected-revision','--expected',dest='expected',type=int,required=True)
         return c
+    def via(c):c.add_argument('--via',choices=list(VIA_VALUES),help='本人这句确认原话是在哪里给的：chat=对话里打的字（默认）；workbench=天机工作台网页上显示这句话的确认按钮')
     for name in ('init','status','doctor','context','repair','migrate','import-state'):
         c=cmd(name)
         if name=='init':c.add_argument('--learner-id');c.add_argument('--synthetic',action='store_true')
@@ -36,22 +38,57 @@ def parser():
             c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int);c.add_argument('--task-type',dest='task_type')
         if name=='repair':c.add_argument('--release-lock');c.add_argument('--diagnose-only',action='store_true')
         if name=='migrate':
-            c.add_argument('--to',default='0.2',choices=['0.2']);c.add_argument('--apply',action='store_true');c.add_argument('--dry-run',action='store_true');c.add_argument('--rollback',action='store_true');c.add_argument('--confirm',action='store_true')
+            c.add_argument('--to',default=CURRENT_VERSION,choices=[CURRENT_VERSION]);c.add_argument('--apply',action='store_true');c.add_argument('--dry-run',action='store_true');c.add_argument('--rollback',action='store_true');c.add_argument('--confirm',action='store_true')
     c=cmd('commit',mutating=True);c.add_argument('--input',required=True)
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','modules','flow','candidates','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
+    # The catalog ships with the skill and reads no workspace; --workspace is accepted so every shell can call it the same way.
+    groups['modules'].add_parser('list').add_argument('--workspace')
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
         if name=='verify-evidence':c.add_argument('--evidence-id',required=True)
     c=cmd('start',groups['interview'],True);c.add_argument('--type',default='initial',choices=['initial','supplement','story'])
-    c=cmd('append-turn',groups['interview'],True);c.add_argument('--input',required=True)
+    c=cmd('append-turn',groups['interview'],True);c.add_argument('--input',required=True);via(c)
     c=cmd('transition',groups['interview'],True);c.add_argument('--session-id',required=True);c.add_argument('--input',required=True)
     c=cmd('build',groups['profile'],True)
     c=cmd('append',groups['profile'],True);c.add_argument('--collection',required=True);c.add_argument('--input',required=True)
     c=cmd('confirm',groups['positioning'],True);c.add_argument('--id',required=True);c.add_argument('--confirmation-event',required=True)
+    c=cmd('add',groups['inbox']);c.add_argument('--text',required=True);c.add_argument('--target')
+    c=cmd('list',groups['inbox']);c.add_argument('--status',default='pending',choices=['pending','done','all'])
+    c=cmd('done',groups['inbox']);c.add_argument('--id',required=True)
+    c=cmd('add',groups['saves'],True);c.add_argument('--text');c.add_argument('--gist');c.add_argument('--tag',action='append');c.add_argument('--platform',action='append');c.add_argument('--origin');c.add_argument('--author')
+    c.add_argument('--access-mode',dest='access_mode',choices=['user_supplied','host_reported']);c.add_argument('--viewed-scope',dest='viewed_scope');c.add_argument('--quote');c.add_argument('--input');via(c)
+    c=cmd('list',groups['saves']);c.add_argument('--query',default='');c.add_argument('--tag',action='append');c.add_argument('--platform');c.add_argument('--all',action='store_true');c.add_argument('--limit',type=int,default=50)
+    c=cmd('show',groups['saves']);c.add_argument('--id',required=True)
+    cmd('list',groups['platform'])
+    c=cmd('show',groups['platform']);c.add_argument('--platform',required=True);c.add_argument('--all-versions',action='store_true')
+    c=cmd('init',groups['platform']);c.add_argument('--platform',required=True)
+    c=cmd('save',groups['platform'],True);c.add_argument('--platform',required=True);c.add_argument('--input',required=True);c.add_argument('--quote');via(c)
+    c=cmd('start',groups['flow'],True);c.add_argument('--module',required=True);c.add_argument('--title',required=True);c.add_argument('--rhythm',choices=['step','once'],default='step')
+    c.add_argument('--quote',help='只在 --rhythm once 时用：本人要求一口气做完的原话');via(c);c.add_argument('--task-id',dest='task_id');c.add_argument('--station',action='append',help='方法目录没有给这样本事定站点时，自定站名；可重复')
+    c=cmd('save-station',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True)
+    c=cmd('advance',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--to',type=int,help='直接去第几站；不写就是下一站')
+    c=cmd('wait',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--clear',action='store_true')
+    c=cmd('link',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--task-id',dest='task_id');c.add_argument('--version-id',dest='version_id')
+    c=cmd('end',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--abandon',action='store_true')
+    c=cmd('list',groups['flow']);c.add_argument('--all',action='store_true')
+    c=cmd('show',groups['flow']);c.add_argument('--id',required=True);c.add_argument('--all-versions',action='store_true')
+    c=cmd('save',groups['candidates'],True);c.add_argument('--flow',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True);c.add_argument('--replaces',help='这一组替代同一站的哪一组旧候选')
+    c=cmd('show',groups['candidates']);c.add_argument('--id',required=True)
+    c=cmd('select',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',help='本人选定的候选或额外选项的ID');c.add_argument('--delegate',action='store_true',help='本人交给天机挑');c.add_argument('--none',action='store_true',help='本人说这一组都不要')
+    c.add_argument('--quote',help='本人做出这个选择的原话；网页点选不带时由引擎写一句固定的话');via(c)
+    c=cmd('keep',groups['candidates']);c.add_argument('--group',required=True);c.add_argument('--item',required=True);c.add_argument('--remove',action='store_true')
+    c=cmd('reopen',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--quote');via(c)
+    c=cmd('merge',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',help='本人交给天机挑时，写明实际用的是哪个候选');c.add_argument('--version-id',dest='version_id')
+    c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
+    c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
+    c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
+    c=cmd('update',groups['consent'],True);c.add_argument('--target',action='append',default=[]);c.add_argument('--session-id');c.add_argument('--with-facts',action='store_true')
+    c.add_argument('--quote');c.add_argument('--personalization',choices=['yes','no']);c.add_argument('--public',choices=['yes','no']);c.add_argument('--input');via(c)
+    c=cmd('show',groups['consent']);c.add_argument('--target',action='append',default=[])
     for name in ('start','options','select','brief','add-version','review'):
         c=cmd(name,groups['workflow'],True)
         if name!='start':c.add_argument('--task-id',required=True)
@@ -104,7 +141,7 @@ def run(a):
     if a.command=='interview':
         import interview_service as m
         if a.action=='start':return m.start(a.workspace,a.expected,a.type)
-        if a.action=='append-turn':return m.append_turn(a.workspace,a.expected,read_json(a.input))
+        if a.action=='append-turn':return m.append_turn(a.workspace,a.expected,read_json(a.input),a.via)
         if a.action=='transition':return m.transition(a.workspace,a.expected,a.session_id,**read_json(a.input))
     if a.command=='profile':
         import profile_service as m
@@ -113,6 +150,64 @@ def run(a):
     if a.command=='positioning':
         from profile_service import confirm_positioning
         return confirm_positioning(a.workspace,a.expected,a.id,a.confirmation_event)
+    if a.command=='inbox':
+        import inbox_service as m
+        if a.action=='add':return m.add(a.workspace,a.text,a.target)
+        return m.listing(a.workspace,a.status) if a.action=='list' else m.done(a.workspace,a.id)
+    if a.command=='saves':
+        import saves_service as m
+        if a.action=='list':return m.listing(a.workspace,a.query,a.tag,a.platform,a.all,a.limit)
+        if a.action=='show':return m.show(a.workspace,a.id)
+        data=read_json(a.input) if a.input else {}
+        for key,value in (('text',a.text),('gist',a.gist),('tags',a.tag),('platform',a.platform),('origin',a.origin),('author_or_owner',a.author),('access_mode',a.access_mode),('viewed_scope',a.viewed_scope),('quote',a.quote),('via',a.via)):
+            if value is not None:data[key]=value
+        return m.add(a.workspace,a.expected,data)
+    if a.command=='modules':
+        import modules_service as m
+        return m.listing()
+    if a.command=='flow':
+        import flow_service as m
+        if a.action=='list':return m.listing(a.workspace,a.all)
+        if a.action=='show':return m.show(a.workspace,a.id,a.all_versions)
+        if a.action=='start':return m.start(a.workspace,a.expected,dict(module=a.module,title=a.title,rhythm=a.rhythm,quote=a.quote,via=a.via,task_id=a.task_id,stations=a.station))
+        if a.action=='save-station':return m.save_station(a.workspace,a.expected,a.id,a.station,read_json(a.input))
+        if a.action=='advance':return m.advance(a.workspace,a.expected,a.id,a.to)
+        if a.action=='wait':return m.wait(a.workspace,a.expected,a.id,a.clear)
+        if a.action=='link':return m.link(a.workspace,a.expected,a.id,a.task_id,a.version_id)
+        return m.end(a.workspace,a.expected,a.id,a.abandon)
+    if a.command=='candidates':
+        import candidates_service as m
+        if a.action=='show':return m.show(a.workspace,a.id)
+        if a.action=='keep':return m.keep(a.workspace,a.group,a.item,a.remove)
+        if a.action=='save':return m.save(a.workspace,a.expected,a.flow,a.station,read_json(a.input),a.replaces)
+        if a.action=='select':return m.select(a.workspace,a.expected,a.group,a.item,a.delegate,a.none,a.quote,a.via)
+        if a.action=='reopen':return m.reopen(a.workspace,a.expected,a.group,a.quote,a.via)
+        return m.merge(a.workspace,a.expected,a.group,a.item,a.version_id)
+    if a.command=='platform':
+        import platform_service as m
+        if a.action=='list':return m.listing(a.workspace)
+        if a.action=='show':return m.show(a.workspace,a.platform,a.all_versions)
+        if a.action=='init':return m.init(a.workspace,a.platform)
+        return m.save(a.workspace,a.expected,a.platform,read_json(a.input),a.quote,a.via)
+    if a.command=='preference':
+        import profile_service as m
+        if a.action=='list':return m.list_preferences(a.workspace,a.all)
+        data=read_json(a.input) if a.input else {}
+        for key,value in (('rule',a.rule),('quote',a.quote),('platform',a.platform),('purpose',a.purpose),('replaces',a.replaces),('via',a.via)):
+            if value is not None:data[key]=value
+        if a.no_personalization:data['use_for_personalization']=False
+        if a.no_public:data['use_in_public_content']=False
+        return m.add_preference(a.workspace,a.expected,data)
+    if a.command=='consent':
+        import profile_service as m
+        if a.action=='show':return m.show_consent(a.workspace,a.target)
+        data=read_json(a.input) if a.input else {}
+        if a.target:data['targets']=a.target
+        for key,value in (('session_id',a.session_id),('quote',a.quote),('with_facts',a.with_facts or None),('via',a.via)):
+            if value is not None:data[key]=value
+        for key,value in (('use_for_personalization',a.personalization),('use_in_public_content',a.public)):
+            if value is not None:data[key]=value=='yes'
+        return m.update_consent(a.workspace,a.expected,data)
     if a.command=='workflow':
         import workflow_service as m
         if a.action=='start':return m.start(a.workspace,a.expected,read_json(a.input))

@@ -1,11 +1,14 @@
 {
   "active_positioning_id": null,
+  "candidate_groups": [],
   "capabilities": {},
   "change_log": [],
   "conflicts": [],
+  "consent_events": [],
   "evidence": [],
   "extensions": {},
   "facts": [],
+  "flows": [],
   "interview": {
     "asked_count": 0,
     "confirmation_reserved": true,
@@ -14,6 +17,7 @@
   "interview_sessions": [],
   "learner_id": "learner-template",
   "parent_hash": null,
+  "platform_profiles": [],
   "positionings": [],
   "preferences": [],
   "profile_reports": [],
@@ -31,7 +35,8 @@
   "raw_turns": [],
   "references": [],
   "revision": 0,
-  "schema_version": "0.2",
+  "saves": [],
+  "schema_version": "0.3",
   "settings": {
     "context_budget": 8000,
     "pause_seconds": 8.0,

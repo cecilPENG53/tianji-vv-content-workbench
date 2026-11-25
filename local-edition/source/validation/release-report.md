@@ -1,3 +1,48 @@
+# 天机本地知识库版 v0.3.0 验证报告
+
+## v0.3.0 变更：与原版 v0.3.0 功能对齐
+
+按“新功能先做原版，本地版按 git 差异移植”的原则，以原版 v0.2.6（tag `v0.2.6`）为基线、原版 v0.3.0（tag `v0.3.0`）为目标，对本地版做三方合并。知识库快照不变（与 v0.2.10 相同）。
+
+- 照原版整份带过来的（本地版此前与原版 v0.2.6 逐字相同）：schemas、record.schema.json、state_service、migration、privacy、interview/profile/learning/quality/workflow/repair 各服务、common、blank-record、core-policy 等手册。
+- 新增文件，与原版相同：candidates_service、flow_service、inbox_service、modules_service、platform_service、saves_service，module-catalog.json，creation-flow / platform-profile / saves 三份模块手册，workspace-CLAUDE.md。
+- 没有带过来的原版文件：connection_service、library_sync、connection-onboarding.md、feishu.md（本地版不连飞书）。
+- 逐段合并的文件：
+  1. `retrieval_service`：原版的平台路由（routed_methods、platform_route、route 标签）只作用于包内 63 条通用方法；`LKB-` 本地导出分段不属于任何模块或平台，仍只在查询词命中时加入，标 `route=bundled`，同分时与 general 同级。search 返回 platform_route，也保留本地版的 image_resources 和 bundled_local 检索计划。bundle 增加 saves 栏、按最新授权（effective_uses）筛证据，保留本地版“同一来源取最新读、旧版本证据不进包”的规则。
+  2. `bundle` 的已读证据改为和**全部**候选比对，不再只看前 30 个。原因：本地版多了 267 段导出资料，查询“开头钩子”时这些分段占满前 30 名，已经读过的 M04 方法被挤出 bundle（移植来的 SAVE05 测试抓到的）。
+  3. `workbench.py`：doctor 的 migration 改为当前数据格式 0.3，保留本地版 edition、library 状态和 connection 兼容命令。
+  4. `SKILL.md`、architecture / retrieval / storage 手册：启动流程写入 0.3 迁移顺序，保留本地知识库入口；平台路由说明里加 bundled；storage 去掉原版残留的“完整可运行合成输入见 tools/run_demo.py”。
+  5. 工作区说明 AGENTS.md / CLAUDE.md 里的调用名改为 `$vv-content-workbench-local`、`/vv-content-workbench-local`。
+- 安装器（R-010）：`install.py` 由原版 v0.3.0 移植，保留本地版的环境自检、`--check-only`、默认 auto 宿主和默认工作区 `文档/VV-Content-Workbench-Local`。旧格式工作区先把 records 备份到 `backups/pre-upgrade-<时间>` 再迁移，失败自动还原；技能切换全有或全无；旧版本备份只保留最近 2 份，且只清理 `vv-content-workbench-local.previous-*`。`Install-Codex.ps1` 加 `-NoMigration`，显示安装器的中文说明；修了两个本地版原有问题：显式 `-Python` 时多包一层数组导致无法启动 Python、安装器没能启动时仍报错误码 0。
+- 版本：version.json 为 0.3.0，base_version 0.3.0，数据格式 0.3；包清单的 base_version 改为从 version.json 读取。
+- 文档：00/01/02 手册和 README 补上新功能和升级说明。
+
+## 已完成验证
+
+Windows 11 / Python 3.12.14，146 项自动测试通过，0 失败、0 跳过；明细见 `automated-tests.json`。其中 v0.2.10 原有 64 项（安装器回滚测试改为用 `fail_at='switch:claude'` 注入，不再依赖已删除的 install_one），新增 82 项：
+
+1. 从原版 v0.3.0 原样移植的 10 个测试文件（候选、授权变更、创作流程、留言箱、0.2→0.3 迁移、方法目录、平台档案、偏好、收藏箱、确认来源），只把迁移夹具的路径改到 `local-edition/tests/fixtures/`。全部在本地版引擎上通过，包括平台路由、收藏箱带入 bundle、授权按最新生效状态读取。
+2. 新增 `test_installer_upgrade.py`（UPG02、UPG04 至 08）：0.2 工作区升级前备份 records 并迁移到 0.3、旧文件逐字节保留；迁移失败时资料逐字节还原且旧技能不动；迁移后换技能失败时两边一起还原；`--no-migrate` 只预览；旧版本备份只留最近 2 份且原版的备份不动；Windows PowerShell 5.1 实际运行 `Install-Codex.ps1` 升级并迁移、`-NoMigration` 只预览（从安装包副本运行，不在源码目录写安装记录）。
+
+开发阶段第一次完整运行 146 项里有 2 项失败，均已修复后重跑：SAVE05 暴露了 bundle 只比对前 30 个候选的问题（见变更第 2 条）；PowerShell 测试暴露了 `-Python` 数组和错误码 0 两个问题（见安装器一条）。
+
+分发验收见 `distribution-tests.json`：PASS（重复构建 ZIP 哈希相同、Codex/WorkBuddy 包一致、完整包解压后逐文件哈希正确、在中文和空格目录实际安装并通过 doctor、安装后 CLI 实际读取知识、替换新导出并升级后个人记录不变）。
+
+另在合成工作区手动核对：`init` 写入 AGENTS.md 和 CLAUDE.md；`doctor` 返回 local_ok、migration 0.3、267 段随包正文；`modules list` 返回方法目录；`context --platform 视频号` 返回“借用抖音方法，受众不同”和缺平台档案提示；`knowledge search` 候选带 route。
+
+## 尚未覆盖的范围（NOT_TESTED）
+
+- 没有在真实 Codex 或 Claude Code 会话里走一遍收藏箱、平台档案、创作流程和候选选择。
+- 没有用学员的真实 v0.2.x 资料工作区升级；只用原版的合成 0.2.6 夹具和合成工作区验证。
+- 没有重新实测“拖进 AI 窗口安装”的完整流程（README 命令未改，安装器改了）。
+- 天机工作台网页（tianji-workbench）对本地版的支持没有验证。
+- 无 Python 机器上的静默安装、PowerShell 7、Mac、SmartScreen、原生插件导入界面。
+- 方法正文（R-027 的 11 个方法）原版也还没并入，本地版同样没有。
+
+---
+
+以下为 v0.2.10 记录（本版沿用）：
+
 # 天机本地知识库版 v0.2.10 验证报告
 
 ## v0.2.10 变更：移植原版 v0.2.6 的 R-006 与 R-021 第 1 条

@@ -6,6 +6,7 @@
     [string[]]$Host_ = @('auto'),
     [switch]$Upgrade,
     [switch]$ApplyMigration,
+    [switch]$NoMigration,
     [switch]$Pause,
     [switch]$NoInstallPython,
     [switch]$CheckOnly
@@ -159,7 +160,7 @@ if ($Python) {
         Say "  [需处理] 指定的 Python 不可用或低于 3.10：$Python" Red
         Finish 4
     }
-    $found = , @($Python, @())
+    $found = @($Python, @())
 } else {
     $found = Find-Python
     if (-not $found -and -not $NoInstallPython) {
@@ -185,16 +186,20 @@ $prefix = $found[1]
 $vvArgs = @() + $prefix + @('-B', '-X', 'utf8', $installer, '--profile-root', $ProfileRoot, '--upgrade')
 foreach ($h in $Host_) { $vvArgs += @('--host', $h) }
 if ($Workspace) { $vvArgs += @('--workspace', $Workspace) }
-if ($ApplyMigration) { $vvArgs += '--apply-migration' }
+if ($NoMigration) { $vvArgs += '--no-migrate' }
 if ($CheckOnly) { $vvArgs += '--check-only' }
 
 $saved = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
+$global:LASTEXITCODE = $null
 $stdout = & $exe @vvArgs 2>&1 | ForEach-Object { "$_" }
 $code = $LASTEXITCODE
 $ErrorActionPreference = $saved
 $result = $null
 try { $result = ($stdout -join "`n") | ConvertFrom-Json } catch { }
+# 安装程序没能启动，或者没有返回能读懂的结果：一律当作失败，不能报成功。
+if ($null -eq $code) { $code = 5 }
+if ($code -eq 0 -and -not $result) { $code = 5 }
 
 if ($result -and $result.environment) { Show-Checks $result.environment }
 
@@ -209,6 +214,11 @@ if ($code -eq 0 -and $result -and $result.installed) {
     Say "  资料工作区：$($result.workspace)"
     $lib = $result.knowledge.library
     if ($lib) { Say "  随包知识库：$($lib.markdown_files) 篇文档、$($lib.section_count) 段可检索正文" }
+    if ($result.messages) {
+        Say ''
+        Say '这次做了什么：'
+        foreach ($m in $result.messages) { Say "  - $m" }
+    }
     Say ''
     Say '下一步：'
     Say '  1. 完全关闭并重新打开 Codex 或 Claude Code（不重启看不到技能）。'
@@ -228,8 +238,15 @@ if ($CheckOnly -and $code -eq 0) {
 }
 
 Say ''
-Say "安装没有完成（错误码 $code）。原有资料没有被改动。" Red
-if (-not ($result -and $result.environment)) {
+if ($result -and $result.requires_migration) {
+    Say "没有安装（错误码 $code）：资料需要先升级，而这次关闭了自动升级。" Yellow
+} else {
+    Say "安装没有完成（错误码 $code）。" Red
+    if ($result -and $result.error) { Say "原因：$($result.error)" Red }
+}
+if ($result -and $result.messages) {
+    foreach ($m in $result.messages) { Say "  - $m" }
+} elseif (-not ($result -and $result.environment)) {
     Say '详细信息：'
     $stdout | ForEach-Object { Say "  $_" }
 }

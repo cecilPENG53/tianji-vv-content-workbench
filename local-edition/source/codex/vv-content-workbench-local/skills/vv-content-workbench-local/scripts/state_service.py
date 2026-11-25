@@ -5,12 +5,15 @@ import os
 import re
 from pathlib import Path
 from common import *
-from schemas import validate, DIMENSIONS, confirmation
+from schemas import validate, DIMENSIONS, confirmation, CURRENT_VERSION, LISTS, canonical_platform, platform_name, open_groups
 
-FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups')
+FOLDERS = ('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups','inbox','marks')
+# Snapshots of these formats carry a parent hash; 0.1 snapshots do not.
+CHAINED = ('0.2',CURRENT_VERSION)
 
 def blank(learner_id=None, synthetic=False):
-    return dict(schema_version='0.2', learner_id=learner_id or uid('learner'),revision=0,parent_hash=None,synthetic=synthetic,updated_at=now(),profile_revision=0,active_positioning_id=None,profile_sections={k:None for k in DIMENSIONS},interview=dict(mode='not_started',asked_count=0,confirmation_reserved=True),raw_turns=[],interview_sessions=[],facts=[],preferences=[],references=[],evidence=[],positionings=[],profile_reports=[],tasks=[],change_log=[],conflicts=[],settings=dict(timezone='Australia/Sydney',context_budget=8000,weight_preset='general',speaking_rate=4.0,pause_seconds=8.0),capabilities={},extensions={})
+    # Every registered collection starts empty, so a collection added to LISTS needs no change here.
+    return dict({k:[] for k in LISTS},schema_version=CURRENT_VERSION, learner_id=learner_id or uid('learner'),revision=0,parent_hash=None,synthetic=synthetic,updated_at=now(),profile_revision=0,active_positioning_id=None,profile_sections={k:None for k in DIMENSIONS},interview=dict(mode='not_started',asked_count=0,confirmation_reserved=True),conflicts=[],settings=dict(timezone='Australia/Sydney',context_budget=8000,weight_preset='general',speaking_rate=4.0,pause_seconds=8.0),capabilities={},extensions={})
 
 def read_records(folder):
     folder=no_links(folder)
@@ -22,7 +25,7 @@ def read_records(folder):
         value=read_json(path)
         require(type(value.get('revision')) is int and value['revision']==int(path.stem[4:]),'快照编号与文件名不一致',5)
         require(value['revision']==expected,'快照链有缺失',5)
-        if value.get('schema_version')=='0.2':
+        if value.get('schema_version') in CHAINED:
             require(value.get('parent_hash')==(digest(previous) if previous else None),'快照父版本哈希不一致',5)
         if previous:
             require((value.get('learner_id'),value.get('synthetic'))==(previous.get('learner_id'),previous.get('synthetic')),'快照身份不一致',5)
@@ -36,7 +39,9 @@ def workspace(path):
     require(config.get('kind')==NAME,'不是VV工作区',5)
     state=read_records(child(root,'records'))
     require(state['learner_id']==config['learner_id'],'工作区标记与身份不符',5)
-    require(state.get('schema_version')=='0.2','旧档需要 migrate --dry-run，再显式 --apply',6)
+    require(state.get('schema_version')==CURRENT_VERSION,f"工作区数据格式是{state.get('schema_version')}，本版本需要{CURRENT_VERSION}：旧档需要先 migrate --dry-run 查看将发生什么，再显式 migrate --apply",6)
+    lacking=[k for k in LISTS if k not in state]
+    require(not lacking,'工作区缺少本版本新增的集合（'+'、'.join(lacking)+'）：先 migrate --dry-run 查看将发生什么，再显式 migrate --apply',6)
     validate(state)
     validate_files(root,state)
     return root,config,state
@@ -53,8 +58,67 @@ def effective_status(state, collection, row):
 def active(state, collection, row):
     return effective_status(state,collection,row) not in ('disabled','superseded','retracted','disputed')
 
+DIMS = ('use_for_personalization','use_in_public_content')
+
+def effective_scope(state, turn):
+    """Consent on a raw turn as it stands now: the scope recorded with the words, then every later consent change in order. The turn itself is never rewritten."""
+    scope=dict(turn['consent_scope'])
+    for e in state.get('consent_events',[]):
+        if turn['id'] in e['targets']:
+            for k in DIMS:
+                if e['change'][k] is not None: scope[k]=e['change'][k]
+    return scope
+
+def effective_permissions(state, row):
+    """Permissions of a fact, preference or knowledge source as they stand now.
+    A change that names the row is the person's latest word on it. Otherwise the row keeps what it was recorded with, limited by the current consent of the raw turn it took its authority from, so withdrawing consent on those words also withdraws it from what was derived; a later withdrawal on the words also cancels an earlier direct grant."""
+    perm=dict(row['permissions']);events=state.get('consent_events',[])
+    if not events: return perm
+    source=next((t for t in state['raw_turns'] if t['id']==perm['consent_event_id']),None)
+    for k in DIMS:
+        granted=source['consent_scope'][k] if source else True;direct=None
+        for e in events:
+            value=e['change'][k]
+            if value is None: continue
+            if source and source['id'] in e['targets']:
+                granted=value
+                if not value: direct=None
+            if row.get('id') in e['targets']: direct=value
+        perm[k]=direct if direct is not None else (perm[k] and granted)
+    return perm
+
+def effective_uses(state, evidence):
+    """Uses an evidence receipt still carries: what was granted when it was read, minus what its source has withdrawn since. Widened consent needs a new read."""
+    uses=list(evidence['permitted_uses'])
+    if not state.get('consent_events'): return uses
+    turn=next((t for t in state['raw_turns'] if t['id']==evidence['source_id']),None)
+    ref=None if turn else next((r for r in state['references'] if r['id']==evidence['source_id']),None)
+    scope=effective_scope(state,turn) if turn else effective_permissions(state,ref) if ref else None
+    if scope:
+        for k,use in (('use_for_personalization','personalization'),('use_in_public_content','public_content')):
+            if not scope[k] and use in uses: uses.remove(use)
+    return uses
+
+def scope_values(value):
+    """Alternatives in a preference's platform or purpose: '口播稿/Vlog' -> ['口播稿','Vlog']. Separators are / 、 , ; | in half or full width."""
+    parts=re.split(r'[/／、,，;；|｜]',value) if isinstance(value,str) else [str(x) for x in (value or [])]
+    return list(dict.fromkeys(p.strip() for p in parts if p.strip()))
+
+def scope_matches(stored, requested, platform=False):
+    """A preference (or save, learning, knowledge source) applies when its platform or purpose is '*' or shares one alternative with the request, ignoring case.
+    platform=True compares platform names in their canonical spelling, so xhs, 小红书 and xiaohongshu are one platform. This is the only place platforms and purposes are matched."""
+    norm=(lambda v:platform_name(v).casefold()) if platform else str.casefold
+    have={norm(p) for p in scope_values(stored)}
+    return '*' in have or bool(have & {norm(p) for p in scope_values(requested)})
+
+def platform_profile(state, platform):
+    """The current (latest confirmed) profile of a registered platform, or None. Earlier versions stay in platform_profiles."""
+    name=canonical_platform(platform)
+    rows=[p for p in state.get('platform_profiles',[]) if p['platform']==name] if name else []
+    return rows[-1] if rows else None
+
 def profile_signature(state):
-    return digest(dict(facts=[f for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
+    return digest(dict(facts=[{**f,'permissions':effective_permissions(state,f)} for f in state['facts'] if f['status']=='confirmed' and active(state,'facts',f)],preferences=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p)],positioning=state['active_positioning_id']))
 
 def derive(state, previous=None):
     from interview_service import question_count
@@ -71,7 +135,7 @@ def derive(state, previous=None):
 
 def preserve(old,new):
     require((new['learner_id'],new['synthetic'])==(old['learner_id'],old['synthetic']),'拒绝跨学员或切换synthetic',4)
-    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','conflicts'):
+    for key in ('raw_turns','facts','preferences','references','evidence','positionings','profile_reports','change_log','consent_events','platform_profiles','saves','conflicts'):
         require(new[key][:len(old[key])]==old[key],key+' 历史深度不可变；更正请追加新ID')
     require(new['extensions']==old['extensions'],'顶层历史扩展只允许迁移写入')
     require(len(new['interview_sessions'])>=len(old['interview_sessions']),'不能删除采访会话')
@@ -107,6 +171,21 @@ def preserve(old,new):
             require(any(e['action']=='approve' and e['details'].get('profile_revision')==new['profile_revision'] for e in task_events),'重新验证需对应当前档案的审阅事件',6)
         if n['state']=='approved' and o['state']!='approved':
             require(any(e['action']=='approve' and e['related_id']==n['selected_version'] for e in task_events),'approved需对应稿件审阅事件',6)
+    for o in old['flows']:
+        n=find(new['flows'],o['id'])
+        for key in ('module','title','rhythm','rhythm_ref','stations','created_at','extensions'):
+            require(n[key]==o[key],'流程的身份、节奏和站点不可改变；要换就结束这条再开一条')
+        require(n['results'][:len(o['results'])]==o['results'],'流程每一站的成果只能追加新版本，不改写历史')
+        require(n['version_ids'][:len(o['version_ids'])]==o['version_ids'] and o['task_id'] in (None,n['task_id']),'流程已关联的任务和稿件版本不能改掉')
+        require(o['state']=='active' or n==o,'已结束的流程不能再改；要接着做请新开一条')
+        # One step at a time: a station with candidates the person has not chosen from cannot be left or closed as done.
+        if o['rhythm']=='step' and o['state']=='active' and (n['current']!=o['current'] or n['state']=='done'):
+            require(not open_groups(new,o['id'],o['current']),'这一站还有本人没选的候选组：一步步做（step）的流程要等本人选了才能往下走或结束',6)
+    for o in old['candidate_groups']:
+        n=find(new['candidate_groups'],o['id']);fixed=lambda g:{k:v for k,v in g.items() if k not in ('history','merged')}
+        require(fixed(n)==fixed(o),'候选组存下以后内容不能改；要换就另存一组并写明替代哪一组')
+        require(n['history'][:len(o['history'])]==o['history'],'候选的选择记录只能追加，不能改写')
+        require(o['merged'] is None or n['merged']==o['merged'],'已合稿的候选组不能再改')
     if old['active_positioning_id']!=new['active_positioning_id']:
         events=[e for e in new['change_log'][len(old['change_log']):] if e['entity_type']=='positioning' and e['action']=='confirm' and e['entity_id']==new['active_positioning_id']]
         require(events,'生效定位必须有本人确认',6)
@@ -126,19 +205,22 @@ def validate_new_evidence(root,old,state):
             m=read_method(e['source_id']);require(e['source_type']=='method' and e['source_version']==m['version'] and e['content_hash']==digest(m['body']),'本地方法回执与实际正文不符',5)
         elif raw:
             require(e['source_type']=='personal' and raw['kind']!='assistant_question' and e['content_hash']==digest(raw['raw_text']),'本人读取回执与原话不符',5)
-            require('public_content' not in e['permitted_uses'] or raw['consent_scope']['use_in_public_content'],'证据不得扩大公开授权',4)
+            require('public_content' not in e['permitted_uses'] or effective_scope(state,raw)['use_in_public_content'],'证据不得扩大公开授权',4)
         elif ref and ref['path']:
             require(active(state,'references',ref) and ref['enabled'],'知识源已停用',4)
             body=child(root,ref['path']).read_text(encoding='utf-8-sig')
             require(e['source_type']=='reference_content' and e['content_hash']==digest(body)==ref['source_version'],'知识回执与登记正文不符',5)
-            require('public_content' not in e['permitted_uses'] or ref['permissions']['use_in_public_content'],'证据不得扩大公开授权',4)
+            require('public_content' not in e['permitted_uses'] or effective_permissions(state,ref)['use_in_public_content'],'证据不得扩大公开授权',4)
         else:require(False,'verified_local必须解析到实际本地原文，链接不算正文',4)
 
 def validate_files(root,state):
     for turn in state['raw_turns']:
         path=child(root,'raw/'+turn['id']+'.json')
-        require(read_json(path)==turn,'原始文件与快照不一致',5)
+        require(path.exists(),f"原话文件 raw/{turn['id']}.json 不存在：快照引用了这条原话，但文件没有写入。原话请先用 interview append-turn 追加（它同时写文件和快照）；记长期偏好用 preference add，改授权用 consent update，这两条命令会自己写确认原话。不要直接 commit 带新原话的整份快照；如果是原有文件丢失，请从备份恢复",5)
+        require(read_json(path)==turn,f"原话文件 raw/{turn['id']}.json 与快照不一致",5)
     for e in state['evidence']:
+        for name in (e['snapshot_ref'],e['receipt_ref']):
+            require(child(root,name).exists(),f"证据文件 {name} 不存在：新证据请用 knowledge read 或 knowledge ingest 登记，不要直接 commit；如果是原有文件丢失，请从备份恢复",5)
         body=child(root,e['snapshot_ref']).read_bytes()
         require(digest(body)==e['content_hash'],'证据快照哈希不一致',5)
         require(e['excerpt'] in body.decode('utf-8'),'摘录不在读取快照内',5)
@@ -146,6 +228,7 @@ def validate_files(root,state):
         require(receipt=={k:e[k] for k in ('evidence_id','source_id','content_hash','accessed_at','access_mode','verification_state')},'来源读取回执不一致',5)
     for task in state['tasks']:
         for v in task['versions']:
+            require(child(root,v['text_ref']).exists(),f"作品正文文件 {v['text_ref']} 不存在：新稿件版本请用 workflow add-version 保存，不要直接 commit；如果是原有文件丢失，请从备份恢复",5)
             require(child(root,v['text_ref']).read_text(encoding='utf-8')==v['text'],'作品正文文件与快照不一致',5)
 
 def commit(path,incoming,expected_revision,_token=None):
@@ -188,10 +271,14 @@ def commit(path,incoming,expected_revision,_token=None):
         except OSError: receipt['warning']='已提交并读回；独立回执文件写入失败，请先status再继续'
     return receipt
 
-def host_instructions(root):
-    # Codex reads AGENTS.md, Claude Code reads CLAUDE.md; same rules, existing files are never overwritten.
-    for name in ('AGENTS.md','CLAUDE.md'):
-        if not child(root,name).exists(): write_bytes(child(root,name),(SKILL/'assets/workspace-AGENTS.md').read_bytes(),True)
+# Codex reads AGENTS.md, Claude Code reads CLAUDE.md. A file the person already has is never overwritten.
+INSTRUCTIONS = (('AGENTS.md','assets/workspace-AGENTS.md'),('CLAUDE.md','assets/workspace-CLAUDE.md'))
+
+def write_instructions(root):
+    written=[]
+    for name,template in INSTRUCTIONS:
+        if not child(root,name).exists(): write_bytes(child(root,name),(SKILL/template).read_bytes(),True);written.append(name)
+    return written
 
 def initialize(path,learner_id=None,synthetic=False,imported=None):
     root=workspace_root(path)
@@ -199,8 +286,7 @@ def initialize(path,learner_id=None,synthetic=False,imported=None):
         require(imported is None,'导入只能到空工作区')
         _,_,s=workspace(root)
         require(learner_id is None or learner_id==s['learner_id'],'工作区属于其他学员',4)
-        host_instructions(root)
-        return dict(initialized=False,existing_preserved=True,learner_id=s['learner_id'],revision=s['revision'])
+        return dict(initialized=False,existing_preserved=True,learner_id=s['learner_id'],revision=s['revision'],instructions_written=write_instructions(root))
     root.mkdir(parents=True,exist_ok=True)
     with locked(root):
         journal=child(root,'.transactions/init.json')
@@ -219,15 +305,15 @@ def initialize(path,learner_id=None,synthetic=False,imported=None):
             if imported is not None:
                 validate_files(root,state)
                 validate_new_evidence(root,blank(state['learner_id'],state['synthetic']),state)
-            config=dict(kind=NAME,format_version='0.2',learner_id=state['learner_id'],workspace_id=uid('WS'))
+            config=dict(kind=NAME,format_version=CURRENT_VERSION,learner_id=state['learner_id'],workspace_id=uid('WS'))
             for folder in FOLDERS: child(root,folder).mkdir(exist_ok=True)
             write_json(journal,dict(state=state,config=config),True)
         write_json(child(root,'records/rev_000000.json'),state,True)
         write_json(child(root,'.vv-workbench.json'),config,True)
         journal.unlink()
-    host_instructions(root)
+    written=write_instructions(root)
     _,_,saved=workspace(root)
-    return dict(initialized=True,learner_id=saved['learner_id'],revision=0,saved_and_reread=True)
+    return dict(initialized=True,learner_id=saved['learner_id'],revision=0,saved_and_reread=True,instructions_written=written)
 
 def event(state,entity_type,entity_id,action,related_id=None,confirmation_ref=None,details=None):
     e=dict(event_id=uid('EV'),entity_type=entity_type,entity_id=entity_id,action=action,related_id=related_id,confirmation_ref=confirmation_ref,created_at=now(),details=details or {})
