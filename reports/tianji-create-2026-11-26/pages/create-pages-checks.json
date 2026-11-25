@@ -111,7 +111,7 @@
         "你的档案",
         "平台"
       ],
-      "nav_reaches_bottom": "rgb(11, 14, 26)linear-gradient(to right, rgb(11, 14, 26) 236px, rgba(0, 0, 0, 0) 236px)"
+      "nav_reaches_bottom": "页面不够长"
     },
     "saves_mobile": {
       "overflow": 0,

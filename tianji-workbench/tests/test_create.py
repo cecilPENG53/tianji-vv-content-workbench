@@ -240,9 +240,12 @@ class RealEngine(WithSite):
         status, data = self.site.post('/api/create/select', dict(group=gid, item=ids[2], view='none'))
         self.assertEqual((status, data['verified'], data['label']), (200, True, '第 2 法「反常」的第 1 案'))
         shown = engine_json(self.workspace, 'candidates', 'show', '--id', gid)['group']
-        self.assertEqual((shown['selected'], shown['status'], shown['selection']['confirmed_via']), (ids[2], 'selected', 'workbench'))
+        self.assertEqual((shown['selected'], shown['status'], shown['selection']['confirmed_via'], shown['selection']['confirmed_by']),
+                         (ids[2], 'selected', 'workbench', '就它了：第 2 法「反常」的第 1 案'))
+        self.assertEqual(data['said'], '就它了：第 2 法「反常」的第 1 案')
         self.assertFalse(self.site.page('/api/create/flow?id=' + fid)['waiting'])
         self.assertEqual(self.site.post('/api/create/select', dict(group=gid, item=ids[0]))[0], 409)
+        self.assertEqual(self.site.post('/api/create/keep', dict(group=gid, item=ids[0], keep=True))[0], 409)
 
     def test_candidates_delegate_rules(self):
         """不让交给天机挑的一组，网页也不让；让的一组，交给天机挑经引擎写入。"""
@@ -252,7 +255,8 @@ class RealEngine(WithSite):
         loose = self.save_group(fid)['group_id']
         status, data = self.site.post('/api/create/select', dict(group=loose, delegate=True))
         self.assertEqual((status, data['verified'], data['label']), (200, True, '交给天机挑'))
-        self.assertTrue(engine_json(self.workspace, 'candidates', 'show', '--id', loose)['group']['delegated'])
+        shown = engine_json(self.workspace, 'candidates', 'show', '--id', loose)['group']
+        self.assertEqual((shown['delegated'], shown['selection']['confirmed_by']), (True, '这一组交给天机挑'))
 
 
 class Demo(WithSite):
