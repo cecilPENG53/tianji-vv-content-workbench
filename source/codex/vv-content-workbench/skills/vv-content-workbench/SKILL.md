@@ -9,7 +9,7 @@ description: 在本人选定的个人内容工作台中采访建档、确认IP�
 
 ## 启动与续接
 
-1. 优先用户指定的独立目录或当前项目已有 `.vv-workbench.json`。禁止把私人档案写入 Skill、插件缓存或分发目录。已有记录先 `status`，损坏不能退回旧快照伪称正常。数据格式不是0.3的旧档（命令以退出码6提示）先 `migrate --dry-run`，把将发生什么告诉用户，再 `migrate --apply`；迁移只追加新快照、不改原有记录，失败自动回滚，详见[迁移和恢复](references/storage.md)。
+1. 优先用户指定的独立目录或当前项目已有 `.vv-workbench.json`。禁止把私人档案写入 Skill、插件缓存或分发目录。已有记录先 `status`，损坏不能退回旧快照伪称正常。数据格式不是0.3的旧档（命令以退出码6提示）先 `migrate --dry-run`，把将发生什么告诉用户，再 `migrate --apply`；迁移只追加新快照、不改原有记录，失败自动回滚，详见[迁移和恢复](references/storage.md)。用安装器升级并明确给出工作区路径的，安装器已经先备份再完成这一步；没给路径的工作区在这里按上面的顺序做。
 2. 命令入口：`python -B -X utf8 "<实际Skill路径>/scripts/workbench.py"`。在创建目录或写诊断回执前，先读[连接流程](references/connection-onboarding.md)，运行只读`connection diagnose --workspace "<工作区>"`。返回`execution_context_required`时，通过宿主正常审批在当前Windows本人账号环境重跑后续命令；不需要管理员权限，不在隔离账号里重新登录。再`init`、`connection setup`和`doctor`（均带`--workspace`）；重复初始化保留已有资料。仅显式`connection check`或`knowledge sync`通过本机lark-cli只读联网，不付费调用模型。
 3. 默认在用户选定的工作区保存。开始采访前说明原话保存与三维授权，允许跳过、先创作或提前整理。演练必须 `init --synthetic`，与真实目录隔离。
 4. 首次必须读取[能力与连接](references/connection-onboarding.md)，默认连接包内固定的“VV_短视频时代知识库”，不让新用户重新找链接。`doctor.remote.onboarding_required`为true时先进行连接检查、必要授权及入口正文验证，再进入依赖远程资料的创作；用户明确暂缓则`connection defer`并本地继续。安装、URL保存、登录成功或读到目录均不能单独算正文已读通；按实际结果说明。已暂缓不每轮催授权，重新连接用`connection check`。

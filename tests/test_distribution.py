@@ -12,11 +12,22 @@ import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
-from test_acceptance import ROOT,SOURCE,SKILL,covers
+from test_acceptance import ROOT,SOURCE,SKILL,Fixture,covers,st,migration
+from test_migration_v03 import old_workspace,tree
 from common import WorkbenchError,read_json,write_json
+
+NAME='vv-content-workbench'
 
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+def make_old(target):
+    """Turn an installed copy into an 'older version': same verified files, different manifest version."""
+    m=read_json(target/'package-manifest.json');m['version']='0.1.test';write_json(target/'package-manifest.json',m)
+    return (target/'package-manifest.json').read_bytes()
+
+def names(folder):
+    return sorted(p.name for p in folder.iterdir()) if folder.exists() else []
 
 def shells():
     """Stock Windows PowerShell 5.1 first (what new users have), then PowerShell 7 if installed."""
@@ -27,6 +38,7 @@ class Distribution(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp=tempfile.TemporaryDirectory(prefix='vv-package-');cls.base=Path(cls.tmp.name)
+        cls.real=cls.base.resolve()  # long form of the same folder: the installer reports resolved paths
         cls.source=cls.base/'规范源码';shutil.copytree(SOURCE,cls.source)
         cls.builder=load('vv_builder_test',cls.source/'build_release.py')
         with contextlib.redirect_stdout(io.StringIO()):cls.first=cls.builder.build(cls.base/'build-one')
@@ -105,13 +117,13 @@ class Distribution(unittest.TestCase):
         record=workspace/'records/rev_000000.json';old=read_json(record);old['synthetic']=True
         old['facts']=[dict(id='F-legacy',section='经历与能力',text='旧版合成资料必须保留',status='confirmed',source='合成用户提供',date='2026-09-26')];write_json(record,old)
         before=record.read_bytes();target=profile/'.agents/skills/vv-content-workbench';old_manifest=(target/'package-manifest.json').read_bytes()
-        preview=self.installer.install(profile,workspace,upgrade=True)
+        preview=self.installer.install(profile,workspace,upgrade=True,apply_migration=False)
         self.assertTrue(preview['requires_migration']);self.assertEqual(before,record.read_bytes())
         with self.assertRaises(OSError):self.installer.install(profile,workspace,upgrade=True,apply_migration=True,fail_at='switch')
         self.assertEqual(before,record.read_bytes());self.assertEqual(old_manifest,(target/'package-manifest.json').read_bytes())
         shell=(shells() or [None])[0]
         if os.name=='nt' and shell:
-            command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable,'-Upgrade','-ApplyMigration']
+            command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable,'-Upgrade','-ApplyMigration','-Json']
             process=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(process.returncode,0,process.stderr);final=json.loads(process.stdout)
         else:final=self.installer.install(profile,workspace,upgrade=True,apply_migration=True)
         self.assertTrue(final['installed'])
@@ -126,7 +138,7 @@ class Distribution(unittest.TestCase):
         for shell in shells():
             with self.subTest(shell=shell):
                 profile=self.base/('PowerShell 中文 用户 '+Path(shell).stem);workspace=profile/'学习 工作区'
-                command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable]
+                command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable,'-Json']
                 result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['installed'])
                 result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr);self.assertTrue(json.loads(result.stdout)['existing_preserved'])
                 target=profile/'.agents/skills/vv-content-workbench';m=read_json(target/'package-manifest.json');m['version']='0.1.test';write_json(target/'package-manifest.json',m)
@@ -136,9 +148,194 @@ class Distribution(unittest.TestCase):
 
     @covers('A63:PowerShell-5.1')
     def test_powershell_scripts_readable_by_windows_powershell(self):
-        """Non-ASCII .ps1 files carry a UTF-8 BOM so stock Windows PowerShell 5.1 does not misread them."""
-        for path in [self.package/'Install-Codex.ps1',SOURCE/'Install-Codex.ps1']:
+        """Non-ASCII .ps1 files carry a UTF-8 BOM so stock Windows PowerShell 5.1 does not misread them; the double-click launcher stays plain ASCII."""
+        scripts=sorted(self.package.glob('*.ps1'))+sorted(SOURCE.glob('*.ps1'))
+        self.assertEqual({p.name for p in scripts},{'Install-Codex.ps1'})
+        for path in scripts:
             data=path.read_bytes()
             if any(b>127 for b in data):self.assertTrue(data.startswith(b'\xef\xbb\xbf'),str(path)+' 含中文但没有 UTF-8 BOM')
+        launcher=(self.package/'双击安装.bat').read_bytes()
+        self.assertTrue(all(b<128 for b in launcher));self.assertEqual(launcher.count(b'\r\n'),launcher.count(b'\n'))
+        self.assertIn(b'"%~dp0Install-Codex.ps1" -Pause',launcher)
+
+    # ---- R-010: safe upgrade -------------------------------------------------
+
+    def old_install(self,profile,hosts=('codex',)):
+        """A profile that already has an older copy installed for each host; returns {host:(target,manifest bytes)}."""
+        self.installer.install(profile,hosts=hosts);found={}
+        for h in hosts:
+            target=profile/self.installer.HOSTS[h]['skills']/NAME;found[h]=(target,make_old(target))
+        return found
+
+    def assert_profile_clean(self,profile,host,backups=0):
+        """Nothing half-done is left behind: no staging folder, only the skill in skills, and the expected number of backups."""
+        h=self.installer.HOSTS[host];base=(profile/h['skills']).parent
+        self.assertEqual(names(profile/h['skills']),[NAME]);self.assertFalse([n for n in names(base) if '.stage-' in n],names(base))
+        self.assertEqual(len(names(profile/h['backups'])),backups)
+
+    @covers('UPG01')
+    def test_no_workspace_installs_skill_only(self):
+        """Without an explicit workspace the installer installs the skill, touches no records, and says the first open will offer the upgrade."""
+        profile=self.real/'只装技能 用户';legacy=profile/'Documents/VV-Content-Workbench'
+        result=self.installer.install(profile)
+        self.assertTrue(result['installed']);self.assertIsNone(result['workspace']);self.assertFalse(result['workspace_processed'])
+        self.assertEqual(names(profile),['.agents']);self.assertFalse(legacy.exists())
+        text='\n'.join(result['messages']);self.assertIn('只装了技能',text);self.assertIn('第一次用新版本打开旧资料时，天机会提示先升级',text)
+        old_workspace(legacy);before=tree(legacy)
+        again=self.installer.install(profile)
+        self.assertTrue(again['existing_preserved']);self.assertEqual(tree(legacy),before)
+        self.assertIn(str(legacy),'\n'.join(again['messages']));self.assertIn('没有动它','\n'.join(again['messages']))
+        proc=subprocess.run([sys.executable,'-B','-X','utf8',str(self.package/'install.py'),'--profile-root',str(self.real/'只装技能 命令行')],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
+        self.assertEqual([t['host'] for t in out['targets']],['codex']);self.assertIsNone(out['workspace']);self.assertEqual(names(self.real/'只装技能 命令行'),['.agents'])
+
+    @covers('UPG02')
+    def test_upgrade_migrates_old_workspace_automatically(self):
+        """Upgrading with a named 0.2 workspace backs up records, migrates to the current format, keeps every old file byte for byte and reports it in plain Chinese."""
+        profile=self.real/'自动迁移 用户';workspace=self.real/'旧资料 0.2 工作区';target,_=self.old_install(profile)['codex']
+        meta=old_workspace(workspace);before=tree(workspace);old=read_json(workspace/f"records/rev_{meta['latest_revision']:06d}.json")
+        result=self.installer.install(profile,workspace,upgrade=True)
+        self.assertTrue(result['installed']);self.assertEqual(result['version'],read_json(SOURCE/'version.json')['version'])
+        self.assertEqual((result['migration']['from_schema'],result['migration']['to_schema']),('0.2','0.3'))
+        backup=Path(result['records_backup']);self.assertEqual(backup.parent,workspace/'backups');self.assertTrue(backup.name.startswith('pre-upgrade-'))
+        saved=tree(backup);self.assertEqual(saved['.vv-workbench.json'],before['.vv-workbench.json'])
+        self.assertEqual({k:v for k,v in saved.items() if k.startswith('records/') and v is not None},{k:v for k,v in before.items() if k.startswith('records/') and v is not None})
+        engine_backup=workspace/result['migration']['engine_backup'];self.assertTrue(engine_backup.is_dir());self.assertNotEqual(engine_backup,backup)
+        after=tree(workspace)
+        for name,data in before.items():
+            if name!='.vv-workbench.json':self.assertEqual(after[name],data,name)
+        _,config,new=st.workspace(workspace)
+        self.assertEqual((new['schema_version'],config['format_version'],new['revision']),('0.3','0.3',old['revision']+1))
+        self.assertEqual(new['raw_turns'],old['raw_turns']);self.assertEqual(new['facts'],old['facts'])
+        text='\n'.join(result['messages'])
+        for needle in ('0.2 格式','已经升级到 0.3',str(backup),'收藏箱','平台档案','一个字都没改'):self.assertIn(needle,text)
+        self.assert_profile_clean(profile,'codex',backups=1)
+        again=self.installer.install(profile,workspace,upgrade=True)
+        self.assertTrue(again['existing_preserved']);self.assertIsNone(again['migration']);self.assertIn('不需要升级','\n'.join(again['messages']))
+        self.assertEqual(st.workspace(workspace)[2],new)
+
+    @covers('UPG03')
+    def test_current_format_missing_collections_is_filled_in(self):
+        """A workspace already on the current format but written before a collection existed is detected by the engine's dry run, not by its version number."""
+        profile=self.real/'补集合 用户';workspace=self.real/'早期 0.3 工作区';Fixture(workspace)
+        first=workspace/'records/rev_000000.json';state=read_json(first)
+        for key in ('saves','platform_profiles'):state.pop(key)
+        write_json(first,state);self.assertEqual(state['schema_version'],'0.3')
+        with self.assertRaises(WorkbenchError) as cm:st.workspace(workspace)
+        self.assertEqual(cm.exception.code,6)
+        result=self.installer.install(profile,workspace)
+        self.assertEqual((result['migration']['from_schema'],result['migration']['to_schema']),('0.3','0.3'))
+        self.assertEqual(result['migration']['preview']['will_add']['collections'],['platform_profiles','saves'])
+        self.assertIn('已经补齐','\n'.join(result['messages']));self.assertEqual(st.workspace(workspace)[2]['saves'],[])
+
+    @covers('UPG04')
+    def test_failed_migration_restores_records_and_skill(self):
+        """When the migration fails, the engine rolls back, the workspace is byte-for-byte what it was, the old skill stays, and the message says so."""
+        profile=self.real/'迁移失败 用户';workspace=self.real/'迁移失败 0.2 工作区';target,manifest=self.old_install(profile)['codex']
+        old_workspace(workspace);before=tree(workspace);real=self.installer.run_cli
+        def faulty(source,args):
+            # Same engine code as the command line, with its fault injection switched on for --apply.
+            if args[0]=='migrate' and '--apply' in args:
+                try:return migration.migrate(workspace,True,'after_commit')
+                except WorkbenchError as e:raise WorkbenchError('工作区操作失败；原资料保留。详情：'+str(e),e.code) from None
+            return real(source,args)
+        with patch.object(self.installer,'run_cli',side_effect=faulty):
+            with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,workspace,upgrade=True)
+        self.assertEqual(cm.exception.code,5);self.assertIn('已自动回滚',str(cm.exception))
+        self.assertEqual(tree(workspace),before);self.assertEqual((target/'package-manifest.json').read_bytes(),manifest)
+        self.assert_profile_clean(profile,'codex')
+        notes='\n'.join(cm.exception.install_notes)
+        for needle in ('技能没有更换','逐个文件核对一致','没有被改','重新运行安装'):self.assertIn(needle,notes)
+        # A fault the real command line reaches: an evidence file is missing, so apply fails after its own backup and rolls back.
+        lost=sorted((workspace/'evidence').glob('*.txt'))[0];body=lost.read_bytes();lost.unlink();damaged=tree(workspace)
+        proc=subprocess.run([sys.executable,'-B','-X','utf8',str(self.package/'install.py'),'--profile-root',str(profile),'--workspace',str(workspace),'--upgrade'],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,5,proc.stdout);out=json.loads(proc.stderr)
+        self.assertFalse(out['installed']);self.assertIn('已自动回滚',out['error']);self.assertIn('逐个文件核对一致','\n'.join(out['messages']))
+        self.assertEqual(tree(workspace),damaged);self.assertEqual((target/'package-manifest.json').read_bytes(),manifest)
+        lost.write_bytes(body);self.assertEqual(tree(workspace),before)
+        result=self.installer.install(profile,workspace,upgrade=True)
+        self.assertTrue(result['installed']);self.assertEqual(st.workspace(workspace)[2]['schema_version'],'0.3')
+
+    @covers('UPG05')
+    def test_switch_failure_after_migration_undoes_both(self):
+        """If replacing the skill fails after the records were migrated, the migration is rolled back too: old snapshots and marker are identical, the old skill is back."""
+        profile=self.real/'切换失败 用户';workspace=self.real/'切换失败 0.2 工作区';target,manifest=self.old_install(profile)['codex']
+        meta=old_workspace(workspace);before=tree(workspace);old=read_json(workspace/f"records/rev_{meta['latest_revision']:06d}.json")
+        with self.assertRaises(OSError) as cm:self.installer.install(profile,workspace,upgrade=True,fail_at='switch')
+        after=tree(workspace)
+        for name,data in before.items():
+            if name.startswith(('records/','raw/','evidence/','artifacts/')) or name=='.vv-workbench.json':self.assertEqual(after[name],data,name)
+        self.assertEqual({k for k in after if k.startswith('records/')},{k for k in before if k.startswith('records/')})
+        self.assertEqual(st.read_records(workspace/'records'),old);self.assertFalse([n for n in names(workspace/'backups') if n.startswith('pre-upgrade-')])
+        self.assertEqual((target/'package-manifest.json').read_bytes(),manifest);self.assert_profile_clean(profile,'codex')
+        notes='\n'.join(cm.exception.install_notes);self.assertIn('技能已经恢复成安装前的样子',notes);self.assertIn('逐个文件核对一致',notes)
+        self.assertTrue(self.installer.install(profile,workspace,upgrade=True)['installed'])
+
+    @covers('UPG06')
+    def test_no_migrate_previews_and_changes_nothing(self):
+        """With automatic migration switched off, a workspace that needs it gets a preview and a plain explanation; skill and records stay exactly as they were."""
+        profile=self.real/'关闭迁移 用户';workspace=self.real/'关闭迁移 0.2 工作区';target,manifest=self.old_install(profile)['codex']
+        old_workspace(workspace);before=tree(workspace)
+        result=self.installer.install(profile,workspace,upgrade=True,apply_migration=False)
+        self.assertFalse(result['installed']);self.assertTrue(result['requires_migration']);self.assertTrue(result['preview']['dry_run'])
+        self.assertIn('consent_events',result['preview']['will_add']['collections'])
+        text='\n'.join(result['messages'])
+        for needle in ('关闭了自动升级','技能没有更换','资料没有动','去掉 --no-migrate'):self.assertIn(needle,text)
+        self.assertEqual(tree(workspace),before);self.assertEqual((target/'package-manifest.json').read_bytes(),manifest);self.assert_profile_clean(profile,'codex')
+        command=[sys.executable,'-B','-X','utf8',str(self.package/'install.py'),'--profile-root',str(profile),'--workspace',str(workspace),'--upgrade','--no-migrate']
+        proc=subprocess.run(command,capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,6,proc.stderr);self.assertTrue(json.loads(proc.stdout)['requires_migration']);self.assertEqual(tree(workspace),before)
+        proc=subprocess.run(command+['--apply-migration'],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,2);self.assertEqual(tree(workspace),before)
+        fresh=self.real/'关闭迁移 新用户'
+        proc=subprocess.run(command[:5]+['--profile-root',str(fresh),'--workspace',str(workspace),'--no-migrate'],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,6,proc.stderr);self.assertFalse(fresh.exists(),'a run that installs nothing must not leave folders behind')
+
+    @covers('UPG07')
+    def test_old_skill_backups_keep_latest_two(self):
+        """Each upgrade leaves the old copy in the host's backup folder; only the two newest installer-made copies survive, anything else there is untouched."""
+        profile=self.real/'备份清理 用户';target,_=self.old_install(profile)['codex'];folder=profile/'.agents/vv-content-workbench-backups'
+        for index,name in enumerate(('aaaa000001','bbbb000002','cccc000003')):
+            old=folder/(NAME+'.previous-'+name);old.mkdir(parents=True);(old/'SKILL.md').write_text('旧版本 '+name,encoding='utf-8')
+            os.utime(old,(1700000000+index*86400,)*2)
+        manual=folder/'20261001-手工备份';manual.mkdir();(manual/'留着.txt').write_text('本人手工放的',encoding='utf-8');(folder/'说明.txt').write_text('别删',encoding='utf-8')
+        result=self.installer.install(profile,upgrade=True);cleanup=result['targets'][0]['backup_cleanup']
+        newest=Path(result['previous_install']).name
+        self.assertRegex(newest,r'^vv-content-workbench\.previous-\d{8}-\d{6}-[0-9a-f]{6}$')
+        self.assertEqual((cleanup['before'],cleanup['others_untouched'],cleanup['failed']),(4,2,[]))
+        self.assertEqual(sorted(cleanup['removed']),[NAME+'.previous-aaaa000001',NAME+'.previous-bbbb000002'])
+        self.assertEqual(sorted(cleanup['kept']),sorted([NAME+'.previous-cccc000003',newest]))
+        self.assertEqual(names(folder),sorted(['20261001-手工备份',NAME+'.previous-cccc000003',newest,'说明.txt']))
+        self.assertEqual((manual/'留着.txt').read_text(encoding='utf-8'),'本人手工放的')
+        text='\n'.join(result['messages']);self.assertIn('清理前有 4 份',text);self.assertIn('只保留最近 2 份',text);self.assertIn('现在剩 2 份',text)
+        make_old(target);third=self.installer.install(profile,upgrade=True)
+        self.assertEqual(sorted(third['targets'][0]['backup_cleanup']['kept']),sorted([newest,Path(third['previous_install']).name]))
+        self.assertEqual(len([n for n in names(folder) if n.startswith(NAME+'.previous-')]),2)
+        # Installer-stamped names sort by their own time even when folder times disagree.
+        lab=self.real/'备份排序';stamped=[NAME+'.previous-20260101-000000-aaaaaa',NAME+'.previous-20260301-000000-bbbbbb',NAME+'.previous-20260201-000000-cccccc']
+        for index,name in enumerate(stamped):
+            (lab/name).mkdir(parents=True);os.utime(lab/name,(1800000000-index*86400,)*2)
+        self.assertEqual(self.installer.prune_backups(lab)['removed'],[stamped[0]])
+
+    @covers('UPG08','A63:PowerShell')
+    def test_powershell_upgrades_and_migrates_by_default(self):
+        """The PowerShell entry upgrades and migrates a named old workspace with no extra switches, explains it in Chinese, and -NoMigration only previews."""
+        if os.name!='nt':self.skipTest('Windows only')
+        if not shells():self.skipTest('PowerShell not available')
+        for shell in shells():
+            with self.subTest(shell=shell):
+                profile=self.real/('PS 自动迁移 '+Path(shell).stem);workspace=self.real/('PS 旧资料 '+Path(shell).stem);target,manifest=self.old_install(profile)['codex']
+                old_workspace(workspace);before=tree(workspace)
+                command=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File',str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(profile),'-Workspace',str(workspace),'-Python',sys.executable]
+                held=subprocess.run(command+['-NoMigration'],capture_output=True,text=True,encoding='utf-8')
+                self.assertEqual(held.returncode,6,held.stdout+held.stderr)
+                for needle in ('没有安装（错误码 6）','关闭了自动升级','技能没有更换','资料没有动'):self.assertIn(needle,held.stdout)
+                self.assertEqual(tree(workspace),before);self.assertEqual((target/'package-manifest.json').read_bytes(),manifest)
+                done=subprocess.run(command,capture_output=True,text=True,encoding='utf-8')
+                self.assertEqual(done.returncode,0,done.stdout+done.stderr)
+                for needle in ('安装完成。','Codex：已升级到','已经升级到 0.3 格式','pre-upgrade-','旧版本备份'):self.assertIn(needle,done.stdout)
+                self.assertEqual(st.workspace(workspace)[2]['schema_version'],'0.3');self.assert_profile_clean(profile,'codex',backups=1)
+                broken=subprocess.run(command[:-2]+['-Python',str(self.real/'不存在的 python.exe')],capture_output=True,text=True,encoding='utf-8')
+                self.assertEqual(broken.returncode,4);self.assertIn('什么都没有安装',broken.stdout)
 
 if __name__=='__main__':unittest.main(verbosity=2)
