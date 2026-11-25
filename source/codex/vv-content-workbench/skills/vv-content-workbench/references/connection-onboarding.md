@@ -4,11 +4,12 @@
 
 首次使用先运行只读`connection diagnose --workspace "<本人工作区>"`，即使目录尚未创建也可检查。然后说明“工作台已安装，接下来验证默认飞书知识库”。处理运行环境后再执行`init`、`connection setup`、`connection status`（均带`--workspace`）。连接状态保存在本人工作区`.vv-external-library.json`，重装和升级保留。
 
-## Codex Windows运行环境：先检查，再考虑授权
+## Windows运行环境（Codex、Claude Code）：先检查，再考虑授权
 
 Codex受限执行可能使用`CodexSandboxOnline`等独立Windows账号，而飞书凭证属于Windows本人。继承的USERPROFILE仍可能指向本人目录，不能用它判断实际进程身份。诊断通过系统API读取真实进程账号。
 
 - 返回`execution_context_required`：这是执行环境问题，不等于本人未授权。若宿主提供带审批的正常用户执行能力（例如Codex的`exec_command`支持`sandbox_permissions="require_escalated"`），按宿主权限规则申请一次必要执行，在本人环境运行相同的连接命令。此能力表示退出隔离进程，不要求Windows管理员权限；禁止修改系统沙箱设置或绕过审批。不要在沙箱内重做OAuth、复制token、改为明文存储。
+- Claude Code：诊断只把进程账号名以`codexsandbox`开头的情况判为隔离账号。Claude Code的命令以本人Windows账号运行时，`diagnose`不会返回`execution_context_required`，而是`ready_to_check`（本机有lark-cli）或`tool_unavailable`（没有），按返回的`next_action`继续。Claude Code的其他运行方式（沙箱、远程或云端会话）读不读得到本人飞书凭证，诊断识别不出来；这时`connection check`会如实返回未授权或读取失败，先确认命令是否在本人账号环境里运行，不要据此反复重新授权。
 - 没有此执行能力或用户拒绝审批：说明当前宿主无法访问本人凭证，提供在本人PowerShell中执行的原命令（包含实际Python、Skill和工作区路径），或使用宿主已有的获准飞书工具。不能宣称连接完成。
 - `connection check`在隔离账号下直接返回该诊断，不发网络请求、不拿写锁，也不覆盖已验证状态。未连通时退出码4，诊断JSON在stderr；成功为0且JSON在stdout。`connection diagnose/status`始终是只读查询，返回0不代表已连接。
 - 只有在正常本人环境实际返回`needs_authorization`或`needs_reauth`时，才进入下面的OAuth流程。工作区写入权限不足也应走宿主正常文件权限审批，不能当成飞书授权失败。

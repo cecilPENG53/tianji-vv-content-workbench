@@ -150,13 +150,13 @@ class Distribution(unittest.TestCase):
     def test_powershell_scripts_readable_by_windows_powershell(self):
         """Non-ASCII .ps1 files carry a UTF-8 BOM so stock Windows PowerShell 5.1 does not misread them; the double-click launcher stays plain ASCII."""
         scripts=sorted(self.package.glob('*.ps1'))+sorted(SOURCE.glob('*.ps1'))
-        self.assertEqual({p.name for p in scripts},{'Install-Codex.ps1'})
+        self.assertEqual({p.name for p in scripts},{'Install-Codex.ps1','Install-Claude.ps1'})
         for path in scripts:
             data=path.read_bytes()
             if any(b>127 for b in data):self.assertTrue(data.startswith(b'\xef\xbb\xbf'),str(path)+' 含中文但没有 UTF-8 BOM')
         launcher=(self.package/'双击安装.bat').read_bytes()
         self.assertTrue(all(b<128 for b in launcher));self.assertEqual(launcher.count(b'\r\n'),launcher.count(b'\n'))
-        self.assertIn(b'"%~dp0Install-Codex.ps1" -Pause',launcher)
+        self.assertIn(b'"%~dp0Install-Codex.ps1" -Target auto -Pause',launcher)
 
     # ---- R-010: safe upgrade -------------------------------------------------
 
@@ -209,7 +209,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual(new['raw_turns'],old['raw_turns']);self.assertEqual(new['facts'],old['facts'])
         text='\n'.join(result['messages'])
         for needle in ('0.2 格式','已经升级到 0.3',str(backup),'收藏箱','平台档案','一个字都没改'):self.assertIn(needle,text)
-        self.assert_profile_clean(profile,'codex',backups=1)
+        self.assertTrue((workspace/'CLAUDE.md').exists());self.assert_profile_clean(profile,'codex',backups=1)
         again=self.installer.install(profile,workspace,upgrade=True)
         self.assertTrue(again['existing_preserved']);self.assertIsNone(again['migration']);self.assertIn('不需要升级','\n'.join(again['messages']))
         self.assertEqual(st.workspace(workspace)[2],new)
@@ -337,5 +337,125 @@ class Distribution(unittest.TestCase):
                 self.assertEqual(st.workspace(workspace)[2]['schema_version'],'0.3');self.assert_profile_clean(profile,'codex',backups=1)
                 broken=subprocess.run(command[:-2]+['-Python',str(self.real/'不存在的 python.exe')],capture_output=True,text=True,encoding='utf-8')
                 self.assertEqual(broken.returncode,4);self.assertIn('什么都没有安装',broken.stdout)
+
+    # ---- R-001: Claude Code as a host ------------------------------------------
+
+    @covers('HOST01')
+    def test_claude_install_repeat_and_upgrade(self):
+        """--host claude installs to .claude/skills in a fake home with Chinese and spaces; repeat keeps it; upgrade moves the old copy outside skills."""
+        profile=self.real/'克劳德 中文 用户';workspace=profile/'文档'/'克劳德 工作区';target=profile/'.claude/skills'/NAME
+        first=self.installer.install(profile,workspace,hosts=('claude',))
+        self.assertTrue(first['installed']);self.assertEqual(Path(first['skill_path']),target);self.installer.verified_files(target)
+        self.assertEqual([t['host'] for t in first['targets']],['claude']);self.assertFalse((profile/'.agents').exists())
+        self.assertIn('/'+NAME,first['next_action']);self.assertNotIn('$'+NAME,first['next_action'])
+        record=workspace/'records/rev_000000.json';before=record.read_bytes()
+        again=self.installer.install(profile,workspace,hosts=('claude',))
+        self.assertTrue(again['existing_preserved']);self.assertEqual(before,record.read_bytes());self.assert_profile_clean(profile,'claude')
+        make_old(target)
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,workspace,hosts=('claude',))
+        self.assertEqual(cm.exception.code,6);self.assertIn('Claude Code',str(cm.exception))
+        result=self.installer.install(profile,workspace,upgrade=True,hosts=('claude',))
+        self.assertEqual(result['version'],read_json(SOURCE/'version.json')['version']);self.installer.verified_files(target)
+        previous=Path(result['previous_install'])
+        self.assertEqual(previous.parent,profile/'.claude/vv-content-workbench-backups');self.assertFalse(previous.is_relative_to(profile/'.claude/skills'))
+        self.assertTrue((previous/'SKILL.md').exists());self.assertEqual(before,record.read_bytes());self.assert_profile_clean(profile,'claude',backups=1)
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,profile/'.claude/skills/我的资料',hosts=('claude',))
+        self.assertEqual(cm.exception.code,4)
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,workspace,hosts=('cursor',))
+        self.assertEqual(cm.exception.code,4)
+
+    @covers('HOST02')
+    def test_claude_switch_failure_restores_old_copy(self):
+        """A failure while switching the Claude Code copy puts the exact old copy back and leaves no staging or backup folder."""
+        profile=self.real/'克劳德 回滚 用户';target,manifest=self.old_install(profile,('claude',))['claude']
+        with self.assertRaises(OSError) as cm:self.installer.install(profile,upgrade=True,fail_at='switch',hosts=('claude',))
+        self.assertEqual((target/'package-manifest.json').read_bytes(),manifest);self.assertTrue((target/'SKILL.md').exists())
+        self.assert_profile_clean(profile,'claude');self.assertEqual(names(profile/'.claude'),['skills'])
+        self.assertIn('技能已经恢复成安装前的样子（Claude Code）','\n'.join(cm.exception.install_notes))
+        fresh=self.real/'克劳德 首装失败 用户'
+        with self.assertRaises(OSError):self.installer.install(fresh,fail_at='switch',hosts=('claude',))
+        self.assertFalse(fresh.exists())
+
+    @covers('HOST03')
+    def test_auto_installs_detected_hosts_all_or_nothing(self):
+        """auto installs to the hosts the profile has (both when both or neither are found); if one host fails, every host is put back."""
+        profile=self.real/'双宿主 用户';profile.mkdir()
+        self.assertEqual(self.installer.detect_hosts(profile),(dict(codex=False,claude=False),['codex','claude']))
+        (profile/'.claude').mkdir();self.assertEqual(self.installer.detect_hosts(profile)[1],['claude'])
+        (profile/'.codex').mkdir();self.assertEqual(self.installer.detect_hosts(profile)[1],['codex','claude'])
+        command=[sys.executable,'-B','-X','utf8',str(self.package/'install.py'),'--profile-root',str(profile),'--host','auto']
+        proc=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
+        self.assertEqual([t['host'] for t in out['targets']],['codex','claude']);self.assertEqual(out['hosts_detected'],dict(codex=True,claude=True))
+        targets={h:profile/self.installer.HOSTS[h]['skills']/NAME for h in ('codex','claude')}
+        for target in targets.values():self.installer.verified_files(target)
+        self.assertIn('$'+NAME,out['next_action']);self.assertIn('/'+NAME,out['next_action'])
+        old={h:make_old(t) for h,t in targets.items()}
+        with self.assertRaises(OSError) as cm:self.installer.install(profile,upgrade=True,fail_at='switch:claude',hosts=('codex','claude'))
+        for h,t in targets.items():
+            self.assertEqual((t/'package-manifest.json').read_bytes(),old[h],h);self.assert_profile_clean(profile,h)
+        self.assertIn('Codex、Claude Code','\n'.join(cm.exception.install_notes))
+        proc=subprocess.run(command,capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(proc.returncode,6);self.assertIn('--upgrade',json.loads(proc.stderr)['error'])
+        for h,t in targets.items():self.assertEqual((t/'package-manifest.json').read_bytes(),old[h],h)
+        proc=subprocess.run(command+['--upgrade'],capture_output=True,text=True,encoding='utf-8');self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
+        self.assertEqual([(t['host'],t['existing_preserved']) for t in out['targets']],[('codex',False),('claude',False)])
+        for h,t in targets.items():
+            self.installer.verified_files(t);self.assert_profile_clean(profile,h,backups=1)
+        only=self.real/'只有克劳德 用户';(only/'.claude').mkdir(parents=True)
+        proc=subprocess.run(command[:6]+[str(only),'--host','auto'],capture_output=True,text=True,encoding='utf-8');self.assertEqual(proc.returncode,0,proc.stderr)
+        self.assertEqual([t['host'] for t in json.loads(proc.stdout)['targets']],['claude']);self.assertFalse((only/'.agents').exists())
+        nobody=self.real/'都没检测到 用户'
+        proc=subprocess.run(command[:6]+[str(nobody),'--host','auto'],capture_output=True,text=True,encoding='utf-8');self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
+        self.assertEqual([t['host'] for t in out['targets']],['codex','claude']);self.assertIn('没有检测到 Codex 或 Claude Code',out['messages'][0])
+
+    @covers('HOST04')
+    def test_workspace_instructions_for_both_hosts(self):
+        """init writes AGENTS.md and CLAUDE.md, adds a missing one to an existing workspace, never overwrites, and both name the new capabilities and the right way to call the skill."""
+        skill=self.installer.SOURCE;workspace=self.real/'两份说明 工作区'
+        run=self.installer.run_cli;created=run(skill,['init','--workspace',str(workspace),'--synthetic'])
+        self.assertEqual(created['instructions_written'],['AGENTS.md','CLAUDE.md'])
+        agents=(workspace/'AGENTS.md').read_text(encoding='utf-8');claude=(workspace/'CLAUDE.md').read_text(encoding='utf-8')
+        self.assertEqual((workspace/'AGENTS.md').read_bytes(),(skill/'assets/workspace-AGENTS.md').read_bytes())
+        self.assertEqual((workspace/'CLAUDE.md').read_bytes(),(skill/'assets/workspace-CLAUDE.md').read_bytes())
+        self.assertIn('$'+NAME,agents);self.assertNotIn('/'+NAME,agents);self.assertIn('/'+NAME,claude);self.assertNotIn('$'+NAME,claude)
+        for text in (agents,claude):
+            for needle in ('收藏箱','saves add','平台档案','platform init','留言箱','inbox done','workbench.py'):self.assertIn(needle,text)
+        (workspace/'CLAUDE.md').write_text('# 我自己写的说明\n',encoding='utf-8');(workspace/'AGENTS.md').unlink()
+        again=run(skill,['init','--workspace',str(workspace)])
+        self.assertTrue(again['existing_preserved']);self.assertEqual(again['instructions_written'],['AGENTS.md'])
+        self.assertEqual((workspace/'CLAUDE.md').read_text(encoding='utf-8'),'# 我自己写的说明\n')
+        self.assertEqual(run(skill,['init','--workspace',str(workspace)])['instructions_written'],[])
+        manual=(skill/'SKILL.md').read_text(encoding='utf-8');guide=(self.package/'00_安装与开始使用.md').read_text(encoding='utf-8')
+        for text in (manual,guide):
+            self.assertIn('Codex',text);self.assertIn('`$'+NAME+'`',text);self.assertIn('Claude Code',text);self.assertIn('`/'+NAME+'`',text)
+        for needle in ('Install-Claude.ps1','--host claude','--host auto','-Target auto','--no-migrate','-NoMigration','pre-upgrade-'):self.assertIn(needle,guide)
+        help_text=subprocess.run([sys.executable,'-B','-X','utf8',str(self.package/'install.py'),'--help'],capture_output=True,text=True,encoding='utf-8').stdout
+        for flag in ('--host','--workspace','--upgrade','--no-migrate','--apply-migration','--profile-root'):self.assertIn(flag,help_text)
+
+    @covers('HOST05','A63:PowerShell')
+    def test_powershell_claude_and_auto_targets(self):
+        """Install-Claude.ps1 installs to .claude/skills only; Install-Codex.ps1 -Target auto installs to every detected host; both report in Chinese."""
+        if os.name!='nt':self.skipTest('Windows only')
+        if not shells():self.skipTest('PowerShell not available')
+        for shell in shells():
+            with self.subTest(shell=shell):
+                profile=self.real/('PS 克劳德 用户 '+Path(shell).stem);base=[shell,'-NoProfile','-ExecutionPolicy','Bypass','-File']
+                command=base+[str(self.package/'Install-Claude.ps1'),'-ProfileRoot',str(profile),'-Python',sys.executable]
+                result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                for needle in ('安装目标：Claude Code','安装完成。','Claude Code：已安装','只装了技能','/'+NAME):self.assertIn(needle,result.stdout)
+                target=profile/'.claude/skills'/NAME;self.installer.verified_files(target);self.assertEqual(names(profile),['.claude'])
+                result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                self.assertIn('没有改动',result.stdout)
+                make_old(target)
+                result=subprocess.run(command+['-Json'],capture_output=True,text=True,encoding='utf-8');self.assertEqual(result.returncode,0,result.stderr)
+                out=json.loads(result.stdout);self.assertEqual([(t['host'],t['existing_preserved']) for t in out['targets']],[('claude',False)])
+                self.assertTrue(Path(out['previous_install']).is_relative_to(profile/'.claude/vv-content-workbench-backups'))
+                both=self.real/('PS 双宿主 用户 '+Path(shell).stem);(both/'.codex').mkdir(parents=True);(both/'.claude').mkdir()
+                result=subprocess.run(base+[str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(both),'-Python',sys.executable,'-Target','auto'],capture_output=True,text=True,encoding='utf-8')
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                for needle in ('Codex：已安装','Claude Code：已安装','$'+NAME,'/'+NAME):self.assertIn(needle,result.stdout)
+                for h in ('codex','claude'):self.installer.verified_files(both/self.installer.HOSTS[h]['skills']/NAME)
+                result=subprocess.run(base+[str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(both),'-Python',sys.executable,'-Host','claude','-Json'],capture_output=True,text=True,encoding='utf-8')
+                self.assertEqual(result.returncode,0,result.stderr);self.assertEqual([t['host'] for t in json.loads(result.stdout)['targets']],['claude'])
 
 if __name__=='__main__':unittest.main(verbosity=2)

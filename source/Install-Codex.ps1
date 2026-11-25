@@ -2,6 +2,9 @@
     [string]$ProfileRoot = $env:USERPROFILE,
     [string]$Workspace,
     [string]$Python,
+    [Alias('Host')]
+    [ValidateSet('codex', 'claude', 'auto')]
+    [string[]]$Target = @('codex'),
     [switch]$Upgrade,
     [switch]$ApplyMigration,
     [switch]$NoMigration,
@@ -9,6 +12,7 @@
     [switch]$Pause
 )
 # 本脚本需带 UTF-8 BOM 保存，否则 Windows PowerShell 5.1 会把中文读成乱码。
+# 名字沿用 Install-Codex.ps1；-Target claude 装到 Claude Code，-Target auto 检测到哪个装哪个。
 # 已装有旧版本时默认升级（旧版本移到备份目录）；给了 -Workspace 且资料是旧格式时默认自动升级资料，-NoMigration 关闭。
 # -Upgrade、-ApplyMigration 是旧写法，现在是默认行为，写不写都一样。
 $ErrorActionPreference = 'Stop'
@@ -65,8 +69,9 @@ function Find-Python {
     return $null
 }
 
+$labels = @{ codex = 'Codex'; claude = 'Claude Code'; auto = '自动检测（Codex 和 Claude Code，检测到哪个装哪个）' }
 Say "天机 VV 内容工作台 · 安装（$(Get-Date -Format 'yyyy-MM-dd HH:mm')）"
-Say '安装目标：Codex'
+Say ("安装目标：" + (($Target | ForEach-Object { $labels[$_] }) -join '、'))
 
 $installer = Join-Path $PSScriptRoot 'install.py'
 if (-not (Test-Path -LiteralPath $installer) -or -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'codex'))) {
@@ -97,6 +102,7 @@ $prefix = $found[1]
 Say "Python：$exe"
 
 $vvArgs = @() + $prefix + @('-B', '-X', 'utf8', $installer, '--profile-root', $ProfileRoot, '--upgrade')
+foreach ($t in $Target) { $vvArgs += @('--host', $t) }
 if ($Workspace) { $vvArgs += @('--workspace', $Workspace) }
 if ($NoMigration) { $vvArgs += '--no-migrate' }
 

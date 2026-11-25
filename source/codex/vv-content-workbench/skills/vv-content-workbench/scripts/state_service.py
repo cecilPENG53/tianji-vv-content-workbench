@@ -256,13 +256,22 @@ def commit(path,incoming,expected_revision,_token=None):
         except OSError: receipt['warning']='已提交并读回；独立回执文件写入失败，请先status再继续'
     return receipt
 
+# Codex reads AGENTS.md, Claude Code reads CLAUDE.md. A file the person already has is never overwritten.
+INSTRUCTIONS = (('AGENTS.md','assets/workspace-AGENTS.md'),('CLAUDE.md','assets/workspace-CLAUDE.md'))
+
+def write_instructions(root):
+    written=[]
+    for name,template in INSTRUCTIONS:
+        if not child(root,name).exists(): write_bytes(child(root,name),(SKILL/template).read_bytes(),True);written.append(name)
+    return written
+
 def initialize(path,learner_id=None,synthetic=False,imported=None):
     root=workspace_root(path)
     if child(root,'.vv-workbench.json').exists():
         require(imported is None,'导入只能到空工作区')
         _,_,s=workspace(root)
         require(learner_id is None or learner_id==s['learner_id'],'工作区属于其他学员',4)
-        return dict(initialized=False,existing_preserved=True,learner_id=s['learner_id'],revision=s['revision'])
+        return dict(initialized=False,existing_preserved=True,learner_id=s['learner_id'],revision=s['revision'],instructions_written=write_instructions(root))
     root.mkdir(parents=True,exist_ok=True)
     with locked(root):
         journal=child(root,'.transactions/init.json')
@@ -287,9 +296,9 @@ def initialize(path,learner_id=None,synthetic=False,imported=None):
         write_json(child(root,'records/rev_000000.json'),state,True)
         write_json(child(root,'.vv-workbench.json'),config,True)
         journal.unlink()
-    if not child(root,'AGENTS.md').exists(): write_bytes(child(root,'AGENTS.md'),(SKILL/'assets/workspace-AGENTS.md').read_bytes(),True)
+    written=write_instructions(root)
     _,_,saved=workspace(root)
-    return dict(initialized=True,learner_id=saved['learner_id'],revision=0,saved_and_reread=True)
+    return dict(initialized=True,learner_id=saved['learner_id'],revision=0,saved_and_reread=True,instructions_written=written)
 
 def event(state,entity_type,entity_id,action,related_id=None,confirmation_ref=None,details=None):
     e=dict(event_id=uid('EV'),entity_type=entity_type,entity_id=entity_id,action=action,related_id=related_id,confirmation_ref=confirmation_ref,created_at=now(),details=details or {})

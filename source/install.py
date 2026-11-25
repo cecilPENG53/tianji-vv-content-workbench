@@ -1,4 +1,4 @@
-"""VV portable installer: verified whitelist, staged switch, safe data upgrade."""
+"""VV portable installer: verified whitelist, staged switch, Codex and Claude Code targets, safe data upgrade."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -21,12 +21,21 @@ SOURCE=ROOT/'codex'/NAME/'skills'/NAME
 sys.path.insert(0,str(SOURCE/'scripts'))
 from common import require,child,no_links,write_json,read_json,WorkbenchError
 
-# Backups and staging stay outside skills so the host never loads a second copy.
-HOSTS={'codex':dict(label='Codex',skills='.agents/skills',backups='.agents/vv-content-workbench-backups',invoke='$'+NAME,restart='完全退出并重新打开 Codex')}
+# Each host keeps personal skills in its own folder. Backups and staging stay outside skills so the host never loads a second copy.
+HOSTS={'codex':dict(label='Codex',skills='.agents/skills',backups='.agents/vv-content-workbench-backups',
+                    markers=('.codex','.agents'),commands=('codex',),invoke='$'+NAME,restart='完全退出并重新打开 Codex'),
+       'claude':dict(label='Claude Code',skills='.claude/skills',backups='.claude/vv-content-workbench-backups',
+                     markers=('.claude',),commands=('claude',),invoke='/'+NAME,restart='在 Claude Code 里新开一个会话')}
 KEEP_BACKUPS=2
 PREVIOUS=NAME+'.previous-'
 LEGACY_DEFAULT_WORKSPACE='Documents/VV-Content-Workbench'
 COLLECTION_NAMES={'consent_events':'授权变更记录','platform_profiles':'平台档案','saves':'收藏箱'}
+
+def detect_hosts(profile):
+    """Which AI hosts this profile already uses; neither found means both. Commands on PATH only count for the real home folder."""
+    profile=Path(profile);real=profile==Path.home().resolve()
+    found={k:any((profile/m).is_dir() for m in h['markers']) or (real and any(shutil.which(c) for c in h['commands'])) for k,h in HOSTS.items()}
+    return found,[k for k,v in found.items() if v] or list(HOSTS)
 
 def verified_files(source):
     source=no_links(source).resolve();manifest=read_json(child(source,'package-manifest.json'))
@@ -127,9 +136,9 @@ def describe_migration(preview,backup):
             "原有的原话、事实、偏好、稿件和授权一个字都没改。")
 
 def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=None,hosts=('codex',)):
-    """Install the skill, or change nothing. A workspace is touched only when the caller names one."""
+    """Install to every host or to none. A workspace is touched only when the caller names one."""
     profile=no_links(Path(profile).expanduser()).resolve()
-    hosts=list(dict.fromkeys(hosts));require(hosts and all(h in HOSTS for h in hosts),'安装目标只能是 codex',4)
+    hosts=list(dict.fromkeys(hosts));require(hosts and all(h in HOSTS for h in hosts),'安装目标只能是 codex 或 claude',4)
     if workspace is not None:
         workspace=no_links(Path(workspace).expanduser()).resolve()
         for h in HOSTS.values():
@@ -251,13 +260,21 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--profile-root',default=str(Path.home()),help='用户主目录；默认当前用户')
     p.add_argument('--workspace',help='资料工作区。只有明确给出时才检查、升级或新建；不给就只装技能，不碰任何资料')
+    p.add_argument('--host',action='append',choices=['codex','claude','auto'],help='安装目标，可重复；默认 codex。auto：检测到哪个装哪个，两个都有就都装，都没检测到也两个都装')
     p.add_argument('--upgrade',action='store_true',help='已装有不同版本时替换它；旧版本移到备份目录，只保留最近 2 份')
     switch=p.add_mutually_exclusive_group()
     switch.add_argument('--no-migrate',action='store_true',help='关闭自动升级资料格式：需要升级时只给预览，什么都不改，退出码 6')
     switch.add_argument('--apply-migration',action='store_true',help='兼容旧写法；自动升级资料格式现在是默认行为')
     a=p.parse_args()
+    profile=Path(a.profile_root).expanduser().resolve();requested=a.host or ['codex'];found=None
+    hosts=[h for h in requested if h!='auto']
+    if 'auto' in requested:
+        found,chosen=detect_hosts(profile);hosts+=[h for h in chosen if h not in hosts]
     try:
-        result=install(Path(a.profile_root).expanduser().resolve(),a.workspace,a.upgrade,not a.no_migrate)
+        result=install(profile,a.workspace,a.upgrade,not a.no_migrate,hosts=hosts)
+        if found is not None:
+            result['hosts_detected']=found
+            if result.get('installed') and not any(found.values()):result['messages'].insert(0,'没有检测到 Codex 或 Claude Code，所以两边的技能目录都放了一份，装好任意一个就能用。')
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0 if result.get('installed') else 6
     except WorkbenchError as e:
         notes=getattr(e,'install_notes',None) or ['没有安装，也没有改动任何资料。']
