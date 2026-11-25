@@ -7,10 +7,12 @@
 
 | 路径 | 内容 | 能否修改 |
 |---|---|---|
-| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.2.6。**主要开发对象** | 可以，受白名单约束 |
+| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.3.0（数据格式 0.3）。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
 | `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.2.10（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
-| `web-workbench/` | 本地网页版，WebCompanion 1.0.0 验收版 | 可以 |
+| `tianji-workbench/` | 天机工作台（本机网页，只用标准库，只调引擎命令）。启动：`python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>`，测试：`tianji-workbench/tests/run_tests.py --output <报告>` | 可以 |
+| `docs/` | 使用说明 | 可以 |
+| `web-workbench/` | 旧的本地网页版 WebCompanion 1.0.0（停在 v0.2.1，已被 `tianji-workbench/` 取代，不进 git） | 只作参考 |
 | `release/` | 历次构建产物（不进 git，安装包另传 GitHub Releases） | **只读**，不改、不覆盖 |
 | `inputs/` | 原始基线，例如 v0.1.2 | **只读** |
 | `reports/` | 测试报告、安装验证报告 | 只追加新文件 |
@@ -50,7 +52,7 @@
       python -B -X utf8 source/build_release.py --output release
       ```
    build 会就地改写几个文件：SKILL.md 标题里的版本号、`knowledge/index.json`、`package-manifest.json`、`plugin.json`。这是正常现象，改动要一起提交。
-   - 版本号注意：原版和本地版各自编号，互不对应（原版现在是 0.2.6，本地版是 0.2.10）。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批，下一个是 0.3.0。
+   - 版本号注意：原版和本地版各自编号，互不对应（原版现在是 0.3.0，本地版是 0.2.10）。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批确定。
 5. 每条需求提交一次 git，并在 `需求池.md` 里把它标成已完成，同时写上版本号。
 6. 安装或升级到 Claude Code，步骤见下一节。
 
@@ -67,33 +69,23 @@
      GitHub 会删掉附件文件名里的中文，所以先把 zip **复制**到临时目录并改成英文名再上传，`#` 后面是显示用的中文名。不要在 `release/` 里改名。
 - 推送前确认没有个人资料、飞书凭证、token（硬性规则 4 同样适用于 GitHub）。
 
-## 安装到 Claude Code
+## 安装到 Claude Code 和 Codex
 
-Claude Code 的个人 skill 目录是 `%USERPROFILE%\.claude\skills\<skill名>\`。
-现在的 `install.py` 只会装到 Codex 的目录（`%USERPROFILE%\.agents\skills`）。需求 R-001 完成之前，按下面的方法临时安装。
+从 v0.3.0 起安装器直接支持两个宿主（R-001 已完成）。在 `release/` 里对应版本的安装包目录运行：
 
-**首次安装**：只复制经过清单和哈希校验的文件，不修改 `source/`。
-
-```python
-import sys
-from pathlib import Path
-pkg = Path(r'C:\Users\Cecil Peng\Documents\ChatGPT\天机\release\VV内容工作台_安装包_v0.2.6')
-sys.path.insert(0, str(pkg))
-import install                      # 安装包自带的 install.py（导入时不会自动执行）
-dst = Path.home() / '.claude' / 'skills' / 'vv-content-workbench'
-assert not dst.exists(), '已存在：按升级流程处理'
-install.copy_verified(install.SOURCE, dst)   # 复制后会再校验一遍
-print('installed', dst)
+```
+python -B -X utf8 install.py --host auto --upgrade --workspace "C:\Users\Cecil Peng\Documents\天机个人工作区"
 ```
 
-**升级**：
-1. 先把旧目录整体移到 `%USERPROFILE%\.claude\vv-content-workbench-backups\<时间戳>`。备份不能留在 `skills` 目录里，否则会被重复加载。
-2. 再用新版本的安装包执行上面的首次安装。
-3. 如果工作区的 schema 版本有变化，先在个人工作区跑 `workbench.py migrate --dry-run`，查看结果后再执行。
+- `--host claude|codex|auto`：auto 检测到哪个装哪个。Claude Code 装到 `%USERPROFILE%\.claude\skills\vv-content-workbench`，Codex 装到 `%USERPROFILE%\.agents\skills\vv-content-workbench`。
+- 旧版本自动移到各宿主的 `vv-content-workbench-backups`，只保留最近 2 份；备份不在 `skills` 目录里，不会被重复加载。
+- 给了 `--workspace` 且资料需要升级格式时，先把 records 备份到 `<工作区>\backups\pre-upgrade-<时间>`，再迁移，失败自动退回。只想先看会发生什么，加 `--no-migrate`。
+- 隐私清除会清空工作区的 `backups`，重要升级前建议另外把整个工作区复制一份到别处。
+- PowerShell 入口：`Install-Claude.ps1`、`Install-Codex.ps1 -Target auto`、`双击安装.bat`。
 
 **安装后验证**：
-1. 新开一个 Claude Code 会话，skill 会在新会话启动时加载。
-2. 确认 `/vv-content-workbench` 可以调用。
+1. 新开一个 Claude Code 会话（Codex 也一样），skill 会在新会话启动时加载。
+2. 确认 `/vv-content-workbench`（Codex 是 `$vv-content-workbench`）可以调用。
 3. 在个人工作区执行 `workbench.py doctor --workspace <工作区>`，确认 `local_ok`。
 
 ## 个人工作区（使用端）
