@@ -21,6 +21,15 @@ def start(path,expected,data):
 
 def options(path,expected,task_id,stage,rows):
     require(stage in ('topics','hooks'),'选项阶段必须为topics或hooks')
+    # Input is a list of options, or {"rows":[...],"split_evenly":["tianji","sixteen"]} when the options come from two method sets in equal shares; each row then names its set in extensions.method_set.
+    if isinstance(rows,dict):
+        unknown=sorted(set(rows)-{'rows','split_evenly'})
+        require(not unknown,'选项输入含未知字段：'+'、'.join(unknown)+'；写成选项列表，或 {"rows":[...],"split_evenly":[...]}')
+        split=rows.get('split_evenly');rows=rows.get('rows')
+        require(isinstance(rows,list) and rows,'rows 要写成选项列表')
+        if split is not None:
+            from schemas import check_split
+            check_split([(r.get('extensions') or {}).get('method_set') if isinstance(r,dict) else None for r in rows],split,'这一组'+('钩子' if stage=='hooks' else '选题'))
     def op(root,s):
         t=find(s['tasks'],task_id)
         if stage=='hooks': require(t['selected_refs']['topic_id'],'先选定选题')
@@ -74,7 +83,9 @@ def brief(path,expected,task_id,fields):
 def add_version(path,expected,task_id,data):
     def op(root,s):
         t=find(s['tasks'],task_id)
-        require(t['brief_ref'] or t['task_type'] in ('benchmark','launch','review','hotspot','profile_report','positioning'),'创作任务需保存简报')
+        module=next((r for r in read_json(SKILL/'assets/workflow-registry.json')['modules'] if r['task_type']==t['task_type'] and r['mode']==t['mode']),{})
+        # Modules that work on an existing draft (props, situations, uplift, Vlog) need no brief of their own.
+        require(t['brief_ref'] or t['task_type'] in ('benchmark','launch','review','hotspot','profile_report','positioning') or module.get('brief_required') is False,'创作任务需保存简报')
         vid=data.get('id',uid('V')); text=data['text']; reject_secrets(text)
         segments=data.get('segments') or [dict(id=uid('SEG'),text=text)]
         claims=copy.deepcopy(data.get('claims',[]))
@@ -91,6 +102,7 @@ def add_version(path,expected,task_id,data):
         from quality_service import validate_version
         outcome=validate_version(s,t,version)
         version['validation_receipt']=dict(status='blocked' if outcome['blockers'] else 'needs_semantic_review',blockers=outcome['blockers'],checked_at=now(),text_hash=digest(text),semantic_checked=False)
+        if 'experience_reminders' in outcome:version['validation_receipt']['reminders']=[dict(r) for r in outcome['experience_reminders']]
         if outcome['blockers']: t['quality_state']='blocked'
         write_bytes(child(root,version['text_ref']),text.encode('utf-8'),True)
         event(s,'task',task_id,'transition',vid,details=dict(state='review_pending'))

@@ -33,8 +33,24 @@ def title_length(titles):
         results.append(dict(title=t,counted_characters=n,ok=n<=TITLE_LIMIT,over_by=max(0,n-TITLE_LIMIT)))
     return dict(limit=TITLE_LIMIT,all_ok=all(r['ok'] for r in results),results=results,counting_rule='汉字、英文字母、数字各计1；标点、emoji、空格不计。所有平台标题同一上限。',next_action='全部在上限内，可以交给用户' if all(r['ok'] for r in results) else '压缩超限标题后重新核对；超限标题不能交给用户')
 
+# R-027: modules that may design stories, people and situations for the sake of expression (registry experience_check=remind).
+# There a personal-experience claim the profile has no evidence for is listed as a reminder instead of blocking; anything used as real proof
+# (results, promises, client feedback, numbers, credentials) still needs evidence and still blocks, as everywhere else. Heuristic: it errs towards proof.
+PROOF_PATTERN=re.compile(r'\d|[%％]|倍|[百千万亿](?:个|位|名|家|人|元|块|单|粉|赞|次|份|件|倍)|(?:客户|学员|顾客|粉丝|用户|网友|家长|患者|老客人|回头客)[^。！？\n]{0,8}(?:说|反馈|评价|夸|好评|感谢|留言|私信|推荐)|好评|五星|口碑|保证|包过|包会|包退|一定能|必定|见效|效果|提升|翻倍|涨粉|成交|转化|营收|营业额|收入|销量|业绩|录取|年经验|带过|成功案例|团队|证书|认证|获奖|冠军|排名')
+REMINDER_NOTE='这几处经历在档案里没有：为表达设计的可以留着，本人看一眼即可；它们不写回档案当事实。当真实证明用的效果、客户反馈、数据和资历仍然要有依据。'
+
+def experience_check(task):
+    """block (default) or remind, from the registry entry of the task's type and mode."""
+    registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
+    row=next((r for r in registry if r['task_type']==task['task_type'] and r['mode']==task['mode']),{})
+    return row.get('experience_check','block')
+
+def is_proof(span):
+    return PROOF_PATTERN.search(span) is not None
+
 def validate_version(state,task,version):
     blockers=[];warnings=[];text=version['text'];evidence={e['evidence_id']:e for e in state['evidence']}
+    remind=experience_check(task)=='remind';reminders=[]
     segments=version['segments']
     if '\n'.join(s['text'] for s in segments)!=text: blockers.append('正文与口播段落不一致')
     try: timing=check_shots(segments,version['shots'])
@@ -68,6 +84,10 @@ def validate_version(state,task,version):
         claim_ids.add(c['id'])
         if c['text_span'] not in text: blockers.append('声明定位不在正文中')
         if c['claim_type'] not in ('personal_fact','external_fact'): continue
+        if remind and c['claim_type']=='personal_fact' and not c['evidence_refs']:
+            if not is_proof(c['text_span']):
+                reminders.append(dict(claim_id=c['id'],text_span=c['text_span']));continue
+            blockers.append('这句当真实证明用（效果、客户反馈、数据或资历），设计稿里也要有依据')
         expected='personal' if c['claim_type']=='personal_fact' else 'external_fact'
         refs=[evidence.get(i) for i in c['evidence_refs']]
         if not refs or any(e is None or e['source_type']!=expected or 'public_content' not in effective_uses(state,e) or e['verification_state']=='legacy_unverified' for e in refs): blockers.append('事实声明缺少类型与授权匹配的已读证据')
@@ -90,8 +110,11 @@ def validate_version(state,task,version):
         e=evidence.get(eid)
         if not e or not e['used_for'] or 'public_content' not in effective_uses(state,e): blockers.append('作品证据缺少用途或公开授权')
     if not version['claims']: warnings.append('尚无逐句声明清单；需要宿主检查事实覆盖，不能由空清单推定无事实')
+    if remind and not version['claims']: warnings.append('没有声明清单，天机列不出稿子里哪几处经历档案里没有；为表达设计的经历请按 personal_fact、不带证据写进 claims')
     if task['requires_revalidation']: warnings.append('档案或上游选择变化，需在审阅时核对当前版本')
-    return dict(status='blocked' if blockers else 'needs_semantic_review',blockers=sorted(set(blockers)),warnings=sorted(set(warnings)),duration=duration,shot_timing=timing,semantic_review_required=True,limitations='哈希与字段通过不证明陈述真实；语义检查可能漏检，保留用户审阅')
+    out=dict(status='blocked' if blockers else 'needs_semantic_review',blockers=sorted(set(blockers)),warnings=sorted(set(warnings)),duration=duration,shot_timing=timing,semantic_review_required=True,limitations='哈希与字段通过不证明陈述真实；语义检查可能漏检，保留用户审阅',experience_check='remind' if remind else 'block')
+    if remind:out.update(experience_reminders=reminders,reminder_note=REMINDER_NOTE)
+    return out
 
 def validate_artifact(path,task_id,version_id):
     _,_,s=workspace(path);t=find(s['tasks'],task_id);v=find(t['versions'],version_id)

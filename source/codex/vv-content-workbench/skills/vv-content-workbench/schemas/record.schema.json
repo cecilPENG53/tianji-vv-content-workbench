@@ -64,6 +64,13 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "split_evenly": {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "total": {
                     "minimum": 1,
                     "type": "integer"
@@ -142,6 +149,13 @@
                       "type": "null"
                     }
                   ]
+                },
+                "item_ids": {
+                  "items": {
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                    "type": "string"
+                  },
+                  "type": "array"
                 }
               },
               "required": [
@@ -164,6 +178,10 @@
             "pattern": "^[a-z][a-z0-9_]{0,39}$",
             "type": "string"
           },
+          "max_select": {
+            "minimum": 2,
+            "type": "integer"
+          },
           "merged": {
             "anyOf": [
               {
@@ -172,6 +190,13 @@
                   "item_id": {
                     "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
                     "type": "string"
+                  },
+                  "item_ids": {
+                    "items": {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "merged_at": {
                     "format": "date-time",
@@ -199,6 +224,11 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "multiple": {
+            "enum": [
+              true
             ]
           },
           "replaces": {
@@ -255,6 +285,10 @@
                           "type": "object"
                         },
                         "type": "array"
+                      },
+                      "method_set": {
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                        "type": "string"
                       },
                       "name": {
                         "type": "string"
@@ -3227,6 +3261,27 @@
                         "checked_at": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "reminders": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "claim_id": {
+                                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,99}$",
+                                "type": "string"
+                              },
+                              "text_span": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "claim_id",
+                              "text_span"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "semantic_checked": {
                           "enum": [

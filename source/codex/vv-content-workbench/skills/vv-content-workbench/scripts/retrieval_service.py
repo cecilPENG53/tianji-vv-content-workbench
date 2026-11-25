@@ -33,6 +33,12 @@ def weights(preset='general'):
 
 ROUTE_RANK=dict(platform=0,borrowed=0,any=0,general=1,module_fallback=2)
 
+def featured(task_type):
+    """Rank of a method on its route's featured list (routes.json, optional): method ID -> position. Featured methods come first among equal scores, so a route that spans several documents (hooks: the opening formulas and the sixteen methods) shows its key cards within the card limit. Routes without the list keep the plain order."""
+    if not task_type:return {}
+    row=read_json(SKILL/'knowledge/routes.json').get(task_type) or {}
+    return {mid:i for i,mid in enumerate(row.get('featured',[]))}
+
 def platform_route(state,platform):
     """Which method documents a registered platform reads from: the knowledge route of its confirmed profile, else the built-in default. None for a platform outside the registry."""
     name=canonical_platform(platform)
@@ -116,7 +122,8 @@ def search(task,platform='',query='',limit=5,path=None):
             if platform and not scope_matches(r['platform'],platform,True): continue
             matched=terms & tokens(body)
             if matched: ranked.append(dict(source_id=r['id'],source_version=r['source_version'],heading=r['title'],document_id=r['id'],score=len(matched),locator='全文',match_reason=sorted(matched),applicability='matched',permitted_uses=source_uses(r,s),read=False,route='local'))
-    ranked.sort(key=lambda x:(-x['score'],ROUTE_RANK.get(x['route'],1),x['source_id']))
+    first=featured(task);last=len(first)
+    ranked.sort(key=lambda x:(-x['score'],first.get(x['source_id'],last),ROUTE_RANK.get(x['route'],1),x['source_id']))
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
     remote=read_json(SKILL/'knowledge/remote-library.json')
     receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
@@ -215,7 +222,8 @@ def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
         if platform and not scope_matches(r['platform'],platform,True): continue
         matched=terms & tokens(body)
         if matched: cards.append(dict(source_id=r['id'],heading=r['title'],document_id=r['id'],score=len(matched),applicability='matched',read=False,route='local'))
-    cards.sort(key=lambda x:(-x['score'],ROUTE_RANK.get(x['route'],1),x['source_id']))
+    first=featured(task_type);last=len(first)
+    cards.sort(key=lambda x:(-x['score'],first.get(x['source_id'],last),ROUTE_RANK.get(x['route'],1),x['source_id']))
     return cards[:limit]
 
 def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=None):
