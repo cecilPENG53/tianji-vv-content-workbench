@@ -200,13 +200,12 @@ class Creation:
             return page
 
     def _notes(self, targets: set, features: dict, flow_id: str) -> dict | None:
-        """这条流程名下、还等天机处理的留言：指向它（或它的候选组、它关联的稿件）的，加上文字里点了它编号的。"""
+        """这条流程名下、还等天机处理的留言：指向它、它的候选组或它关联的稿件的。"""
         if self.showing_demo():
             return bridge.views.inbox_view(dict(items=[n for n in self._demo()['notes'] if n['target'] in targets]))
         if features['inbox']['state'] != 'ready':
             return None
-        return bridge.views.inbox_view(dict(items=[n for n in self.wb._notes('pending')
-                                                   if n.get('target') in targets or flow_id in (n.get('text') or '')]))
+        return bridge.views.inbox_view(dict(items=[n for n in self.wb._notes('pending') if n.get('target') in targets]))
 
     def read(self, path: str, asked: dict) -> dict:
         def first(key):
@@ -230,12 +229,14 @@ class Creation:
             raise Refused(WAITING['select'], 2, 501)
         group = self._group(group_id)
         known = {i['id'] for s in group['sections'] for i in s['items']} | {e['id'] for e in group['extras']}
+        if group['replaced_by']:
+            raise Refused('这一组已经被新的一组候选替代了，页面已重新读取，请在新的那组里选。', 2, 409)
         if delegate and not group['allow_delegate']:
             raise Refused('这一组不能交给天机挑，要你自己选一个。')
         if not delegate and item_id not in known:
             raise Refused('这个候选已经不在了，页面已重新读取。', 2, 404)
         same = group['delegated'] if delegate else group['selected'] == item_id
-        if (group['selected'] or group['delegated']) and not same:
+        if (group['selected'] or group['delegated'] or group['declined']) and not same:
             raise Refused('这一组已经选过了。想换，回到对话里跟天机说。', 2, 409)
         if demo:
             raw = self._demo()['groups'][group_id]
@@ -290,18 +291,7 @@ class Creation:
             data['notes'].append(dict(id='INBOX-demo' + uuid.uuid4().hex[:8], text=text, target=target,
                                       created_at=datetime.now(timezone.utc).isoformat(), status='pending'))
             return dict(ok=True, verified=False, demo=True, message='示例留言已加上（没有写进你的资料）。')
-        try:
-            return self.wb.inbox_add(text, target)
-        except EngineError as error:
-            # 引擎的留言箱只认任务和版本的编号时：流程关联了稿件就挂到那篇稿上，没有就不挂，在话里点明是哪条流程。
-            if error.code != 2 or not target.startswith(('FLOW-', 'CAND-')):
-                raise
-        flow_id = target if target.startswith('FLOW-') else self._group(target)['flow_id']
-        flow = views.flow_view(self._flow_raw(flow_id), self._modules()[0]) if flow_id else None
-        if flow and flow['task_id']:
-            return self.wb.inbox_add(text, flow['task_id'])
-        label = '关于创作流程《%s》（%s）：' % (flow['title'], flow_id) if flow else ''
-        return self.wb.inbox_add(clean_text(label + text, 2000, '留言'), None)
+        return self.wb.inbox_add(text, target)
 
 
 def actions(creation: Creation) -> dict:

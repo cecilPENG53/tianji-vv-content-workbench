@@ -62,7 +62,7 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 | 做到一半的 | `flow list` | 没有 |
 | 一条流程（`/create#flow=<编号>`） | `flow show --id`；正在看的那一站有候选时再读 `candidates show --id` | 选定一个或交给天机挑：`candidates select --group --item` / `--delegate`，带 `--via workbench`；留下来比：`candidates keep --group --item [--remove]`；想让天机改什么：`inbox add --text --target <流程或候选组编号>` |
 
-方法目录（`modules list`）和流程（`flow list` / `flow show`）引擎已经有了，页面读的是真数据；旧引擎没有时用内置目录，“做到一半的”只留一句说明。候选（`candidates show / select / keep`）引擎还没有：流程里有候选的那一站只留一句说明，不显示“选这个”；`candidates keep` 没有时，留下来比的那几个只记在页面内存里。引擎的留言箱现在只认任务和版本的编号，所以针对一条流程的留言：流程关联了稿件就挂到那篇稿上，没有就不挂，在话里写明“关于创作流程《标题》（编号）”，流程页按这个编号把它读回来。网页认得的参数写在 `create_bridge.py` 的 `FUTURE` 里。带 `--demo` 且引擎的候选还没到时，整块用 `create_demo.py` 的虚构示例（三条流程、48 个开头、三套 Vlog），走的是和真数据同一条整理路径，点选只改内存。方法正文不在网页和仓库里；页面署名“VVAI 调整整理”。
+方法目录（`modules list`）、流程（`flow list` / `flow show`）和候选（`candidates show / select / keep`）引擎都已经有了，页面读写的是真数据。在网页上点选候选时带 `--via workbench`、不带 `--quote`，由引擎记一句“在天机工作台点选：……”；点完先标记、5 秒内可撤销，过了才写入。旧引擎没有这几组命令时：方法目录用内置的；“做到一半的”只留一句说明；有候选的那一站只留一句说明，不显示“选这个”。针对一条流程或一组候选的留言用 `inbox add --target <流程或候选组编号>`。网页认得的参数写在 `create_bridge.py` 的 `FUTURE` 里。带 `--demo` 且引擎的流程和候选还没到齐时，整块用 `create_demo.py` 的虚构示例（三条流程、48 个开头、三套 Vlog），走的是和真数据同一条整理路径，点选只改内存；到齐了就显示真数据。方法正文不在网页和仓库里；页面署名“VVAI 调整整理”。
 
 收藏箱
 

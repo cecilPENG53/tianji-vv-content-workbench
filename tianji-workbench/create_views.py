@@ -320,11 +320,16 @@ def group_view(raw) -> dict | None:
                 title=text(group.get('title'), 120), columns=columns, row_columns=[text(c, 20) for c in (group.get('row_columns') if isinstance(group.get('row_columns'), list) else [])][:6],
                 sections=sections[:40], extras=extras, count=sum(len(s['items']) for s in sections),
                 allow_delegate=group.get('allow_delegate') is True, selected=selected if selected in ids else '',
-                delegated=group.get('delegated') is True, status=group.get('status') if group.get('status') in ('open', 'selected', 'merged') else 'open')
+                delegated=group.get('delegated') is True, declined=group.get('declined') is True,
+                status=group.get('status') if group.get('status') in ('open', 'selected', 'declined', 'merged') else 'open',
+                replaced_by=text(group.get('replaced_by'), 100), note=text(group.get('note'), 300), kept_error=text(group.get('kept_error'), 300),
+                label=text((group.get('selection') or {}).get('label') if isinstance(group.get('selection'), dict) else '', 120))
 
 
 def selected_label(group: dict) -> str:
     """把选中的那个说成一句人话，给“复制给天机”和读回核对用。"""
+    if group['declined']:
+        return '这一组都不要'
     if group['delegated']:
         return '交给天机挑'
     for e in group['extras']:

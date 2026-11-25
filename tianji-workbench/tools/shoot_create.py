@@ -197,7 +197,7 @@ def run_demo(b: Browser, url: str, out: Path) -> dict:
 
 
 def run_real(b: Browser, url: str, out: Path) -> dict:
-    """真引擎：方法目录和流程进度是真的，候选还没有。工作区里要先有流程（见验证说明里的准备步骤）。"""
+    """真引擎：方法目录、流程进度、候选都是真的。工作区里要先有流程和一组候选（见验证说明里的准备步骤）。会真的写这个工作区。"""
     result = {}
     run_home(b, url, out, result, False)
     b.open(url + 'create')
@@ -211,7 +211,7 @@ def run_real(b: Browser, url: str, out: Path) -> dict:
     result['flow_status'] = text(b, '#c-flow-status')
     result['flow_view'] = text(b, '#h-station')
     result['flow_chips'] = b.js('[...document.querySelectorAll(".c-rail .c-st-chip")].map((x) => x.textContent)')
-    result['flow_items'] = b.js('[...document.querySelectorAll("#sec-station .c-item-k")].map((x) => x.textContent)')
+    result['openings'] = b.js('[document.querySelectorAll(".c-method").length, document.querySelectorAll(".c-cand").length]')
     for view in VIEWPORTS:
         b.viewport(view)
         b.open(b.js('location.href'))
@@ -221,6 +221,21 @@ def run_real(b: Browser, url: str, out: Path) -> dict:
     b.viewport('desktop')
     b.open(b.js('location.href'))
     b.wait(FLOW_READY)
+    # 48 个真候选：换到第 8 法，留下一个（经引擎记下），在留下的里面定一个（经引擎写入）
+    b.click('document.querySelector("#method-8")')
+    b.click('document.querySelector(".c-cand .btn")')
+    b.wait('document.querySelector("#c-kept-n").textContent.startsWith("1 ")')
+    result['kept'] = text(b, '#c-kept-n')
+    b.shot(out / 'create-flow-real-openings-kept.png', '#sec-station')
+    b.click('[...document.querySelectorAll("#c-tray .c-kept")][0].querySelector(".btn-pri")')
+    b.shot(out / 'create-flow-real-openings-pick-pending-undo.png')
+    result['pick_toast'] = settle(b)
+    b.wait('document.querySelector(".c-chosen")')
+    result['chosen'] = b.js('document.querySelector(".c-chosen b").textContent')
+    result['flow_status_after_pick'] = text(b, '#c-flow-status')
+    b.shot(out / 'create-flow-real-openings-picked.png', '#sec-station')
+    station(b, 2)
+    result['station_2_items'] = b.js('[...document.querySelectorAll("#sec-station .c-item-k")].map((x) => x.textContent)')
     station(b, 1)
     result['station_1_warn'] = b.js('[...document.querySelectorAll("#sec-station .chip-warn")].map((x) => x.textContent)')
     b.shot(out / 'create-flow-real-station-1.png', '#sec-station')

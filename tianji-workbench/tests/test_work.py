@@ -305,7 +305,7 @@ class SaveVersion(WithSite):
         self.assertEqual(self.site.page('/api/home')['inbox']['pending_count'], 2)
         status, data = self.site.post('/api/inbox/add', dict(text='指向不存在的稿', target='V-none'))
         self.assertEqual(status, 400)
-        self.assertIn('不是现有的任务ID或版本ID', data['error'])
+        self.assertIn('不是现有的任务ID', data['error'])  # 引擎加了流程和候选组以后，这句话后半段变长了
 
 
 if __name__ == '__main__':

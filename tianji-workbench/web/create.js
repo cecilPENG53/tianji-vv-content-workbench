@@ -237,17 +237,17 @@
   // 一组候选的状态：能不能点、选了哪个。
   function groupState(g, data) {
     const pend = pendingPick(g);
-    const chosen = g.delegated ? 'delegate' : g.selected;
+    const chosen = g.declined ? 'declined' : g.delegated ? 'delegate' : g.selected;
     return { pend, chosen, picked: pend ? (pend.delegate ? 'delegate' : pend.item) : chosen,
-      canPick: can(data, 'select') && !chosen && !pend && !app.busy };
+      canPick: can(data, 'select') && !chosen && !pend && !app.busy && !g.replaced_by };
   }
 
   function chosenBox(g, st, flow) {
     if (!st.chosen) return null;
     const say = '接着做《' + flow.title + '》';
     return h('div', { class: 'c-chosen pop', role: 'status' },
-      h('span', {}, '你选的'), h('b', { text: st.chosen === 'delegate' ? '交给天机挑' : itemLabel(g, st.chosen) }),
-      h('span', {}, '往下要天机动笔。回到对话里说这句话，它就从这里接着做：'),
+      h('span', {}, '你选的'), h('b', { text: st.chosen === 'declined' ? '这一组都不要' : st.chosen === 'delegate' ? '交给天机挑' : itemLabel(g, st.chosen) }),
+      h('span', {}, g.status === 'merged' ? '天机已经把它合进稿子了，到“稿件”里看。' : '往下要天机动笔。回到对话里说这句话，它就从这里接着做：'),
       h('div', { class: 'c-ask-row' }, h('b', { text: say }), copyButton(say, '复制这句话', 'btn-sec')));
   }
 
@@ -413,7 +413,10 @@
       : (g.kind === 'topics' || g.kind === 'choice') ? listGroup(g, st) : pickerGroup(g, st, data, flow, askable);
     return h('div', { class: 'c-block', id: 'group-' + g.id },
       h('div', { class: 'c-sec-head' }, h('span', { class: 'c-block-title', text: g.title })),
-      chosenBox(g, st, flow), can(data, 'select') ? null : T.waitNote(data.create.select), body);
+      g.replaced_by ? h('p', { class: 'wait' }, '这一组已经被新的一组候选替代了，这里只留着看。') : null,
+      g.kept_error ? h('p', { class: 'wait', text: g.kept_error }) : null,
+      chosenBox(g, st, flow), can(data, 'select') ? null : T.waitNote(data.create.select), body,
+      g.note ? h('p', { class: 'quiet', text: g.note }) : null);
   }
 
   function tableBlock(block) {

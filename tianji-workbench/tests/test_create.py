@@ -150,7 +150,7 @@ class OldEngine(WithSite):
 
 
 class RealEngine(WithSite):
-    """真引擎：已经有方法目录和流程，还没有候选。"""
+    """真引擎：方法目录、流程、候选都有了。"""
 
     def start_flow(self, module='ip', title='第一次涨价，我是怎么跟老客人说的') -> str:
         return support.engine_write(self.workspace, 'flow', 'start', '--module', module, '--title', title)['result']['flow_id']
@@ -162,7 +162,7 @@ class RealEngine(WithSite):
         """方法目录从引擎读：11 样本事、六组、两条主线的站点，和内置的一致。"""
         page = self.site.page('/api/create')
         self.assertEqual({k: v['state'] for k, v in page['create'].items()},
-                         dict(modules='ready', flows='ready', candidates='missing', select='missing', keep='missing'))
+                         dict(modules='ready', flows='ready', candidates='ready', select='ready', keep='ready'))
         self.assertEqual((page['catalog_source'], len(page['modules']), page['routes'], page['flows']), ('engine', 11, ['ip', 'marketing'], []))
         self.assertEqual([g['id'] for g in page['groups']], ['base', 'topic', 'route', 'shared', 'addon', 'other'])
         stations = {m['id']: len(m['stations']) for m in page['modules'] if m['stations']}
@@ -195,14 +195,14 @@ class RealEngine(WithSite):
         page = self.site.page('/api/create/flow?id=' + fid)
         self.assertEqual((page['state'], page['waiting'], page['stations'][0]['waiting'], page['unit']), ('done', False, False, '步'))
 
-    def test_ask_falls_back_when_inbox_refuses_flow_ids(self):
-        """引擎的留言箱还不认流程编号：留言照样存进去，话里点明是哪条流程，流程页读得回来。"""
+    def test_ask_is_tied_to_the_flow(self):
+        """针对一条流程的留言带着流程编号进留言箱，流程页读得回来。"""
         fid = self.start_flow()
         status, data = self.site.post('/api/create/ask', dict(text='第 1 站再细一点', target=fid, view='none'))
         self.assertEqual((status, data['verified']), (200, True))
         listed = engine_json(self.workspace, 'inbox', 'list', '--status', 'pending')
         item = next(i for i in listed.get('result', listed)['items'] if '第 1 站再细一点' in i['text'])
-        self.assertEqual((item['target'], item['text']), (None, '关于创作流程《第一次涨价，我是怎么跟老客人说的》（%s）：第 1 站再细一点' % fid))
+        self.assertEqual((item['target'], item['text']), (fid, '第 1 站再细一点'))
         self.assertEqual([n['text'] for n in self.site.page('/api/create/flow?id=' + fid)['notes']['items']], [item['text']])
 
     def test_start_goes_to_the_real_inbox(self):
@@ -214,25 +214,59 @@ class RealEngine(WithSite):
         self.assertIn(prompt + '。补充：只要长青系列', [i['text'] for i in listed.get('result', listed)['items']])
         self.assertIn(prompt + '。补充：只要长青系列', [i['text'] for i in self.site.page('/api/create')['inbox']['items']])
 
-    def test_candidates_are_refused_not_faked(self):
-        """还没有候选命令：选择、留下写不了，明说，什么都不写。"""
-        before = self.revision()
-        for path in ('/api/create/select', '/api/create/keep'):
-            status, data = self.site.post(path, dict(group=OPENINGS, item='OPT-demo-open-1-1', keep=True))
-            self.assertEqual((status, data['ok']), (501, False), path)
-        self.assertEqual(self.revision(), before)
+    def save_group(self, flow_id: str, allow_delegate=True) -> dict:
+        group = dict(kind='openings', title='两法各 2 案，共 4 个开头', allow_delegate=allow_delegate,
+                     columns=[dict(key='text', label='文案'), dict(key='scene', label='画面')],
+                     sections=[dict(n=1, name='不稳定状态登场', items=[dict(fields=dict(text='新价目表压在收银台下面。', scene='清晨的吧台')),
+                                                                  dict(fields=dict(text='我刚把“拿铁 25”写上黑板又擦掉。', scene='傍晚门口')) ]),
+                               dict(n=2, name='反常', items=[dict(fields=dict(text='别人涨价怕人知道，我追着告诉。', scene='早高峰')),
+                                                           dict(fields=dict(text='涨价通知一张都没贴。', scene='玻璃门前'))])])
+        return support.engine_write(self.workspace, 'candidates', 'save', '--flow', flow_id, payload=group)['result']
+
+    def test_candidates_are_real(self):
+        """候选组：引擎存一组，流程页画出来；网页上留下、选定都经引擎写入并读回；选过就锁住。"""
+        fid = self.start_flow()
+        saved = self.save_group(fid)
+        gid, ids = saved['group_id'], [i for s in saved['options'] for i in s['ids']]
+        page = self.site.page('/api/create/flow?id=' + fid)
+        self.assertTrue(page['waiting'])
+        group = next(b for b in page['stations'][0]['blocks'] if b['type'] == 'group')['group']
+        self.assertEqual((group['id'], group['kind'], group['count'], [len(s['items']) for s in group['sections']], group['status']), (gid, 'openings', 4, [2, 2], 'open'))
+        self.assertTrue(group['note'])
+        status, data = self.site.post('/api/create/keep', dict(group=gid, item=ids[2], keep=True))
+        self.assertEqual((status, data['verified']), (200, True))
+        shown = engine_json(self.workspace, 'candidates', 'show', '--id', gid)['group']
+        self.assertEqual([i['id'] for s in shown['sections'] for i in s['items'] if i['kept']], [ids[2]])
+        status, data = self.site.post('/api/create/select', dict(group=gid, item=ids[2], view='none'))
+        self.assertEqual((status, data['verified'], data['label']), (200, True, '第 2 法「反常」的第 1 案'))
+        shown = engine_json(self.workspace, 'candidates', 'show', '--id', gid)['group']
+        self.assertEqual((shown['selected'], shown['status'], shown['selection']['confirmed_via']), (ids[2], 'selected', 'workbench'))
+        self.assertFalse(self.site.page('/api/create/flow?id=' + fid)['waiting'])
+        self.assertEqual(self.site.post('/api/create/select', dict(group=gid, item=ids[0]))[0], 409)
+
+    def test_candidates_delegate_rules(self):
+        """不让交给天机挑的一组，网页也不让；让的一组，交给天机挑经引擎写入。"""
+        fid = self.start_flow()
+        strict = self.save_group(fid, allow_delegate=False)['group_id']
+        self.assertEqual(self.site.post('/api/create/select', dict(group=strict, delegate=True))[0], 400)
+        loose = self.save_group(fid)['group_id']
+        status, data = self.site.post('/api/create/select', dict(group=loose, delegate=True))
+        self.assertEqual((status, data['verified'], data['label']), (200, True, '交给天机挑'))
+        self.assertTrue(engine_json(self.workspace, 'candidates', 'show', '--id', loose)['group']['delegated'])
 
 
 class Demo(WithSite):
-    """--demo，引擎还没有流程命令：虚构示例，点什么都不写进资料。"""
+    """--demo，引擎还没有流程和候选命令（替身模拟旧引擎）：虚构示例，点什么都不写进资料。"""
     demo = True
+    engine = FAKE
+    env = {'TIANJI_FAKE_CREATE': 'none'}
 
     def test_home_lists_demo_flows(self):
         page = self.site.page('/api/create')
         self.assertEqual({f['id']: (f['current'], f['total'], f['unit'], f['waiting']) for f in page['flows']},
                          {IP: (7, 7, '站', True), MK: (2, 8, '环节', True), VLOG: (2, 4, '步', True)})
         self.assertEqual({k: v['state'] for k, v in page['create'].items() if k != 'modules'}, dict(flows='demo', candidates='demo', select='demo', keep='demo'))
-        self.assertEqual(page['catalog_source'], 'engine')
+        self.assertEqual(page['catalog_source'], 'builtin')
 
     def test_flow_resolves_only_the_viewed_station(self):
         """打开一条流程默认看当前这一站；只有正在看的这一站才去取候选组。"""
