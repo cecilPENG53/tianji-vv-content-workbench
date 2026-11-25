@@ -162,6 +162,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - dry-run不写任何文件，返回from_schema/to_schema、old_revision/new_revision、will_add（新快照文件名、新增集合、新增目录）、kept_unchanged（各集合原有条数）、steps、warnings、backup、rollback。
 - apply先把records和工作区标记备份到`backups/migration-v0.2-rev<旧版号>`，再追加一份0.3快照。旧快照文件不改写；原话、事实、偏好、知识源、证据、稿件及其哈希原样带过去，授权不放宽。新增的只有：空集合consent_events、platform_profiles、saves，目录inbox，一条migrate事件，工作区标记format_version。
 - apply任何一步失败都自动回滚：删除新快照、还原标记、移除本次新建的备份和空目录，目录与迁移前逐字节一致。报错写明“已自动回滚到迁移前状态”和原因（退出码5），可以直接重试。
+- 安装器（install.py、Install-Codex.ps1）在用户明确给出工作区路径时自动走这一套：先dry-run，再把records和工作区标记另存到`backups/pre-upgrade-<日期-时间>`，然后apply；失败时核对records与升级前逐字节一致后删掉这份临时备份，技能恢复成原来的版本。安装器的备份和上面的`backups/migration-*`互不覆盖；`--no-migrate`只给预览、什么都不改。没给工作区路径时安装器不碰资料，由宿主在第一次打开时按上面的顺序做。
 - 迁移后0.2版引擎读不了这个工作区。要退回旧版引擎，先`migrate --rollback --confirm`：把迁移前的快照链放回，迁移后的快照另存到`backups/pre-rollback-*`。只回退最近一次迁移，不会连续退到更早的格式。
 - 引擎开发：新集合登记到scripts/schemas.py的LISTS即可，blank自动带空集合，migrate会给缺这个集合的旧工作区补上；不需要为每个集合写迁移步骤。
 - 数据格式已经是0.3、但缺少后来新增集合的工作区（例如用只有consent_events的0.3引擎建的），业务命令同样以退出码6提示“缺少本版本新增的集合”；`migrate --dry-run`、`migrate --apply`会同版本补齐空集合，规则与上面相同。

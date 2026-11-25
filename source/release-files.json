@@ -8,6 +8,7 @@
     "assets/source-weights.json",
     "assets/workflow-registry.json",
     "assets/workspace-AGENTS.md",
+    "assets/workspace-CLAUDE.md",
     "knowledge/00_阅读导航.md",
     "knowledge/01_定位与受众.md",
     "knowledge/02_小红书内容方法.md",
@@ -74,6 +75,7 @@
     "01_第一次使用与验收.md",
     "02_兼容性与来源.md",
     "CHANGELOG.md",
+    "Install-Claude.ps1",
     "Install-Codex.ps1",
     "build_release.py",
     "contracts/acceptance-cases.json",
@@ -152,6 +154,7 @@
     "validation/v0.2.5-automated-tests.json",
     "validation/v0.2.5-release-report.md",
     "validation/模块操作演示.md",
-    "version.json"
+    "version.json",
+    "双击安装.bat"
   ]
 }

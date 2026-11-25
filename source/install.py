@@ -1,20 +1,41 @@
-"""VV portable installer: verified whitelist, staged switch, explicit upgrade."""
+"""VV portable installer: verified whitelist, staged switch, Codex and Claude Code targets, safe data upgrade."""
 from __future__ import annotations
 import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import uuid
+from datetime import datetime
 from pathlib import Path
 sys.dont_write_bytecode=True
+if sys.version_info<(3,10):
+    sys.stderr.write(json.dumps(dict(installed=False,error='需要 Python 3.10 或更高版本，当前是 '+sys.version.split()[0]+'；什么都没有安装'),ensure_ascii=False)+'\n');sys.exit(4)
 NAME='vv-content-workbench'
 ROOT=Path(__file__).resolve().parent
 SOURCE=ROOT/'codex'/NAME/'skills'/NAME
 sys.path.insert(0,str(SOURCE/'scripts'))
 from common import require,child,no_links,write_json,read_json,WorkbenchError
+
+# Each host keeps personal skills in its own folder. Backups and staging stay outside skills so the host never loads a second copy.
+HOSTS={'codex':dict(label='Codex',skills='.agents/skills',backups='.agents/vv-content-workbench-backups',
+                    markers=('.codex','.agents'),commands=('codex',),invoke='$'+NAME,restart='完全退出并重新打开 Codex'),
+       'claude':dict(label='Claude Code',skills='.claude/skills',backups='.claude/vv-content-workbench-backups',
+                     markers=('.claude',),commands=('claude',),invoke='/'+NAME,restart='在 Claude Code 里新开一个会话')}
+KEEP_BACKUPS=2
+PREVIOUS=NAME+'.previous-'
+LEGACY_DEFAULT_WORKSPACE='Documents/VV-Content-Workbench'
+COLLECTION_NAMES={'consent_events':'授权变更记录','platform_profiles':'平台档案','saves':'收藏箱'}
+
+def detect_hosts(profile):
+    """Which AI hosts this profile already uses; neither found means both. Commands on PATH only count for the real home folder."""
+    profile=Path(profile);real=profile==Path.home().resolve()
+    found={k:any((profile/m).is_dir() for m in h['markers']) or (real and any(shutil.which(c) for c in h['commands'])) for k,h in HOSTS.items()}
+    return found,[k for k,v in found.items() if v] or list(HOSTS)
 
 def verified_files(source):
     source=no_links(source).resolve();manifest=read_json(child(source,'package-manifest.json'))
@@ -35,61 +56,231 @@ def copy_verified(source,destination):
 
 def run_cli(source,args):
     r=subprocess.run([sys.executable,'-B','-X','utf8',str(source/'scripts/workbench.py'),*args],capture_output=True,text=True,encoding='utf-8',env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
-    require(r.returncode==0,'工作区操作失败；原资料保留。详情：'+(r.stderr.strip() or r.stdout.strip()),r.returncode if r.returncode in range(2,7) else 5)
+    if r.returncode!=0:
+        detail=r.stderr.strip() or r.stdout.strip()
+        try:detail=json.loads(detail)['error']
+        except (ValueError,KeyError,TypeError):pass
+        raise WorkbenchError('工作区操作失败；原资料保留。详情：'+detail,r.returncode if r.returncode in range(2,7) else 5)
     return json.loads(r.stdout)
 
-def install(profile,workspace,upgrade=False,apply_migration=False,fail_at=None):
-    profile=no_links(Path(profile).expanduser()).resolve();workspace=no_links(Path(workspace).expanduser()).resolve()
-    target=child(profile,'.agents/skills/'+NAME)
-    require(not workspace.is_relative_to(target) and not target.is_relative_to(workspace),'个人工作区与安装目录必须分开',4)
-    require(not workspace.is_relative_to(SOURCE),'不能将资料写入安装包',4)
-    manifest=verified_files(SOURCE);same=False
-    if target.exists():
-        current=verified_files(target)
-        same=current==manifest
-        require(same or upgrade,'已有不同版本；使用--upgrade显式升级，个人资料独立保留',6)
-    target.parent.mkdir(parents=True,exist_ok=True)
-    stage=child(target.parent,NAME+'.stage-'+uuid.uuid4().hex[:10])
-    backup=child(profile,'.agents/vv-content-workbench-backups/'+NAME+'.previous-'+uuid.uuid4().hex[:10])
-    migration_applied=False;old_moved=False;new_moved=False
+def self_check(engine):
+    """No workspace was named: prove the copy about to be installed runs here, in a throwaway synthetic workspace."""
+    scratch=Path(tempfile.mkdtemp(prefix='vv-install-check-'))
     try:
-        copy_verified(SOURCE,stage)
-        marker=child(workspace,'.vv-workbench.json')
-        if marker.exists():
-            from state_service import read_records
-            state=read_records(child(workspace,'records'))
-            if state['schema_version']=='0.1':
-                preview=run_cli(stage,['migrate','--workspace',str(workspace),'--dry-run'])
-                if not apply_migration:return dict(installed=False,requires_migration=True,preview=preview,next_action='查看预览后添加--upgrade --apply-migration')
-                run_cli(stage,['migrate','--workspace',str(workspace),'--apply']);migration_applied=True
-            init=run_cli(stage,['init','--workspace',str(workspace)])
-        else:init=run_cli(stage,['init','--workspace',str(workspace)])
-        connection=run_cli(stage,['connection','setup','--workspace',str(workspace)])
-        check=run_cli(stage,['doctor','--workspace',str(workspace)])
-        require(check['local_ok'],'新版本本地doctor未通过',5)
-        if same:return dict(installed=True,existing_preserved=True,skill_path=str(target),workspace=str(workspace),initialization=init,external_library=connection)
+        run_cli(engine,['init','--workspace',str(scratch/'ws'),'--synthetic'])
+        require(run_cli(engine,['doctor','--workspace',str(scratch/'ws')])['local_ok'],'新版本本地doctor未通过',5)
+    finally:shutil.rmtree(scratch,ignore_errors=True)
+
+def make_dirs(path,made):
+    """mkdir -p that remembers what it created, so a run that installs nothing leaves the profile as it found it."""
+    missing=[];folder=Path(path)
+    while not folder.exists():missing.append(folder);folder=folder.parent
+    for folder in reversed(missing):folder.mkdir();made.append(folder)
+
+def file_hashes(folder):
+    folder=Path(folder)
+    return {p.relative_to(folder).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.rglob('*')) if p.is_file()}
+
+def records_state(root):
+    """Everything the migration may touch among the person's records: every snapshot plus the workspace marker."""
+    return dict(records=file_hashes(child(root,'records')),marker=hashlib.sha256(child(root,'.vv-workbench.json').read_bytes()).hexdigest())
+
+def backup_records(workspace):
+    """Timestamped copy of records and the marker under the workspace's own backups, next to (never inside) the engine's migration backups."""
+    stamp=datetime.now().strftime('%Y%m%d-%H%M%S');destination=child(workspace,'backups/pre-upgrade-'+stamp)
+    if destination.exists():destination=child(workspace,'backups/pre-upgrade-'+stamp+'-'+uuid.uuid4().hex[:6])
+    destination.mkdir(parents=True)
+    shutil.copytree(child(workspace,'records'),destination/'records');shutil.copy2(child(workspace,'.vv-workbench.json'),destination/'.vv-workbench.json')
+    require(records_state(destination)==records_state(workspace),'资料备份读回不一致；没有开始升级',5)
+    return destination
+
+def backup_time(path):
+    """When a backup was made: from its name when the installer stamped it, else the folder time (older installers used random names)."""
+    m=re.fullmatch(re.escape(PREVIOUS)+r'(\d{8}-\d{6})-[0-9a-f]+',path.name)
+    if m:
+        try:return datetime.strptime(m[1],'%Y%m%d-%H%M%S').timestamp()
+        except ValueError:pass
+    return path.stat().st_mtime
+
+def prune_backups(folder,keep=KEEP_BACKUPS):
+    """Keep the newest `keep` old-version copies the installer made in one host's backup folder. Anything else in that folder is left alone."""
+    folder=Path(folder);report=dict(folder=str(folder),before=0,kept=[],removed=[],failed=[],others_untouched=0)
+    if not folder.is_dir():return report
+    entries=list(folder.iterdir())
+    own=sorted((p for p in entries if p.name.startswith(PREVIOUS) and p.is_dir() and not p.is_symlink()),key=lambda p:(backup_time(p),p.name))
+    report.update(before=len(own),others_untouched=len(entries)-len(own))
+    for p in own[:-keep] if len(own)>keep else []:
+        try:shutil.rmtree(child(folder,p.name));report['removed'].append(p.name)
+        except (OSError,WorkbenchError):report['failed'].append(p.name)
+    report['kept']=[p.name for p in own if p.name not in report['removed']]
+    return report
+
+def describe_cleanup(label,report):
+    if not report['before']:return f"{label} 还没有旧版本备份，不用清理。"+(f"备份文件夹里有 {report['others_untouched']} 个不是安装器建的项目，没有动：{report['folder']}" if report['others_untouched'] else '')
+    elif not report['removed'] and not report['failed']:text=f"{label} 的旧版本备份有 {report['before']} 份，不超过 {KEEP_BACKUPS} 份，没有删除。"
+    else:
+        text=f"{label} 的旧版本备份清理前有 {report['before']} 份，只保留最近 {KEEP_BACKUPS} 份：删掉了 {len(report['removed'])} 份较早的（{'、'.join(report['removed']) or '无'}），现在剩 {len(report['kept'])} 份。"
+        if report['failed']:text+=f"有 {len(report['failed'])} 份没删掉（{'、'.join(report['failed'])}），不影响使用，可以手动删除。"
+    if report['others_untouched']:text+=f"备份文件夹里另有 {report['others_untouched']} 个不是安装器建的项目，没有动。"
+    return text+'备份位置：'+report['folder']
+
+def describe_migration(preview,backup):
+    old,new=preview.get('from_schema'),preview.get('to_schema')
+    if old=='0.1':
+        return (f"你的资料是最早的 {old} 格式，已经转成 {new} 格式：{preview.get('facts',0)} 条事实、{preview.get('preferences',0)} 条偏好、{preview.get('tasks',0)} 个任务带了过来，"
+                f"旧资料原样保留在新档案的只读区和 {preview.get('backup')}；旧资料里没有的原话不会补编，公开和个性化授权需要你重新确认。升级前的 records 另存了一份在 {backup}。")
+    added=preview.get('will_add',{}).get('collections',[])
+    names='、'.join(COLLECTION_NAMES.get(k,k) for k in added) or '无'
+    same='资料是早一点的 '+str(new)+' 格式，缺少后来新增的栏目，已经补齐' if old==new else f'你的资料是 {old} 格式，已经升级到 {new} 格式'
+    return (f"{same}。升级前先把 records 备份到了 {backup}。升级只追加了一份新快照（第 {preview.get('new_revision')} 版）和 {len(added)} 个空的新栏目（{names}）；"
+            "原有的原话、事实、偏好、稿件和授权一个字都没改。")
+
+def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=None,hosts=('codex',)):
+    """Install to every host or to none. A workspace is touched only when the caller names one."""
+    profile=no_links(Path(profile).expanduser()).resolve()
+    hosts=list(dict.fromkeys(hosts));require(hosts and all(h in HOSTS for h in hosts),'安装目标只能是 codex 或 claude',4)
+    if workspace is not None:
+        workspace=no_links(Path(workspace).expanduser()).resolve()
+        for h in HOSTS.values():
+            for area in (h['skills'],h['backups']):
+                require(not workspace.is_relative_to(child(profile,area)),'个人工作区不能放在技能目录或技能备份目录里面',4)
+        for h in hosts:
+            require(not child(profile,HOSTS[h]['skills']+'/'+NAME).is_relative_to(workspace),'个人工作区与安装目录必须分开',4)
+        require(not workspace.is_relative_to(SOURCE) and not workspace.is_relative_to(ROOT),'不能将资料写入安装包',4)
+    manifest=verified_files(SOURCE);plans=[]
+    for h in hosts:
+        target=child(profile,HOSTS[h]['skills']+'/'+NAME);same=False
         if target.exists():
-            backup.parent.mkdir(parents=True,exist_ok=True)
-            os.replace(target,backup);old_moved=True
-        if fail_at=='switch':raise OSError('synthetic switch failure')
-        os.replace(stage,target);new_moved=True
-        verified_files(target)
-        return dict(installed=True,version=manifest['version'],skill_path=str(target),workspace=str(workspace),initialization=init,external_library=connection,previous_install=str(backup) if old_moved else None,next_action='在Codex打开工作区，显式调用 $vv-content-workbench；首次使用先完成固定飞书知识库授权和正文验证，也可明确暂缓。本地安装完成不代表远程已连接。WorkBuddy请导入独立技能ZIP')
-    except Exception:
-        if new_moved and target.exists():shutil.rmtree(no_links(target))
-        if old_moved and backup.exists():os.replace(backup,target)
-        if migration_applied:
-            run_cli(SOURCE,['migrate','--workspace',str(workspace),'--rollback','--confirm'])
+            try:same=verified_files(target)==manifest
+            except WorkbenchError as e:
+                raise WorkbenchError(f"{HOSTS[h]['label']} 里已安装的旧版本和它自己的清单对不上（{target}）：{e}。可能被手工改过，或多了 __pycache__ 之类的文件。安装器没有动它；确认里面没有要保留的改动后，把这个文件夹移走再重新安装",e.code) from None
+            require(same or upgrade,f"{HOSTS[h]['label']} 里已有不同版本；使用--upgrade显式升级，个人资料独立保留",6)
+        plans.append(dict(host=h,target=target,same=same,stage=None,backup=None,old_moved=False,new_moved=False))
+    notes=[];made=[];finished=False;migration=None;records_backup=None;before=None;migration_applied=False;init=connection=None;created_workspace=False
+    try:
+        for p in plans:
+            if not p['same']:
+                # Staged next to (not inside) the skills folder, so a host never sees a half-copied or duplicate skill.
+                p['stage']=child(profile,str(Path(HOSTS[p['host']]['skills']).parent/(NAME+'.stage-'+uuid.uuid4().hex[:10])))
+                make_dirs(p['stage'].parent,made);copy_verified(SOURCE,p['stage'])
+        engine=next((p['stage'] for p in plans if p['stage']),plans[0]['target'])
+        if workspace is None:
+            if any(p['stage'] for p in plans):self_check(engine)
+        else:
+            if child(workspace,'.vv-workbench.json').exists():
+                # The engine decides whether a migration is due (older format, or a current format missing newer collections), never a version string here.
+                preview=run_cli(engine,['migrate','--workspace',str(workspace),'--dry-run'])
+                if not preview.get('already_migrated'):
+                    if not apply_migration:
+                        return dict(installed=False,requires_migration=True,preview=preview,workspace=str(workspace),
+                                    messages=[f"资料工作区 {workspace} 是旧格式（{preview.get('from_schema')}），新版本要先升级资料才能打开。这次关闭了自动升级，所以什么都没改：技能没有更换，资料没有动。",
+                                              '上面的 preview 是升级会做的事（只预览，没有写入）。想升级：去掉 --no-migrate（PowerShell 去掉 -NoMigration）重新运行，安装器会先备份、再升级，失败自动还原。'],
+                                    next_action='查看预览后去掉--no-migrate重新运行（需要时加--upgrade）')
+                    before=records_state(workspace);had_backups=child(workspace,'backups').exists();records_backup=backup_records(workspace)
+                    run_cli(engine,['migrate','--workspace',str(workspace),'--apply']);migration_applied=True
+                    migration=dict(applied=True,from_schema=preview.get('from_schema'),to_schema=preview.get('to_schema'),preview=preview,records_backup=str(records_backup),engine_backup=preview.get('backup'))
+            else:created_workspace=True
+            init=run_cli(engine,['init','--workspace',str(workspace)])
+            connection=run_cli(engine,['connection','setup','--workspace',str(workspace)])
+            require(run_cli(engine,['doctor','--workspace',str(workspace)])['local_ok'],'新版本本地doctor未通过',5)
+        for p in plans:
+            if p['same']:continue
+            h=HOSTS[p['host']]
+            if p['target'].exists():
+                p['backup']=child(profile,h['backups']+'/'+PREVIOUS+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])
+                make_dirs(p['backup'].parent,made);os.replace(p['target'],p['backup']);p['old_moved']=True
+            if fail_at in ('switch','switch:'+p['host']):raise OSError('synthetic switch failure')
+            make_dirs(p['target'].parent,made)
+            os.replace(p['stage'],p['target']);p['new_moved']=True
+            verified_files(p['target'])
+        finished=True
+    except Exception as error:
+        # All or nothing: every host goes back to what it had, and a migration this run applied is undone.
+        restored=True
+        for p in reversed(plans):
+            try:
+                if p['new_moved'] and p['target'].exists():shutil.rmtree(no_links(p['target']))
+                if p['old_moved'] and p['backup'].exists():os.replace(p['backup'],p['target'])
+            except OSError:restored=False
+        touched=[HOSTS[p['host']]['label'] for p in plans if p['old_moved'] or p['new_moved']]
+        if not restored:notes.append('技能文件夹没能完全恢复，请把这段输出发给提供安装包的人。旧版本的备份在：'+'、'.join(str(p['backup']) for p in plans if p['backup']))
+        elif touched:notes.append('技能已经恢复成安装前的样子（'+'、'.join(touched)+'），可以照旧使用原来的版本。')
+        else:notes.append('技能没有更换，可以照旧使用原来的版本。' if any(p['target'].exists() for p in plans) else '技能没有安装。')
+        if records_backup is not None:
+            undone=True
+            if migration_applied:
+                try:run_cli(SOURCE,['migrate','--workspace',str(workspace),'--rollback','--confirm'])
+                except WorkbenchError:undone=False
+            try:identical=undone and records_state(workspace)==before
+            except (OSError,WorkbenchError):identical=False
+            if identical:
+                shutil.rmtree(no_links(records_backup),ignore_errors=True)
+                if not had_backups and not any(records_backup.parent.iterdir()):records_backup.parent.rmdir()
+                notes.append('资料工作区的升级已经还原：records 和工作区标记与升级前逐个文件核对一致，原话、事实、稿件都没有丢，也没有被改。'+
+                             ('升级时生成的新快照另存在工作区的 backups/pre-rollback-* 里。' if migration_applied else '')+'安装器做的临时备份和现有资料完全相同，已经清掉。')
+            else:
+                notes.append(f'资料工作区没能确认已还原到升级前的状态。升级前的 records 完整备份在 {records_backup}，没有被改动；请不要删除它，把这段输出发给提供安装包的人，或运行 repair 诊断。')
+        elif workspace is not None:
+            notes.append('资料工作区是这次新建的，里面还没有你的资料。' if created_workspace else '资料工作区里的记录（records）没有被改动。')
+        notes.append('可以直接重新运行安装；还是不行，就把这段输出发给提供安装包的人。')
+        error.install_notes=notes
         raise
     finally:
-        if stage.exists():shutil.rmtree(no_links(stage))
+        for p in plans:
+            if p['stage'] and p['stage'].exists():shutil.rmtree(no_links(p['stage']),ignore_errors=True)
+        if not finished:
+            for folder in reversed(made):
+                try:folder.rmdir()
+                except OSError:pass
+    targets=[]
+    for p in plans:
+        h=HOSTS[p['host']];cleanup=prune_backups(child(profile,h['backups']))
+        targets.append(dict(host=p['host'],label=h['label'],skill_path=str(p['target']),existing_preserved=p['same'],previous_install=str(p['backup']) if p['backup'] else None,backup_cleanup=cleanup))
+        if p['same']:notes.append(f"{h['label']}：已经是 {manifest['version']} 这一版，没有改动（{p['target']}）。")
+        elif p['backup']:notes.append(f"{h['label']}：已升级到 {manifest['version']}（{p['target']}）。旧版本整个移到了 {p['backup']}。")
+        else:notes.append(f"{h['label']}：已安装 {manifest['version']}（{p['target']}）。")
+        notes.append(describe_cleanup(h['label'],cleanup))
+    if workspace is None:
+        notes.append('这次没有指定资料工作区，所以只装了技能，没有读也没有改任何资料。第一次用新版本打开旧资料时，天机会提示先升级：先给你看会改什么，你同意后再升级，失败自动还原。')
+        legacy=profile/LEGACY_DEFAULT_WORKSPACE
+        if (legacy/'.vv-workbench.json').exists():notes.append(f'发现旧版安装器默认建的资料工作区 {legacy}，这次没有动它。想让安装器现在就检查并升级它，重新运行时加上 --workspace "{legacy}"（PowerShell 用 -Workspace）。')
+        else:notes.append('想让安装器现在就检查并升级资料，重新运行时加上 --workspace "你的资料文件夹"（PowerShell 用 -Workspace）。')
+    elif migration:notes.append(describe_migration(migration['preview'],records_backup))
+    elif created_workspace:notes.append(f'新建了资料工作区：{workspace}。')
+    else:notes.append(f'资料工作区 {workspace} 已经是当前格式，不需要升级，记录没有改动。')
+    invoke='；'.join(f"{HOSTS[t['host']]['restart']}，输入 {HOSTS[t['host']]['invoke']}" for t in targets)
+    notes.append('下一步：'+invoke+'。打开的文件夹要是你的资料工作区，不是安装包。')
+    first=targets[0]
+    return dict(installed=True,version=manifest['version'],skill_path=first['skill_path'],existing_preserved=all(t['existing_preserved'] for t in targets),targets=targets,
+                workspace=str(workspace) if workspace is not None else None,workspace_processed=workspace is not None,initialization=init,external_library=connection,
+                previous_install=first['previous_install'],migration=migration,records_backup=str(records_backup) if records_backup else None,messages=notes,
+                next_action=invoke+'。首次使用先完成固定飞书知识库授权和正文验证，也可明确暂缓。本地安装完成不代表远程已连接。WorkBuddy请导入独立技能ZIP')
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--profile-root',default=str(Path.home()));p.add_argument('--workspace');p.add_argument('--upgrade',action='store_true');p.add_argument('--apply-migration',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--profile-root',default=str(Path.home()),help='用户主目录；默认当前用户')
+    p.add_argument('--workspace',help='资料工作区。只有明确给出时才检查、升级或新建；不给就只装技能，不碰任何资料')
+    p.add_argument('--host',action='append',choices=['codex','claude','auto'],help='安装目标，可重复；默认 codex。auto：检测到哪个装哪个，两个都有就都装，都没检测到也两个都装')
+    p.add_argument('--upgrade',action='store_true',help='已装有不同版本时替换它；旧版本移到备份目录，只保留最近 2 份')
+    switch=p.add_mutually_exclusive_group()
+    switch.add_argument('--no-migrate',action='store_true',help='关闭自动升级资料格式：需要升级时只给预览，什么都不改，退出码 6')
+    switch.add_argument('--apply-migration',action='store_true',help='兼容旧写法；自动升级资料格式现在是默认行为')
+    a=p.parse_args()
+    profile=Path(a.profile_root).expanduser().resolve();requested=a.host or ['codex'];found=None
+    hosts=[h for h in requested if h!='auto']
+    if 'auto' in requested:
+        found,chosen=detect_hosts(profile);hosts+=[h for h in chosen if h not in hosts]
     try:
-        result=install(a.profile_root,a.workspace or str(Path(a.profile_root)/'Documents/VV-Content-Workbench'),a.upgrade,a.apply_migration)
+        result=install(profile,a.workspace,a.upgrade,not a.no_migrate,hosts=hosts)
+        if found is not None:
+            result['hosts_detected']=found
+            if result.get('installed') and not any(found.values()):result['messages'].insert(0,'没有检测到 Codex 或 Claude Code，所以两边的技能目录都放了一份，装好任意一个就能用。')
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0 if result.get('installed') else 6
-    except WorkbenchError as e:print(json.dumps(dict(installed=False,error=str(e)),ensure_ascii=False),file=sys.stderr);return e.code
-    except OSError:print(json.dumps(dict(installed=False,error='安装文件切换失败，已尝试恢复原安装；运行repair核对工作区'),ensure_ascii=False),file=sys.stderr);return 5
+    except WorkbenchError as e:
+        notes=getattr(e,'install_notes',None) or ['没有安装，也没有改动任何资料。']
+        print(json.dumps(dict(installed=False,error=str(e),messages=notes),ensure_ascii=False,indent=2),file=sys.stderr);return e.code
+    except OSError as e:
+        notes=getattr(e,'install_notes',None) or ['安装中途出错，请把这段输出发给提供安装包的人。']
+        print(json.dumps(dict(installed=False,error='安装文件切换失败，已尝试恢复原安装；运行repair核对工作区',messages=notes),ensure_ascii=False,indent=2),file=sys.stderr);return 5
 
 if __name__=='__main__':sys.exit(main())

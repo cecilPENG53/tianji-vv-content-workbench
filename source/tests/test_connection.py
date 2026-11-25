@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from datetime import datetime,timezone,timedelta
+from pathlib import Path
 from unittest.mock import patch
 from test_acceptance import Fixture, covers, WorkbenchError, read_json, write_json, rt, workbench
 import connection_service as cs
@@ -150,5 +151,21 @@ class Connection(unittest.TestCase):
         with patch.object(cs,'execution_context',return_value=dict(process_user='CodexSandboxOnline',requires_user_session=True)):
             result=cs.diagnose(missing)
         self.assertFalse(result['workspace_initialized']);self.assertFalse(missing.exists())
+
+class ExecutionContext(unittest.TestCase):
+    @covers('CON11')
+    def test_only_codex_sandbox_accounts_count_as_isolated(self):
+        """A normal Windows account, which is what Claude Code was observed to run commands as, is not treated as isolated: diagnose answers ready_to_check or tool_unavailable and creates nothing."""
+        for user,isolated in (('CodexSandboxOnline',True),('codexsandboxoffline',True),('Some User',False),('claude',False),(None,False)):
+            with patch.object(cs,'_windows_process_user',return_value=user):
+                self.assertEqual(cs.execution_context()['requires_user_session'],isolated,user)
+        with tempfile.TemporaryDirectory(prefix='vv-context-') as tmp:
+            missing=Path(tmp)/'还没建的 工作区'
+            with patch.object(cs,'_windows_process_user',return_value='Some User'):
+                for cli,status in (('C:/tools/lark-cli.exe','ready_to_check'),(None,'tool_unavailable')):
+                    with patch.object(cs.shutil,'which',return_value=cli):result=cs.diagnose(missing)
+                    self.assertEqual(result['status'],status);self.assertFalse(result['execution_context']['requires_user_session'])
+                    self.assertFalse(result['persisted']);self.assertNotIn('沙箱',result['next_action'])
+            self.assertFalse(missing.exists())
 
 if __name__=='__main__':unittest.main(verbosity=2)
