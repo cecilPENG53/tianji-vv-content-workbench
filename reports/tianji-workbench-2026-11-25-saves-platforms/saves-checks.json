@@ -1,0 +1,60 @@
+{
+  "set": "saves",
+  "result": {
+    "desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "sub": "一共 4 条，在用 3 条，其中 1 条用进过稿子、可以升格为学习条目。",
+    "all": [
+      "朋友圈一条只写一件小事，不用每条带产品",
+      "结尾停在一个画面上，不总结道理",
+      "用一个具体数字开头，再讲数字背后的那一天"
+    ],
+    "by_word": [
+      "结尾停在一个画面上，不总结道理"
+    ],
+    "by_tag": [
+      "朋友圈一条只写一件小事，不用每条带产品"
+    ],
+    "by_platform": [
+      "结尾停在一个画面上，不总结道理"
+    ],
+    "nothing": "按现在的条件找到 0 条。换个说法，或者只按标签、平台筛。这里是按字面找的，不懂近义词。",
+    "with_stopped": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "original": "结尾不要总结道理。停在一个画面上，比如客人推门出去的那一下，比讲三句感悟更让人记住。",
+    "said": "你存的时候说：“存一下”（在对话里说的）",
+    "promote_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "stop_undo_toast": "已撤销，什么都没改。",
+    "count_after_undo": "3",
+    "stop_toast": "已停用，天机以后不再用这一条。 已从引擎读回核对。",
+    "count_after_stop": "2",
+    "left": [
+      "朋友圈一条只写一件小事，不用每条带产品",
+      "用一个具体数字开头，再讲数字背后的那一天"
+    ],
+    "mobile_original": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    }
+  },
+  "page_errors": []
+}

@@ -1,6 +1,6 @@
 # 天机工作台
 
-天机的网页那一面：在本机浏览器里看稿、点头、管理自己的档案。现在有三页：今天（`/`）、稿件（`/drafts`）、你的档案（`/profile`）。
+天机的网页那一面：在本机浏览器里看稿、点头、管理自己的档案。现在有五页：今天（`/`）、稿件（`/drafts`）、收藏箱（`/saves`）、你的档案（`/profile`）、平台（`/platforms`）。
 
 它是个薄壳。所有读写都是调用引擎的 `workbench.py` 命令拿 JSON，自己不读写 records，也不带引擎拷贝。不上云，不自带模型，只监听 127.0.0.1。
 
@@ -53,6 +53,22 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 
 引擎现在不单独存标题，标题板块显示的是这篇的选题方向；版本的 `extensions` 里有 `title` 或 `titles` 时改用它。定稿要逐句核对，网页不做，回到对话里说。
 
+收藏箱
+
+| 板块 | 读 | 写 |
+|---|---|---|
+| 存下的内容 | `saves list`（按词 `--query`、标签 `--tag`、平台 `--platform`、含已停用 `--all`） | 停用：`privacy disable --collection saves` |
+| 看原文 | `saves show --id` | 没有 |
+| 可以升格为学习条目 | `saves list` 里的 `suggest_promote` | 升格要天机讲解、本人点头，网页只把一句话存进留言箱：`inbox add` |
+
+平台
+
+| 板块 | 读 | 写 |
+|---|---|---|
+| 五个平台 | `platform list` | 没有 |
+| 档案和历史版本 | `platform show --platform --all-versions` | 没有。改档案回到对话里说 |
+| 没建档的平台 | `platform init --platform`（6 个问题和带出处的建议起点，不写入） | 建档由对话里的天机来问，网页给一句可复制的话，或存进留言箱：`inbox add` |
+
 你的档案
 
 | 板块 | 读 | 写 |
@@ -76,8 +92,8 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 
 - `serve.py`：网页服务和接口。
 - `bridge.py`：调用引擎、探测命令、每个动作和读回核对、`--demo` 的示例数据。
-- `views.py`：把引擎的 JSON 整理成档案页要显示的样子（纯函数）。`pages.py`：首页和稿件页的同类整理，包括把引擎的检查原因翻成大白话。
-- `web/`：三个页面（`home`、`drafts`、`profile`）各一份 HTML 和 JS，公共部分在 `common.js`，样式在 `app.css`。原生写法，没有构建步骤，不引用任何在线资源。
+- `views.py`：把引擎的 JSON 整理成档案页要显示的样子（纯函数）。`pages.py`：首页、稿件页、收藏箱页、平台页的同类整理，包括把引擎的检查原因翻成大白话。
+- `web/`：五个页面（`home`、`drafts`、`saves`、`profile`、`platforms`）各一份 HTML 和 JS，公共部分在 `common.js`，样式在 `app.css`。原生写法，没有构建步骤，不引用任何在线资源。
 - `tools/seed_synthetic.py`：灌合成工作区。`tools/shoot.py`：用本机 Chrome 或 Edge 真点一遍并截图。
 - `tests/`：接口和整理层的测试。`tests/fake_engine.py` 是测试替身，不是引擎。
 

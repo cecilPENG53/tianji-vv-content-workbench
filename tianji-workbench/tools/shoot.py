@@ -589,18 +589,160 @@ def run_titles(b: Browser, url: str, out: Path, tag: str) -> dict:
     return result
 
 
+def run_saves(b: Browser, url: str, out: Path, tag: str) -> dict:
+    """收藏箱：浏览、按词和标签找、看原文、留言让天机升格、停用。会真的改这个工作区。"""
+    result = {}
+    base = url.rstrip('/')
+    gists = '[...document.querySelectorAll(".save-gist")].map((n) => n.textContent)'
+    settled = 'document.querySelector("#found-line") && !document.querySelector("#load-error:not([hidden])")'
+    for name in VIEWPORTS:
+        b.viewport(name)
+        b.open(base + '/saves')
+        result[name] = b.js(CHECKS)
+        b.shot(out / ('%ssaves-%s-0-full.png' % (tag, name)), full=True)
+    b.viewport('desktop')
+    b.open(base + '/saves')
+    result['sub'] = b.js('document.querySelector("#s-sub").textContent')
+    result['all'] = b.js(gists)
+    b.hover('document.querySelector(".save")')
+    b.shot(out / (tag + 'saves-hover-row.png'))
+
+    b.type('document.querySelector("#find-words")', '结尾')
+    b.click(button('#b-saves', '找'))
+    b.wait('document.querySelector("#found-line").textContent.includes("找到 1 条")')
+    result['by_word'] = b.js(gists)
+    b.shot(out / (tag + 'saves-find-1-by-word.png'))
+    b.click('document.querySelector("#clear-find")')
+    b.wait('document.querySelectorAll(".save").length === 3')
+    b.click('[...document.querySelectorAll(".tag-line .tag")].find((t) => t.textContent === "朋友圈日常")')
+    b.wait('document.querySelector("#found-line").textContent.includes("找到 1 条")')
+    result['by_tag'] = b.js(gists)
+    b.shot(out / (tag + 'saves-find-2-by-tag.png'))
+    b.click('document.querySelector("#clear-find")')
+    b.wait('document.querySelectorAll(".save").length === 3')
+    b.js('(() => { const s = document.querySelector("#find-platform"); s.value = "抖音"; s.dispatchEvent(new Event("change")); })()')
+    b.wait('document.querySelector("#found-line").textContent.includes("找到 1 条")')
+    result['by_platform'] = b.js(gists)
+    b.click('document.querySelector("#clear-find")')
+    b.wait('document.querySelectorAll(".save").length === 3')
+    b.type('document.querySelector("#find-words")', '火锅')
+    b.click(button('#b-saves', '找'))
+    b.wait('document.querySelector("#found-line").textContent.includes("找到 0 条")')
+    result['nothing'] = b.js('document.querySelector("#found-line").textContent')
+    b.shot(out / (tag + 'saves-find-3-nothing.png'))
+    b.click('document.querySelector("#clear-find")')
+    b.wait('document.querySelectorAll(".save").length === 3')
+    b.click('document.querySelector("#show-stopped")')
+    b.wait('document.querySelectorAll(".save").length === 4')
+    result['with_stopped'] = b.js('[...document.querySelectorAll(".save")].map((n) => n.classList.contains("is-off"))')
+    b.shot(out / (tag + 'saves-with-stopped.png'), '#sec-saves')
+    b.click('document.querySelector("#show-stopped")')
+    b.wait('document.querySelectorAll(".save").length === 3')
+
+    used = '[...document.querySelectorAll(".save")].find((n) => n.textContent.includes("可以升格为学习条目"))'
+    b.click('[...(%s).querySelectorAll("button")].find((x) => x.textContent.trim() === "看原文")' % used)
+    b.wait('document.querySelector(".original-text")')
+    time.sleep(0.8)   # 等展开的动画走完再拍
+    result['original'] = b.js('document.querySelector(".original-text").textContent')
+    result['said'] = b.js('document.querySelector(".original .quote").textContent')
+    b.shot(out / (tag + 'saves-original.png'))
+    b.click('[...(%s).querySelectorAll("button")].find((x) => x.textContent.trim() === "留言让天机来办")' % used)
+    b.shot(out / (tag + 'saves-promote-1-pending-undo.png'))
+    b.wait(WRITTEN, 20)
+    result['promote_toast'] = b.js(TOAST)
+    b.click('[...(%s).querySelectorAll("button")].find((x) => x.textContent.trim() === "停用")' % used)
+    b.shot(out / (tag + 'saves-stop-1-pending-undo.png'))
+    b.click('document.querySelector("#undo")')
+    result['stop_undo_toast'] = b.js(TOAST)
+    result['count_after_undo'] = b.js(COUNT % 'n-saves')
+    b.click('[...(%s).querySelectorAll("button")].find((x) => x.textContent.trim() === "停用")' % used)
+    b.wait(WRITTEN, 20)
+    result['stop_toast'] = b.js(TOAST)
+    result['count_after_stop'] = b.js(COUNT % 'n-saves')
+    result['left'] = b.js(gists)
+    b.shot(out / (tag + 'saves-stop-2-written.png'))
+    b.viewport('mobile')
+    b.open(base + '/saves')
+    b.click('[...document.querySelectorAll(".save button")].find((x) => x.textContent.trim() === "看原文")')
+    b.wait('document.querySelector(".original-text")')
+    time.sleep(0.8)   # 等展开的动画走完再拍
+    result['mobile_original'] = b.js(CHECKS)
+    b.shot(out / (tag + 'saves-mobile-original.png'))
+    return result
+
+
+def run_platforms(b: Browser, url: str, out: Path, tag: str) -> dict:
+    """平台：五个平台、档案和历史版本、没建档的平台要问的问题、复制那句话、存进留言箱。只往留言箱写。"""
+    result = {}
+    base = url.rstrip('/')
+    ready = 'document.querySelector("#b-platform .ask-box")'
+    tile = 'document.querySelector("[data-platform=%s]")'
+    for name in VIEWPORTS:
+        b.viewport(name)
+        b.open(base + '/platforms')
+        b.wait(ready)
+        result[name] = b.js(CHECKS)
+        b.shot(out / ('%splatforms-%s-0-profile.png' % (tag, name)), full=True)
+        b.click(tile % '视频号')
+        b.wait('document.querySelector(".questions")')
+        time.sleep(0.4)
+        result[name + '_missing'] = b.js(CHECKS)
+        b.shot(out / ('%splatforms-%s-1-no-profile.png' % (tag, name)), full=True)
+    b.viewport('desktop')
+    b.open(base + '/platforms')
+    b.wait(ready)
+    result['tiles'] = b.js('[...document.querySelectorAll("#tiles .tile")].map((t) => t.textContent)')
+    result['first_shown'] = b.js('document.querySelector("#h-platform").textContent')
+    result['current_note'] = b.js('document.querySelector(".confirmed-note").textContent')
+    b.hover(tile % '抖音')
+    b.shot(out / (tag + 'platforms-tile-hover.png'))
+    b.click('[...document.querySelectorAll(".version-line button")].find((x) => x.textContent.startsWith("第 1 版"))')
+    result['old_note'] = b.js('document.querySelector("#b-platform .wait").textContent')
+    result['old_tone'] = b.js('[...document.querySelectorAll("#b-platform .def")].find((d) => d.textContent.startsWith("语气怎么变")).querySelector("dd").textContent')
+    b.shot(out / (tag + 'platforms-older-version.png'))
+    b.click(tile % '抖音')
+    b.wait('document.querySelector("#h-platform").textContent === "抖音的档案" && ' + ready)
+    result['douyin_versions'] = b.js('document.querySelectorAll(".version-line button").length')
+    b.shot(out / (tag + 'platforms-douyin.png'), '#sec-platform')
+    b.click(tile % 'X')
+    b.wait('document.querySelector("#h-platform").textContent === "X的档案" && document.querySelector(".questions")')
+    result['x_questions'] = b.js('document.querySelectorAll(".question").length')
+    result['x_hints'] = b.js('[...document.querySelectorAll(".question")].map((q) => q.querySelectorAll(".hint-list li").length)')
+    b.shot(out / (tag + 'platforms-x-no-method.png'), '#sec-platform')
+    b.click(tile % '朋友圈')
+    b.wait('document.querySelector("#h-platform").textContent === "朋友圈的档案" && document.querySelector(".questions")')
+    result['ask_words'] = b.js('document.querySelector("#ask-words").textContent')
+    b.call('Browser.grantPermissions', permissions=['clipboardReadWrite', 'clipboardSanitizedWrite'])
+    b.click('document.querySelector("#copy-ask")')
+    result['copy_toast'] = b.js(TOAST)
+    result['clipboard'] = b.js('navigator.clipboard.readText()')
+    b.click('document.querySelector("#ask-inbox")')
+    b.shot(out / (tag + 'platforms-ask-1-pending-undo.png'))
+    b.click('document.querySelector("#undo")')
+    result['ask_undo_toast'] = b.js(TOAST)
+    b.click('document.querySelector("#ask-inbox")')
+    b.wait(WRITTEN, 20)
+    result['ask_toast'] = b.js(TOAST)
+    b.shot(out / (tag + 'platforms-ask-2-in-inbox.png'))
+    b.open(base + '/')
+    result['home_inbox'] = b.js('[...document.querySelectorAll("#b-inbox .note-text")].map((n) => n.textContent)')
+    result['home_news_count'] = [b.js(COUNT % 'n-news'), b.js('document.querySelector("#news-count").textContent'),
+                                 b.js('document.querySelectorAll(".news").length')]
+    return result
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--url', required=True)
     p.add_argument('--out', required=True)
-    p.add_argument('--set', choices=['static', 'disable', 'demo', 'new', 'home', 'drafts', 'titles'], default='static')
+    p.add_argument('--set', choices=['static', 'disable', 'demo', 'new', 'home', 'drafts', 'titles', 'saves', 'platforms'], default='static')
     p.add_argument('--tag', default='', help='文件名前缀')
     p.add_argument('--browser')
     a = p.parse_args()
     b = Browser(a.browser)
     try:
         report = dict(static=run_static, disable=run_disable, demo=run_demo, new=run_new, home=run_home, drafts=run_drafts,
-                      titles=run_titles)[a.set](b, a.url, Path(a.out), a.tag)
+                      titles=run_titles, saves=run_saves, platforms=run_platforms)[a.set](b, a.url, Path(a.out), a.tag)
         report = dict(set=a.set, result=report, page_errors=b.errors)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         (Path(a.out) / (a.tag + a.set + '-checks.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')

@@ -115,8 +115,9 @@
   function renderNews(data) {
     const rows = data.timeline;
     const today = rows.filter((r) => dayName(r.when) === '今天').length;
-    $('n-news').textContent = rows.length ? today : '';
+    $('n-news').textContent = rows.length || '';
     const body = [];
+    if (rows.length) body.push(h('p', { class: 'quiet', id: 'news-count' }, '下面列了最近 ' + rows.length + ' 条' + (today ? '，其中今天 ' + today + ' 条。' : '，今天还没有新的。')));
     if (!rows.length) body.push(h('p', { class: 'empty' }, '还没有动态。在对话里和天机做过的事，会一条条出现在这里。'));
     body.push(...newsDays(rows.slice(0, NEWS_FIRST)));
     if (rows.length > NEWS_FIRST) body.push(T.fold('news-more', '再往前的 ' + (rows.length - NEWS_FIRST) + ' 条', newsDays(rows.slice(NEWS_FIRST))));
@@ -134,11 +135,10 @@
     $('hero-sub').textContent = (data.last && data.last.version_count
       ? '上次停在《' + data.last.title + '》第 ' + data.last.version_count + ' 版。' : '还没有写到一半的稿子。')
       + '点右边的积木，下面对应的板块会亮起来。';
-    const today = data.timeline.filter((r) => dayName(r.when) === '今天').length;
     const tiles = [
       { id: 'sec-last', label: '稿件', n: data.draft_count, tone: 'block-white' },
       { id: 'sec-waiting', label: '点头', n: waiting, tone: 'block-cyan' },
-      { id: 'sec-news', label: '动态', n: today, tone: 'block-lav' },
+      { id: 'sec-news', label: '动态', n: data.timeline.length, tone: 'block-lav' },
       { id: 'sec-inbox', label: '留言', n: data.inbox ? data.inbox.pending_count : '—', tone: 'block-orange' },
     ];
     const holder = $('blocks');

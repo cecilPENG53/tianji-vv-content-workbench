@@ -22,6 +22,7 @@ REAL = Path(os.environ.get('TIANJI_REAL_ENGINE') or Path(__file__).resolve().par
             'source/codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py')
 SHAPE = os.environ.get('TIANJI_FAKE_SHAPE', 'expected')
 FUTURE = ('preference', 'consent', 'inbox', 'portrait')
+NEWER = FUTURE + ('saves', 'platform')   # old 模式下一并装作没有
 STATEMENTS = ('user_answer', 'user_volunteered')
 
 
@@ -170,7 +171,7 @@ def future(argv: list) -> int:
 def main() -> int:
     argv = sys.argv[1:]
     is_future = bool(argv) and argv[0] in FUTURE
-    if is_future and SHAPE == 'old':
+    if SHAPE == 'old' and argv and argv[0] in NEWER:
         print("workbench.py: error: argument command: invalid choice: '%s'" % argv[0], file=sys.stderr)
         return 2
     if is_future and ((SHAPE == 'other' and argv[0] == 'inbox') or not real_has(argv)):

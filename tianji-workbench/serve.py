@@ -23,9 +23,9 @@ import bridge  # noqa: E402
 
 WEB = HERE / 'web'
 SCRIPT = 'text/javascript; charset=utf-8'
-STATIC = {'app.css': 'text/css; charset=utf-8', 'common.js': SCRIPT, 'home.js': SCRIPT, 'drafts.js': SCRIPT,
-          'profile.js': SCRIPT, 'icon.svg': 'image/svg+xml'}
-PAGES = {'/': 'home.html', '/drafts': 'drafts.html', '/profile': 'profile.html'}
+STATIC = {'app.css': 'text/css; charset=utf-8', 'common.js': SCRIPT, 'home.js': SCRIPT, 'drafts.js': SCRIPT, 'saves.js': SCRIPT,
+          'profile.js': SCRIPT, 'platforms.js': SCRIPT, 'icon.svg': 'image/svg+xml'}
+PAGES = {'/': 'home.html', '/drafts': 'drafts.html', '/saves': 'saves.html', '/profile': 'profile.html', '/platforms': 'platforms.html'}
 MAX_BODY = 64 * 1024
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
@@ -47,6 +47,11 @@ def routes(wb: bridge.Workbench) -> dict:
         '/api/portrait/delete': lambda d: wb.portrait_action('delete', d.get('id')),
         '/api/drafts/save': lambda d: wb.save_version(d.get('task'), d.get('base'), d.get('paragraphs')),
         '/api/options/select': lambda d: wb.select_option(d.get('task'), d.get('stage'), d.get('option')),
+        '/api/saves/disable': lambda d: wb.disable('saves', d.get('id')),
+        # 下面三个只读不写。用 POST 是为了不把你搜的词、看的条目放进网址里。
+        '/api/saves/search': lambda d: dict(ok=True, page=wb.saves(d.get('query'), d.get('tags'), d.get('platform'), d.get('include_stopped') is True)),
+        '/api/saves/show': lambda d: wb.save_text(d.get('id')),
+        '/api/platforms/show': lambda d: wb.platform(d.get('name')),
     }
     # 页面可以说“写完不用顺带回整页档案”（首页、稿件页自己会重读）。
     return {path: (lambda d, call=call: wb.act(lambda: call(d), d.get('view'))) for path, call in actions.items()}
@@ -113,6 +118,10 @@ class Handler(BaseHTTPRequestHandler):
             self.act(wb.home, 'page')
         elif path == '/api/drafts':
             self.act(wb.drafts, 'page')
+        elif path == '/api/saves':
+            self.act(wb.saves, 'page')
+        elif path == '/api/platforms':
+            self.act(wb.platforms, 'page')
         elif path == '/api/draft':
             asked = urllib.parse.parse_qs(query)
             self.act(lambda: wb.draft((asked.get('task') or [None])[0], (asked.get('version') or [None])[0]), 'page')

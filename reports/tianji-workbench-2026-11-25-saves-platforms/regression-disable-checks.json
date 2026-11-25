@@ -1,0 +1,13 @@
+{
+  "set": "disable",
+  "result": {
+    "in_use_before": "4",
+    "after_undo_toast": "已撤销，什么都没改。",
+    "in_use_after_undo": "4",
+    "done_toast": "已停用，天机以后不再用这一条。 已从引擎读回核对。",
+    "in_use_after": "3",
+    "in_use_after_reload": "3",
+    "mobile_undo_toast": "已撤销，什么都没改。"
+  },
+  "page_errors": []
+}

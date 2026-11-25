@@ -16,7 +16,8 @@ window.Tianji = (() => {
   };
 
   // 每个页面填这几项：读哪个接口、怎么画、写完要不要服务顺带回整页数据。
-  const page = { view: 'none', data: null, path: () => '', paint: () => {}, idle: () => true };
+  // request 可选：有的页面要带着查找条件去读（用 POST，不把你搜的词放进网址）。
+  const page = { view: 'none', data: null, path: () => '', request: null, paint: () => {}, idle: () => true };
 
   /* ---------- 小工具 ---------- */
   function h(tag, props, ...kids) {
@@ -117,7 +118,7 @@ window.Tianji = (() => {
   async function load(quiet) {
     const path = page.path();
     try {
-      const got = await api(path);
+      const got = await (page.request ? api(...page.request()) : api(path));
       if (path !== page.path()) return false;   // 读的过程中换了一篇，这份不要了
       page.data = got.page || got.profile;
       app.lastLoad = Date.now();

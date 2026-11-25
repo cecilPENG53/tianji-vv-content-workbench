@@ -43,8 +43,9 @@ class Pages(WithSite):
         self.assertGreater(self.site.port, 0)
 
     def test_pages_are_served_with_token_and_strict_headers(self):
-        """三个页面都能打开，带本次启动的口令，不让浏览器留缓存，不许加载站外资源。"""
-        for path, title in (('/', '今天 · 天机工作台'), ('/drafts', '稿件 · 天机工作台'), ('/profile', '你的档案 · 天机工作台')):
+        """五个页面都能打开，带本次启动的口令，不让浏览器留缓存，不许加载站外资源。"""
+        for path, title in (('/', '今天 · 天机工作台'), ('/drafts', '稿件 · 天机工作台'), ('/saves', '收藏箱 · 天机工作台'),
+                            ('/profile', '你的档案 · 天机工作台'), ('/platforms', '平台 · 天机工作台')):
             status, headers, body = self.site.get(path)
             page = body.decode('utf-8')
             self.assertEqual(status, 200, path)
@@ -57,8 +58,8 @@ class Pages(WithSite):
 
     def test_static_files_are_offline_only(self):
         """页面、样式、脚本里没有任何站外地址（CDN、在线字体），也不用浏览器本地存储。"""
-        paths = ['/', '/drafts', '/profile'] + ['/static/' + name for name in serve.STATIC]
-        self.assertEqual(len(paths), 9)
+        paths = list(serve.PAGES) + ['/static/' + name for name in serve.STATIC]
+        self.assertEqual(len(paths), 13)
         for path in paths:
             status, _, body = self.site.get(path)
             self.assertEqual(status, 200, path)
@@ -73,11 +74,11 @@ class Pages(WithSite):
             self.assertEqual(self.site.get(path)[0], 404, path)
 
     def test_nav_has_no_dead_entries(self):
-        """导航里只放做好的页面：三页互相都能点到，每页只有自己那一项亮着，页内链接都指向存在的板块。"""
-        for path in ('/', '/drafts', '/profile'):
+        """导航里只放做好的页面：五页互相都能点到，每页只有自己那一项亮着，页内链接都指向存在的板块。"""
+        for path in serve.PAGES:
             page = self.site.get(path)[2].decode('utf-8')
             nav = re.findall(r'<a href="([^"]+)" class="(nav-link[^"]*)"', page)
-            self.assertEqual([href for href, _ in nav], ['/', '/drafts', '/profile'], path)
+            self.assertEqual([href for href, _ in nav], ['/', '/drafts', '/saves', '/profile', '/platforms'], path)
             self.assertEqual([href for href, cls in nav if 'is-current' in cls], [path])
             for href, _ in nav:
                 self.assertEqual(self.site.get(href)[0], 200, href)
@@ -160,7 +161,7 @@ class ProfileRead(WithSite):
         self.assertEqual(third['answers'][0]['consent'], dict(store=True, personalization=True, public=False))
         self.assertEqual(session['rounds'][0]['answers'][0]['consent']['public'], True)
         self.assertEqual(session['rounds'][5]['answers'][1]['kind_label'], '你主动说的')
-        self.assertEqual(iv['yours_count'], 16)
+        self.assertEqual(iv['yours_count'], 23 if self.ids['saves'] else 16)   # 平台档案和收藏各带一句你的确认
         self.assertTrue(any(t['from_file'] == '林夏-开店笔记.md' for t in iv['loose']))
 
 
