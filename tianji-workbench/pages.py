@@ -318,9 +318,9 @@ def timeline_view(state: dict, notes: list, limit: int = 40) -> list:
         learned = 'VV-LEARNING' in reference.get('topic_tags', [])
         add(reference['created_at'], ('收进学习库：' if learned else '登记了一份资料：') + short(reference['title']), 'you')
     for save in state.get('saves', []):
-        add(save['created_at'], '收藏箱里存了一条：' + short(save['gist']), 'you')
+        add(save['created_at'], '收藏箱里存了一条：' + short(save['gist']), 'you', '/saves')
     for profile in state.get('platform_profiles', []):
-        add(profile['created_at'], '定了%s的平台档案（第 %d 版）。' % (profile['platform'], profile['version']), 'you')
+        add(profile['created_at'], '定了%s的平台档案（第 %d 版）。' % (profile['platform'], profile['version']), 'you', '/platforms')
     for change in state.get('consent_events', []):
         said = []
         for key, label in (('use_for_personalization', '用来更懂你'), ('use_in_public_content', '写进公开内容')):
@@ -335,7 +335,7 @@ def timeline_view(state: dict, notes: list, limit: int = 40) -> list:
             rule = prefs.get(event['entity_id'], {}).get('rule')
             what = {'fact': '一条关于你的事', 'preference': '一条偏好' + ('：' + short(rule) if rule else ''),
                     'reference': '一份资料', 'save': '一条收藏'}.get(kind, '一条内容')
-            add(when, '你停用了' + what + '。', 'you', '/profile')
+            add(when, '你停用了' + what + '。', 'you', '/saves' if kind == 'save' else '/profile')
         elif action == 'supersede' and kind == 'preference':
             guessed = prefs.get(event['entity_id'], {}).get('status') == 'pending'
             add(when, '你点头确认了天机猜的那条偏好。' if guessed else '一条偏好被新的规矩替代了。', 'you', '/profile#sec-prefs')
@@ -383,3 +383,118 @@ def home_view(status: dict, notes: list | None, can_confirm_preference: bool) ->
                        revision=state['revision'], updated_at=state['updated_at']),
         last=last_view(state), timeline=timeline, waiting=waiting_view(state, can_confirm_preference),
         draft_count=len(state.get('tasks', [])))
+
+
+# ---------- 收藏箱 ----------
+TAG_TYPES = ['题材', '手法', '平台', '情绪']
+
+
+def save_row(item: dict, titles: dict | None = None) -> dict:
+    """引擎 saves list / show 里的一条 → 页面上的一条。"""
+    tags = []
+    for label in item.get('tags') or []:
+        kind, _, value = str(label).partition(':')
+        tags.append(dict(kind=kind, value=value, label=label))
+    told = item.get('access_mode') == 'host_reported'
+    used = []
+    for use in item.get('used_in') or []:
+        known = (titles or {}).get(use.get('version_id'))
+        used.append(dict(task_id=use.get('task_id'), label='《%s》第 %d 版' % known if known else '一篇已经不在的稿子'))
+    return dict(
+        id=item['id'], gist=item['gist'], tags=tags, platform_label=views.scope_label(item.get('platform') or '*', '*').split(' · ')[0],
+        origin=item.get('origin'), author=item.get('author_or_owner'), saved_at=item.get('created_at'), in_use=bool(item.get('active')),
+        how='天机转述的，它实际看到的是：' + (item.get('viewed_scope') or '没说明') if told else '你贴给天机的原文',
+        use_count=item.get('use_count', 0), used_in=used, can_promote=bool(item.get('suggest_promote')), promoted=bool(item.get('promoted_to')))
+
+
+def saves_view(listed: dict, everything: dict, titles: dict | None = None) -> dict:
+    """listed 是按条件查出来的，everything 是整个收藏箱（用来列出有哪些标签可以点）。"""
+    rows = [save_row(i, titles) for i in listed.get('items') or []]
+    facets = {kind: [] for kind in TAG_TYPES}
+    for item in everything.get('items') or []:
+        if not item.get('active'):
+            continue
+        for label in item.get('tags') or []:
+            kind, _, value = str(label).partition(':')
+            if kind in facets and label not in [f['label'] for f in facets[kind]]:
+                facets[kind].append(dict(label=label, value=value))
+    filters = listed.get('filters') or {}
+    return dict(items=rows, found=listed.get('count', len(rows)), total=everything.get('total', 0), in_use_count=everything.get('active_count', 0),
+                promote_count=len(everything.get('suggest_promote') or []), truncated=bool(listed.get('truncated')),
+                facets=[dict(kind=kind, tags=facets[kind]) for kind in TAG_TYPES if facets[kind]],
+                filters=dict(query=filters.get('query') or '', tags=filters.get('tags') or [], platform=filters.get('platform'),
+                             include_stopped=bool(filters.get('include_inactive'))),
+                filtered=bool(filters.get('query') or filters.get('tags') or filters.get('platform')))
+
+
+def version_titles(state: dict) -> dict:
+    return {v['id']: (short(task_title(t), 22), i + 1) for t in state.get('tasks', []) for i, v in enumerate(t['versions'])}
+
+
+def save_detail(shown: dict, state: dict) -> dict:
+    row = save_row(shown, version_titles(state))
+    confirmation = shown.get('confirmation') or {}
+    row.update(text=shown.get('text', ''), said=confirmation.get('confirmed_by'),
+               said_where='在网页上点的确认' if confirmation.get('confirmed_via') == 'workbench' else '在对话里说的')
+    return row
+
+
+# ---------- 平台档案 ----------
+PLATFORM_FIELDS = [('audience_slice', '面对的是谁'), ('tone_shift', '语气怎么变'), ('format.content_form', '发什么形式'),
+                   ('format.length', '一条多长'), ('format.title_style', '标题怎么起'), ('format.cover', '封面怎么做'),
+                   ('format.script_structure', '正文怎么排'), ('cta_habits', '结尾让对方做什么'), ('cadence', '多久发一次')]
+QUESTION_LEAVES = dict(format=[leaf for leaf, _ in PLATFORM_FIELDS if leaf.startswith('format.')])
+
+
+def leaf(fields: dict, path: str):
+    value = fields
+    for part in path.split('.'):
+        value = value.get(part) if isinstance(value, dict) else None
+    return value
+
+
+def route_words(route: dict) -> str:
+    if route.get('borrowed_from'):
+        return '方法库里没有这个平台自己的方法，借用%s的；受众不一样，照搬不得。' % route['borrowed_from']
+    if not route.get('documents'):
+        return '方法库里没有这个平台的方法，靠你自己说和收藏箱里攒的好内容。'
+    return '方法库里有这个平台的方法，天机写的时候会参考。'
+
+
+def profile_fields(fields: dict) -> dict:
+    return dict(items=[dict(label=label, value=leaf(fields, path) or '') for path, label in PLATFORM_FIELDS],
+                forbidden=list(fields.get('forbidden') or []))
+
+
+def platforms_view(listed: dict) -> dict:
+    rows = [dict(name=p['platform'], has_profile=bool(p['has_profile']), version=p.get('version'), confirmed_at=p.get('confirmed_at'),
+                 draft_count=p.get('tasks', 0), writing_count=p.get('tasks_in_progress', 0)) for p in listed.get('platforms') or []]
+    return dict(items=rows, confirmed_count=sum(r['has_profile'] for r in rows))
+
+
+def platform_detail(shown: dict, init: dict | None) -> dict:
+    name = shown['platform']
+    versions = [dict(id=v['id'], number=v['version'], is_current=bool(v.get('is_current')), saved_at=v.get('created_at'),
+                     said=v.get('confirmed_by'), said_where='在网页上点的确认' if v.get('confirmed_via') == 'workbench' else '在对话里说的',
+                     **profile_fields(v.get('fields') or {})) for v in shown.get('versions') or []]
+    versions.sort(key=lambda v: v['number'], reverse=True)
+    tasks = shown.get('tasks') or []
+    page = dict(name=name, has_profile=shown.get('status') == 'confirmed', versions=versions, route=route_words(shown.get('knowledge_route') or {}),
+                draft_count=len(tasks), behind_count=sum(not t.get('inherits_current') for t in tasks) if versions else 0,
+                ask='帮我建%s的平台档案' % name, change='改一下%s的平台档案' % name, questions=None)
+    if init is not None:
+        suggested = init.get('suggested_defaults') or {}
+        basis = dict(positioning='来自你确认过的定位', platform_method='来自这个平台的方法', borrowed_method='借用别的平台的方法，只能当起点')
+        rows = []
+        for question in init.get('questions') or []:
+            hints = []
+            for path in QUESTION_LEAVES.get(question['field'], [question['field']]):
+                found = suggested.get(path)
+                if not found:
+                    continue
+                value = '；'.join(found['value']) if isinstance(found['value'], list) else found['value']
+                label = dict(PLATFORM_FIELDS).get(path)
+                hints.append(dict(label=label if question['field'] == 'format' else None, value=value, basis=basis.get(found.get('basis'), '')))
+            rows.append(dict(question=question['question'], hints=hints))
+        page['questions'] = rows
+    return page

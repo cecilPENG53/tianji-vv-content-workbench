@@ -33,11 +33,14 @@ class Home(WithSite):
                          '你停用了一条偏好：朋友圈不带话题标签。', '天机猜你有一条偏好，等你确认：小红书标题里放一个具体数字',
                          '天机根据你说的话，记下了 8 条关于你的事。', '你在首次采访里说了 7 段话。', '你交了一份资料：林夏-开店笔记.md。'):
             self.assertIn(expected, texts)
+        if self.ids['saves']:
+            for expected in ('收藏箱里存了一条：结尾停在一个画面上，不总结道理', '定了小红书的平台档案（第 2 版）。', '你停用了一条收藏。'):
+                self.assertIn(expected, texts)
         for row in rows:
             self.assertNotRegex(row['text'], LEAKS)
             self.assertIn(row['who'], ('you', 'tianji', 'system'))
             if row['link']:
-                self.assertRegex(row['link'], r'^/(drafts#task=|profile|#sec-)')
+                self.assertRegex(row['link'], r'^/(drafts#task=|profile|saves$|platforms$|#sec-)')
 
     def test_timeline_shows_notes_and_consent_changes(self):
         """留言和授权变更也进动态。"""
@@ -171,7 +174,8 @@ class Drafts(WithSite):
         self.assertEqual([m['label'] for m in used['methods']], ['方法库：二、五段式内容结构'])
         self.assertEqual(used['facts'], ['涨价没有贴通知，而是在吧台当面一位一位解释：豆子贵了，不想换便宜的'])
         self.assertEqual(used['preferences'], ['口播稿不用书面的过渡词，句子要短'])
-        self.assertEqual((used['others'], used['saves']), ([], []))
+        self.assertEqual(used['others'], [])
+        self.assertEqual(used['saves'], ['结尾停在一个画面上，不总结道理'] if self.ids['saves'] else [])
 
     def test_older_version_is_viewable(self):
         """可以回头看旧版本；第 1 版没有上一版可比。"""
@@ -243,6 +247,7 @@ class SaveVersion(WithSite):
         self.assertEqual([s['id'] for s in saved[2]['segments']], [s['id'] for s in saved[1]['segments']])
         self.assertEqual(saved[2]['evidence_refs'], saved[1]['evidence_refs'])
         self.assertEqual(saved[2]['preference_ids'], saved[1]['preference_ids'])
+        self.assertEqual(saved[2].get('save_refs'), saved[1].get('save_refs'))
         self.assertEqual([c['text_span'] for c in saved[2]['claims']], ['站在吧台后面，一位一位当面说'])
         self.assertNotEqual(saved[2]['claims'][0]['id'], saved[1]['claims'][0]['id'])
         page = self.site.page('/api/draft?task=' + self.ids['task'])

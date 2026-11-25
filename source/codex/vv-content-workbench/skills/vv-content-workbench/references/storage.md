@@ -37,6 +37,15 @@ workbench.py platform save --workspace <W> --platform <平台> --input <profile.
 workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务或版本ID>]
 workbench.py inbox list --workspace <W> [--status pending|done|all]
 workbench.py inbox done --workspace <W> --id <INBOX-ID>
+workbench.py modules list [--workspace <W>]
+workbench.py flow start --workspace <W> --module <目录里的id> --title "<标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID>] [--station "<站名>" ...] --expected-revision <N>
+workbench.py flow save-station --workspace <W> --id <FLOW-ID> [--station <第几站>] --input <blocks.json> --expected-revision <N>
+workbench.py flow advance --workspace <W> --id <FLOW-ID> [--to <第几站>] --expected-revision <N>
+workbench.py flow wait --workspace <W> --id <FLOW-ID> [--clear] --expected-revision <N>
+workbench.py flow link --workspace <W> --id <FLOW-ID> [--task-id <任务ID>] [--version-id <稿件版本ID>] --expected-revision <N>
+workbench.py flow end --workspace <W> --id <FLOW-ID> [--abandon] --expected-revision <N>
+workbench.py flow list --workspace <W> [--all]
+workbench.py flow show --workspace <W> --id <FLOW-ID> [--all-versions]
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
 workbench.py workflow options --workspace <W> --task-id <T> --stage topics --input <options.json> --expected-revision <N>
 workbench.py workflow select --workspace <W> --task-id <T> --stage topic --option-id <ID> --expected-revision <N>
@@ -146,6 +155,29 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 只能用这三条命令写。手改出未知字段、非法状态或ID与文件名不符的留言文件，`inbox list`会报出是哪个文件（退出码5）；这时`context`照常返回，`inbox.error`里带同一句说明。
 - 留言是工作区资料。`privacy purge --object-id <INBOX-ID> --confirm`只删这一个留言文件，不动档案快照；清除任务、版本、原话或事实时，指向它或原样引用它正文的留言一并删除。
 
+## 方法目录（modules）
+
+`modules list`列出天机能做的事，给对话里的宿主和天机工作台的“创作”页用。目录是安装包里的assets/module-catalog.json，不读工作区，`--workspace`可带可不带；不改revision。
+
+- 返回`{"modules":[...],"groups":[...],"credit":"VVAI 调整整理","catalog_version","count","note"}`。每样本事的字段：id、name、group（base、topic、route、shared、addon、other）、use（一句话用途）、shape（交付形态）、gives（你给什么）、gets（你拿到什么）、stops（在哪里等你）、reads（它会看哪些档案）、prompt（复制给天机的那句话）、prompt_once和stops_once（只有两条主线有，一口气版本；其余为null）、placeholder（补一句要求时的示例）、stations、uses_modules、uses_note、credit。
+- stations只有两条主线和Vlog有，其余是空列表。每站`{n,name,gives,you,stop}`：gives是这一站交什么，you是本人要做的，stop是none（给你看成果，不用选）、pick（等本人拿主意）或maybe（视情况才停）。
+- uses_modules是这样本事对应或调用的现有模块，写成`[{task_type,name}]`，task_type来自assets/workflow-registry.json；空列表表示天机原来没有这个模块。目录只做对照，不改现有模块的任务类型和行为。
+- 目录只有名称和一句话的结构信息，不含方法正文；署名统一是“VVAI 调整整理”。方法正文仍然要按知识库流程实际读取，目录不是证据。
+- 校验（scripts/schemas.py的validate_catalog，每次读取都做）：署名必须是“VVAI 调整整理”；id不重复且是小写字母数字下划线；各段文字不超过网页显示的长度；stations从1起连续编号、最多12站；主线必须有stations、prompt_once和stops_once，其他本事不能有一口气版本；uses_modules只能写现有的task_type。文件不合格时`modules list`以退出码5报出，不返回半份目录。
+
+## 创作流程（flow）
+
+一件事按方法目录里的站点走：对话里的宿主开流程、存每一站的成果、往下走或标记在等本人、结束；天机工作台的“创作”页用`flow list`、`flow show`读出来展示。什么时候开、两种节奏怎么用见[创作流程手册](modules/creation-flow.md)。
+
+- `flow start`：`--module`必须是`modules list`里的id；目录定了站点的本事（两条主线、Vlog）站点照目录来，其余默认一站，可用`--station`自定站名（最多12站）。`--rhythm`是step（默认）或once。once必须带`--quote`（本人要求一口气做完的原话），引擎把它写成确认原话（confirmation={action:flow_once,target_id:<FLOW-ID>}，连同raw文件）；没有原话拒绝（退出码6），什么都不写；只有目录里带一口气版本的本事可以once；step不收`--quote`和`--via`。返回flow_id、flow（同flow show）、readback和next_action。
+- `flow save-station`：输入是`{"blocks":[...]}`或一个列表；`--station`不写就是当前站，只能存已经到了的站。每存一次是该站的新版本（version从1起连续），旧版本不改写。blocks四种：items（items[{label,text,warn}]）、table（title、columns、rows、note，每行格数等于列数）、links（title、items[{title,by,note,url}]、note，url只能留空或写http(s)链接）、group（group_id，指向已存的候选组）。上限：一站40块；items块60条、text 4000字、label 60字、warn 300字；table 6列、200行、每格600字、列名20字；links 40条；title 80字、note 300字。超过就拒绝。
+- `flow advance`到下一站或`--to`指定的站，清掉在等本人的标记，并追加一条transition事件；最后一站之后没有下一站，用`flow end`。`flow wait`把当前站标成在等本人拿主意，`--clear`取消。`flow end`把流程记成done，`--abandon`记成abandoned；结束的流程保留，任何命令都不能再改。
+- `flow link`：把流程关联到现有任务，再关联这个任务里的稿件版本；可选，只能加，不能改成别的任务。开流程时也可以用`--task-id`直接关联。
+- `flow list`返回`{"flows":[{id,module,title,rhythm,current,total,waiting,updated_at,state}],"active_count","total"}`，只列进行中的，最近动过的在前；`--all`带出已结束的。`flow show --id`返回`{"flow":{id,module,title,rhythm,current,updated_at,stations,total,waiting,state,module_name,task_id,version_ids,rhythm_ref,created_at,ended_at,drafted_by,note}}`，stations每项`{n,name,state,waiting,blocks,result_id,version,saved_at}`：state是done、current或pending，blocks是这一站最新一版成果，还没到的站为空；`--all-versions`每站多一个versions列表。
+- 写入：records的集合flows，一行`{id,module,title,rhythm,rhythm_ref,state,current,waiting,stations[{n,name}],results[{id,station,version,blocks,drafted_by,created_at}],task_id,version_ids,created_at,updated_at,ended_at}`。站点名在开流程时从目录抄一份存下，目录以后改名不影响已有流程。
+- 校验（任何提交路径）：站点从1起连续、当前站在范围内；once流程必须有对应它自己ID的flow_once确认原话，step流程不能有；成果每站的version连续、drafted_by只能是host、blocks符合上面的形状和上限，group块指向的候选组必须存在且属于这条流程的这一站；关联的任务和版本必须存在，版本必须属于关联的任务。commit改不了也删不了已存的成果，改不了流程的本事、标题、节奏和站点，改不了已结束的流程。
+- 流程成果是宿主生成的草稿，不是本人原话。要求一口气做完的那句确认原话不能作为个人事实的来源。
+
 ## 状态与恢复
 
 采访：not_started→interviewing↔paused→review_pending→completed，用户提前结束为partial_completed。completed需非空回答、八维状态、报告引用与对应本人核对。首次30问、第30问核对；补充独立session。
@@ -165,7 +197,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 安装器（install.py、Install-Codex.ps1）在用户明确给出工作区路径时自动走这一套：先dry-run，再把records和工作区标记另存到`backups/pre-upgrade-<日期-时间>`，然后apply；失败时核对records与升级前逐字节一致后删掉这份临时备份，技能恢复成原来的版本。安装器的备份和上面的`backups/migration-*`互不覆盖；`--no-migrate`只给预览、什么都不改。没给工作区路径时安装器不碰资料，由宿主在第一次打开时按上面的顺序做。
 - 迁移后0.2版引擎读不了这个工作区。要退回旧版引擎，先`migrate --rollback --confirm`：把迁移前的快照链放回，迁移后的快照另存到`backups/pre-rollback-*`。只回退最近一次迁移，不会连续退到更早的格式。
 - 引擎开发：新集合登记到scripts/schemas.py的LISTS即可，blank自动带空集合，migrate会给缺这个集合的旧工作区补上；不需要为每个集合写迁移步骤。
-- 数据格式已经是0.3、但缺少后来新增集合的工作区（例如用只有consent_events的0.3引擎建的），业务命令同样以退出码6提示“缺少本版本新增的集合”；`migrate --dry-run`、`migrate --apply`会同版本补齐空集合，规则与上面相同。
+- 数据格式已经是0.3、但缺少后来新增集合的工作区（例如用只有consent_events的0.3引擎建的，或在flows加入之前建的），业务命令同样以退出码6提示“缺少本版本新增的集合”；`migrate --dry-run`、`migrate --apply`会同版本补齐空集合，规则与上面相同。
 
 0.1→0.3一步完成：旧资料原样保留在extensions.legacy_v01及backups/migration-v01；无原始问答不补造；旧来源legacy_unverified，公开/个性化权限待重新确认。`migrate --rollback --confirm`保留当前快照到受控备份后恢复旧链。
 

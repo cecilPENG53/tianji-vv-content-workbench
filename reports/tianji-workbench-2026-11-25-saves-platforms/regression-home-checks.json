@@ -1,0 +1,39 @@
+{
+  "set": "home",
+  "result": {
+    "desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "hero": "今天有 3 件事等你点头。",
+    "waiting_before": "3",
+    "news_first": "天机给了一批选题，等你选。",
+    "lit": true,
+    "pick_undo_toast": "已撤销，什么都没改。",
+    "waiting_after_undo": "3",
+    "pick_toast": "选好了。回到对话里说“接着写”，天机就从这里往下做。 已从引擎读回核对。",
+    "waiting_after_pick": "2",
+    "pref_sentence_shown": "“我确认：以后都这样——小红书标题里放一个具体数字（用在：小红书 · 所有内容）”",
+    "pref_toast": "记成长期偏好了，天机以后都照这条来。 已从引擎读回核对。",
+    "waiting_after_pref": "1",
+    "note_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "notes_after": "1",
+    "news_after": [
+      "你给天机留了一句话：周三烘豆子那篇，帮我起个头",
+      "记了一条长期偏好：小红书标题里放一个具体数字",
+      "你点头确认了天机猜的那条偏好。"
+    ],
+    "opens_draft": "第一次涨价，我是怎么跟老客人说的"
+  },
+  "page_errors": []
+}

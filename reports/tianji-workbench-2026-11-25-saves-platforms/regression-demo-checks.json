@@ -1,0 +1,13 @@
+{
+  "set": "demo",
+  "result": {
+    "traits_before": "8",
+    "confirm_toast": "已记下：这条说得对。（示例数据，没有写进你的资料）",
+    "reject_undo_toast": "已撤销，什么都没改。",
+    "edit_toast": "已改成你写的说法。（示例数据，没有写进你的资料）",
+    "edit_shown": true,
+    "delete_toast": "已删掉这条。（示例数据，没有写进你的资料）",
+    "traits_after": "7"
+  },
+  "page_errors": []
+}

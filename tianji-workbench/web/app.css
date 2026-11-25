@@ -44,7 +44,8 @@ main { min-width: 0; padding: 24px clamp(14px, 3vw, 44px) 120px; display: flex; 
 main > * { width: 100%; max-width: 1120px; }
 
 @media (min-width: 960px) {
-  .shell { grid-template-columns: 236px minmax(0, 1fr); }
+  /* 左边这一条深色画在整页的底上，页面再长也铺到底；导航本身固定在视口里 */
+  .shell { grid-template-columns: 236px minmax(0, 1fr); background: linear-gradient(to right, var(--night) 236px, transparent 236px); }
   .nav { position: sticky; top: 0; height: 100vh; padding: 28px 16px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 24px; overflow-y: auto; }
   .brand { padding: 0 8px; }
   .nav-pages { flex-direction: column; }
@@ -316,7 +317,7 @@ a.pill-link:hover { transform: translateX(-3px); background: var(--violet-soft);
 /* ================= 首页：深色星轨 ================= */
 body.night { background: radial-gradient(900px 520px at 88% -8%, rgba(126, 105, 255, .3), transparent 62%), radial-gradient(720px 440px at 0% 34%, rgba(60, 200, 230, .13), transparent 60%), var(--night); background-attachment: fixed; color: var(--night-text); }
 .night .nav { background: transparent; }
-@media (min-width: 960px) { .night .nav { border-right: 1px solid rgba(255, 255, 255, .1); } }
+@media (min-width: 960px) { .night .shell { background: linear-gradient(to right, transparent 235px, rgba(255, 255, 255, .1) 235px, rgba(255, 255, 255, .1) 236px, transparent 236px); } }
 .night :focus-visible { outline-color: var(--cyan); }
 .night a { color: var(--cyan); }
 .night a:hover { color: #C9BBFF; }
@@ -408,3 +409,32 @@ a.btn { text-decoration: none; }
 .night a.news-text:hover { color: var(--cyan); text-decoration: underline; }
 .night h3::before { background: var(--lav); }
 @media (max-width: 520px) { .blocks-wrap { height: 300px; } .para-actions { margin-left: 0; } }
+
+/* ================= 收藏箱和平台 ================= */
+.finder { gap: 12px; }
+.tag-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tag-line-name { font-size: 14px; font-weight: 900; color: var(--violet-ink); min-width: 2.4em; }
+.tag { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 0 var(--depth-soft); transition: transform .2s var(--spring), box-shadow .2s, background .2s; }
+.tag:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--depth-soft); }
+.tag:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--depth-soft); }
+.tag.is-on { background: linear-gradient(120deg, var(--cyan), var(--lav)); box-shadow: 0 4px 0 var(--depth); }
+.tag-kind { font-size: 13px; font-weight: 400; color: var(--muted); }
+.tag.is-on .tag-kind { color: var(--night); }
+.save-gist { font-weight: 700; }
+.original { padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: inset 4px 0 0 var(--lav); display: flex; flex-direction: column; gap: 8px; }
+.original-label { font-size: 14px; font-weight: 900; color: var(--violet-ink); }
+.original-text { font-size: 17px; line-height: 1.9; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tile.is-picked { outline: 3px solid var(--violet); outline-offset: 3px; }
+.version-line { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 8px; }
+.questions { margin: 0; padding: 0; list-style: none; counter-reset: q; display: flex; flex-direction: column; gap: 12px; }
+.question { counter-increment: q; padding: 14px 16px 14px 58px; border-radius: 18px; background: var(--soft); position: relative; display: flex; flex-direction: column; gap: 8px; transition: transform .22s var(--spring), box-shadow .22s; }
+.question:hover { transform: scale(1.008); box-shadow: 0 10px 24px rgba(60, 60, 150, .12); }
+.question::before { content: counter(q); position: absolute; left: 14px; top: 14px; width: 32px; height: 32px; border-radius: 11px; background: var(--lav); color: var(--night); font-weight: 900; display: grid; place-items: center; }
+.question-text { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.hint-list { display: flex; flex-direction: column; gap: 6px; }
+.hint-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.hint-value { font-size: 16px; overflow-wrap: anywhere; }
+.ask-box { padding: 16px; border-radius: 20px; background: var(--night-2); color: var(--night-text); display: flex; flex-direction: column; gap: 8px; }
+.ask-box .quiet { color: var(--night-muted); }
+.ask-words { font-size: 18px; font-weight: 900; color: var(--cyan); overflow-wrap: anywhere; }
+@media (max-width: 520px) { .question { padding-left: 16px; padding-top: 54px; } }

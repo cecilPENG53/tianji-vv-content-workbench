@@ -49,6 +49,10 @@ class Seeder:
             raise SystemExit('引擎命令失败：' + ' '.join(args[:3]) + '\n' + done.stderr.strip())
         return json.loads(done.stdout)
 
+    def has(self, group: str, action: str) -> bool:
+        return subprocess.run([sys.executable, '-B', '-X', 'utf8', str(self.engine), group, action, '--help'],
+                              capture_output=True).returncode == 0
+
     def rev(self) -> int:
         return self.run('status', '--workspace', str(self.workspace))['state']['revision']
 
@@ -158,6 +162,41 @@ def seed(engine: Path, workspace: Path, long_title: bool = False) -> dict:
                      confirmation=dict(action='positioning', target_id=pos))
     s.write('positioning', 'confirm', '--id', pos, '--confirmation-event', confirm)
 
+    # 平台档案和收藏箱（引擎 v0.3 后半才有；旧引擎上跳过）。放在开始写稿之前，稿子一开始就继承当前档案。
+    saves, platforms = {}, {}
+    if s.has('platform', 'save') and s.has('saves', 'add'):
+        def profile(platform, said, tone, cadence):
+            fields = dict(audience_slice='住在附近、刷到本地小店内容会停下来的人', tone_shift=tone,
+                          format=dict(content_form='单机位口播' if platform == '抖音' else '图文笔记', length='一分钟以内' if platform == '抖音' else '三百字上下',
+                                      title_style='不超过 20 个字，说清是哪件事', cover='店里实拍，一张图只放一个重点',
+                                      script_structure='开头一个画面，中间讲经过，结尾停在一句话上'),
+                          cta_habits='结尾只说一句“路过可以进来坐坐”，不催关注', forbidden=['不讲房租和营业额', '不贬低同行'], cadence=cadence)
+            return s.write('platform', 'save', '--platform', platform, '--quote', said, payload=fields)['result']['profile_id']
+
+        platforms['抖音'] = [profile('抖音', '抖音就按这个来。', '比平时更口语，句子更短', '一周两条')]
+        platforms['小红书'] = [profile('小红书', '小红书先这样。', '比平时更细一点，可以多写两句感受', '一周一条'),
+                              profile('小红书', '小红书改成更短的，就这版。', '和口播一样短，不写大段感受', '一周两条')]
+
+        def keep(key, text, gist, tags, said, **more):
+            args = ['saves', 'add', '--text', text, '--gist', gist, '--quote', said]
+            for tag in tags:
+                args += ['--tag', tag]
+            for name, value in more.items():
+                args += ['--' + name.replace('_', '-'), value]
+            saves[key] = s.write(*args)['result']['save_id']
+
+        keep('number', '很多人开头喜欢铺垫背景。其实第一句直接给一个具体数字，比如“上个月我关了两家店”，读的人才会停下来。数字后面再讲那一天发生了什么。',
+             '用一个具体数字开头，再讲数字背后的那一天', ['题材:开头钩子', '手法:具体数字', '平台:小红书', '情绪:好奇'], '好，存',
+             origin='小红书帖子（虚构示例）', author='示例账号·店主阿青')
+        keep('ending', '结尾不要总结道理。停在一个画面上，比如客人推门出去的那一下，比讲三句感悟更让人记住。',
+             '结尾停在一个画面上，不总结道理', ['题材:结尾', '手法:画面收尾', '平台:抖音', '情绪:余味'], '存一下',
+             access_mode='host_reported', viewed_scope='截图一张，只有正文后半段', origin='抖音视频文案（虚构示例）')
+        keep('moments', '朋友圈发店里的事，写一件小事就够了：今天谁来了，说了什么。不用每条都带产品。',
+             '朋友圈一条只写一件小事，不用每条带产品', ['题材:朋友圈日常', '手法:一事一条', '平台:朋友圈'], '这个留着')
+        keep('clickbait', '震惊体标题能带来点击，但点进来的人发现对不上，会直接划走，下次也不信你了。',
+             '震惊体标题带来的点击留不住人', ['题材:标题', '手法:反面例子', '情绪:警惕'], '存')
+        s.write('privacy', 'disable', '--collection', 'saves', '--object-id', saves['clickbait'])
+
     task = s.write('workflow', 'start', payload=dict(task_type='writing', mode=None, platform='douyin',
                                                       purpose='trust'))['result']['id']
 
@@ -184,18 +223,19 @@ def seed(engine: Path, workspace: Path, long_title: bool = False) -> dict:
     # 两版稿子：第 2 版改了两段。逐句声明挂在“当面说”那一句上，依据是采访第 4 问的原话。
     method = s.write('knowledge', 'read', '--source-id', 'M04-02', '--locator', '全文', '--used-for', '口播结构参考')['result']['evidence_id']
 
-    def draft(paragraphs):
+    def draft(paragraphs, used_saves=()):
         segments = [dict(id='SEG-linxia-%d' % (i + 1), text=text) for i, text in enumerate(paragraphs)]
         claim = dict(id=uid('CLAIM'), version_id='pending', text_span='站在吧台后面，一位一位当面说', claim_type='personal_fact',
                      evidence_refs=[evidence], support_status='supported', review_note='和采访第 4 问的原话一致')
         return s.write('workflow', 'add-version', '--task-id', task, payload=dict(
             text='\n'.join(paragraphs), segments=segments, claims=[claim], evidence_refs=[evidence, method],
-            preference_ids=[prefs['spoken']]))['result']['version_id']
+            preference_ids=[prefs['spoken']], **(dict(save_refs=list(used_saves)) if used_saves else {})))['result']['version_id']
 
     first = draft([hook['text'], '涨价那天我在门口贴了一张通知，然后站在吧台后面，一位一位当面说。',
                    '豆子贵了，我不想换便宜的。', '后来我明白了一个道理。'])
     second = draft([hook['text'], '涨价那天我没有贴通知，站在吧台后面，一位一位当面说。',
-                    '豆子贵了，我不想换便宜的。', '客人在意的不是那几块钱，是你有没有把他当回事。'])
+                    '豆子贵了，我不想换便宜的。', '客人在意的不是那几块钱，是你有没有把他当回事。'],
+                   [saves['ending']] if saves else ())
 
     # 另一个任务：天机给了三个选题，还没选。首页“等你点头”用。
     waiting = s.write('workflow', 'start', payload=dict(task_type='topics', mode=None, platform='xiaohongshu',
@@ -211,7 +251,7 @@ def seed(engine: Path, workspace: Path, long_title: bool = False) -> dict:
     return dict(workspace=str(workspace), revision=final['revision'], facts=facts, preferences=prefs,
                 positioning=pos, task=task, session=session, turns=len(final['raw_turns']), versions=[first, second],
                 topic=topic['id'], hook=hook['id'], evidence=evidence, method_evidence=method, waiting_task=waiting,
-                waiting_topics=[c['id'] for c in choices], answers=answers)
+                waiting_topics=[c['id'] for c in choices], answers=answers, saves=saves, platforms=platforms)
 
 
 def main() -> int:

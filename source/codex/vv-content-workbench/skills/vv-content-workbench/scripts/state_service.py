@@ -171,6 +171,13 @@ def preserve(old,new):
             require(any(e['action']=='approve' and e['details'].get('profile_revision')==new['profile_revision'] for e in task_events),'重新验证需对应当前档案的审阅事件',6)
         if n['state']=='approved' and o['state']!='approved':
             require(any(e['action']=='approve' and e['related_id']==n['selected_version'] for e in task_events),'approved需对应稿件审阅事件',6)
+    for o in old['flows']:
+        n=find(new['flows'],o['id'])
+        for key in ('module','title','rhythm','rhythm_ref','stations','created_at','extensions'):
+            require(n[key]==o[key],'流程的身份、节奏和站点不可改变；要换就结束这条再开一条')
+        require(n['results'][:len(o['results'])]==o['results'],'流程每一站的成果只能追加新版本，不改写历史')
+        require(n['version_ids'][:len(o['version_ids'])]==o['version_ids'] and o['task_id'] in (None,n['task_id']),'流程已关联的任务和稿件版本不能改掉')
+        require(o['state']=='active' or n==o,'已结束的流程不能再改；要接着做请新开一条')
     if old['active_positioning_id']!=new['active_positioning_id']:
         events=[e for e in new['change_log'][len(old['change_log']):] if e['entity_type']=='positioning' and e['action']=='confirm' and e['entity_id']==new['active_positioning_id']]
         require(events,'生效定位必须有本人确认',6)

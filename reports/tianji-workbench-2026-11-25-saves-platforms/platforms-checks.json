@@ -1,0 +1,68 @@
+{
+  "set": "platforms",
+  "result": {
+    "desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "desktop_missing": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "mobile_missing": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "tiles": [
+      "小红书第 2 版",
+      "抖音第 1 版",
+      "视频号还没建档",
+      "X还没建档",
+      "朋友圈还没建档"
+    ],
+    "first_shown": "小红书的档案",
+    "current_note": "这是现在用的第 2 版，你 今天 11:17 确认的。你当时说：“小红书改成更短的，就这版。”（在对话里说的）",
+    "old_note": "你在看第 1 版，已经被后来的版本替换了。它是 今天 11:17 确认的，你当时说：“小红书先这样。”",
+    "old_tone": "比平时更细一点，可以多写两句感受",
+    "douyin_versions": 0,
+    "x_questions": 6,
+    "x_hints": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "ask_words": "帮我建朋友圈的平台档案",
+    "copy_toast": "已复制：“帮我建朋友圈的平台档案”。贴到对话里就行。",
+    "clipboard": "帮我建朋友圈的平台档案",
+    "ask_undo_toast": "已撤销，什么都没改。",
+    "ask_toast": "留言已存进留言箱。 已从引擎读回核对。",
+    "home_inbox": [
+      "帮我建朋友圈的平台档案"
+    ],
+    "home_news_count": [
+      "27",
+      "下面列了最近 27 条，其中今天 27 条。",
+      27
+    ]
+  },
+  "page_errors": []
+}

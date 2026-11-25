@@ -35,6 +35,12 @@ FUTURE = {
     'consent.show': dict(id=(['--target'], True)),
     'inbox.add': dict(text=(['--text'], True), target=(['--target', '--target-id'], False)),
     'inbox.list': dict(status=(['--status'], False)),
+    'saves.list': dict(query=(['--query'], False), tag=(['--tag'], False), platform=(['--platform'], False),
+                       everything=(['--all'], False), limit=(['--limit'], False)),
+    'saves.show': dict(id=(['--id'], True)),
+    'platform.list': {},
+    'platform.show': dict(name=(['--platform'], True), history=(['--all-versions'], False)),
+    'platform.init': dict(name=(['--platform'], True)),
     'portrait.list': {},
     'portrait.confirm': dict(id=(['--id', '--trait-id', '--object-id'], True)),
     'portrait.reject': dict(id=(['--id', '--trait-id', '--object-id'], True)),
@@ -47,6 +53,8 @@ FEATURES = {
     'preference_add': ['preference.add'],
     'consent_update': ['consent.update', 'consent.show'],
     'inbox': ['inbox.add', 'inbox.list'],
+    'saves': ['saves.list', 'saves.show'],
+    'platforms': ['platform.list', 'platform.show', 'platform.init'],
     'portrait': ['portrait.list'],
     'portrait_actions': ['portrait.confirm', 'portrait.reject', 'portrait.edit', 'portrait.delete'],
 }
@@ -54,10 +62,12 @@ WAITING = {
     'preference_add': '在网页上新增偏好，这部分等引擎更新后出现。现在想加规矩，回到对话里跟天机说。',
     'consent_update': '三个授权现在只能看。直接点开关修改，这部分等引擎更新后出现。',
     'inbox': '留言箱这部分等引擎更新后出现。现在想让天机做什么，直接在对话里说。',
+    'saves': '收藏箱这部分等引擎更新后出现。到时候你点头让天机存下的好内容都会列在这里。',
+    'platforms': '平台档案这部分等引擎更新后出现。到时候每个平台各有一份档案，天机给哪个平台写就照哪份来。',
     'portrait': '画像这部分等引擎更新后出现。到时候天机对你的每条理解都会列在这里，由你点头或推翻。',
     'portrait_actions': '画像现在只能看。“说得对、不太对、改一下、删掉”这部分等引擎更新后出现。',
 }
-FEATURE_NAMES = {'preference_add': '网页上新增偏好', 'consent_update': '点开关改授权', 'inbox': '留言箱',
+FEATURE_NAMES = {'preference_add': '网页上新增偏好', 'consent_update': '点开关改授权', 'inbox': '留言箱', 'saves': '收藏箱', 'platforms': '平台档案',
                  'portrait': '画像', 'portrait_actions': '画像的点头和修改'}
 MISMATCH = '引擎已经更新了这部分，但它要的填法和网页准备的不一样。要等网页跟着更新后才出现。'
 
@@ -264,7 +274,9 @@ class Workbench:
         for key, value in values.items():
             flag = self._flag(command, key)
             for item in (value if isinstance(value, list) else [value]):
-                if flag and item is not None:
+                if flag and item is True:   # 不带值的开关
+                    args.append(flag)
+                elif flag and item is not None and item is not False:
                     args.append(flag + '=' + str(item))
         return args
 
@@ -402,6 +414,58 @@ class Workbench:
             item.update(count=result['counted_characters'], limit=checked['limit'], ok=result['ok'], over_by=result['over_by'])
         return items
 
+    # ---- 读：收藏箱和平台 ----
+    def saves(self, query=None, tags=None, platform=None, include_stopped=False) -> dict:
+        query = clean_text(query, 100, '要找的词') if isinstance(query, str) and query.strip() else None
+        platform = clean_text(platform, 40, '平台') if isinstance(platform, str) and platform.strip() else None
+        tags = tags or []
+        if not isinstance(tags, list) or len(tags) > 10 or not all(isinstance(t, str) and t.strip() for t in tags):
+            raise Refused('标签格式不对。')
+        tags = [clean_text(t, 60, '标签') for t in tags]
+        with self.lock:
+            self.refresh_commands()
+            status = self.engine.run('status')
+            page = dict(self._chrome(status), saves=None)
+            if page['features']['saves']['state'] == 'ready':
+                everything = self.engine.run(*self._future_args('saves.list', everything=True, limit=200))
+                plain = not (query or tags or platform) and include_stopped
+                listed = everything if plain else self.engine.run(*self._future_args(
+                    'saves.list', query=query, tag=tags, platform=platform, everything=bool(include_stopped), limit=200))
+                page['saves'] = pages.saves_view(listed, everything, pages.version_titles(status['state']))
+                page['platform_names'] = [p['name'] for p in self._platform_rows()]
+            return page
+
+    def save_text(self, identifier) -> dict:
+        """一条收藏的原文和你当时点头的那句话。"""
+        check_id(identifier)
+        with self.lock:
+            shown = self.engine.run(*self._future_args('saves.show', id=identifier))
+            return dict(ok=True, save=pages.save_detail(shown, self.engine.run('status')['state']))
+
+    def _platform_rows(self) -> list:
+        if self.feature('platforms')['state'] != 'ready':
+            return []
+        return pages.platforms_view(self.engine.run(*self._future_args('platform.list')))['items']
+
+    def platforms(self) -> dict:
+        with self.lock:
+            self.refresh_commands()
+            status = self.engine.run('status')
+            page = dict(self._chrome(status), platforms=None, inbox_ready=self.feature('inbox')['state'] == 'ready')
+            if page['features']['platforms']['state'] == 'ready':
+                page['platforms'] = pages.platforms_view(self.engine.run(*self._future_args('platform.list')))
+            return page
+
+    def platform(self, name) -> dict:
+        """一个平台的档案和历史版本；还没建档的，带上建档要问的问题。"""
+        name = clean_text(name, 40, '平台')
+        with self.lock:
+            shown = self.engine.run(*self._future_args('platform.show', name=name, history=True))
+            init = None
+            if shown.get('status') != 'confirmed':
+                init = self.engine.run(*self._future_args('platform.init', name=name))
+            return dict(ok=True, platform=pages.platform_detail(shown, init))
+
     # ---- 写：稿件 ----
     def save_version(self, task_id, base_id, paragraphs) -> dict:
         """自己改过几段，存成新版本。新版本从你看着的那一版出发，只换正文，依据和核对记录跟着带过去。"""
@@ -492,7 +556,7 @@ class Workbench:
         check_id(identifier)
         with self.lock:
             state = self.engine.run('status')['state']
-            row = next((r for r in state[collection] if r['id'] == identifier), None)
+            row = next((r for r in state.get(collection, []) if r['id'] == identifier), None)
             if row is None:
                 raise Refused('这一条已经不在档案里了，页面已重新读取。', 2, 404)
             if views.effective_status(state, collection, row) != 'disabled':
