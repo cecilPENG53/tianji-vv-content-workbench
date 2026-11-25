@@ -7,6 +7,7 @@ TASK_TYPES = {'writing': '写稿', 'rewrite': '改写', 'topics': '选题', 'hoo
               'storyboard': '分镜', 'imitation': '仿写', 'secondary_creation': '二次创作', 'title': '标题', 'cover': '封面',
               'hotspot': '热点', 'hotspots': '热点', 'launch': '起号计划', 'review': '复盘', 'benchmark': '对标拆解',
               'positioning': '定位', 'profile_report': '人物报告', 'interview': '采访', 'supplement': '补充资料',
+              'prop_design': '道具设计', 'situation_design': '情境设计', 'content_uplift': '内容升华', 'vlog_design': 'Vlog设计',
               'script': '脚本', 'shoot': '拍摄'}
 TASK_STATES = {'collecting': '刚开始', 'options_ready': '等你选', 'selection_pending': '等你选', 'drafting': '写到一半',
                'review_pending': '等你看', 'approved': '已定稿', 'exported': '已导出', 'archived': '已归档', 'blocked': '卡住了'}

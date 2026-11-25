@@ -88,6 +88,10 @@ class Shapes(unittest.TestCase):
         g = views.group_view(dict(group=seed['groups'][TOPICS]))
         self.assertTrue(views.selected_label(g).startswith('第 12 法「揭秘隐秘」的《'))
         self.assertEqual(views.selected_label(dict(g, delegated=True)), '交给天机挑')
+        # 几选一：名字和正文一样时不重复说两遍
+        ratio = views.group_view(dict(group=dict(id='CAND-r', kind='choice', columns=[dict(key='text', label='画幅'), dict(key='why', label='适合')],
+                                                 sections=[dict(n=1, name='画幅', items=[dict(id='A', name='9:16 竖屏', fields=dict(text='9:16 竖屏', why='手机'))])], selected='A')))
+        self.assertEqual(views.selected_label(ratio), '9:16 竖屏')
 
     def test_demo_seed_counts(self):
         """示例数据：十六法各 3 案共 48 个开头，十九法 19 个新题，三套各 15 场。"""

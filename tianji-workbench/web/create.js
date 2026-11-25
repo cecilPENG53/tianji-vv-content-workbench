@@ -219,7 +219,7 @@
     const first = g.columns[0] ? found.item.fields[g.columns[0].key] : '';
     if (g.kind === 'openings') return '第 ' + found.s.n + ' 法「' + found.s.name + '」的第 ' + found.k + ' 案';
     if (g.kind === 'topics') return '第 ' + found.s.n + ' 法「' + found.s.name + '」的' + first;
-    if (found.item.name && first && g.kind === 'choice') return found.item.name + '——' + (first.length <= 40 ? first : first.slice(0, 39) + '…');
+    if (found.item.name && first && g.kind === 'choice' && first.trim() !== found.item.name.trim()) return found.item.name + '——' + (first.length <= 40 ? first : first.slice(0, 39) + '…');
     return found.item.name || first || '选定的那个';
   }
 
@@ -392,7 +392,7 @@
       const on = st.picked === x.item.id;
       return h('div', { class: 'c-kept pop' + (on ? ' is-picked' : ''), id: 'kept-' + x.item.id },
         h('span', { class: 'chip chip-kind' }, g.method_sets.length > 1 ? itemLabel(g, x.item.id) : '第 ' + x.s.n + ' ' + word + ' ' + x.s.name + ' · 第 ' + x.k + ' 案'),
-        setChip(g, x.item),
+        g.method_sets.length > 1 ? null : setChip(g, x.item),
         h('p', { class: 'c-kept-text', text: a ? x.item.fields[a.key] : '' }),
         b ? h('p', { class: 'quiet', text: b.label + '：' + x.item.fields[b.key] }) : null,
         h('div', { class: 'btn-row' },

@@ -376,7 +376,8 @@ STATION_CHIP = 'document.querySelector("#h-station").nextElementSibling.textCont
 
 def flow_by_title(b: Browser, url: str, title: str) -> str:
     b.open(url + 'create')
-    href = b.js('[...document.querySelectorAll("#sec-flows a")].find((a) => a.textContent.includes(%s)).getAttribute("href")' % json.dumps(title))
+    b.wait('document.querySelector("#sec-flows .c-flow")')
+    href = b.js('[...document.querySelectorAll("#sec-flows .c-flow")].find((x) => x.textContent.includes(%s)).querySelector("a").getAttribute("href")' % json.dumps(title))
     return url + href.lstrip('/')
 
 

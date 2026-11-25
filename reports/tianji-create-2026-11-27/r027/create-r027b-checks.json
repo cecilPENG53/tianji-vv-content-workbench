@@ -1,0 +1,116 @@
+{
+  "set": "r027b",
+  "result": {
+    "vlog_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "vlog_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "vlog_4_note": [
+      "该天机接着做了",
+      "该天机接着做了",
+      [
+        "画幅已按你选的记下",
+        "故事板还没做：要做图能力，现在先不出。以后有了再照分镜一个镜头一张图出。"
+      ],
+      "走到第 4 步，共 4 步。点下面的方块，随时回看每一步交了什么。"
+    ],
+    "vlog_home_row": "合成：周一闭店日的 VlogVlog设计走到第 4 步，共 4 步该天机接着做了今天 20:54打开看看",
+    "draft_prop_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "draft_prop": [
+      "被拦下了",
+      "",
+      [
+        "被拦的原因"
+      ]
+    ],
+    "draft_prop_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "draft_situation_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "draft_situation": [
+      "硬性检查通过",
+      "这几处经历档案里没有，看一眼即可\n“那天我爸也来店里帮忙，蹲在门口给我修招牌灯”\n\n为表达设计的故事和情节可以留着，它们不会写回你的档案当成事实。拿来当真实证明的效果、客户反馈、数据和资历，照样要有依据，没有会被拦下。",
+      [
+        "这几处经历档案里没有，看一眼即可"
+      ]
+    ],
+    "draft_situation_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "draft_vlog_desktop": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "draft_vlog": [
+      "硬性检查通过",
+      "这几处经历档案里没有，看一眼即可\n“我每周一都会去河边那家旧书店坐一下午”\n\n为表达设计的故事和情节可以留着，它们不会写回你的档案当成事实。拿来当真实证明的效果、客户反馈、数据和资历，照样要有依据，没有会被拦下。",
+      [
+        "这几处经历档案里没有，看一眼即可"
+      ]
+    ],
+    "draft_vlog_mobile": {
+      "overflow": 0,
+      "body_small": [],
+      "tiny_text": 0,
+      "short_targets": [],
+      "dead_links": 0
+    },
+    "draft_prop_latest": [
+      "被拦下了",
+      [
+        "有讲事实的句子还没逐句核对。",
+        "有讲事实的句子缺少可以公开引用的依据。",
+        "这句当真实证明用（效果、客户反馈、数据或资历），设计稿里也要有依据"
+      ]
+    ],
+    "uses_prop": [
+      "道具设计",
+      "道具设计",
+      "比喻型、载体型、准备型各 3 个，共 9 个道具构思，每个写清用什么、怎么呈现、为什么适合、优点、缺点"
+    ],
+    "uses_uplift": [
+      "内容升华",
+      "内容升华",
+      "按原文顺序列出哪句后面可以补什么：金句或理论拔高"
+    ],
+    "uses_vlog": [
+      "Vlog设计",
+      "Vlog设计",
+      "先给 3 套方案，每套有人物暗线、整体感觉和 15 个场景；选一套后出四列分镜和 10 首参考音乐；故事板要等以后的做图能力"
+    ]
+  },
+  "page_errors": []
+}
