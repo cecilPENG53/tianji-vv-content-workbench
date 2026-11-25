@@ -33,7 +33,7 @@ REFERENCE = obj(dict(id=ID,title=S,path=nullable(S),origin=nullable(S),author_or
 POSITION_FIELDS = obj({k:S for k in ['industry','audience','need','service','goal','role','difference','boundaries','feasibility']} | dict(credibility=IDS,content_pillars=arr(S)))
 POSITION = obj(dict(id=ID,created_at=TIME,profile_revision=I,fields=POSITION_FIELDS,evidence_refs=IDS,assumptions=arr(S),previous_id=nullable(ID),extensions=ANY))
 REPORT = obj(dict(id=ID,created_at=TIME,text=S,source_refs=IDS,positioning_ids=IDS,extensions=ANY))
-EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile','save'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
+EVENT = obj(dict(event_id=ID,entity_type=enum('fact','preference','reference','positioning','task','session','system','platform_profile','save','flow'),entity_id=ID,action=enum('disable','supersede','confirm','select','transition','approve','revalidate','purge','migrate'),related_id=nullable(ID),confirmation_ref=nullable(ID),created_at=TIME,details=ANY))
 OPTION = obj(dict(id=ID,text=S,mechanism=S,evidence_refs=IDS,personal_refs=IDS,scores=obj(dict(personal=N,knowledge=N,ai_suggestion=N)),reasons=obj(dict(personal=S,knowledge=S,ai_suggestion=S)),assumptions=arr(S),tradeoff=S,extensions=ANY))
 BRIEF_FIELDS = obj(dict(audience=S,mission=enum('acquisition','trust','conversion','service','community'),mission_original=nullable(S),selected_topic_id=nullable(ID),selected_hook_id=nullable(ID),stance=S,takeaway=S,arguments=arr(obj(dict(text=S,kind=enum('fact','interpretation','advice','hypothesis'),evidence_refs=IDS))),personal_material_refs=IDS,evidence_refs=IDS,tone=S,forbidden_patterns=arr(S),cta=TXT,platform=S,format=S,target_duration_seconds=nullable(N),production_constraints=ANY,assumptions=arr(S),platform_exceptions=arr(S)),optional=('platform_exceptions',))
 # platform_profile_id: the platform profile version this brief inherited; fields.platform_exceptions lists only what this piece does differently from it.
@@ -86,9 +86,31 @@ PLATFORM_FORMAT = obj(dict(content_form=S,length=S,title_style=S,cover=S,script_
 PLATFORM_ROUTE = obj(dict(documents=arr(S),borrowed_from=nullable(enum(*PLATFORMS)),note=TXT))
 PLATFORM_FIELDS = obj(dict(audience_slice=S,tone_shift=S,format=PLATFORM_FORMAT,cta_habits=S,forbidden=arr(S),cadence=S,knowledge_route=PLATFORM_ROUTE))
 PLATFORM_PROFILE = obj(dict(id=dict(type='string',pattern=r'^PLAT-[A-Za-z0-9_.-]{1,94}$'),platform=enum(*PLATFORMS),version=dict(type='integer',minimum=1),previous_id=nullable(ID),positioning_id=nullable(ID),fields=PLATFORM_FIELDS,confirmation_ref=ID,created_at=TIME,extensions=ANY))
+# Creation flow: one piece of work walked through the stations of a method from the catalog. The host writes; the workbench page only reads.
+# A station's result is a list of display blocks, saved as append-only versions. Everything in a flow is a host draft: not the person's words, never a source for a personal fact.
+SLUG = dict(type='string', pattern=r'^[a-z][a-z0-9_]{0,39}$')
+POS = dict(type='integer', minimum=1)
+FLOW_ID = dict(type='string', pattern=r'^FLOW-[A-Za-z0-9_.-]{1,94}$')
+GROUP_ID = dict(type='string', pattern=r'^CAND-[A-Za-z0-9_.-]{1,94}$')
+RHYTHMS = ('step','once')
+STATION_MAX = 12
+# The person's own words asking for the whole flow in one go; a once flow cannot exist without them.
+FLOW_ONCE_CONFIRMATION = 'flow_once'
+BLOCKS = dict(
+    items=obj(dict(type=enum('items'),items=arr(obj(dict(label=TXT,text=S,warn=TXT),optional=('label','warn'))))),
+    table=obj(dict(type=enum('table'),title=TXT,columns=arr(S),rows=arr(arr(TXT)),note=TXT),optional=('title','note')),
+    links=obj(dict(type=enum('links'),title=TXT,items=arr(obj(dict(title=S,by=TXT,note=TXT,url=nullable(TXT)),optional=('by','note','url'))),note=TXT),optional=('title','note')),
+    group=obj(dict(type=enum('group'),group_id=GROUP_ID)))
+# What the workbench page shows without cutting; more than this is refused instead of silently dropped.
+BLOCK_LIMITS = dict(blocks=40,items=60,text=4000,label=60,warn=300,title=80,note=300,columns=6,column=20,rows=200,cell=600,links=40,link_title=120,by=80,link_note=200,url=500)
+FLOW_STATION = obj(dict(n=POS,name=S))
+FLOW_RESULT = obj(dict(id=ID,station=POS,version=POS,blocks=arr(dict(anyOf=list(BLOCKS.values()))),drafted_by=enum('host'),created_at=TIME))
+FLOW = obj(dict(id=FLOW_ID,module=SLUG,title=S,rhythm=enum(*RHYTHMS),rhythm_ref=nullable(ID),state=enum('active','done','abandoned'),current=POS,waiting=B,stations=arr(FLOW_STATION),results=arr(FLOW_RESULT),task_id=nullable(ID),version_ids=IDS,created_at=TIME,updated_at=TIME,ended_at=nullable(TIME),extensions=ANY))
+# Confirmations that say what to do with other people's content or with drafts. None of them is a statement about the person, so none can prove a personal fact.
+NOT_FACT_CONFIRMATIONS = {SAVE_CONFIRMATION:'收藏的是别人的内容，点头收藏的那句话不能证明个人事实',FLOW_ONCE_CONFIRMATION:'要求一口气做完的那句话是对流程的安排，不能证明个人事实'}
 TASK_STATES = ['collecting','options_ready','selection_pending','drafting','review_pending','approved','exported','archived','blocked']
 TASK = obj(dict(id=ID,content_id=ID,task_type=S,mode=nullable(S),platform=S,purpose=S,state=enum(*TASK_STATES),source_profile_revision=I,positioning_id=nullable(ID),selected_refs=obj(dict(topic_id=nullable(ID),hook_id=nullable(ID),positioning_id=nullable(ID),brief_version_id=nullable(ID))),brief_ref=nullable(ID),versions=arr(VERSION),topics=arr(OPTION),hooks=arr(OPTION),briefs=arr(BRIEF),requires_revalidation=B,quality_state=enum('not_checked','deterministic_pass','needs_semantic_review','blocked','review_complete'),selected_version=nullable(ID),published_version=nullable(ID),extensions=ANY,platform_profile_id=nullable(ID)),optional=('platform_profile_id',))
-LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE,saves=SAVE)
+LISTS = dict(raw_turns=TURN,interview_sessions=SESSION,facts=FACT,preferences=PREF,references=REFERENCE,evidence=EVIDENCE,positionings=POSITION,profile_reports=REPORT,tasks=TASK,change_log=EVENT,consent_events=CONSENT,platform_profiles=PLATFORM_PROFILE,saves=SAVE,flows=FLOW)
 SCHEMA = obj(dict(schema_version=enum(CURRENT_VERSION),learner_id=S,revision=I,parent_hash=nullable(S),synthetic=B,updated_at=TIME,profile_revision=I,active_positioning_id=nullable(ID),profile_sections=obj({k:nullable(S) for k in DIMENSIONS}),interview=obj(dict(mode=S,asked_count=I,confirmation_reserved=B)),conflicts=arr(obj(dict(id=ID,source_refs=IDS,status=enum('open','resolved'),resolution_ref=nullable(ID)))),settings=obj(dict(timezone=S,context_budget=I,weight_preset=S,speaking_rate=N,pause_seconds=N)),capabilities=ANY,extensions=ANY,**{k:arr(v) for k,v in LISTS.items()}))
 
 def check(value, schema, path='state'):
@@ -125,6 +147,7 @@ def validate(state):
         all_ids += [x.get('id',x.get('evidence_id',x.get('event_id'))) for x in state[k]]
     for t in state['tasks']:
         all_ids += [x['id'] for k in ('topics','hooks','briefs','versions') for x in t[k]]
+    all_ids += [r['id'] for f in state['flows'] for r in f['results']]
     require(len(all_ids)==len(set(all_ids)), '工作区内ID必须唯一')
     source_ids={x['id'] for x in state['raw_turns']} | {x['evidence_id'] for x in state['evidence']}
     evidence_ids={x['evidence_id'] for x in state['evidence']}
@@ -145,7 +168,8 @@ def validate(state):
             require(e is None or e['source_type']=='personal','生成稿、方法或参考原作不能作为本人事实')
             r=next((r for r in state['raw_turns'] if r['id']==rid),None)
             require(r is None or r['kind']!='assistant_question','助手问题不能证明个人事实')
-            require(r is None or not r['confirmation'] or r['confirmation']['action']!=SAVE_CONFIRMATION,'收藏的是别人的内容，点头收藏的那句话不能证明个人事实')
+            action=r['confirmation']['action'] if r and r['confirmation'] else None
+            require(action not in NOT_FACT_CONFIRMATIONS,NOT_FACT_CONFIRMATIONS.get(action,''))
         if f['previous_id']: find(state['facts'],f['previous_id']); require(f['previous_id']!=f['id'],'事实不能替代自身')
         if f['valid_from'] and f['valid_to']: require(datetime.fromisoformat(f['valid_from'].replace('Z','+00:00'))<=datetime.fromisoformat(f['valid_to'].replace('Z','+00:00')),'有效期倒置')
     for p in state['preferences']:
@@ -244,6 +268,7 @@ def validate(state):
             t=find(state['tasks'],e['entity_id']);v=find(t['versions'],e['related_id'])
             confirmation(state,e['confirmation_ref'],'approve_version',v['id'])
             require(e['details'].get('text_hash')==digest(v['text']) and e['details'].get('claims_complete') is True and bool(e['details'].get('semantic_review_note')),'审阅事件缺少当前正文与逐句覆盖检查',6)
+    validate_flows(state)
     from interview_service import validate_sessions
     validate_sessions(state)
     return state
@@ -266,13 +291,11 @@ def check_via(value):
 MODULE_CREDIT = 'VVAI 调整整理'
 MODULE_GROUPS = ('base','topic','route','shared','addon','other')
 STOP_KINDS = ('none','pick','maybe')
-SLUG = dict(type='string', pattern=r'^[a-z][a-z0-9_]{0,39}$')
 MODULE_STATION = obj(dict(n=dict(type='integer',minimum=1),name=S,gives=S,you=S,stop=enum(*STOP_KINDS)))
 MODULE = obj(dict(id=SLUG,name=S,group=enum(*MODULE_GROUPS),use=S,shape=S,gives=S,gets=S,stops=S,reads=S,prompt=S,prompt_once=S,stops_once=S,placeholder=S,uses_modules=arr(S),uses_note=TXT,stations=arr(MODULE_STATION)),optional=('prompt_once','stops_once','stations'))
 MODULE_CATALOG = obj(dict(catalog_version=S,credit=enum(MODULE_CREDIT),groups=arr(obj(dict(id=enum(*MODULE_GROUPS),title=S))),modules=arr(MODULE)))
 MODULE_LIMITS = dict(name=40,use=120,shape=60,gives=300,gets=400,stops=300,reads=200,prompt=200,prompt_once=200,stops_once=300,placeholder=80)
 STATION_LIMITS = dict(name=40,gives=300,you=300)
-STATION_MAX = 12
 
 def validate_catalog(catalog, task_types):
     """The packaged method catalog: credited to VVAI, unique ids, texts within what the page shows, stations numbered from 1, and every existing module it names is in the workflow registry."""
@@ -292,3 +315,55 @@ def validate_catalog(catalog, task_types):
         require(m['group']!='route' or stations,f'{where}：主线必须列出 stations')
         require(len(set(m['uses_modules']))==len(m['uses_modules']) and set(m['uses_modules'])<=set(task_types),f'{where} 的 uses_modules 只能写 workflow-registry 里现有的 task_type，不能重复')
     return catalog
+
+def check_blocks(blocks, where='这一站的成果'):
+    """Display blocks of one station result: items, table, links or a pointer to a candidate group. Shape and size are checked here; whether a group pointer resolves is checked against the state."""
+    L=BLOCK_LIMITS
+    require(isinstance(blocks,list) and 1<=len(blocks)<=L['blocks'],f"{where}要写成 blocks 列表（或 {{\"blocks\":[...]}}），1到{L['blocks']}块")
+    short=lambda value,key:len(value or '')<=L[key]
+    for i,b in enumerate(blocks):
+        at=f'{where}第{i+1}块'
+        require(isinstance(b,dict) and b.get('type') in BLOCKS,at+' 的 type 只能是 items（条目）、table（表格）、links（链接清单）、group（一组候选）')
+        check(b,BLOCKS[b['type']],at)
+        require(short(b.get('title'),'title') and short(b.get('note'),'note'),f"{at} 的 title 最长{L['title']}字、note 最长{L['note']}字")
+        if b['type']=='items':
+            require(1<=len(b['items'])<=L['items'],f"{at} 要有1到{L['items']}条")
+            require(all(short(x['text'],'text') and short(x.get('label'),'label') and short(x.get('warn'),'warn') for x in b['items']),f"{at} 每条的 text 最长{L['text']}字、label 最长{L['label']}字、warn 最长{L['warn']}字；整篇稿件存成稿件版本，不放在成果块里")
+        elif b['type']=='table':
+            width=len(b['columns'])
+            require(1<=width<=L['columns'] and all(short(c,'column') for c in b['columns']),f"{at} 要有1到{L['columns']}列，列名最长{L['column']}字")
+            require(1<=len(b['rows'])<=L['rows'] and all(len(r)==width and all(short(c,'cell') for c in r) for r in b['rows']),f"{at} 要有1到{L['rows']}行，每行的格数等于列数（{width}），每格最长{L['cell']}字")
+        elif b['type']=='links':
+            require(1<=len(b['items'])<=L['links'],f"{at} 要有1到{L['links']}条")
+            for x in b['items']:
+                require(short(x['title'],'link_title') and short(x.get('by'),'by') and short(x.get('note'),'link_note'),f"{at} 每条的 title 最长{L['link_title']}字、by 最长{L['by']}字、note 最长{L['link_note']}字")
+                url=x.get('url')
+                require(not url or (re.fullmatch(r'https?://\S+',url) is not None and short(url,'url')),at+' 的 url 只能留空或写核验过的 http(s) 链接；没核验过就留空，不能编')
+    return blocks
+
+def validate_flows(state):
+    """Flows: stations numbered from 1, the current station inside them, results as append-only versions per station, a once flow backed by the person's own words, links that resolve."""
+    versions={t['id']:{v['id'] for v in t['versions']} for t in state['tasks']}
+    groups={g['id']:g for g in state.get('candidate_groups',[])}
+    for f in state['flows']:
+        where='流程 '+f['id'];total=len(f['stations'])
+        require(1<=total<=STATION_MAX and [s['n'] for s in f['stations']]==list(range(1,total+1)),f'{where} 的站点要从1起连续编号，最多{STATION_MAX}站')
+        require(f['current']<=total,where+' 的当前站超出了站点范围')
+        if f['rhythm']=='once':
+            require(f['rhythm_ref'] is not None,where+'：一口气（once）的流程必须有本人要求一口气做完的原话；没有这句话只能按 step 一步步做',6)
+            confirmation(state,f['rhythm_ref'],FLOW_ONCE_CONFIRMATION,f['id'])
+        else: require(f['rhythm_ref'] is None,where+'：只有一口气（once）的流程才记节奏确认')
+        require((f['state']=='active')==(f['ended_at'] is None),where+' 的结束时间与状态不一致')
+        require(f['state']=='active' or not f['waiting'],where+'：已结束的流程不能标成在等本人')
+        counts={}
+        for r in f['results']:
+            require(r['station']<=total,where+' 的成果指向不存在的站')
+            counts[r['station']]=counts.get(r['station'],0)+1
+            require(r['version']==counts[r['station']],where+' 的成果只能逐版追加：每一站的 version 从1起连续，旧版本不改写')
+            check_blocks(r['blocks'],f"{where} 第{r['station']}站的成果")
+            for b in r['blocks']:
+                if b['type']=='group':
+                    g=groups.get(b['group_id'])
+                    require(g is not None and g['flow_id']==f['id'] and g['station']==r['station'],f"{where} 第{r['station']}站引用的候选组 {b['group_id']} 不存在，或不属于这条流程的这一站；先 candidates save 存候选，再引用它")
+        require(f['task_id'] is None or f['task_id'] in versions,where+' 关联的任务不存在')
+        require(len(set(f['version_ids']))==len(f['version_ids']) and (not f['version_ids'] or (f['task_id'] is not None and set(f['version_ids'])<=versions[f['task_id']])),where+' 关联的稿件版本必须是它所关联任务里的版本，不能重复')

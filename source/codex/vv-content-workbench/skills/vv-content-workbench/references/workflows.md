@@ -21,6 +21,7 @@
 - [起号计划](modules/launch.md)：每周只能拍两次，给我14天计划
 - [运营复盘](modules/review.md)：复盘这条内容，缺失指标保持空
 - [事实与表达质量](modules/quality.md)：检查这篇哪些句子没有依据
+- [创作流程](modules/creation-flow.md)：一步步带我做一条 IP 人设视频；一口气给我成品
 
 留言箱不是模块：`处理网页上的留言`时用`inbox list`读出未处理的留言，按内容进入上面对应的模块，处理完`inbox done --id <留言ID>`；用法见[保存接口](storage.md)。记长期偏好用`preference add`，本人事后改授权用`consent update`，建或改平台档案用`platform init`、`platform save`，随手收藏用`saves add`，都不建任务。
 

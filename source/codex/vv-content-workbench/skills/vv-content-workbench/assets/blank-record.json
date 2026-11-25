@@ -7,6 +7,7 @@
   "evidence": [],
   "extensions": {},
   "facts": [],
+  "flows": [],
   "interview": {
     "asked_count": 0,
     "confirmation_reserved": true,

@@ -43,7 +43,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','modules','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','modules','flow','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     # The catalog ships with the skill and reads no workspace; --workspace is accepted so every shell can call it the same way.
     groups['modules'].add_parser('list').add_argument('--workspace')
@@ -67,6 +67,15 @@ def parser():
     c=cmd('show',groups['platform']);c.add_argument('--platform',required=True);c.add_argument('--all-versions',action='store_true')
     c=cmd('init',groups['platform']);c.add_argument('--platform',required=True)
     c=cmd('save',groups['platform'],True);c.add_argument('--platform',required=True);c.add_argument('--input',required=True);c.add_argument('--quote');via(c)
+    c=cmd('start',groups['flow'],True);c.add_argument('--module',required=True);c.add_argument('--title',required=True);c.add_argument('--rhythm',choices=['step','once'],default='step')
+    c.add_argument('--quote',help='只在 --rhythm once 时用：本人要求一口气做完的原话');via(c);c.add_argument('--task-id',dest='task_id');c.add_argument('--station',action='append',help='方法目录没有给这样本事定站点时，自定站名；可重复')
+    c=cmd('save-station',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True)
+    c=cmd('advance',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--to',type=int,help='直接去第几站；不写就是下一站')
+    c=cmd('wait',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--clear',action='store_true')
+    c=cmd('link',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--task-id',dest='task_id');c.add_argument('--version-id',dest='version_id')
+    c=cmd('end',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--abandon',action='store_true')
+    c=cmd('list',groups['flow']);c.add_argument('--all',action='store_true')
+    c=cmd('show',groups['flow']);c.add_argument('--id',required=True);c.add_argument('--all-versions',action='store_true')
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
     c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
     c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
@@ -150,6 +159,16 @@ def run(a):
     if a.command=='modules':
         import modules_service as m
         return m.listing()
+    if a.command=='flow':
+        import flow_service as m
+        if a.action=='list':return m.listing(a.workspace,a.all)
+        if a.action=='show':return m.show(a.workspace,a.id,a.all_versions)
+        if a.action=='start':return m.start(a.workspace,a.expected,dict(module=a.module,title=a.title,rhythm=a.rhythm,quote=a.quote,via=a.via,task_id=a.task_id,stations=a.station))
+        if a.action=='save-station':return m.save_station(a.workspace,a.expected,a.id,a.station,read_json(a.input))
+        if a.action=='advance':return m.advance(a.workspace,a.expected,a.id,a.to)
+        if a.action=='wait':return m.wait(a.workspace,a.expected,a.id,a.clear)
+        if a.action=='link':return m.link(a.workspace,a.expected,a.id,a.task_id,a.version_id)
+        return m.end(a.workspace,a.expected,a.id,a.abandon)
     if a.command=='platform':
         import platform_service as m
         if a.action=='list':return m.listing(a.workspace)

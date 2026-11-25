@@ -25,6 +25,7 @@ description: 在本人选定的个人内容工作台中采访建档、确认IP�
 - 平台档案：`context`的`platform_profile.status`为`missing`时，先按[平台档案](references/modules/platform-profile.md)建档：`platform init`取问题和建议默认值，逐个问本人，本人确认后`platform save`；本人说先不建可以继续，但要说明没有档案可继承。有档案就按`platform_profile.fields`写，本篇例外写进简报的`platform_exceptions`。平台名可写小红书、抖音、视频号、X、朋友圈或`xhs`、`推特`等别名。`knowledge.platform_route.note`有内容时（视频号借用抖音方法、X没有方法文档）要如实告诉本人。
 - 留言箱：`context`返回的`inbox.pending_count`大于0时，开头先告诉用户有几条未处理的留言、各是什么。用户说“处理网页上的留言”时，`inbox list`读全文，按留言内容走对应模块（带target的在那个任务或版本上做），处理完一条就`inbox done --id <留言ID>`；做不了的说明原因，不标已处理。用户想留一件事以后再做，用`inbox add`记下。
 - 方法目录：本人问“天机能做什么”“有哪些方法”，或没想好用哪样时，先`modules list`取目录再回答，不凭记忆列：11样本事各有名字、用途、交付形态、要给什么、在哪里等本人、复制给天机的那句话，两条主线和Vlog带站点，`uses_modules`标明对应天机现有的哪个模块。目录只有结构信息、不含方法正文，不是证据；方法照旧要实际读过才能用。
+- 创作流程：做方法目录里的一件事（两条主线、Vlog，或单独用某样本事）时，按[创作流程](references/modules/creation-flow.md)执行：`flow start`开一条，每一站做完`flow save-station`存成果（只追加版本），`flow advance`往下走，要本人拿主意时`flow wait`，做完`flow end`。默认一步步做（step）；一口气做完（once）必须带本人这样要求的原话。成果是宿主草稿，不当本人原话和本人事实。同一件事接着做先`flow list`找原来那条，不重复开。
 - 只问本轮最关键的一个问题。采访原话原样保存，问题数由实际事件算；初次上限30问，第30问留核对；补充session不重置首次。
 - 候选有真实差异、依据、取舍与未知项。默认10题、3—5钩子，用户数量优先。将使命、题型、钩子、语气、形式分轴保存。
 - 通用权重25/55/20是决策配置。展示实际引用和新建议，不声称测得模型内部占比。本人经历只来自本人输入；方法不证明新闻。
