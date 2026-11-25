@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tianji-token" content="__TIANJI_TOKEN__">
+<title>创作 · 天机工作台</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/create.css">
+</head>
+<body class="night">
+<a class="skip" href="#main">跳到正文</a>
+<div class="shell">
+
+<nav class="nav" aria-label="主导航">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#0B0E1A" stroke-width="1.6"></circle><ellipse cx="11" cy="11" rx="9" ry="3.6" transform="rotate(-28 11 11)" stroke="#0B0E1A" stroke-width="1.4"></ellipse><circle cx="11" cy="11" r="2.4" fill="#0B0E1A"></circle></svg></span>
+    <span class="brand-text"><span class="brand-name">天机</span><span class="brand-sub">工作台</span></span>
+  </div>
+  <div class="nav-pages">
+    <a href="/" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>今天</span></a>
+    <a href="/create" class="nav-link is-current" aria-current="page"><span class="nav-dot" aria-hidden="true"></span><span>创作</span></a>
+    <a href="/drafts" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>稿件</span></a>
+    <a href="/profile" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span>你的档案</span></a>
+  </div>
+  <span class="nav-foot">资料存在这台电脑上，没有上传。</span>
+</nav>
+
+<main id="main" tabindex="-1">
+  <div class="home-top">
+    <span class="eyebrow" id="c-eyebrow">创作</span>
+    <div class="crumbs" id="crumbs"></div>
+    <button type="button" class="btn btn-night btn-sm" id="reload">重新读取</button>
+  </div>
+  <div id="load-error" class="load-error" role="alert" hidden></div>
+  <div class="c-view" id="c-view"></div>
+  <footer class="page-foot" id="page-foot"></footer>
+</main>
+</div>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">这个页面需要浏览器开启 JavaScript 才能显示。</p></noscript>
+<script src="/static/common.js" defer></script>
+<script src="/static/create.js" defer></script>
+</body>
+</html>

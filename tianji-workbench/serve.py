@@ -20,12 +20,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import bridge  # noqa: E402
+import create_bridge  # noqa: E402
 
 WEB = HERE / 'web'
 SCRIPT = 'text/javascript; charset=utf-8'
 STATIC = {'app.css': 'text/css; charset=utf-8', 'common.js': SCRIPT, 'home.js': SCRIPT, 'drafts.js': SCRIPT,
-          'profile.js': SCRIPT, 'icon.svg': 'image/svg+xml'}
-PAGES = {'/': 'home.html', '/drafts': 'drafts.html', '/profile': 'profile.html'}
+          'profile.js': SCRIPT, 'icon.svg': 'image/svg+xml', 'create.js': SCRIPT, 'create.css': 'text/css; charset=utf-8'}
+PAGES = {'/': 'home.html', '/drafts': 'drafts.html', '/profile': 'profile.html', '/create': 'create.html'}
 MAX_BODY = 64 * 1024
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
@@ -48,6 +49,7 @@ def routes(wb: bridge.Workbench) -> dict:
         '/api/drafts/save': lambda d: wb.save_version(d.get('task'), d.get('base'), d.get('paragraphs')),
         '/api/options/select': lambda d: wb.select_option(d.get('task'), d.get('stage'), d.get('option')),
     }
+    actions.update(create_bridge.actions(wb.creation))
     # 页面可以说“写完不用顺带回整页档案”（首页、稿件页自己会重读）。
     return {path: (lambda d, call=call: wb.act(lambda: call(d), d.get('view'))) for path, call in actions.items()}
 
@@ -116,6 +118,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/draft':
             asked = urllib.parse.parse_qs(query)
             self.act(lambda: wb.draft((asked.get('task') or [None])[0], (asked.get('version') or [None])[0]), 'page')
+        elif path.startswith('/api/create'):
+            self.act(lambda: wb.creation.read(path, urllib.parse.parse_qs(query)), 'page')
         elif path == '/api/health':
             self.json(200, dict(ok=True, demo=self.server.workbench.demo))
         else:
@@ -178,6 +182,7 @@ def create_server(workspace: str, engine: str | None = None, demo: bool = False,
         wb.engine.run('status')
     except bridge.EngineError as error:
         raise bridge.Refused('这个文件夹不是天机的资料文件夹，或者里面的资料读不出来。引擎的原话：' + error.message) from None
+    wb.creation = create_bridge.Creation(wb)
     server = Server(('127.0.0.1', port), Handler)
     server.workbench, server.routes, server.token, server.verbose = wb, routes(wb), secrets.token_urlsafe(24), verbose
     return server

@@ -1,6 +1,6 @@
 # 天机工作台
 
-天机的网页那一面：在本机浏览器里看稿、点头、管理自己的档案。现在有三页：今天（`/`）、稿件（`/drafts`）、你的档案（`/profile`）。
+天机的网页那一面：在本机浏览器里看稿、点头、管理自己的档案。现在有四页：今天（`/`）、创作（`/create`）、稿件（`/drafts`）、你的档案（`/profile`）。
 
 它是个薄壳。所有读写都是调用引擎的 `workbench.py` 命令拿 JSON，自己不读写 records，也不带引擎拷贝。不上云，不自带模型，只监听 127.0.0.1。
 
@@ -18,7 +18,7 @@ python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>
 |---|---|
 | `--workspace` | 必填。天机的资料文件夹 |
 | `--engine` | 引擎 `workbench.py` 的位置。不填先找已安装的 `%USERPROFILE%\.claude\skills\vv-content-workbench\scripts\workbench.py`，没有再用仓库 `source/` 里的 |
-| `--demo` | 引擎还没有的板块（现在是画像）用内置的虚构示例展示，页面标“示例数据”，点什么都不写进资料。引擎已有的板块照常显示真数据 |
+| `--demo` | 引擎还没有的板块（现在是画像，和创作页的流程进度、候选）用内置的虚构示例展示，页面标“示例数据”，点什么都不写进资料。引擎已有的板块照常显示真数据 |
 | `--port` | 指定端口。不填自动找空闲的 |
 | `--no-open` | 不自动打开浏览器 |
 
@@ -53,6 +53,17 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 
 引擎现在不单独存标题，标题板块显示的是这篇的选题方向；版本的 `extensions` 里有 `title` 或 `titles` 时改用它。定稿要逐句核对，网页不做，回到对话里说。
 
+创作
+
+| 板块 | 读 | 写 |
+|---|---|---|
+| 11 样本事、两条主线的路线 | 内置目录（`create_views.py`，只有名字、一句话用途、交付形态、每一站叫什么）；引擎有 `modules list` 时改用它的 | 没有 |
+| 怎么开始 | `inbox list --status pending` | 把那句话存进留言箱：`inbox add --text`；或者复制这句话，不经过引擎 |
+| 做到一半的 | `flow list` | 没有 |
+| 一条流程（`/create#flow=<编号>`） | `flow show --id`；正在看的那一站有候选时再读 `candidates show --id` | 选定一个或交给天机挑：`candidates select --group --item` / `--delegate`，带 `--via workbench`；留下来比：`candidates keep --group --item [--remove]`；想让天机改什么：`inbox add --text --target <流程或候选组编号>` |
+
+`modules`、`flow`、`candidates` 这三组命令引擎现在还没有，网页认得的参数和读回的 JSON 形状写在 `create_bridge.py` 的 `FUTURE` 和 `create_views.py` 里。没有时：首页照常能用（目录是内置的，发起一件事走留言箱）；“做到一半的”只留一句说明，流程地址打不开；`candidates keep` 没有时，留下来比的那几个只记在页面内存里。带 `--demo` 时用 `create_demo.py` 的虚构示例（三条流程、48 个开头、三套 Vlog），走的是和真数据同一条整理路径，点选只改内存。方法正文不在网页和仓库里；页面署名“VVAI 调整整理”。
+
 你的档案
 
 | 板块 | 读 | 写 |
@@ -77,9 +88,10 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 - `serve.py`：网页服务和接口。
 - `bridge.py`：调用引擎、探测命令、每个动作和读回核对、`--demo` 的示例数据。
 - `views.py`：把引擎的 JSON 整理成档案页要显示的样子（纯函数）。`pages.py`：首页和稿件页的同类整理，包括把引擎的检查原因翻成大白话。
-- `web/`：三个页面（`home`、`drafts`、`profile`）各一份 HTML 和 JS，公共部分在 `common.js`，样式在 `app.css`。原生写法，没有构建步骤，不引用任何在线资源。
-- `tools/seed_synthetic.py`：灌合成工作区。`tools/shoot.py`：用本机 Chrome 或 Edge 真点一遍并截图。
-- `tests/`：接口和整理层的测试。`tests/fake_engine.py` 是测试替身，不是引擎。
+- `create_views.py`、`create_bridge.py`、`create_demo.py`（加 `create_demo.json`）：创作页的目录和整理、调用引擎、虚构示例。挂在 `bridge.Workbench` 上，不改它。
+- `web/`：四个页面（`home`、`create`、`drafts`、`profile`）各一份 HTML 和 JS，公共部分在 `common.js`，样式在 `app.css`，创作页另有 `create.css`。原生写法，没有构建步骤，不引用任何在线资源。
+- `tools/seed_synthetic.py`：灌合成工作区。`tools/shoot.py`：用本机 Chrome 或 Edge 真点一遍并截图；创作页用 `tools/shoot_create.py`。
+- `tests/`：接口和整理层的测试。`tests/fake_engine.py` 和 `tests/fake_create_engine.py` 是测试替身，不是引擎。
 
 ## 测试
 
