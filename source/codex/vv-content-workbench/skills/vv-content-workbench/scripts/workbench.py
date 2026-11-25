@@ -43,7 +43,7 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','modules','flow','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','modules','flow','candidates','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
     # The catalog ships with the skill and reads no workspace; --workspace is accepted so every shell can call it the same way.
     groups['modules'].add_parser('list').add_argument('--workspace')
@@ -76,6 +76,13 @@ def parser():
     c=cmd('end',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--abandon',action='store_true')
     c=cmd('list',groups['flow']);c.add_argument('--all',action='store_true')
     c=cmd('show',groups['flow']);c.add_argument('--id',required=True);c.add_argument('--all-versions',action='store_true')
+    c=cmd('save',groups['candidates'],True);c.add_argument('--flow',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True);c.add_argument('--replaces',help='这一组替代同一站的哪一组旧候选')
+    c=cmd('show',groups['candidates']);c.add_argument('--id',required=True)
+    c=cmd('select',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',help='本人选定的候选或额外选项的ID');c.add_argument('--delegate',action='store_true',help='本人交给天机挑');c.add_argument('--none',action='store_true',help='本人说这一组都不要')
+    c.add_argument('--quote',help='本人做出这个选择的原话；网页点选不带时由引擎写一句固定的话');via(c)
+    c=cmd('keep',groups['candidates']);c.add_argument('--group',required=True);c.add_argument('--item',required=True);c.add_argument('--remove',action='store_true')
+    c=cmd('reopen',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--quote');via(c)
+    c=cmd('merge',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',help='本人交给天机挑时，写明实际用的是哪个候选');c.add_argument('--version-id',dest='version_id')
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
     c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
     c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
@@ -169,6 +176,14 @@ def run(a):
         if a.action=='wait':return m.wait(a.workspace,a.expected,a.id,a.clear)
         if a.action=='link':return m.link(a.workspace,a.expected,a.id,a.task_id,a.version_id)
         return m.end(a.workspace,a.expected,a.id,a.abandon)
+    if a.command=='candidates':
+        import candidates_service as m
+        if a.action=='show':return m.show(a.workspace,a.id)
+        if a.action=='keep':return m.keep(a.workspace,a.group,a.item,a.remove)
+        if a.action=='save':return m.save(a.workspace,a.expected,a.flow,a.station,read_json(a.input),a.replaces)
+        if a.action=='select':return m.select(a.workspace,a.expected,a.group,a.item,a.delegate,a.none,a.quote,a.via)
+        if a.action=='reopen':return m.reopen(a.workspace,a.expected,a.group,a.quote,a.via)
+        return m.merge(a.workspace,a.expected,a.group,a.item,a.version_id)
     if a.command=='platform':
         import platform_service as m
         if a.action=='list':return m.listing(a.workspace)

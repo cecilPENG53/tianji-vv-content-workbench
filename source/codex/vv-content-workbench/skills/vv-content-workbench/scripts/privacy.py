@@ -25,6 +25,15 @@ def strings(value):
 
 def cascade_view(key,row):
     """A row as the ID cascade sees it. A task holds many objects, so two kinds of pointer must not drag the whole task into a purge: the platform profile a task or brief inherited, and the saves a version drew on (someone else's content, used as guidance only). Purge clears such pointers instead."""
+    if key=='flows':
+        # A flow keeps its own work when the task it points at, or a candidate group one of its blocks points at, is purged.
+        view=copy.deepcopy(row);view['task_id']=None;view['version_ids']=[]
+        for r in view['results']:r['blocks']=[b for b in r['blocks'] if b.get('type')!='group']
+        return view
+    if key=='candidate_groups':
+        view=copy.deepcopy(row);view['replaces']=None
+        if view.get('merged'):view['merged']['version_id']=None
+        return view
     if key!='tasks':return row
     view=copy.deepcopy(row);view.pop('platform_profile_id',None)
     for b in view.get('briefs',[]):b.pop('platform_profile_id',None)
@@ -73,10 +82,14 @@ def plan(root,object_id):
         for r in s.get('references',[]):
             if r.get('id') in ids and r.get('path'):paths.append(r['path'])
     reverted=sorted({t for e in latest['consent_events'] if e['id'] in ids for t in e['targets']}-ids)
+    # Creation flows: what goes whole, and which flows stay but lose a pointer to something purged.
+    flows=latest.get('flows',[]);groups=latest.get('candidate_groups',[])
+    flows_removed=sorted(f['id'] for f in flows if f['id'] in ids);groups_removed=sorted(g['id'] for g in groups if g['id'] in ids)
+    unlinked=sorted(f['id'] for f in flows if f['id'] not in ids and (f['task_id'] in ids or any(b.get('group_id') in ids for r in f['results'] for b in r['blocks'])))
     if not in_records and ids=={object_id}:
         # Only an inbox note: delete that one file and leave the records chain alone.
         return dict(object_ids=[object_id],knowledge_paths=[],consent_reverted=[],inbox_only=True,scope=['只删除这条留言文件；档案快照、备份和导出都不动'],uncontrolled=UNCONTROLLED)
-    return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),consent_reverted=reverted,scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留','清除授权确认原话会连带清除对应的授权变更，consent_reverted里的对象回到变更前的授权'],uncontrolled=UNCONTROLLED)
+    return dict(object_ids=sorted(ids),knowledge_paths=sorted(set(paths)),consent_reverted=reverted,flows_removed=flows_removed,candidate_groups_removed=groups_removed,flows_unlinked=unlinked,scope=['所有历史快照的相关对象与依赖','原话/证据/稿件中被清除对象','全部可重建档案、索引、导出、事务暂存和受控备份','迁移legacy全文保留区会被整体清除以避免残留','清除授权确认原话会连带清除对应的授权变更，consent_reverted里的对象回到变更前的授权','流程（flows_removed）会连同它每一站的成果、它的候选组、选候选的确认原话、“留下来比”的标记和指向它的留言一起清除；候选组（candidate_groups_removed）被清除时所在的流程保留；成果或候选里原样引用了被清除的原话、事实的，整条流程或整组候选一起清除','只是关联了被清除任务或候选组的流程（flows_unlinked）保留，关联清空'],uncontrolled=UNCONTROLLED)
 
 def remove_notes(root,ids):
     from inbox_service import loose_items
@@ -136,6 +149,16 @@ def purge(path,object_id=None,confirm=False,resume=False):
                     for v in task['versions']:
                         v['extensions']={}
                         if 'save_refs' in v:v['save_refs']=[x for x in v['save_refs'] if x not in ids]
+                tasks={t['id'] for t in s['tasks']};versions={v['id'] for t in s['tasks'] for v in t['versions']};groups={g['id'] for g in s.get('candidate_groups',[])}
+                for flow in s.get('flows',[]):
+                    if flow['task_id'] not in tasks:flow['task_id']=None
+                    flow['version_ids']=[v for v in flow['version_ids'] if flow['task_id'] and v in versions]
+                    for r in flow['results']:
+                        # A block that pointed at a purged group goes; a result is never left empty.
+                        r['blocks']=[b for b in r['blocks'] if b['type']!='group' or b['group_id'] in groups] or [dict(type='items',items=[dict(text='这一站原来指向的候选组已被清除。')])]
+                for group in s.get('candidate_groups',[]):
+                    if group['replaces'] not in groups:group['replaces']=None
+                    if group['merged'] and group['merged']['version_id'] not in versions:group['merged']['version_id']=None
             s['parent_hash']=digest(previous) if previous else None
             derive(s);check_snapshot(s);write_json(path,s)
             previous=s;latest=s
@@ -146,6 +169,8 @@ def purge(path,object_id=None,confirm=False,resume=False):
             target.mkdir()
         for relative in preview['knowledge_paths']:child(root,relative).unlink(missing_ok=True)
         remove_notes(root,ids)
+        from candidates_service import remove_marks
+        remove_marks(root,ids)
         for turn in latest['raw_turns']:write_json(child(root,'raw/'+turn['id']+'.json'),turn,True)
         for e in latest['evidence']:
             write_bytes(child(root,e['snapshot_ref']),e['excerpt'].encode('utf-8'),True)
