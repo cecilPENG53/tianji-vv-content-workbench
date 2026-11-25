@@ -24,4 +24,6 @@
 
 留言箱不是模块：`处理网页上的留言`时用`inbox list`读出未处理的留言，按内容进入上面对应的模块，处理完`inbox done --id <留言ID>`；用法见[保存接口](storage.md)。记长期偏好用`preference add`，本人事后改授权用`consent update`，建或改平台档案用`platform init`、`platform save`，随手收藏用`saves add`，都不建任务。
 
+方法目录不是模块：本人问天机能做什么、或没想好用哪样方法时，`modules list`取目录（名字、用途、交付形态、停点、复制给天机的那句话、对应的现有模块），按目录回答；目录不含方法正文，用法见[保存接口](storage.md)。
+
 旧script/shoot映射writing/storyboard，hotspots映射hotspot；title/cover沿用平台选题/标题方法；所有平台标题不超过20字，用`tools title`核对。原method ID不变。

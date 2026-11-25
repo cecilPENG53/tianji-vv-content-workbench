@@ -260,3 +260,35 @@ def confirmed_via(turn):
 def check_via(value):
     require(value in VIA_VALUES,'确认来源（via）只能是 chat（本人在对话里打的字）或 workbench（本人在天机工作台网页上点了显示这句话的确认按钮）')
     return value
+
+# Method catalog (assets/module-catalog.json): what Tianji can do, as names and one-line structure only; method bodies are never in it.
+# The text limits are what the workbench page shows without cutting.
+MODULE_CREDIT = 'VVAI 调整整理'
+MODULE_GROUPS = ('base','topic','route','shared','addon','other')
+STOP_KINDS = ('none','pick','maybe')
+SLUG = dict(type='string', pattern=r'^[a-z][a-z0-9_]{0,39}$')
+MODULE_STATION = obj(dict(n=dict(type='integer',minimum=1),name=S,gives=S,you=S,stop=enum(*STOP_KINDS)))
+MODULE = obj(dict(id=SLUG,name=S,group=enum(*MODULE_GROUPS),use=S,shape=S,gives=S,gets=S,stops=S,reads=S,prompt=S,prompt_once=S,stops_once=S,placeholder=S,uses_modules=arr(S),uses_note=TXT,stations=arr(MODULE_STATION)),optional=('prompt_once','stops_once','stations'))
+MODULE_CATALOG = obj(dict(catalog_version=S,credit=enum(MODULE_CREDIT),groups=arr(obj(dict(id=enum(*MODULE_GROUPS),title=S))),modules=arr(MODULE)))
+MODULE_LIMITS = dict(name=40,use=120,shape=60,gives=300,gets=400,stops=300,reads=200,prompt=200,prompt_once=200,stops_once=300,placeholder=80)
+STATION_LIMITS = dict(name=40,gives=300,you=300)
+STATION_MAX = 12
+
+def validate_catalog(catalog, task_types):
+    """The packaged method catalog: credited to VVAI, unique ids, texts within what the page shows, stations numbered from 1, and every existing module it names is in the workflow registry."""
+    check(catalog,MODULE_CATALOG,'方法目录')
+    require([g['id'] for g in catalog['groups']]==list(MODULE_GROUPS),'方法目录的分组必须是 '+'、'.join(MODULE_GROUPS)+'，各出现一次')
+    ids=[m['id'] for m in catalog['modules']]
+    require(ids and len(set(ids))==len(ids),'方法目录为空或id重复')
+    for m in catalog['modules']:
+        where='方法目录 '+m['id']
+        for key,limit in MODULE_LIMITS.items(): require(len(m.get(key,''))<=limit,f'{where} 的 {key} 超过{limit}字')
+        stations=m.get('stations',[])
+        require(len(stations)<=STATION_MAX and [s['n'] for s in stations]==list(range(1,len(stations)+1)),f'{where} 的 stations 要从1起连续编号，最多{STATION_MAX}站')
+        for s in stations:
+            for key,limit in STATION_LIMITS.items(): require(len(s[key])<=limit,f"{where} 第{s['n']}站的 {key} 超过{limit}字")
+        # Only the two main lines have a one-go version, and a main line is a route of stations.
+        require((m['group']=='route')==('prompt_once' in m)==('stops_once' in m),f'{where}：两条主线（route）才有 prompt_once 和 stops_once，而且必须有')
+        require(m['group']!='route' or stations,f'{where}：主线必须列出 stations')
+        require(len(set(m['uses_modules']))==len(m['uses_modules']) and set(m['uses_modules'])<=set(task_types),f'{where} 的 uses_modules 只能写 workflow-registry 里现有的 task_type，不能重复')
+    return catalog

@@ -37,6 +37,7 @@ workbench.py platform save --workspace <W> --platform <平台> --input <profile.
 workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务或版本ID>]
 workbench.py inbox list --workspace <W> [--status pending|done|all]
 workbench.py inbox done --workspace <W> --id <INBOX-ID>
+workbench.py modules list [--workspace <W>]
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
 workbench.py workflow options --workspace <W> --task-id <T> --stage topics --input <options.json> --expected-revision <N>
 workbench.py workflow select --workspace <W> --task-id <T> --stage topic --option-id <ID> --expected-revision <N>
@@ -145,6 +146,16 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 存放：工作区`inbox/`目录，一条留言一个文件`INBOX-<16位十六进制>.json`，字段id、text、target、created_at、status、done_at，由scripts/schemas.py的INBOX_ITEM校验。留言不进records快照，所以写留言不改revision，这三条命令也不需要`--expected-revision`，网页留言不会让对话里正在进行的提交冲突。
 - 只能用这三条命令写。手改出未知字段、非法状态或ID与文件名不符的留言文件，`inbox list`会报出是哪个文件（退出码5）；这时`context`照常返回，`inbox.error`里带同一句说明。
 - 留言是工作区资料。`privacy purge --object-id <INBOX-ID> --confirm`只删这一个留言文件，不动档案快照；清除任务、版本、原话或事实时，指向它或原样引用它正文的留言一并删除。
+
+## 方法目录（modules）
+
+`modules list`列出天机能做的事，给对话里的宿主和天机工作台的“创作”页用。目录是安装包里的assets/module-catalog.json，不读工作区，`--workspace`可带可不带；不改revision。
+
+- 返回`{"modules":[...],"groups":[...],"credit":"VVAI 调整整理","catalog_version","count","note"}`。每样本事的字段：id、name、group（base、topic、route、shared、addon、other）、use（一句话用途）、shape（交付形态）、gives（你给什么）、gets（你拿到什么）、stops（在哪里等你）、reads（它会看哪些档案）、prompt（复制给天机的那句话）、prompt_once和stops_once（只有两条主线有，一口气版本；其余为null）、placeholder（补一句要求时的示例）、stations、uses_modules、uses_note、credit。
+- stations只有两条主线和Vlog有，其余是空列表。每站`{n,name,gives,you,stop}`：gives是这一站交什么，you是本人要做的，stop是none（给你看成果，不用选）、pick（等本人拿主意）或maybe（视情况才停）。
+- uses_modules是这样本事对应或调用的现有模块，写成`[{task_type,name}]`，task_type来自assets/workflow-registry.json；空列表表示天机原来没有这个模块。目录只做对照，不改现有模块的任务类型和行为。
+- 目录只有名称和一句话的结构信息，不含方法正文；署名统一是“VVAI 调整整理”。方法正文仍然要按知识库流程实际读取，目录不是证据。
+- 校验（scripts/schemas.py的validate_catalog，每次读取都做）：署名必须是“VVAI 调整整理”；id不重复且是小写字母数字下划线；各段文字不超过网页显示的长度；stations从1起连续编号、最多12站；主线必须有stations、prompt_once和stops_once，其他本事不能有一口气版本；uses_modules只能写现有的task_type。文件不合格时`modules list`以退出码5报出，不返回半份目录。
 
 ## 状态与恢复
 

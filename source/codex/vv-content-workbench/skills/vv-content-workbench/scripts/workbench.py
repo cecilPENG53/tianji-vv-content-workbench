@@ -43,8 +43,10 @@ def parser():
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
-    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','workflow','knowledge','learning','artifact','privacy','tools','connection'):
+    for name in ('interview','profile','positioning','preference','consent','inbox','platform','saves','modules','workflow','knowledge','learning','artifact','privacy','tools','connection'):
         groups[name]=sub.add_parser(name).add_subparsers(dest='action',required=True)
+    # The catalog ships with the skill and reads no workspace; --workspace is accepted so every shell can call it the same way.
+    groups['modules'].add_parser('list').add_argument('--workspace')
     for name in ('setup','status','check','defer','verify-evidence','diagnose'):
         c=cmd(name,groups['connection'])
         if name=='verify-evidence':c.add_argument('--evidence-id',required=True)
@@ -145,6 +147,9 @@ def run(a):
         for key,value in (('text',a.text),('gist',a.gist),('tags',a.tag),('platform',a.platform),('origin',a.origin),('author_or_owner',a.author),('access_mode',a.access_mode),('viewed_scope',a.viewed_scope),('quote',a.quote),('via',a.via)):
             if value is not None:data[key]=value
         return m.add(a.workspace,a.expected,data)
+    if a.command=='modules':
+        import modules_service as m
+        return m.listing()
     if a.command=='platform':
         import platform_service as m
         if a.action=='list':return m.listing(a.workspace)
