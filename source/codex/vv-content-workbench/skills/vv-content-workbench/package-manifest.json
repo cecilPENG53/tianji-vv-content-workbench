@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "6383ddef1fd0489f3dbbe9b98dedc43e1e4956776f70585bcda39ce7768f301e"
+      "sha256": "2b8175993d5ca00c4ec827da37e8256ac207dc17c6d4e8a0abb57318f52f568d"
     },
     {
       "path": "agents/openai.yaml",
@@ -226,11 +226,11 @@
     },
     {
       "path": "references/retrieval.md",
-      "sha256": "8199677fe5c9a1289c936920b72d127d7f87dc790e424136c6b526fc7630b7d6"
+      "sha256": "7275974e28cb836e1a45847c455a9df9b1a8d480b2eb77a4ca04eeee4c1cd837"
     },
     {
       "path": "references/storage.md",
-      "sha256": "2a7a8f40bdf46237f35822a4c27d2ec97f6f1487f961a26994b893f828834590"
+      "sha256": "a02afd9900d0da2a59db1766d5b43c41f60176aea773bbd3d282552fdfdbca04"
     },
     {
       "path": "references/workflows.md",
@@ -266,7 +266,7 @@
     },
     {
       "path": "scripts/interview_service.py",
-      "sha256": "938d9e37fb66edc17e7d9b734175dfd166e2092b3c11440aaa400569879323be"
+      "sha256": "929cba6fe4fef36894188a6e8be952aee16c93d892dab0f21aa18a8fc974445b"
     },
     {
       "path": "scripts/learning_service.py",
@@ -290,7 +290,7 @@
     },
     {
       "path": "scripts/privacy.py",
-      "sha256": "fff30c01c8ad5e4855ffae1d24c7358c7f0c49ef49948232bb0585e1bd8d1d47"
+      "sha256": "fc172d884ff9798d2086db8fa8161ea5b6047cd48117ad45865bd48b0460ec70"
     },
     {
       "path": "scripts/profile_service.py",
@@ -310,7 +310,7 @@
     },
     {
       "path": "scripts/retrieval_service.py",
-      "sha256": "a70fd6023fa8565e63f0b46716d2a6773f92f16798dae503c61caac4955c48b1"
+      "sha256": "6b809f9f7cbfd5ef9acf680ba774d75c5716e2d6d51dd8b62f4dac2e8fb63e48"
     },
     {
       "path": "scripts/saves_service.py",
@@ -326,14 +326,14 @@
     },
     {
       "path": "scripts/workbench.py",
-      "sha256": "410c2d2fcea5ae2b3e670854f36c0072bbc966dfbe2633f52f8c76344addb721"
+      "sha256": "a6edb649e2c6c018379e704822e19789d38984d7c0fc41b3fa38e8116629d1ad"
     },
     {
       "path": "scripts/workflow_service.py",
-      "sha256": "b4657e227c5a2ae7cb69dbcbb3926e4ee2b83eb5a51779f4a025b9d56a266032"
+      "sha256": "54e807070fe9b662373fb276613d5153afc187496ab8169ff84da43409c785a4"
     }
   ],
   "name": "vv-content-workbench",
   "schema_version": "0.3",
-  "version": "0.4.0"
+  "version": "0.4.1"
 }
