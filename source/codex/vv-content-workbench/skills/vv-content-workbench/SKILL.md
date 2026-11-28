@@ -3,7 +3,7 @@ name: vv-content-workbench
 description: 在本人选定的个人内容工作台中采访建档、确认IP定位、策划选题与钩子、撰写文案脚本、拆解和改编参考、制作起号计划并保存可续接版本。使用本人获准资料、实际读取的方法及宿主模型完成持续创作。
 ---
 
-# VV 个人内容工作台 v0.4.3
+# VV 个人内容工作台 v0.5.0
 
 用户选择本工作台后，用一位宿主 Agent 按需执行模块。先读[核心边界](references/core-policy.md)与[保存接口](references/storage.md)，再仅加载[当前模块](references/workflows.md)。这不是独立多进程 Agent，也不自动发布或后台采集。
 

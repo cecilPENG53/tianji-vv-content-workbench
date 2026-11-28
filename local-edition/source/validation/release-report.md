@@ -1,4 +1,39 @@
-# 天机本地知识库版 v0.4.3 验证报告
+# 天机本地知识库版 v0.5.0 验证报告
+
+## v0.5.0 变更：和原版 v0.5.0 同步（R-040、R-038、R-039、R-037 第 4 条、R-041）
+
+本地版照旧由 `local-edition/derive.py` 从原版 v0.5.0 生成，版本号和原版一致。知识库快照不变（114 篇文档、267 段，指纹 `9c59fc1c131a64f3…`）。原版这一版的变化本地版同时都有，详见原版 `validation/release-report.md`：
+
+- 天机本体 `vv-content-workbench-local` 旁边多 11 个 `tianji-*` 方法 skill，老师的原包整包原样放在各自的 `orig/`；方法 skill 和原版是同一份文件，入口说明会先找 `vv-content-workbench`、再找 `vv-content-workbench-local` 的引擎。安装包多 `agents/tianji.md`（Claude Code 的天机 Agent）。
+- 第一批改写版 M07–M11 退役，方法以原包为准；原包示例只当写法参考；创作流程选的选题和开头能带进写稿任务；私密原话改标点也会被拦；`knowledge read --input` 一次读几节；定位很长时 `platform init` 不再报错。
+- 安装包目录压平成 `skills/<名字>/`（包内最长路径 121 字符）。安装器整组装、整组备份、失败全部退回。同一宿主上本地版和飞书原版不能同时装，已经装了原版的电脑要加 `--switch-edition`（`-SwitchEdition`），原版整组移进备份；README 的“给 AI 的安装步骤”写了这种情况怎么跟用户说。
+- 生成方式的变化：`derive.py` 按原版 `release-files.json` 的 `family` 带上 11 个方法 skill、按 `derive.json` 的 `root_files` 带上 `agents/tianji.md`；`prepare_source.py` 和本地版 `build_release.py` 给每个方法 skill 出清单，打包时整组放进 `skills/`；`verify_distribution.py` 改按新目录找文件。
+- 搜索和方法卡：原包章节排在随包分段和 VV 方法之后，搜索结果里原包最多占一半；1024 字的最小预算里方法卡先去掉次要字段再整张删除（情境设计的原包入口卡在本地版里差十几个字放不下，测试抓到的）。
+
+## 已完成验证
+
+Windows 11 / Python 3.12.14，188 项自动测试：通过 188，失败 0，跳过 0（原版测试 164 项原样在本地版上跑，本地版自己的 24 项）；明细见 `automated-tests.json`，测试时间 2026-11-28T14:48:03.947233+00:00。
+
+开发中本地版测试失败过 9 项、报错 1 项，已处理：本地版安装测试还按“技能目录里只有一个文件夹”检查（4 项）；`test_family` 写死了原版的技能文件夹名；1024 字预算下放不进方法卡（见上）；`read_method` 改读法后，测试里替换的技能目录不再生效；本地版遇到已装的原版现在要先停下，原来“装本地版时原版原样保留”的测试改成“不加 `--switch-edition` 什么都不改，加了原版整组进备份”；搜索被原包占满（见上）。
+
+分发验收见 `distribution-tests.json`。
+
+## 未测（NOT_TESTED）
+
+- Codex、WorkBuddy 原生界面导入；新开宿主会话实际调用 `$vv-content-workbench-local`、`/vv-content-workbench-local` 和 `tianji-*`。
+- 本地版装到本机真实主目录（本机只装原版）。
+- PowerShell 自动安装 Python 的分支（本机已有 Python）；macOS 和 Linux。
+
+## 已知限制
+
+- 随包分段和包内方法按同一个分数排序，查询词在分段里命中更多时，分段会排在包内方法前面。
+- 知识库是导出快照，不自动更新；图片未 OCR。
+
+---
+
+以下是 v0.4.3 的报告原文。
+
+## 天机本地知识库版 v0.4.3 验证报告
 
 ## v0.4.3 变更：改由原版生成，和原版同一个版本号（R-035）
 

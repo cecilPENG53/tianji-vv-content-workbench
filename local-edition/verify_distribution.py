@@ -55,7 +55,7 @@ if __name__=='__main__':
         new=export/'主题/新版方法.md';new.write_text('# 新版方法\n\n'+'明确受众再设计选题，案例来自实际输入。'*20,encoding='utf-8')
         old_hash=b.sha(new)
         replacement=b.build(root/'replacement',export)
-        updated=Path(replacement['package'])/'codex'/b.NAME/'skills'/b.NAME
+        updated=Path(replacement['package'])/'skills'/b.NAME
         updated_index=b.read_json(updated/'knowledge/library-index.json')
         assert updated_index['markdown_files']==1 and b.sha(new)==old_hash
         assert library['corpus_sha256']!=updated_index['corpus_sha256']

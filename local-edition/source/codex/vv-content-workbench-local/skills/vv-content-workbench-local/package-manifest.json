@@ -1,6 +1,6 @@
 {
   "agent_sha256": "df47d82c16ef33bc6c78e325983175b058bb85d5313f313241060d099077b5fe",
-  "base_version": "0.4.3",
+  "base_version": "0.5.0",
   "edition": "local",
   "family": [
     "tianji-ip",
@@ -1078,7 +1078,7 @@
     },
     {
       "path": "scripts/platform_service.py",
-      "sha256": "56590f730d7dc24e5da4599ff82fa26bcdfe74a5b682e1f4e9b721928bc08d46"
+      "sha256": "873ffbf651a82c1e7a8d5e5a1369f80ad11f472f5d4824f94e1607e187e8450a"
     },
     {
       "path": "scripts/privacy.py",
@@ -1126,10 +1126,10 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "7d82f1c18815e99c704f9d97f81d665dd5a9455c61dabb6a452ba51d834261ce"
+      "sha256": "467c2472bcf7260ebfd189f4bd72b4fd5e8c3e1be0818002640efb9e6265b780"
     }
   ],
   "name": "vv-content-workbench-local",
   "schema_version": "0.3",
-  "version": "0.4.3"
+  "version": "0.5.0"
 }

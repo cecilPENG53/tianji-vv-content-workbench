@@ -1,5 +1,5 @@
 {
-  "base_version": "0.4.3",
+  "base_version": "0.5.0",
   "edition": "local",
   "files": [
     {
@@ -93,5 +93,5 @@
   ],
   "name": "tianji-positioning",
   "schema_version": "0.3",
-  "version": "0.4.3"
+  "version": "0.5.0"
 }

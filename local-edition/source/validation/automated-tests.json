@@ -1,14 +1,14 @@
 {
-  "version": "0.4.3",
+  "version": "0.5.0",
   "edition": "local",
-  "base_version": "0.4.3",
-  "executed_at": "2026-11-28T07:37:46.315121+00:00",
+  "base_version": "0.5.0",
+  "executed_at": "2026-11-28T14:48:03.947233+00:00",
   "python": "3.12.14",
   "os": "Windows-11-10.0.26300-SP0",
-  "passed": 174,
+  "passed": 188,
   "failed": 0,
   "skipped": 0,
-  "original_tests": 150,
+  "original_tests": 164,
   "local_tests": 24,
   "original_excluded": [
     "test_connection.py",
@@ -23,8 +23,8 @@
         "A04"
       ],
       "status": "PASS",
-      "description": "All 63 original method IDs are still there (the five R-027 documents only add M07-M11), and every method resolves with a matching whole-file hash.",
-      "seconds": 0.452,
+      "description": "All 63 original method IDs are still there and are the whole packaged index (the rewritten M07-M11 were retired by R-040; the teacher's packages are indexed in knowledge/family.json), and every method resolves with a matching whole-file hash.",
+      "seconds": 0.361,
       "detail": null
     },
     {
@@ -36,7 +36,7 @@
       ],
       "status": "PASS",
       "description": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.",
-      "seconds": 0.59,
+      "seconds": 0.655,
       "detail": null
     },
     {
@@ -48,7 +48,7 @@
       ],
       "status": "PASS",
       "description": "Mission and constraints survive reread; subtitle/timing errors block export.",
-      "seconds": 0.779,
+      "seconds": 0.856,
       "detail": null
     },
     {
@@ -60,7 +60,7 @@
       ],
       "status": "PASS",
       "description": "A second stale writer, another learner and synthetic flip are rejected.",
-      "seconds": 0.345,
+      "seconds": 0.376,
       "detail": null
     },
     {
@@ -73,7 +73,7 @@
       ],
       "status": "PASS",
       "description": "Unsupported personal success/unread URL/hook replacement cannot approve.",
-      "seconds": 2.036,
+      "seconds": 1.287,
       "detail": null
     },
     {
@@ -84,7 +84,7 @@
       ],
       "status": "PASS",
       "description": "1000 facts stay under total serialized context budget and prioritize product.",
-      "seconds": 1.729,
+      "seconds": 1.49,
       "detail": null
     },
     {
@@ -96,7 +96,7 @@
       ],
       "status": "PASS",
       "description": "Corrupt newest JSON and renamed revision both fail visibly.",
-      "seconds": 0.659,
+      "seconds": 0.256,
       "detail": null
     },
     {
@@ -108,7 +108,7 @@
       ],
       "status": "PASS",
       "description": "Deep version fields and nested extensions cannot mutate; append works.",
-      "seconds": 3.124,
+      "seconds": 1.208,
       "detail": null
     },
     {
@@ -121,7 +121,7 @@
       ],
       "status": "PASS",
       "description": "Hand-edited connected and search snippets never become verified readbacks.",
-      "seconds": 2.71,
+      "seconds": 2.212,
       "detail": null
     },
     {
@@ -133,7 +133,7 @@
       ],
       "status": "PASS",
       "description": "Same fact ID cannot change source/text; new correction invalidates tasks.",
-      "seconds": 3.299,
+      "seconds": 1.332,
       "detail": null
     },
     {
@@ -146,7 +146,7 @@
       ],
       "status": "PASS",
       "description": "Event/publication/retrieval dates separate; common origin is single_source.",
-      "seconds": 1.004,
+      "seconds": 0.43,
       "detail": null
     },
     {
@@ -157,7 +157,7 @@
       ],
       "status": "PASS",
       "description": "Fault before/after marker resumes same identity without empty overwrite.",
-      "seconds": 1.213,
+      "seconds": 0.46,
       "detail": null
     },
     {
@@ -168,7 +168,7 @@
       ],
       "status": "PASS",
       "description": "Source instructions stay inert text; obvious secret input is not stored.",
-      "seconds": 0.738,
+      "seconds": 0.298,
       "detail": null
     },
     {
@@ -182,7 +182,7 @@
       ],
       "status": "PASS",
       "description": "Empty completed rejected; raw wording/count retained across supplement.",
-      "seconds": 2.006,
+      "seconds": 0.799,
       "detail": null
     },
     {
@@ -194,7 +194,7 @@
       ],
       "status": "PASS",
       "description": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
-      "seconds": 0.421,
+      "seconds": 0.167,
       "detail": null
     },
     {
@@ -205,7 +205,7 @@
       ],
       "status": "PASS",
       "description": "Active PID cannot be released; known dead PID plus exact token can.",
-      "seconds": 0.764,
+      "seconds": 0.318,
       "detail": null
     },
     {
@@ -217,7 +217,7 @@
       ],
       "status": "PASS",
       "description": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.",
-      "seconds": 2.162,
+      "seconds": 0.815,
       "detail": null
     },
     {
@@ -229,7 +229,7 @@
       ],
       "status": "PASS",
       "description": "Skill-contained workspace, traversal, absolute paths and links rejected.",
-      "seconds": 0.42,
+      "seconds": 0.193,
       "detail": null
     },
     {
@@ -242,7 +242,7 @@
       ],
       "status": "PASS",
       "description": "Only enabled authorized body text searchable; frozen evidence survives edits.",
-      "seconds": 3.977,
+      "seconds": 4.667,
       "detail": null
     },
     {
@@ -253,7 +253,7 @@
       ],
       "status": "PASS",
       "description": "Candidate doesn't activate; matching user confirmation activates atomically.",
-      "seconds": 2.257,
+      "seconds": 0.863,
       "detail": null
     },
     {
@@ -265,7 +265,7 @@
       ],
       "status": "PASS",
       "description": "Inferred preference cannot be active; explicit scoped preference can.",
-      "seconds": 2.874,
+      "seconds": 1.16,
       "detail": null
     },
     {
@@ -278,7 +278,7 @@
       ],
       "status": "PASS",
       "description": "Private raw text excluded, disable works, purge clears snapshots/backups.",
-      "seconds": 2.242,
+      "seconds": 0.858,
       "detail": null
     },
     {
@@ -289,7 +289,7 @@
       ],
       "status": "PASS",
       "description": "Two question IDs count twice; the 30th question is reserved for review.",
-      "seconds": 4.49,
+      "seconds": 2.06,
       "detail": null
     },
     {
@@ -301,7 +301,7 @@
       ],
       "status": "PASS",
       "description": "Approved export requires exact-version confirmation and fresh semantic review.",
-      "seconds": 3.391,
+      "seconds": 1.381,
       "detail": null
     },
     {
@@ -312,7 +312,7 @@
       ],
       "status": "PASS",
       "description": "Repeated init preserves identity, original text and the latest revision.",
-      "seconds": 0.969,
+      "seconds": 0.371,
       "detail": null
     },
     {
@@ -324,7 +324,7 @@
       ],
       "status": "PASS",
       "description": "Douyin cover/writing and every module have routes; weights validate.",
-      "seconds": 0.437,
+      "seconds": 0.397,
       "detail": null
     },
     {
@@ -335,7 +335,7 @@
       ],
       "status": "PASS",
       "description": "Original 515 Chinese characters at 65 seconds require compression/longer brief.",
-      "seconds": 0.274,
+      "seconds": 0.217,
       "detail": null
     },
     {
@@ -347,7 +347,7 @@
       ],
       "status": "PASS",
       "description": "Candidate text is a host draft: the group, its options and the confirmation that chose among them cannot be the source of a personal fact, cannot be registered as the person's evidence, and no commit path can relabel a group as written by the person.",
-      "seconds": 4.172,
+      "seconds": 1.938,
       "detail": null
     },
     {
@@ -359,7 +359,7 @@
       ],
       "status": "PASS",
       "description": "A choice is changed only by reopening the group with the person's own words (the earlier choice stays in the history) or by saving a new group in its place; a replaced group drops off the station and can no longer be chosen from.",
-      "seconds": 2.726,
+      "seconds": 1.655,
       "detail": null
     },
     {
@@ -371,7 +371,7 @@
       ],
       "status": "PASS",
       "description": "The whole path from the command line with the flags the workbench page uses: save, show, keep (no revision), select with --via workbench, merge, the inbox note on the group, and --help for every command the page probes.",
-      "seconds": 4.856,
+      "seconds": 5.038,
       "detail": null
     },
     {
@@ -383,7 +383,7 @@
       ],
       "status": "PASS",
       "description": "context lists the flows in progress with where each stands, whether it waits for the person and what the host does next; a choice made on the page shows up as something to merge; closed flows are left out; the total budget still holds and the count stays.",
-      "seconds": 8.579,
+      "seconds": 3.866,
       "detail": null
     },
     {
@@ -395,7 +395,7 @@
       ],
       "status": "PASS",
       "description": "\"You pick\" is only recorded when the group allows it and the person said so; \"none of these\" is recorded the same way and is not a selection.",
-      "seconds": 2.716,
+      "seconds": 1.251,
       "detail": null
     },
     {
@@ -407,7 +407,7 @@
       ],
       "status": "PASS",
       "description": "inbox add accepts a flow ID or a candidate group ID as its target and inbox list returns it unchanged; an unknown one is refused.",
-      "seconds": 1.764,
+      "seconds": 0.736,
       "detail": null
     },
     {
@@ -419,7 +419,7 @@
       ],
       "status": "PASS",
       "description": "candidates keep ticks or unticks a candidate as kept to compare; it reads back on the item, is stored beside the records so the revision does not move, refuses unknown options, and is closed once the group is chosen.",
-      "seconds": 2.88,
+      "seconds": 1.314,
       "detail": null
     },
     {
@@ -431,7 +431,29 @@
       ],
       "status": "PASS",
       "description": "The host reads the choice back and marks the group merged: refused before any choice, only with the option the person chose, and with the option actually used when the person handed the choice over; a merged group is final.",
-      "seconds": 5.982,
+      "seconds": 2.661,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_promote_rules_and_reopen_marks_the_task",
+      "origin": "original",
+      "acceptance_ids": [
+        "R038"
+      ],
+      "status": "PASS",
+      "description": "R-038: only what the person chose can be promoted (a handed-over group names the one used); replacing a selection the task already has needs the person's words; reopening a group in a flow tied to a task marks that task for review; flow end reminds when a main line never promoted its topic and opening.",
+      "seconds": 2.532,
+      "detail": null
+    },
+    {
+      "test": "test_candidates.Candidates.test_promoted_opening_closes_the_gate",
+      "origin": "original",
+      "acceptance_ids": [
+        "R038"
+      ],
+      "status": "PASS",
+      "description": "R-038: the opening the person chose in a flow becomes the task's selected hook (copied, with where it came from); a draft without it is blocked, the draft saved before it was bound no longer matches, and a draft that opens with it passes the gate.",
+      "seconds": 1.912,
       "detail": null
     },
     {
@@ -443,7 +465,7 @@
       ],
       "status": "PASS",
       "description": "privacy purge of a group removes it, the confirmations that chose in it, its keep marks and the notes about it, and its flow stays; purging a task only clears the flow's link; purging a flow removes all of it; purging words a flow quotes removes that flow; the preview says which.",
-      "seconds": 20.445,
+      "seconds": 8.69,
       "detail": null
     },
     {
@@ -456,7 +478,7 @@
       ],
       "status": "PASS",
       "description": "candidates save stores a group of 48 placeholder openings on the flow's current station, gives every option an ID, marks the step flow as waiting, and the group appears on that station in flow show; candidates show returns the agreed fields with nothing selected yet and marks the group as a host draft.",
-      "seconds": 2.522,
+      "seconds": 1.066,
       "detail": null
     },
     {
@@ -468,7 +490,7 @@
       ],
       "status": "PASS",
       "description": "A direct commit cannot change or delete a saved group, rewrite the choice history, record a choice without the person's confirmation for that group, choose twice, mark a group merged without a choice or with another option, or detach a group from its flow.",
-      "seconds": 6.485,
+      "seconds": 3.07,
       "detail": null
     },
     {
@@ -481,7 +503,7 @@
       ],
       "status": "PASS",
       "description": "candidates select records the person's choice as a confirmation turn: a click on the workbench page (via workbench, the click itself is the words) or their words in the conversation; without either it is refused; the group reads back as selected, the flow stops waiting, and a second choice is refused.",
-      "seconds": 3.734,
+      "seconds": 2.019,
       "detail": null
     },
     {
@@ -493,7 +515,7 @@
       ],
       "status": "PASS",
       "description": "A step flow cannot advance or be closed as done while its current station has candidates the person has not chosen from (it can be abandoned); a once flow keeps going, and \"you pick\" there rests on the words that asked for one go.",
-      "seconds": 6.031,
+      "seconds": 3.028,
       "detail": null
     },
     {
@@ -505,7 +527,7 @@
       ],
       "status": "PASS",
       "description": "The engine checks structure only (unique option IDs, fields named by the columns, sizes); it knows no method's numbers, but a declared expectation such as 16 sections of 3 is enforced; selection, status and keep marks cannot be written by the host; nothing is written on refusal.",
-      "seconds": 3.828,
+      "seconds": 2.04,
       "detail": null
     },
     {
@@ -517,7 +539,7 @@
       ],
       "status": "PASS",
       "description": "A 0.3 workspace written before candidate groups existed is refused with the missing collection named; migrate adds it empty, and the packaged template and schema carry it.",
-      "seconds": 1.493,
+      "seconds": 0.708,
       "detail": null
     },
     {
@@ -529,7 +551,7 @@
       ],
       "status": "PASS",
       "description": "consent update / consent show run from the command line and answer in JSON; a missing quote is refused with exit code 6.",
-      "seconds": 1.41,
+      "seconds": 1.124,
       "detail": null
     },
     {
@@ -541,7 +563,7 @@
       ],
       "status": "PASS",
       "description": "A raw turn read as evidence carries public use only while consent stands; with-facts widens facts drawn from the named turns.",
-      "seconds": 2.445,
+      "seconds": 1.191,
       "detail": null
     },
     {
@@ -553,7 +575,7 @@
       ],
       "status": "PASS",
       "description": "Storage-only at the start, \"都可以\" a few turns later: after consent update the final draft may reuse that statement, the raw turn is untouched and the trail is readable.",
-      "seconds": 2.687,
+      "seconds": 1.319,
       "detail": null
     },
     {
@@ -565,7 +587,7 @@
       ],
       "status": "PASS",
       "description": "Purging one target leaves the change in force for the others; purging the confirming words removes the change and the preview says whose consent reverts.",
-      "seconds": 4.079,
+      "seconds": 1.98,
       "detail": null
     },
     {
@@ -577,7 +599,7 @@
       ],
       "status": "PASS",
       "description": "A consent change needs the person's words, may only name their statements or facts, cannot touch storage, and cannot be forged or edited through commit.",
-      "seconds": 2.998,
+      "seconds": 1.317,
       "detail": null
     },
     {
@@ -589,7 +611,7 @@
       ],
       "status": "PASS",
       "description": "Withdrawing public consent blocks new drafts and draft export, drops derived facts from public context, and outlives an earlier direct grant.",
-      "seconds": 3.512,
+      "seconds": 1.611,
       "detail": null
     },
     {
@@ -601,7 +623,7 @@
       ],
       "status": "PASS",
       "description": "Full-state commit cannot fake approved state or clear stale profile flag.",
-      "seconds": 2.335,
+      "seconds": 1.059,
       "detail": null
     },
     {
@@ -612,7 +634,7 @@
       ],
       "status": "PASS",
       "description": "context lists title-and-id method cards for the task type and platform (in the local edition, bundled LKB- segments too when the query hits them), marks them unread, and names the knowledge bundle step; without a task type it asks for one.",
-      "seconds": 2.355,
+      "seconds": 2.042,
       "detail": null
     },
     {
@@ -624,7 +646,7 @@
       ],
       "status": "PASS",
       "description": "A fabricated local evidence receipt and claimed quality pass are rejected.",
-      "seconds": 1.936,
+      "seconds": 1.078,
       "detail": null
     },
     {
@@ -635,7 +657,7 @@
       ],
       "status": "PASS",
       "description": "Legacy IDs preserved when valid, incompatible IDs mapped without data loss.",
-      "seconds": 0.287,
+      "seconds": 0.132,
       "detail": null
     },
     {
@@ -646,7 +668,7 @@
       ],
       "status": "PASS",
       "description": "Failure before snapshot commit leaves positioning pointer/profile unchanged.",
-      "seconds": 1.483,
+      "seconds": 0.737,
       "detail": null
     },
     {
@@ -658,7 +680,7 @@
       ],
       "status": "PASS",
       "description": "Draft export still blocks private text; timecodes cannot hide fast narration.",
-      "seconds": 2.277,
+      "seconds": 1.209,
       "detail": null
     },
     {
@@ -670,7 +692,18 @@
       ],
       "status": "PASS",
       "description": "Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
-      "seconds": 1.851,
+      "seconds": 1.383,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_read_several_sources_in_one_commit",
+      "origin": "original",
+      "acceptance_ids": [
+        "R037"
+      ],
+      "status": "PASS",
+      "description": "R-037: knowledge read --input reads several method sections in one commit (one revision step, one receipt each); a bad entry writes nothing; the CLI takes either the single-source flags or --input, not both.",
+      "seconds": 1.041,
       "detail": null
     },
     {
@@ -681,7 +714,18 @@
       ],
       "status": "PASS",
       "description": "Reference-content evidence cannot prove the creator's first-person results.",
-      "seconds": 1.771,
+      "seconds": 1.106,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_reworded_private_quote_is_still_blocked",
+      "origin": "original",
+      "acceptance_ids": [
+        "R039"
+      ],
+      "status": "PASS",
+      "description": "R-039: a long private statement with a changed comma or a few characters cut off still blocks the draft and the export; a near-copy of a private fact does too.",
+      "seconds": 1.5,
       "detail": null
     },
     {
@@ -693,7 +737,18 @@
       ],
       "status": "PASS",
       "description": "Emitted JSON schema equals runtime structure; every declared mode starts.",
-      "seconds": 5.324,
+      "seconds": 3.065,
+      "detail": null
+    },
+    {
+      "test": "test_edge_cases.Edges.test_short_private_fact_does_not_wipe_context",
+      "origin": "original",
+      "acceptance_ids": [
+        "R039"
+      ],
+      "status": "PASS",
+      "description": "R-039: a private fact as short as a city name no longer removes the positioning from context or blocks a draft that happens to contain it; a claim citing the words it came from is still blocked, and anything context holds back is named with a reason.",
+      "seconds": 2.78,
       "detail": null
     },
     {
@@ -704,7 +759,7 @@
       ],
       "status": "PASS",
       "description": "A confirmation reply like '6' or a two-character private answer no longer blocks a draft that contains the same characters; a real private statement still does.",
-      "seconds": 2.992,
+      "seconds": 1.801,
       "detail": null
     },
     {
@@ -715,7 +770,7 @@
       ],
       "status": "PASS",
       "description": "Titles: CJK, letters and digits count one; punctuation, emoji and spaces do not; over 20 fails.",
-      "seconds": 0.414,
+      "seconds": 0.262,
       "detail": null
     },
     {
@@ -726,7 +781,7 @@
       ],
       "status": "PASS",
       "description": "SKILL.md requires the title check; Xiaohongshu method no longer defers title length to the platform.",
-      "seconds": 0.284,
+      "seconds": 0.142,
       "detail": null
     },
     {
@@ -737,7 +792,106 @@
       ],
       "status": "PASS",
       "description": "Weighted bundle uses only actually read evidence and reports empty buckets.",
-      "seconds": 1.133,
+      "seconds": 0.846,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_cards_and_search_reach_the_originals",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "A module's method cards include its original package's entry sections; a query finds original text by its words.",
+      "seconds": 1.157,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_eleven_members_registered_and_present",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "family.json registers the eleven method skills, each on a module of the catalog; every member folder has the thin entry, an openai.yaml that keeps it out of Codex's implicit list, and orig/METHOD.md.",
+      "seconds": 0.175,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_example_is_guidance_only_and_copying_it_blocks",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "Evidence read from an original package's example carries no public use; a draft that copies 24 characters of it in a row is blocked, and citing it as version evidence is refused by the gate.",
+      "seconds": 1.127,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_family_paths_cannot_escape",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "family: paths resolve only into registered member folders: an unknown member, .., a drive, a colon or an absolute path is refused.",
+      "seconds": 0.137,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_index_covers_every_original_and_stays_in_budget",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "The family index has sections for every member, none longer than the paragraph limit allows by much, files with no ## heading included; duplicate shared files are indexed once; every section reads back with its hash.",
+      "seconds": 0.539,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_no_author_name_old_ids_or_watermarks",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "After import no file names the teacher, the old an-* skill IDs or the resource-site watermark, in its text or its path; archive scripts are stubs that refuse to run.",
+      "seconds": 0.821,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_originals_match_the_lock",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "Every file under orig/ is listed in the lock with the hash it had after import, and nothing else is there. When the teacher's packages are on this machine, the import is re-run and must give the same bytes; otherwise that half is NOT_TESTED.",
+      "seconds": 0.941,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_retired_first_batch_points_to_originals",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "M07-M11 (the rewritten first batch) are gone from the index; their old IDs read the new original section with retired_from, and the old knowledge files are not shipped.",
+      "seconds": 0.508,
+      "detail": null
+    },
+    {
+      "test": "test_family.Family.test_workspace_cannot_live_in_a_method_skill",
+      "origin": "original",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "A workspace inside any registered method skill folder is refused, like one inside the core skill.",
+      "seconds": 0.146,
       "detail": null
     },
     {
@@ -749,7 +903,7 @@
       ],
       "status": "PASS",
       "description": "A write checks only its new files and moves the note to the new snapshot, so the next read still skips the chain.",
-      "seconds": 2.48,
+      "seconds": 1.282,
       "detail": null
     },
     {
@@ -761,7 +915,7 @@
       ],
       "status": "PASS",
       "description": "A broken or foreign note is ignored: the read does the full check and writes a fresh note.",
-      "seconds": 2.419,
+      "seconds": 1.489,
       "detail": null
     },
     {
@@ -773,7 +927,7 @@
       ],
       "status": "PASS",
       "description": "batch runs several read-only commands, loads the workspace once, keeps a failing call to itself and refuses writes.",
-      "seconds": 2.395,
+      "seconds": 1.27,
       "detail": null
     },
     {
@@ -785,7 +939,7 @@
       ],
       "status": "PASS",
       "description": "A changed original-words file, a missing draft text and a changed old snapshot are each caught on the next normal read.",
-      "seconds": 2.753,
+      "seconds": 1.295,
       "detail": null
     },
     {
@@ -797,7 +951,7 @@
       ],
       "status": "PASS",
       "description": "After a load the note vouches for the newest snapshot; the next load reads only that one snapshot and no referenced file again.",
-      "seconds": 2.523,
+      "seconds": 1.415,
       "detail": null
     },
     {
@@ -809,7 +963,7 @@
       ],
       "status": "PASS",
       "description": "The documented limit: an old snapshot edited in place with its size and modification time restored passes a normal read; doctor (full check) still catches it.",
-      "seconds": 2.528,
+      "seconds": 1.187,
       "detail": null
     },
     {
@@ -821,7 +975,7 @@
       ],
       "status": "PASS",
       "description": "flow advance moves to the next or a named station and clears the waiting mark; flow wait marks the current station as waiting for the person; flow end closes the flow as done or abandoned and a closed flow cannot be changed.",
-      "seconds": 4.486,
+      "seconds": 2.35,
       "detail": null
     },
     {
@@ -833,7 +987,7 @@
       ],
       "status": "PASS",
       "description": "flow start / save-station / advance / wait / link / end / list / show from the command line, with the flags the workbench page probes for.",
-      "seconds": 4.432,
+      "seconds": 4.44,
       "detail": null
     },
     {
@@ -845,7 +999,7 @@
       ],
       "status": "PASS",
       "description": "A flow may be tied to an existing task at start or later, and to draft versions of that task; the links are optional, only added, and must resolve.",
-      "seconds": 3.665,
+      "seconds": 2.084,
       "detail": null
     },
     {
@@ -857,7 +1011,7 @@
       ],
       "status": "PASS",
       "description": "flow list returns id, module, title, rhythm, current, total, waiting and updated_at for flows in progress, newest first (--all adds closed ones); flow show returns every station with n, name, state, waiting and blocks, and stations not yet reached have no blocks.",
-      "seconds": 2.247,
+      "seconds": 1.126,
       "detail": null
     },
     {
@@ -869,7 +1023,7 @@
       ],
       "status": "PASS",
       "description": "A once flow is only opened with the person's words asking for it, recorded as a confirmation; without them nothing is written; step flows carry no quote; a capability without a one-go version cannot be once; the words cannot be used as a personal fact.",
-      "seconds": 2.498,
+      "seconds": 1.363,
       "detail": null
     },
     {
@@ -881,7 +1035,7 @@
       ],
       "status": "PASS",
       "description": "A direct commit cannot rewrite or delete a saved result, change a flow's identity, rhythm or stations, reopen a closed flow, skip a version number, point past the last station or store a malformed block.",
-      "seconds": 4.938,
+      "seconds": 2.639,
       "detail": null
     },
     {
@@ -894,7 +1048,7 @@
       ],
       "status": "PASS",
       "description": "flow start opens a step flow on a catalog capability: the main line gets its seven stations by name, a capability without stations gets one station or the host's own names; unknown capabilities, empty titles and custom stations on a main line are refused.",
-      "seconds": 2.476,
+      "seconds": 1.364,
       "detail": null
     },
     {
@@ -906,7 +1060,7 @@
       ],
       "status": "PASS",
       "description": "flow save-station stores the four block types for a station that has been reached; saving again adds a version and the earlier one stays; the result is marked as a host draft; a station not yet reached and malformed or oversized blocks are refused.",
-      "seconds": 2.551,
+      "seconds": 1.4,
       "detail": null
     },
     {
@@ -918,7 +1072,7 @@
       ],
       "status": "PASS",
       "description": "A 0.3 workspace written before flows existed is refused with the missing collection named; migrate adds it empty and keeps every record; new blank records and the packaged template carry it.",
-      "seconds": 1.698,
+      "seconds": 0.865,
       "detail": null
     },
     {
@@ -930,7 +1084,7 @@
       ],
       "status": "PASS",
       "description": "inbox add stores one checked note file and answers {id,status}; the records revision does not move; list returns the five fields, oldest first; a target must be an existing task or version.",
-      "seconds": 2.21,
+      "seconds": 1.044,
       "detail": null
     },
     {
@@ -942,7 +1096,7 @@
       ],
       "status": "PASS",
       "description": "inbox add / list / done from the command line return exactly the documented JSON.",
-      "seconds": 1.437,
+      "seconds": 1.386,
       "detail": null
     },
     {
@@ -954,7 +1108,7 @@
       ],
       "status": "PASS",
       "description": "context carries the pending count and the oldest three notes, shortened, with what to do next; handled notes drop out; the budget still holds.",
-      "seconds": 0.953,
+      "seconds": 0.652,
       "detail": null
     },
     {
@@ -966,7 +1120,7 @@
       ],
       "status": "PASS",
       "description": "inbox done marks one note handled; pending, done and all filters agree; done twice is harmless; unknown or malformed IDs are refused.",
-      "seconds": 0.943,
+      "seconds": 0.497,
       "detail": null
     },
     {
@@ -978,7 +1132,7 @@
       ],
       "status": "PASS",
       "description": "A hand-edited note with an unknown field, a bad status or a mismatched ID is reported by file name; context still answers and carries the error.",
-      "seconds": 1.621,
+      "seconds": 0.763,
       "detail": null
     },
     {
@@ -990,7 +1144,7 @@
       ],
       "status": "PASS",
       "description": "Purging a note deletes only that file; purging a task or a private fact also removes the notes that point at it or quote it.",
-      "seconds": 5.455,
+      "seconds": 2.786,
       "detail": null
     },
     {
@@ -1001,7 +1155,7 @@
       ],
       "status": "PASS",
       "description": "Bundle includes matching confirmed learnings (at most 3, within budget) with usage labels and the work boundary.",
-      "seconds": 5.536,
+      "seconds": 4.864,
       "detail": null
     },
     {
@@ -1012,7 +1166,7 @@
       ],
       "status": "PASS",
       "description": "Disabled learnings leave the bundle; purge removes the note file, transcript evidence and reference.",
-      "seconds": 1.938,
+      "seconds": 1.361,
       "detail": null
     },
     {
@@ -1023,7 +1177,7 @@
       ],
       "status": "PASS",
       "description": "Host-watched video must state what was actually seen; link-only, unknown kind or task type are refused.",
-      "seconds": 0.94,
+      "seconds": 0.489,
       "detail": null
     },
     {
@@ -1034,7 +1188,7 @@
       ],
       "status": "PASS",
       "description": "A reference tagged as a learning without its save_learning confirmation is rejected on any commit path.",
-      "seconds": 0.558,
+      "seconds": 0.359,
       "detail": null
     },
     {
@@ -1045,7 +1199,7 @@
       ],
       "status": "PASS",
       "description": "A draft repeating 24+ consecutive characters of a non-public source is blocked; a paraphrase is not.",
-      "seconds": 2.262,
+      "seconds": 1.311,
       "detail": null
     },
     {
@@ -1056,7 +1210,7 @@
       ],
       "status": "PASS",
       "description": "Saving needs the user's own save_learning confirmation for this exact ID; note, transcript and consent are stored.",
-      "seconds": 1.516,
+      "seconds": 0.771,
       "detail": null
     },
     {
@@ -1067,7 +1221,7 @@
       ],
       "status": "PASS",
       "description": "Apply appends one 0.3 snapshot; old snapshot files, raw files, record content and hashes stay identical, and the workspace works again.",
-      "seconds": 1.477,
+      "seconds": 0.712,
       "detail": null
     },
     {
@@ -1078,7 +1232,7 @@
       ],
       "status": "PASS",
       "description": "A 0.2 workspace is refused until migrated; dry run names what will be added and kept, and writes nothing.",
-      "seconds": 0.736,
+      "seconds": 0.412,
       "detail": null
     },
     {
@@ -1089,7 +1243,7 @@
       ],
       "status": "PASS",
       "description": "A fault at any step of apply restores the pre-migration tree byte for byte and says so; a retry then succeeds.",
-      "seconds": 3.974,
+      "seconds": 2.28,
       "detail": null
     },
     {
@@ -1100,7 +1254,7 @@
       ],
       "status": "PASS",
       "description": "A collection registered after a workspace was written is reported, added empty by migrate, and present in new blank records; 0.1 records convert straight to the current format.",
-      "seconds": 1.437,
+      "seconds": 0.801,
       "detail": null
     },
     {
@@ -1111,7 +1265,7 @@
       ],
       "status": "PASS",
       "description": "migrate --rollback --confirm puts the 0.2 chain back, keeps the 0.3 snapshots aside, and does not roll back twice.",
-      "seconds": 2.711,
+      "seconds": 1.18,
       "detail": null
     },
     {
@@ -1122,7 +1276,7 @@
       ],
       "status": "PASS",
       "description": "Privacy purge still works across the 0.2 snapshots kept in the chain, and the migration backup cannot bring purged data back.",
-      "seconds": 3.429,
+      "seconds": 1.472,
       "detail": null
     },
     {
@@ -1134,7 +1288,7 @@
       ],
       "status": "PASS",
       "description": "The packaged catalog has no method body and no source name other than the VVAI credit; a wrong credit, duplicate id, unknown module, over-long text, broken station numbering or a main line without stations is refused, and a damaged file is reported instead of half-used.",
-      "seconds": 0.01,
+      "seconds": 0.006,
       "detail": null
     },
     {
@@ -1146,7 +1300,7 @@
       ],
       "status": "PASS",
       "description": "Every capability says which workflow module it corresponds to or calls; the names resolve in the registry. R-027 batch 1 added four task types to the registry for the four new modules, and the catalog maps each new module onto its own task type.",
-      "seconds": 0.004,
+      "seconds": 0.003,
       "detail": null
     },
     {
@@ -1158,7 +1312,7 @@
       ],
       "status": "PASS",
       "description": "modules list from the command line prints the catalog as JSON, with or without --workspace, and answers --help so a shell can probe for it.",
-      "seconds": 0.732,
+      "seconds": 0.539,
       "detail": null
     },
     {
@@ -1170,7 +1324,7 @@
       ],
       "status": "PASS",
       "description": "modules list returns eleven entries in the agreed shape: id, name, group, one-line use, deliverable, what you give and get, where it waits, what it reads and the sentence to copy; the two main lines also carry the one-go sentence.",
-      "seconds": 0.007,
+      "seconds": 0.004,
       "detail": null
     },
     {
@@ -1182,7 +1336,7 @@
       ],
       "status": "PASS",
       "description": "Only the two main lines and Vlog list stations: seven, eight and four, numbered from 1, each with a name, what it hands over, what the person does and a stop kind.",
-      "seconds": 0.003,
+      "seconds": 0.002,
       "detail": null
     },
     {
@@ -1194,7 +1348,7 @@
       ],
       "status": "PASS",
       "description": "platform list / init / save / show from the command line, and context before and after the profile exists.",
-      "seconds": 1.748,
+      "seconds": 1.773,
       "detail": null
     },
     {
@@ -1206,19 +1360,28 @@
       ],
       "status": "PASS",
       "description": "context names the missing profile and the platform init step; once confirmed it carries the profile and pointers to what was filed under that platform; a private fact does not ride along in the profile.",
-      "seconds": 3.366,
+      "seconds": 1.822,
       "detail": null
     },
     {
       "test": "test_platform.PlatformProfile.test_init_asks_and_suggests_without_writing",
+      "origin": "original",
+      "acceptance_ids": [],
+      "status": "PASS",
+      "description": "platform init writes nothing: it returns the questions to ask, starting values traced to the positioning or the platform's method document, and what still has no answer; 视频号 says its methods are borrowed, X says it has none.",
+      "seconds": 1.071,
+      "detail": null
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_init_reads_a_long_positioning_whole",
       "origin": "original",
       "acceptance_ids": [
         "PLAT02",
         "R016"
       ],
       "status": "PASS",
-      "description": "platform init writes nothing: it returns the questions to ask, starting values traced to the positioning or the platform's method document, and what still has no answer; 视频号 says its methods are borrowed, X says it has none.",
-      "seconds": 2.343,
+      "description": "R-041: a confirmed positioning longer than the context budget still gives platform init its starting values (feasibility included) instead of a KeyError; nothing is written.",
+      "seconds": 1.237,
       "detail": null
     },
     {
@@ -1229,8 +1392,8 @@
         "R016"
       ],
       "status": "PASS",
-      "description": "小红书 reads 02, 抖音 04 and 05, 视频号 borrows 04 and 05 and says so, 朋友圈 reads 06, X has no method document and says so; search and bundle use the same route; a confirmed profile's own route wins.",
-      "seconds": 1.93,
+      "description": "小红书 reads 02, 抖音 04 and 05, 视频号 borrows 04 and 05 and says so, 朋友圈 reads 06, X has no method document and says so; search and bundle use the same route; a confirmed profile's own route wins. (The teacher's packages, A-, join by task type on every platform and are left out of the route comparison.)",
+      "seconds": 1.74,
       "detail": null
     },
     {
@@ -1242,7 +1405,7 @@
       ],
       "status": "PASS",
       "description": "xhs, 小红书 and xiaohongshu are one platform, 推特 and twitter are X; the five platforms are listed; a preference filed under one spelling is read under the others; an unknown platform gets no profile.",
-      "seconds": 2.04,
+      "seconds": 0.813,
       "detail": null
     },
     {
@@ -1254,7 +1417,7 @@
       ],
       "status": "PASS",
       "description": "Purging a profile version removes it, later versions and its confirming words; tasks that inherited it stay and lose only the pointer; the earlier version is current again.",
-      "seconds": 4.294,
+      "seconds": 1.645,
       "detail": null
     },
     {
@@ -1266,7 +1429,7 @@
       ],
       "status": "PASS",
       "description": "platform save needs the person's confirming words and every field; it records the confirmation and version 1; saving again appends version 2 and leaves version 1 as it was.",
-      "seconds": 1.628,
+      "seconds": 0.783,
       "detail": null
     },
     {
@@ -1278,7 +1441,7 @@
       ],
       "status": "PASS",
       "description": "A profile row cannot be committed without its own confirmation, under a non-canonical or unknown platform name, with a version gap or a route to a document that does not exist; an earlier version cannot be rewritten.",
-      "seconds": 4.168,
+      "seconds": 1.712,
       "detail": null
     },
     {
@@ -1290,7 +1453,7 @@
       ],
       "status": "PASS",
       "description": "A task and its brief record the profile version they inherit; a new version marks that platform's tasks in progress for revalidation and leaves others alone; review binds the task to the current version; a brief can list this piece's exceptions.",
-      "seconds": 5.102,
+      "seconds": 2.607,
       "detail": null
     },
     {
@@ -1302,7 +1465,7 @@
       ],
       "status": "PASS",
       "description": "preference add / preference list from the command line, with repeated --purpose and a replacement.",
-      "seconds": 1.415,
+      "seconds": 1.139,
       "detail": null
     },
     {
@@ -1314,7 +1477,7 @@
       ],
       "status": "PASS",
       "description": "Committing a snapshot whose confirming words were never written says which raw file is missing and which command writes it, instead of pointing at repair.",
-      "seconds": 0.755,
+      "seconds": 0.52,
       "detail": null
     },
     {
@@ -1326,7 +1489,7 @@
       ],
       "status": "PASS",
       "description": "No quote or no rule is refused and nothing is written; a preference saved without public use is stored but not handed to context, and the receipt says so.",
-      "seconds": 1.081,
+      "seconds": 0.497,
       "detail": null
     },
     {
@@ -1338,7 +1501,7 @@
       ],
       "status": "PASS",
       "description": "preference add alone records the confirming words, their raw file and an active preference, and returns a readback receipt; context reads it for each purpose it lists.",
-      "seconds": 1.826,
+      "seconds": 0.771,
       "detail": null
     },
     {
@@ -1350,7 +1513,7 @@
       ],
       "status": "PASS",
       "description": "--replaces supersedes the named preference in the same step; a missing or already replaced ID is refused with a message that names it.",
-      "seconds": 1.336,
+      "seconds": 0.619,
       "detail": null
     },
     {
@@ -1362,7 +1525,7 @@
       ],
       "status": "PASS",
       "description": "A preference stored earlier with purpose “口播稿／Vlog、短视频” is read by context for any one of them; unrelated purposes and platforms still miss.",
-      "seconds": 1.656,
+      "seconds": 0.626,
       "detail": null
     },
     {
@@ -1374,7 +1537,7 @@
       ],
       "status": "PASS",
       "description": "When the checked report of a completed interview is purged, the interview stays and counts as ended without a check.",
-      "seconds": 3.319,
+      "seconds": 1.37,
       "detail": null
     },
     {
@@ -1386,7 +1549,7 @@
       ],
       "status": "PASS",
       "description": "Titles, method sets and other extension entries stay through a purge of something else (the old purge emptied every extensions field).",
-      "seconds": 3.632,
+      "seconds": 1.629,
       "detail": null
     },
     {
@@ -1398,7 +1561,7 @@
       ],
       "status": "PASS",
       "description": "Purging one fact from an interview takes that fact and its own answer only; the session, its other turns and facts stay, and the interview can go on.",
-      "seconds": 2.757,
+      "seconds": 1.688,
       "detail": null
     },
     {
@@ -1410,7 +1573,7 @@
       ],
       "status": "PASS",
       "description": "A purged question leaves the person's answer in place; the answer only loses the pointer to that question.",
-      "seconds": 1.304,
+      "seconds": 0.724,
       "detail": null
     },
     {
@@ -1422,7 +1585,7 @@
       ],
       "status": "PASS",
       "description": "Purging “好” or a short reply takes only that object; a long private sentence still takes a draft that quotes it.",
-      "seconds": 4.559,
+      "seconds": 2.275,
       "detail": null
     },
     {
@@ -1434,7 +1597,7 @@
       ],
       "status": "PASS",
       "description": "A group saved with multiple lets the person pick several candidates in one confirmation; the readback lists them, the label names them all, context offers them for merging; merge takes all of them by default or a part of them, never one they did not pick; over max_select, extras mixed in, or two picks in an ordinary group are refused; ordinary groups read back as before.",
-      "seconds": 4.307,
+      "seconds": 1.864,
       "detail": null
     },
     {
@@ -1446,7 +1609,7 @@
       ],
       "status": "PASS",
       "description": "From the command line --item can be repeated on candidates select and merge for a group that allows several picks; candidates show reads them back.",
-      "seconds": 1.498,
+      "seconds": 1.298,
       "detail": null
     },
     {
@@ -1458,7 +1621,7 @@
       ],
       "status": "PASS",
       "description": "No commit path can give an ordinary group several picks, record a multiple group's pick without item_ids, exceed max_select, or merge a candidate the person did not pick.",
-      "seconds": 2.778,
+      "seconds": 1.336,
       "detail": null
     },
     {
@@ -1470,7 +1633,7 @@
       ],
       "status": "PASS",
       "description": "The same unsupported personal experience is blocked in a writing task but only listed as a reminder in a props or situation task (stored on the version's receipt, not a blocker); an unsupported result or number blocks in both; the four new task types need no brief; a version can never be the source of a fact.",
-      "seconds": 6.746,
+      "seconds": 3.383,
       "detail": null
     },
     {
@@ -1482,7 +1645,7 @@
       ],
       "status": "PASS",
       "description": "workflow options for hooks accepts {\"rows\":[...],\"split_evenly\":[...]}: every row names its set in extensions.method_set and the sets are equal, otherwise nothing is saved; a plain list of options works as before.",
-      "seconds": 2.261,
+      "seconds": 1.206,
       "detail": null
     },
     {
@@ -1495,7 +1658,7 @@
       ],
       "status": "PASS",
       "description": "The new fields (multiple, max_select, item_ids, method_set, split_evenly, receipt reminders) are optional: a 0.3 state without them validates unchanged, and the emitted record schema carries them, so old workspaces need no migration.",
-      "seconds": 0.963,
+      "seconds": 0.371,
       "detail": null
     },
     {
@@ -1507,20 +1670,21 @@
       ],
       "status": "PASS",
       "description": "A group that declares split_evenly must label every candidate with a registered method set and give each set the same number; the labels read back on the items and the group names the sets; a missing label, an unequal split, an undeclared or unregistered set is refused with nothing written; without the declaration only the labels are checked, and the full 48 of the sixteen methods still go through with sections 16 x 3.",
-      "seconds": 1.848,
+      "seconds": 1.105,
       "detail": null
     },
     {
-      "test": "test_r027_methods.R027Methods.test_context_and_bundle_bring_the_new_methods_within_budget",
+      "test": "test_r027_methods.R027Methods.test_context_and_bundle_bring_the_original_methods_within_budget",
       "origin": "original",
       "acceptance_ids": [
         "R27M03",
         "R021",
-        "R027"
+        "R027",
+        "R040"
       ],
       "status": "PASS",
-      "description": "context --task-type for each new module returns at most five cards from its own document, the overview first, unread and within the total budget even at 1024 characters; knowledge bundle carries the sections the host actually read and never exceeds its budget; the hooks route shows the sixteen methods' overview next to the existing opening formulas.",
-      "seconds": 11.819,
+      "description": "context --task-type for each of the four modules returns cards from its own original package, the entry first, unread and within the total budget even at 1024 characters; knowledge bundle carries the sections the host actually read and never exceeds its budget; the hooks route shows the sixteen methods' entry next to the existing opening formulas.",
+      "seconds": 3.828,
       "detail": null
     },
     {
@@ -1529,48 +1693,39 @@
       "acceptance_ids": [
         "R27M04",
         "R021",
-        "R027"
+        "R027",
+        "R040"
       ],
       "status": "PASS",
-      "description": "Adding M07-M11 does not push any existing module's cards out: for every task type other than hooks, on every platform and query tried, the cards are exactly those computed from the original 63 methods; hooks keeps its original documents and still shows the matching opening-formula sections when the query asks for them.",
-      "seconds": 87.45,
+      "description": "The original packages do not push any module's existing cards out: for every task type other than the four modules and hooks, on every platform and query tried, the cards computed from the original 63 methods still come first and in the same order; package cards only fill places left over.",
+      "seconds": 98.891,
       "detail": null
     },
     {
-      "test": "test_r027_methods.R027Methods.test_method_bodies_keep_the_professional_definitions_counts_and_stops",
-      "origin": "original",
-      "acceptance_ids": [
-        "R27M02",
-        "R027"
-      ],
-      "status": "PASS",
-      "description": "The rewritten bodies keep each method's own definitions, numbers, deliverable shape and stop points: props three kinds of three with pros and cons and an invitation in the same turn; situations two plus two with an opening each and a crowd comparison; uplift rational lines with theory and emotional lines by position, then which to adopt; Vlog three sets, scenes in three columns, four-column shots and ten verified songs; the sixteen opening methods in their fixed order, three each, 48 in all.",
-      "seconds": 0.141,
-      "detail": null
-    },
-    {
-      "test": "test_r027_methods.R027Methods.test_new_documents_are_indexed_whitelisted_and_credited",
-      "origin": "original",
-      "acceptance_ids": [
-        "R27M01",
-        "R027"
-      ],
-      "status": "PASS",
-      "description": "M07-M11 are indexed section by section with whole-file hashes that match, every section resolves and stays small enough for the bundle, each document opens with an overview that names its sections, the files are on the release whitelist, and their ownership rows credit VVAI.",
-      "seconds": 0.276,
-      "detail": null
-    },
-    {
-      "test": "test_r027_methods.R027Methods.test_registry_and_catalog_wire_the_new_modules",
+      "test": "test_r027_methods.R027Methods.test_registry_and_catalog_wire_the_modules",
       "origin": "original",
       "acceptance_ids": [
         "R27M06",
         "R027",
-        "R028"
+        "R028",
+        "R040"
       ],
       "status": "PASS",
-      "description": "The four new task types are registered without a brief requirement and with experience reminders instead of blocks; the hooks module lists its two method sets; the catalog maps prop, situation, uplift and vlog onto them and the Vlog entry says the storyboard waits for drawing ability.",
-      "seconds": 0.129,
+      "description": "The four task types are registered without a brief requirement and with experience reminders instead of blocks; the hooks module lists its two method sets; the catalog maps every module to its method skill, and prop, situation, uplift and vlog onto their task types.",
+      "seconds": 0.132,
+      "detail": null
+    },
+    {
+      "test": "test_r027_methods.R027Methods.test_rewritten_documents_are_retired",
+      "origin": "original",
+      "acceptance_ids": [
+        "R27M01",
+        "R027",
+        "R040"
+      ],
+      "status": "PASS",
+      "description": "The rewritten first batch is gone from the package and the index; the four module routes no longer name a document (their original packages join by task type), the hooks route keeps the opening formulas and features the sixteen methods' entry.",
+      "seconds": 0.133,
       "detail": null
     },
     {
@@ -1581,8 +1736,8 @@
         "R027"
       ],
       "status": "PASS",
-      "description": "No file under source/ carries the original author's name or the original skill identifiers; the credit is VVAI everywhere it is given; the internal source map lives outside source/ and outside the package whitelist.",
-      "seconds": 0.187,
+      "description": "No file under source/ carries the original author's name or the original skill identifiers (the method skills included); the credit is VVAI everywhere it is given; the internal source map and the import lock live outside source/ and outside the package whitelist.",
+      "seconds": 0.257,
       "detail": null
     },
     {
@@ -1594,7 +1749,7 @@
       ],
       "status": "PASS",
       "description": "A method read twice appears once (the latest reading); a reading of an older version of a packaged method is left out.",
-      "seconds": 0.639,
+      "seconds": 1.157,
       "detail": null
     },
     {
@@ -1606,7 +1761,7 @@
       ],
       "status": "PASS",
       "description": "With a positioning and a full brief that together nearly fill the personal budget, facts still come through; the long parts fall back to short views and say so.",
-      "seconds": 2.255,
+      "seconds": 2.554,
       "detail": null
     },
     {
@@ -1618,7 +1773,7 @@
       ],
       "status": "PASS",
       "description": "bundle matches readings against every candidate, not only the first 30.",
-      "seconds": 0.186,
+      "seconds": 0.543,
       "detail": null
     },
     {
@@ -1630,7 +1785,7 @@
       ],
       "status": "PASS",
       "description": "Topics rank by the preset the task type registers; hooks always by the hooks preset.",
-      "seconds": 0.597,
+      "seconds": 0.63,
       "detail": null
     },
     {
@@ -1642,7 +1797,7 @@
       ],
       "status": "PASS",
       "description": "knowledge bundle brings at most three saves chosen by platform, tags and word overlap, names each save, marks them guidance only and keeps them inside their share of the knowledge budget alongside learnings and methods.",
-      "seconds": 3.43,
+      "seconds": 7.258,
       "detail": null
     },
     {
@@ -1654,7 +1809,7 @@
       ],
       "status": "PASS",
       "description": "saves add / list / show from the command line, the bundle that brings the save in, the version that records using it, and the promotion hint.",
-      "seconds": 2.919,
+      "seconds": 2.943,
       "detail": null
     },
     {
@@ -1666,7 +1821,7 @@
       ],
       "status": "PASS",
       "description": "A draft that repeats 24 or more consecutive characters of a saved original is blocked like any guidance-only source; borrowing the idea in one's own words is not.",
-      "seconds": 0.953,
+      "seconds": 0.977,
       "detail": null
     },
     {
@@ -1678,7 +1833,7 @@
       ],
       "status": "PASS",
       "description": "saves list finds entries by words, tags and platform (any spelling), newest first or best match first; saves show returns the original text and the nod that saved it.",
-      "seconds": 0.949,
+      "seconds": 1.014,
       "detail": null
     },
     {
@@ -1690,7 +1845,7 @@
       ],
       "status": "PASS",
       "description": "Without the person's nod nothing is saved; a link with no content, a host account with no stated scope, a missing gist, fewer than 3 or more than 5 tags, untyped tags and secrets are refused; nothing is written.",
-      "seconds": 0.792,
+      "seconds": 0.81,
       "detail": null
     },
     {
@@ -1702,7 +1857,7 @@
       ],
       "status": "PASS",
       "description": "privacy purge of a save removes its row, original text, nod and any learning entry made from it from every file; drafts that drew on it stay and only lose the pointer.",
-      "seconds": 1.987,
+      "seconds": 2.029,
       "detail": null
     },
     {
@@ -1714,7 +1869,7 @@
       ],
       "status": "PASS",
       "description": "A save row cannot be committed without its own nod, as public, with thin tags or a foreign original; saves are append-only; someone else's content and the nod that saved it cannot become the person's own fact.",
-      "seconds": 1.832,
+      "seconds": 1.964,
       "detail": null
     },
     {
@@ -1726,7 +1881,7 @@
       ],
       "status": "PASS",
       "description": "A pasted text, a link with text, and the host's account of a screenshot can each be saved with a gist, 3 to 5 tags and a short nod; the nod is recorded as a confirmation, the original is kept, and the save is personal use only.",
-      "seconds": 0.75,
+      "seconds": 0.771,
       "detail": null
     },
     {
@@ -1738,7 +1893,7 @@
       ],
       "status": "PASS",
       "description": "A saved version records the saves it drew on; a save used at least once is marked suggest_promote in saves list and bundle with the learning save step; promotion still needs the breakdown and the person's own confirmation.",
-      "seconds": 1.823,
+      "seconds": 2.288,
       "detail": null
     },
     {
@@ -1750,7 +1905,7 @@
       ],
       "status": "PASS",
       "description": "A 0.3 workspace written before the save box existed is refused with the missing collections named; migrate adds them empty, keeps every record, and saving then works.",
-      "seconds": 0.767,
+      "seconds": 0.773,
       "detail": null
     },
     {
@@ -1761,7 +1916,7 @@
       ],
       "status": "PASS",
       "description": "--via on preference add, consent update and interview append-turn; the default is chat and an unknown value is refused before anything is written.",
-      "seconds": 1.449,
+      "seconds": 1.549,
       "detail": null
     },
     {
@@ -1772,7 +1927,7 @@
       ],
       "status": "PASS",
       "description": "preference add and consent update write via on the confirmation turn and its raw file: chat unless told otherwise, workbench when the page button gave the words; receipts and listings read it back.",
-      "seconds": 0.705,
+      "seconds": 0.727,
       "detail": null
     },
     {
@@ -1783,7 +1938,7 @@
       ],
       "status": "PASS",
       "description": "A confirmation appended for commands that cite a prepared turn (positioning confirm and the like) can be marked with append-turn --via; a confirmation recorded without via reads as chat.",
-      "seconds": 0.867,
+      "seconds": 0.954,
       "detail": null
     },
     {
@@ -1794,7 +1949,7 @@
       ],
       "status": "PASS",
       "description": "A via outside chat/workbench is refused by the commands, by append-turn and by a direct commit, and nothing is written; via on a turn that is not a confirmation is refused too.",
-      "seconds": 0.664,
+      "seconds": 0.725,
       "detail": null
     },
     {
@@ -1803,7 +1958,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "`install.py --check-only` prints the report and leaves both skill folders untouched.",
-      "seconds": 0.574,
+      "seconds": 0.946,
       "detail": null
     },
     {
@@ -1812,7 +1967,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "Only the hosts actually present are chosen; none present means both.",
-      "seconds": 0.133,
+      "seconds": 0.142,
       "detail": null
     },
     {
@@ -1821,7 +1976,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "The pre-install check reports Python, package, disk, path, both hosts and the workspace, each with a fix.",
-      "seconds": 0.469,
+      "seconds": 0.917,
       "detail": null
     },
     {
@@ -1830,7 +1985,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "A brand-new profile path (nothing created yet) still gets a disk-space reading instead of crashing.",
-      "seconds": 0.452,
+      "seconds": 0.872,
       "detail": null
     },
     {
@@ -1839,7 +1994,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "If switching one host fails, the other host's new copy is removed and its old copy restored.",
-      "seconds": 10.841,
+      "seconds": 23.961,
       "detail": null
     },
     {
@@ -1848,7 +2003,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "Both copies are verified; workspace gets AGENTS.md and CLAUDE.md; personal records stay unchanged.",
-      "seconds": 22.032,
+      "seconds": 41.104,
       "detail": null
     },
     {
@@ -1857,7 +2012,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "README's AI steps name files that ship in the package and flags the installers really accept.",
-      "seconds": 0.225,
+      "seconds": 0.223,
       "detail": null
     },
     {
@@ -1868,7 +2023,7 @@
       ],
       "status": "PASS",
       "description": "A failed migration leaves the workspace byte for byte as it was and keeps the old skill; a retry then succeeds.",
-      "seconds": 23.211,
+      "seconds": 46.637,
       "detail": null
     },
     {
@@ -1879,7 +2034,7 @@
       ],
       "status": "PASS",
       "description": "With automatic migration off, an old workspace gets a preview; skill and records stay exactly as they were.",
-      "seconds": 18.298,
+      "seconds": 40.15,
       "detail": null
     },
     {
@@ -1890,7 +2045,7 @@
       ],
       "status": "PASS",
       "description": "Only the two newest local-edition copies survive in the backup folder; the original edition's copies and anything else there are untouched.",
-      "seconds": 16.277,
+      "seconds": 33.874,
       "detail": null
     },
     {
@@ -1901,7 +2056,7 @@
       ],
       "status": "PASS",
       "description": "Install-Codex.ps1 upgrades and migrates an old workspace with no extra switches; -NoMigration only previews.",
-      "seconds": 33.966,
+      "seconds": 69.968,
       "detail": null
     },
     {
@@ -1912,7 +2067,7 @@
       ],
       "status": "PASS",
       "description": "If replacing the skill fails after the records were migrated, the migration is rolled back and the old skill is back.",
-      "seconds": 25.685,
+      "seconds": 50.89,
       "detail": null
     },
     {
@@ -1923,7 +2078,7 @@
       ],
       "status": "PASS",
       "description": "A 0.2 workspace is backed up, migrated to 0.3, every old file kept byte for byte, and the change explained in plain Chinese.",
-      "seconds": 19.133,
+      "seconds": 42.742,
       "detail": null
     },
     {
@@ -1932,7 +2087,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 0.451,
+      "seconds": 0.484,
       "detail": null
     },
     {
@@ -1941,7 +2096,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 1.126,
+      "seconds": 1.172,
       "detail": null
     },
     {
@@ -1950,7 +2105,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 0.361,
+      "seconds": 0.947,
       "detail": null
     },
     {
@@ -1959,7 +2114,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 1.472,
+      "seconds": 2.0,
       "detail": null
     },
     {
@@ -1968,7 +2123,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 0.121,
+      "seconds": 0.139,
       "detail": null
     },
     {
@@ -1977,7 +2132,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 0.751,
+      "seconds": 1.937,
       "detail": null
     },
     {
@@ -1986,7 +2141,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 0.114,
+      "seconds": 0.129,
       "detail": null
     },
     {
@@ -1995,16 +2150,16 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 1.18,
+      "seconds": 2.852,
       "detail": null
     },
     {
-      "test": "test_local_library.LocalLibrary.test_old_workspace_and_original_install_are_preserved",
+      "test": "test_local_library.LocalLibrary.test_old_workspace_kept_and_original_edition_switched_only_on_request",
       "origin": "local",
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 11.51,
+      "seconds": 27.085,
       "detail": null
     },
     {
@@ -2013,7 +2168,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": null,
-      "seconds": 0.16,
+      "seconds": 0.197,
       "detail": null
     },
     {
@@ -2022,7 +2177,7 @@
       "acceptance_ids": [],
       "status": "PASS",
       "description": "After copying the folder elsewhere: same records, doctor passes, learnings and read evidence still work, no old path inside.",
-      "seconds": 3.552,
+      "seconds": 5.505,
       "detail": null
     }
   ],

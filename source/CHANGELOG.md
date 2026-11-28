@@ -1,3 +1,40 @@
+# v0.5.0
+
+天机改成“一个 Agent + 11 个能单独跑的方法 skill”，老师的 11 个授权方法包整包原样并入（R-040）；原排在 v0.4.4 的三条修复一起发出（R-038、R-039、R-037 第 4 条），另修平台建档的一处崩溃（R-041）。数据格式没有改，仍是 0.3，装上就能用，不需要升级资料。原版和本地知识库版同一个版本号。
+
+改变：
+
+- 方法 skill（R-040）：天机本体 `vv-content-workbench` 旁边多了 11 个 `tianji-*`：`tianji-positioning`（深度定位）、`tianji-style`（语言风格）、`tianji-topic`（选题日报）、`tianji-ip`（IP 人设视频全流程）、`tianji-marketing`（引流获客视频全流程）、`tianji-opening`（开头）、`tianji-prop`（道具）、`tianji-situation`（情境）、`tianji-uplift`（内容升华）、`tianji-vlog`（Vlog）、`tianji-video`（视频分析）。
+  - 每个方法 skill 里，老师的原包整包原样放在 `orig/`，示例和案例都不改。只做了几处机械改动：老师名字换成 VVAI，原技能标识换成 `tianji-*`，文件名里的资源站水印去掉，原包入口改名 `orig/METHOD.md`，原包的存档脚本换成拦截桩（一运行就提示改用天机的命令）。
+  - 外面一层短入口 `SKILL.md` 写明怎么找天机引擎、怎么读写档案、哪几处以天机为准；没有天机工作区时先说明，只在对话里交付，不写文件。Codex 里这 11 个关掉自动调用，要手动 `$tianji-…` 调起。
+  - 总规则改名《VVAI创作方法项目规则》，放在天机本体 `references/方法总规则.md`。
+- 天机 Agent：Claude Code 多一个 `~/.claude/agents/tianji.md`，用 `claude --agent tianji` 打开就是天机主会话（不接受当子 Agent 委派）。工作区说明模板加了一段“天机的方法 skill”。
+- 引擎（R-040）：
+  - 新增 `scripts/family.py` 和 `knowledge/family.json`：原包按字符位置分节建索引（1418 节，内容相同的公共文件只收一份）；`family:` 路径只能进登记过的方法 skill，跳不出去；工作区不能放进任何方法 skill 文件夹。
+  - 原包里的示例和案例读成证据时只当写法参考，不带公开授权，正文照搬 24 个字会被拦。
+  - 方法卡只放原包入口那几节，排在 VV 自己的方法后面；搜索结果里原包最多占一半，不会挤掉 VV 的方法和同步来的资料。
+  - 第一批改写版 M07–M11（`knowledge/07`–`11`）退役，以原包为准：旧编号读到对应原包入口的第一节（带 `retired_from`），引用旧编号的平台档案照常能读，进行中的旧任务在 `knowledge bundle` 里照常认旧证据。
+  - `modules list` 每个模块多 `skill`、`skill_dir`；`doctor` 多两项：方法 skill 是否齐全（`knowledge.family`）、工作区说明是不是旧版（`workspace_instructions`，`init` 不会覆盖本人改过的说明）。
+- 打包和安装（R-040）：
+  - 安装包里的目录压平成 `skills/<名字>/`（包内最长路径 121 字符，Windows 默认“全部解压缩”套两层也在 240 以内）；只有 Codex 插件源码 zip 保留插件目录结构。每个方法 skill 有自己的清单。Vlog 的三镜风格样张 `storyboard-realistic.html` 是唯一放行的非文本文件，打包时检查没有脚本、没有外链。
+  - 安装器整组装：天机本体、11 个方法 skill 和（Claude Code）`tianji.md` 一起装、一起备份，中途失败全部退回。不是天机装的同名 `tianji-*` 文件夹或 `tianji.md` 会让安装停下，什么都不改。旧版登记过、新版不要的方法 skill 一起移进备份。
+  - 从这一版起，同一个宿主上原版和本地知识库版不能同时装；要换版本加 `--switch-edition`（PowerShell `-SwitchEdition`），另一版整组移进备份。
+- 创作流程接写稿任务（R-038）：新命令 `candidates promote`，把本人在流程里选定的选题或开头带进写稿任务，开头门禁从此也管流程稿；开头带进来以后旧稿对不上，要另存一版以这个开头起头的。重开候选或另存一组替代时，关联的任务标成要复核，再带进来要本人原话。两条主线 `flow start` 可以带 `--task-id`，或带 `--platform`、`--purpose` 同时开写稿任务；`flow end` 时没带进任务会提醒。网页首页“等你点头”“上次停在哪”“最近动态”都显示流程和候选组。
+- 私密原文拦截（R-039）：未公开的原话和事实，去掉空格和标点后不少于 6 个字的才查；整句出现、或 24 字以上有连续 24 个字一样都拦，改个标点、截掉几个字照样拦。不到 6 个字的事实（例如城市名）不在全文里查，只拦引用它的声明；`context` 里被拿掉的定位或任务会写明原因（`withheld`）。
+- 一次读多节（R-037 第 4 条）：`knowledge read --input <reads.json>` 一次读最多 10 处，同一次提交，有一条不对整批不写。
+- 平台建档（R-041）：定位很长时 `platform init` 会报“输入字段缺失”，现在建档时读完整定位，不再走上下文预算。
+
+开发仓库：
+
+- `tools/import_originals.py` 从原材料只读导入原包，结果和每个文件的哈希记在 `docs/内部/原包锁定.json`；测试逐字节核对，本机有原材料时再重新导入比对一遍。
+- 本地知识库版由 `local-edition/derive.py` 生成时带上 11 个方法 skill 和 `agents/tianji.md`。
+
+已知限制：
+
+- Codex 会不会把子文件夹里的 `SKILL.md` 当成单独的 skill、多装 11 个 skill 后技能列表会不会挤掉别的：本机没有 Codex 命令行，没有实测（原包入口已改名 `METHOD.md`，就算会扫也扫不到）。
+- 没有在真机上验证：`tianji.md` 只在 `--agent` 下生效、不被当子 Agent 委派；单独调用方法 skill 时模型确实走 `workbench.py`、不另写档案文件；用户名带空格时 `${CLAUDE_SKILL_DIR}` 路径正常。
+- R-037 的其余几条（确认一步写入、参数统一、`modules guide`）和改 schema 的那批顺延 v0.6.0。
+
 # v0.4.3
 
 整理版：安装器加上环境自检，原版和本地知识库版改成共用一份代码（R-035），测试只留一份（R-036）。数据格式没有改，仍是 0.3，装上就能用，不需要升级资料。功能和 v0.4.2 一样。

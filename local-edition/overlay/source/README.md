@@ -22,11 +22,11 @@ $src = '<用户给的路径>'; $d = "$env:USERPROFILE\Downloads\tianji-install";
 
 - 路径用单引号括起来；路径本身含单引号时把它写成两个单引号。
 - 这条命令会把 zip 解压到“下载\tianji-install”，自己找到安装器并运行，不需要你去读解压后的中文目录名（某些终端会把中文目录名显示成乱码）。
-- 不要只复制 `codex/.../SKILL.md` 或 skill 文件夹：那样会跳过文件校验，也只装到一边。
+- 不要只复制 `skills/` 里的某个 skill 文件夹：那样会跳过文件校验，也只装到一边，天机本体和方法 skill 还会对不上。
 
 ### 2. 安装器做什么、其他系统怎么装
 
-下文的 `<包目录>` 指同时含有 `install.py`、`Install-Codex.ps1` 和 `codex` 文件夹的那一层。
+下文的 `<包目录>` 指同时含有 `install.py`、`Install-Codex.ps1` 和 `skills` 文件夹的那一层。
 
 - **Windows**：上面那条命令最后一步就是 `powershell -NoProfile -ExecutionPolicy Bypass -File "<包目录>\Install-Codex.ps1"`。
 
@@ -41,6 +41,7 @@ $src = '<用户给的路径>'; $d = "$env:USERPROFILE\Downloads\tianji-install";
   输出是 JSON：`installed: true` 为成功；`environment.checks` 里 `ok: false` 的项附有 `fix`。
 
 - 用户指定了资料存放位置时，Windows 在命令末尾的 `$ps1.FullName` 后面加 `-Workspace '<目录>'`，其他系统加 `--workspace "<目录>"`。用户没说就用默认的 `文档/VV-Content-Workbench-Local`，不要追问。
+- 输出说这台电脑已经装了另一版天机（飞书原版 `vv-content-workbench`），退出码 6、什么都没改：向用户说明两版不能同时装，换成本地版会把原版整组移进备份（个人资料不受影响）。用户同意后，Windows 在命令末尾加 `-SwitchEdition`，其他系统加 `--switch-edition`，重跑同一条命令。用户不同意就停下。
 
 ### 3. 如果被拒绝写入
 
@@ -77,6 +78,7 @@ $src = '<用户给的路径>'; $d = "$env:USERPROFILE\Downloads\tianji-install";
 | `00_安装与开始使用.md` | 安装细节与命令行参数 |
 | `01_与飞书原版的区别.md` | 本地版和飞书版的区别 |
 | `02_使用手册.md` | 能做什么、怎么用、示例 |
-| `codex/` | skill 本体和随包知识库 |
+| `skills/` | 天机本体（含随包知识库）和 11 个 `tianji-*` 方法 skill |
+| `agents/` | Claude Code 的天机 Agent 文件 `tianji.md` |
 | `Codex_本地版插件.zip`、`WorkBuddy_本地版技能.zip` | 其他宿主的导入包，一般用不到 |
 | `validation/` | 本版测试与验证报告 |
