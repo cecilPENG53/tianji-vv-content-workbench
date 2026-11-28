@@ -1,0 +1,47 @@
+{
+  "skill": "tianji-uplift",
+  "display_name": "内容升华",
+  "version": "1.2.4",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "10cf05749175ab1d75d7c7bc46651fc6471202f277b03192aaefd052f217f37c"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "42a52bfff16ba3394a320f6c6b74cfc828529e95a076620ae552bd9c859cc55e"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "2d374ad8383f51020953973cd5a0a1d763f06c88596629ca443c4a85a6386cb8"
+    },
+    {
+      "target": "references/audience-context.md",
+      "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "target": "references/emotional-lines.md",
+      "target_sha256": "bb1045ee603c2f2880139345651419b9e242e98138b7d7c48284e9adb71ba735"
+    },
+    {
+      "target": "references/rational-uplift.md",
+      "target_sha256": "e91e0c87a4f85c1a9cbc2402fd9eada5313b1d5c31e9343fb6fe336fb887eee0"
+    },
+    {
+      "target": "references/sources.md",
+      "target_sha256": "44f0bb81449bb35b7bacfc4af17bb94d9b4df1ee29a0b4a26a3599221a8ed3be"
+    },
+    {
+      "target": "references/student-context.md",
+      "target_sha256": "3e477f5ed7956e21cf68977a0b87eb03d06c30787f5e10a5cef97ead2a9b1e22"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "d17e36e2c666cbce6b202e0b81135b829fa84dbeb31900a978dd29f19d7db5ff"
+    },
+    {
+      "target": "示例.md",
+      "target_sha256": "32c8f40423c452a3e86f2e2e8ca64753107e1eb52a20cc2e291c90ebfd4b3aba"
+    }
+  ]
+}

@@ -337,6 +337,8 @@ def validate_new_evidence(root,old,state):
         ref=next((r for r in state['references'] if r['id']==e['source_id']),None)
         if e['source_id'] in method_ids:
             m=read_method(e['source_id']);require(e['source_type']=='method' and e['source_version']==m['version'] and e['content_hash']==digest(m['body']),'本地方法回执与实际正文不符',5)
+            # R-040: an original package's example is guidance only; a receipt may not claim public use of it.
+            require(m.get('source_type')!='example' or 'public_content' not in e['permitted_uses'],'原包示例只能当写法参考，证据不得带公开授权',4)
         elif raw:
             require(e['source_type']=='personal' and raw['kind']!='assistant_question' and e['content_hash']==digest(raw['raw_text']),'本人读取回执与原话不符',5)
             require('public_content' not in e['permitted_uses'] or effective_scope(state,raw)['use_in_public_content'],'证据不得扩大公开授权',4)

@@ -58,6 +58,9 @@ def child(root, relative):
 def workspace_root(path):
     root = no_links(Path(path).expanduser()).resolve()
     require(not root.is_relative_to(SKILL), '个人工作区不能位于技能目录内部', 4)
+    # R-040: nor inside any method skill of the family; an upgrade replaces those folders whole.
+    import family
+    require(not family.inside_family(root), '个人工作区不能位于天机的方法 skill 目录内部', 4)
     return root
 
 def read_json(path):

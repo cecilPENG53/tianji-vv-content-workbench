@@ -4,8 +4,8 @@ from common import SKILL, digest, read_json
 
 EDITION = read_json(SKILL/'assets/edition.json')['edition']
 LOCAL = EDITION == 'local'
-# Evidence read from a synced or bundled library body: bundle shows an excerpt around the query instead of the whole read.
-LIBRARY_PREFIXES = ('REF-FEISHU-', 'LKB-') if LOCAL else ('REF-FEISHU-',)
+# Evidence read from a synced or bundled library body, or from an original method package (A-, R-040): bundle shows an excerpt around the query instead of the whole read.
+LIBRARY_PREFIXES = ('REF-FEISHU-', 'LKB-', 'A-') if LOCAL else ('REF-FEISHU-', 'A-')
 
 
 def sections():
@@ -15,9 +15,15 @@ def sections():
     return catalog()['sections']
 
 
+def family_sections():
+    """Sections of the original method packages in the tianji-* skills beside this one (R-040, knowledge/family.json)."""
+    import family
+    return family.sections()
+
+
 def query_sections(terms):
     """Segments that join a search or the method cards: only when real query words are given, since there are hundreds."""
-    return sections() if terms else []
+    return sections() + family_sections() if terms else []
 
 
 def search_fields(terms, tokens):

@@ -196,6 +196,43 @@ def effective_uses(state, evidence):
             if not scope[k] and use in uses: uses.remove(use)
     return uses
 
+# R-039: what may not reach public text, and one way of finding it there, shared by the gates and every context view.
+PRIVATE_MIN_SPAN=6
+PRIVATE_SPAN=24
+
+def plain(text):
+    """Letters, digits and CJK only: spaces and punctuation are dropped, so changing a comma does not hide a quote."""
+    return re.sub(r'[\W_]+','',text)
+
+def private_texts(state):
+    """Facts and the person's own statements not cleared for public use, of at least PRIVATE_MIN_SPAN letters. Shorter ones (a city, a number, a reply like '可以')
+    would match half of any text; they are guarded where they are cited (claims and briefs that name them) instead."""
+    long_enough=lambda x:len(plain(x))>=PRIVATE_MIN_SPAN
+    facts=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content'] and long_enough(f['text'])]
+    turns=[t['raw_text'] for t in state['raw_turns'] if t['kind'] in ('user_answer','user_volunteered') and not effective_scope(state,t)['use_in_public_content'] and long_enough(t['raw_text'])]
+    return facts+turns
+
+def private_facts(state):
+    """The facts part of private_texts: what context views hold back from derived positionings, tasks, platform profiles and flows."""
+    return [f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content'] and len(plain(f['text']))>=PRIVATE_MIN_SPAN]
+
+def short_private_facts(state):
+    """IDs of facts not cleared for public use that are too short to look for in text."""
+    return {f['id'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content'] and 0<len(plain(f['text']))<PRIVATE_MIN_SPAN}
+
+def private_hits(text,private):
+    """Which of the private texts this text repeats: whole (ignoring spaces and punctuation), or for one of PRIVATE_SPAN letters or more,
+    any PRIVATE_SPAN in a row, so a quote that was trimmed or re-punctuated is still caught."""
+    body=plain(text);grams=None;hits=[]
+    for p in private:
+        q=plain(p)
+        if not q:continue
+        if q in body:hits.append(p);continue
+        if len(q)>=PRIVATE_SPAN:
+            if grams is None:grams={body[i:i+PRIVATE_SPAN] for i in range(len(body)-PRIVATE_SPAN+1)}
+            if any(q[i:i+PRIVATE_SPAN] in grams for i in range(len(q)-PRIVATE_SPAN+1)):hits.append(p)
+    return hits
+
 def scope_values(value):
     """Alternatives in a preference's platform or purpose: '口播稿/Vlog' -> ['口播稿','Vlog']. Separators are / 、 , ; | in half or full width."""
     parts=re.split(r'[/／、,，;；|｜]',value) if isinstance(value,str) else [str(x) for x in (value or [])]
@@ -300,6 +337,8 @@ def validate_new_evidence(root,old,state):
         ref=next((r for r in state['references'] if r['id']==e['source_id']),None)
         if e['source_id'] in method_ids:
             m=read_method(e['source_id']);require(e['source_type']=='method' and e['source_version']==m['version'] and e['content_hash']==digest(m['body']),'本地方法回执与实际正文不符',5)
+            # R-040: an original package's example is guidance only; a receipt may not claim public use of it.
+            require(m.get('source_type')!='example' or 'public_content' not in e['permitted_uses'],'原包示例只能当写法参考，证据不得带公开授权',4)
         elif raw:
             require(e['source_type']=='personal' and raw['kind']!='assistant_question' and e['content_hash']==digest(raw['raw_text']),'本人读取回执与原话不符',5)
             require('public_content' not in e['permitted_uses'] or effective_scope(state,raw)['use_in_public_content'],'证据不得扩大公开授权',4)

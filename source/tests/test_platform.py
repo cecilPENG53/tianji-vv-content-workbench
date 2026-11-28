@@ -169,7 +169,7 @@ class PlatformProfile(unittest.TestCase):
 
     @covers('PLAT06','R016')
     def test_method_cards_follow_the_platform_route(self):
-        """小红书 reads 02, 抖音 04 and 05, 视频号 borrows 04 and 05 and says so, 朋友圈 reads 06, X has no method document and says so; search and bundle use the same route; a confirmed profile's own route wins."""
+        """小红书 reads 02, 抖音 04 and 05, 视频号 borrows 04 and 05 and says so, 朋友圈 reads 06, X has no method document and says so; search and bundle use the same route; a confirmed profile's own route wins. (The teacher's packages, A-, join by task type on every platform and are left out of the route comparison.)"""
         def cards(platform,task_type='writing'):
             c=self.context(platform,task_type);return c['method_cards'],c['knowledge']['platform_route']
         xhs,route=cards('xhs')
@@ -185,8 +185,8 @@ class PlatformProfile(unittest.TestCase):
         fallback,_=cards('xhs','storyboard');self.assertEqual({(c['document_id'],c['route']) for c in fallback},{('M05','module_fallback')})
         free,route=cards('bilibili');self.assertIsNone(route);self.assertLessEqual({c['document_id'] for c in free},{'M03','M05'})
         found=rt.search('writing','视频号','',30,self.f.path)
-        self.assertEqual({c['document_id'] for c in found['candidates']},{'M03','M04','M05'});self.assertEqual(found['platform_route']['borrowed_from'],'抖音')
-        self.assertEqual({c['document_id'] for c in rt.search('writing','xhs','',30)['candidates']},{'M02','M03'})
+        self.assertEqual({c['document_id'] for c in found['candidates'] if not c['document_id'].startswith('A-')},{'M03','M04','M05'});self.assertEqual(found['platform_route']['borrowed_from'],'抖音')
+        self.assertEqual({c['document_id'] for c in rt.search('writing','xhs','',30)['candidates'] if not c['document_id'].startswith('A-')},{'M02','M03'})
         method=next(m for m in rt.methods() if m['document_id']=='M04')
         rt.read(self.f.path,self.f.rev,method['id'],method['heading'],'视频号口播参考')
         self.assertIn(method['id'],[e['source_id'] for e in rt.bundle(self.f.path,'writing','视频号','trust','')['method_evidence']])

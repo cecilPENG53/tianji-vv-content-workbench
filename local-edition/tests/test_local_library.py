@@ -108,17 +108,22 @@ class LocalLibrary(unittest.TestCase):
             self.assertFalse(check['local_ok'])
             self.assertTrue(check['knowledge']['library']['failures'])
 
-    def test_old_workspace_and_original_install_are_preserved(self):
+    def test_old_workspace_kept_and_original_edition_switched_only_on_request(self):
         self.f.fact('合成用户经营一家咖啡店。')
         old=self.f.state
         profile=self.root/'用户 根目录'
         original=profile/'.agents/skills/vv-content-workbench';original.mkdir(parents=True)
         (original/'sentinel.txt').write_text('原版安装保留',encoding='utf-8')
         installer=load('vv_local_installer_test',SOURCE/'install.py')
-        result=installer.install(profile,self.f.path)
+        # R-040: from v0.5.0 the two editions do not share a host. Without --switch-edition nothing changes; with it the original goes into the backup whole.
+        with self.assertRaises(WorkbenchError) as cm:installer.install(profile,self.f.path)
+        self.assertEqual(cm.exception.code,6);self.assertIn('--switch-edition',str(cm.exception))
+        self.assertEqual((original/'sentinel.txt').read_text(encoding='utf-8'),'原版安装保留');self.assertEqual(st.workspace(self.f.path)[2],old)
+        result=installer.install(profile,self.f.path,switch_edition=True)
         self.assertTrue(result['installed'])
         self.assertEqual(st.workspace(self.f.path)[2],old)
-        self.assertEqual((original/'sentinel.txt').read_text(encoding='utf-8'),'原版安装保留')
+        self.assertFalse(original.exists());self.assertIn('vv-content-workbench',result['targets'][0]['removed'])
+        self.assertEqual((Path(result['previous_install'])/'skills/vv-content-workbench/sentinel.txt').read_text(encoding='utf-8'),'原版安装保留')
         self.assertEqual(Path(result['skill_path']).name,'vv-content-workbench-local')
         again=installer.install(profile,self.f.path)
         self.assertTrue(again['existing_preserved'])

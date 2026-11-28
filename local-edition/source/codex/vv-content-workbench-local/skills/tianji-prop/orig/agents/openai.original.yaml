@@ -1,0 +1,6 @@
+interface:
+  display_name: "道具设计"
+  short_description: "设计三类各三个道具方案，主动邀选后将道具关系融入原稿并交付完整文案"
+  default_prompt: "请用 $tianji-prop 为以下材料设计三类各三个道具方案并说明优缺点，请我选择，选定后保留原稿信息、融入道具关系并交完整文案："
+policy:
+  allow_implicit_invocation: true

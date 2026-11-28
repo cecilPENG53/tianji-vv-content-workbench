@@ -226,7 +226,7 @@ def build(source: Path, out: Path) -> dict:
             hits = [w for w in ('安先生', 'qicok', '海量资源') if w in data] + ID_PATTERN.findall(data)
             if hits:
                 leftovers[p['skill'] + '/' + f['target']] = sorted(set(hits))
-    return dict(lock_version=1, note='R-040 原包锁定：每个文件的原始哈希、导入后的哈希和做过的机械改动。原材料不在仓库里；测试用它核对导入结果没被改动。',
+    return dict(lock_version=1, source_dir=str(source), note='R-040 原包锁定：每个文件的原始哈希、导入后的哈希和做过的机械改动。原材料不在仓库里；测试用它核对导入结果没被改动。',
                 rules=dict(source=RULES_SOURCE, target='vv-content-workbench/' + RULES_TARGET, source_sha256=sha(rules), target_sha256=sha(body), transforms=done),
                 packages=packages, broken_links=broken, leftovers=leftovers)
 

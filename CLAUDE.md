@@ -9,6 +9,8 @@
 |---|---|---|
 | `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本见 `source/version.json`（数据格式 0.3）。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
+| `source/codex/vv-content-workbench/skills/tianji-*/` | 11 个方法 skill（R-040）：短入口 SKILL.md + `orig/` 里老师原包。`orig/` 只能用 `tools/import_originals.py` 重新导入，不手改；哈希记在 `docs/内部/原包锁定.json` | 入口可以改，`orig/` 不能手改 |
+| `source/agents/tianji.md` | Claude Code 的天机 Agent 定义（只用于 `claude --agent tianji` 开主会话） | 可以 |
 | `local-edition/` | 本地知识库版，`vv-content-workbench-local`（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。从 v0.4.3 起由 `local-edition/derive.py` 从原版生成，版本号和原版一致；`local-edition/source/` 是生成结果，不手改，本地版独有的东西放 `local-edition/overlay/`。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
 | `tianji-workbench/` | 天机工作台（本机网页，只用标准库，只调引擎命令）。启动：`python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>`，测试：`tianji-workbench/tests/run_tests.py --output <报告>` | 可以 |
 | `docs/` | 使用说明 | 可以 |

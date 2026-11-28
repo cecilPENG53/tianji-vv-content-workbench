@@ -33,7 +33,12 @@ PATCHES=HERE/'overlay/patches.json'
 CONFIG=json.loads((HERE/'derive.json').read_text(encoding='utf-8'))
 NAME=CONFIG['name'];ORIGINAL_NAME=CONFIG['original_name']
 SKILL_PREFIX=f'codex/{NAME}/skills/{NAME}/'
+SKILLS_PREFIX=f'codex/{NAME}/skills/'
 GENERATED_AFTER=('distribution-files.json',SKILL_PREFIX+'package-manifest.json')
+
+def generated(rel):
+    """prepare_source.py writes these: the distribution list and every skill's manifest (the core's and, since R-040, each method skill's)."""
+    return rel in GENERATED_AFTER or (rel.startswith(SKILLS_PREFIX) and rel.endswith('/package-manifest.json') and rel.count('/')==4)
 TEXT=('.md','.py','.json','.yaml','.ps1','.bat')
 
 
@@ -67,6 +72,10 @@ def plan():
     if exclude-listed:fail('排除清单里有原版已经没有的文件：'+'、'.join(sorted(exclude-listed)))
     skill=ORIGINAL/'codex'/ORIGINAL_NAME/'skills'/ORIGINAL_NAME
     out={SKILL_PREFIX+rel:(skill/rel).read_bytes() for rel in sorted(listed-exclude)}
+    # R-040: the method skills come over unchanged; their names are the same in both editions, and their entries find either engine.
+    for member,files in sorted(release.get('family',{}).items()):
+        base=ORIGINAL/'codex'/ORIGINAL_NAME/'skills'/member
+        for rel in files:out[SKILLS_PREFIX+member+'/'+rel]=(base/rel).read_bytes()
     for rel in CONFIG['root_files']:out[rel]=(ORIGINAL/rel).read_bytes()
     by_file={}
     for p in read_json(PATCHES)['patches']:by_file.setdefault(p['file'],[]).append(p)
@@ -118,7 +127,7 @@ def write(target,out):
         path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data);changed['written'].append(rel)
     for path in sorted(target.rglob('*'),reverse=True):
         rel=path.relative_to(target).as_posix()
-        if path.is_file() and rel not in out and not kept(rel) and rel not in GENERATED_AFTER:
+        if path.is_file() and rel not in out and not kept(rel) and not generated(rel):
             path.unlink();changed['removed'].append(rel)
         elif path.is_dir() and not any(path.iterdir()):path.rmdir()
     for k in CONFIG['keep']:

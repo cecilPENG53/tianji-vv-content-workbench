@@ -87,9 +87,9 @@ class Acceptance(unittest.TestCase):
 
     @covers('A04')
     def test_all_original_methods(self):
-        """All 63 original method IDs are still there (the five R-027 documents only add M07-M11), and every method resolves with a matching whole-file hash."""
+        """All 63 original method IDs are still there and are the whole packaged index (the rewritten M07-M11 were retired by R-040; the teacher's packages are indexed in knowledge/family.json), and every method resolves with a matching whole-file hash."""
         ms=rt.packaged_methods();original=[m for m in ms if m['document_id'] in ('M01','M02','M03','M04','M05','M06')];self.assertEqual(len(original),63)
-        self.assertEqual({m['document_id'] for m in ms}-{m['document_id'] for m in original},{'M07','M08','M09','M10','M11'})
+        self.assertEqual(ms,original)
         for m in ms:self.assertTrue(rt.read_method(m['id'])['body'])
 
     @covers('A03')

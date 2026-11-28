@@ -1,0 +1,6 @@
+interface:
+  display_name: "内容升华"
+  short_description: "按位置提供理性金句、理论拔高与感性金句，询问取舍，确认后直接融入完整原稿"
+  default_prompt: "请用 $tianji-uplift 处理下面的文案，直接按原文位置列出可补充的理性金句、理论拔高和感性金句，多用有递进的排比；给出建议后问我采用哪些、修改哪些，确认后直接整合进原文："
+policy:
+  allow_implicit_invocation: true

@@ -37,7 +37,7 @@ workbench.py inbox add --workspace <W> --text "<留言>" [--target <任务、版
 workbench.py inbox list --workspace <W> [--status pending|done|all]
 workbench.py inbox done --workspace <W> --id <INBOX-ID>
 workbench.py modules list [--workspace <W>]
-workbench.py flow start --workspace <W> --module <目录里的id> --title "<标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID>] [--station "<站名>" ...] --expected-revision <N>
+workbench.py flow start --workspace <W> --module <目录里的id> --title "<标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID> | --platform <平台> --purpose <使命>] [--station "<站名>" ...] --expected-revision <N>
 workbench.py flow save-station --workspace <W> --id <FLOW-ID> [--station <第几站>] --input <blocks.json> --expected-revision <N>
 workbench.py flow advance --workspace <W> --id <FLOW-ID> [--to <第几站>] --expected-revision <N>
 workbench.py flow wait --workspace <W> --id <FLOW-ID> [--clear] --expected-revision <N>
@@ -50,6 +50,7 @@ workbench.py candidates show --workspace <W> --id <CAND-ID>
 workbench.py candidates select --workspace <W> --group <CAND-ID> (--item <候选ID> [--item <候选ID> ...] | --delegate | --none) [--quote "<本人原话>"] [--via chat|workbench] --expected-revision <N>
 workbench.py candidates keep --workspace <W> --group <CAND-ID> --item <候选ID> [--remove]
 workbench.py candidates reopen --workspace <W> --group <CAND-ID> --quote "<本人原话>" [--via chat|workbench] --expected-revision <N>
+workbench.py candidates promote --workspace <W> --group <CAND-ID> --task <任务ID> --stage topic|hook [--item <实际用的候选ID>] [--field text] [--quote "<本人要换的原话>"] [--via chat|workbench] --expected-revision <N>
 workbench.py candidates merge --workspace <W> --group <CAND-ID> [--item <实际用的候选ID> ...] [--version-id <合稿后的版本ID>] --expected-revision <N>
 workbench.py workflow start --workspace <W> --input <task.json> --expected-revision <N>
 workbench.py workflow options --workspace <W> --task-id <T> --stage topics --input <options.json> --expected-revision <N>
@@ -112,6 +113,11 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 证据回执：读取时拿到的用途，减去来源之后被收回的部分。放宽不会自动加到旧回执上，要把原话当公开证据引用需重新knowledge read。
 - 新登记的事实可以引用放宽后的原话作为授权来源；放宽之前登记不了。
 - 事实的生效授权变化算档案变化：profile_revision加1，已有任务标requires_revalidation。已保存的旧版本回执不变，重新add-version才按新授权校验。
+
+私人原文怎么查（R-039）：未获准公开的事实和本人原话（确认回复不算），去掉空格和标点后不少于6个字的才查。
+- 稿件和导出：整句出现就拦；24个字以上的，只要有连续24个字一样也拦，所以改个标点、截掉几个字照样拦下。别人的参考和方法原文的照搬检查不变。
+- 不到6个字的事实（例如一个城市名）不在全文里查，免得误伤；改为拦“引用它的声明”：claims里个人事实声明的证据来自这条事实的原话时，blocker是“声明引用了未获准公开的事实”。简报的personal_material_refs引用未公开事实照旧拦。
+- context：定位、当前任务、平台档案、流程用同一个查法；带不进来的部分不再悄悄消失，context的withheld写明是哪一块（active_positioning、task）和原因，平台档案和流程照旧在各自栏里写withheld。
 
 经历提醒（R-027）：`assets/workflow-registry.json`里写了`experience_check: "remind"`的任务类型（`prop_design`道具设计、`situation_design`情境设计、`content_uplift`内容升华、`vlog_design`Vlog设计；它们也写了`brief_required: false`，不需要简报）按下面处理稿件版本的本人经历，其余任务类型不变：
 - claims里`claim_type=personal_fact`、`evidence_refs`为空的声明：不是当真实证明用的，列进`workflow add-version`和`artifact validate`返回的`validation.experience_reminders`（`[{claim_id,text_span}]`，附`reminder_note`），同时存进版本的`validation_receipt.reminders`；不算blocker，不要求support_status。
@@ -180,7 +186,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 一件事按方法目录里的站点走：对话里的宿主开流程、存每一站的成果、往下走或标记在等本人、结束；天机工作台的“创作”页用`flow list`、`flow show`读出来展示。什么时候开、两种节奏怎么用见[创作流程手册](modules/creation-flow.md)。
 
-- `flow start`：`--module`必须是`modules list`里的id；目录定了站点的本事（两条主线、Vlog）站点照目录来，其余默认一站，可用`--station`自定站名（最多12站）。`--rhythm`是step（默认）或once。once必须带`--quote`（本人要求一口气做完的原话），引擎把它写成确认原话（confirmation={action:flow_once,target_id:<FLOW-ID>}，连同raw文件）；没有原话拒绝（退出码6），什么都不写；只有目录里带一口气版本的本事可以once；step不收`--quote`和`--via`。返回flow_id、flow（同flow show）、readback和next_action。
+- `flow start`：`--module`必须是`modules list`里的id；目录定了站点的本事（两条主线、Vlog）站点照目录来，其余默认一站，可用`--station`自定站名（最多12站）。`--rhythm`是step（默认）或once。once必须带`--quote`（本人要求一口气做完的原话），引擎把它写成确认原话（confirmation={action:flow_once,target_id:<FLOW-ID>}，连同raw文件）；没有原话拒绝（退出码6），什么都不写；只有目录里带一口气版本的本事可以once；step不收`--quote`和`--via`。两条主线（ip、marketing）开流程时关联写稿任务（R-038）：`--task-id`接已有任务，或`--platform`和`--purpose`一起写，同时开一个writing任务（回执task_created）；都不写也能开，next_action提醒之后用`candidates promote`带进任务。`--platform`/`--purpose`只给两条主线。`flow end`（不是`--abandon`）时，主线没有关联任务、或本人选的选题和开头没有promote进任务，回执reminders里提醒，不拦。返回flow_id、task_id、flow（同flow show）、readback和next_action。
 - `flow save-station`：输入是`{"blocks":[...]}`或一个列表；`--station`不写就是当前站，只能存已经到了的站。每存一次是该站的新版本（version从1起连续），旧版本不改写。blocks四种：items（items[{label,text,warn}]）、table（title、columns、rows、note，每行格数等于列数）、links（title、items[{title,by,note,url}]、note，url只能留空或写http(s)链接）、group（group_id，指向已存的候选组）。上限：一站40块；items块60条、text 4000字、label 60字、warn 300字；table 6列、200行、每格600字、列名20字；links 40条；title 80字、note 300字。超过就拒绝。
 - `flow advance`到下一站或`--to`指定的站，清掉在等本人的标记，并追加一条transition事件；最后一站之后没有下一站，用`flow end`。`flow wait`把当前站标成在等本人拿主意，`--clear`取消。`flow end`把流程记成done，`--abandon`记成abandoned；结束的流程保留，任何命令都不能再改。
 - `flow link`：把流程关联到现有任务，再关联这个任务里的稿件版本；可选，只能加，不能改成别的任务。开流程时也可以用`--task-id`直接关联。
@@ -203,6 +209,8 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - `candidates select --group <CAND-ID>`加`--item <ID>`、`--delegate`或`--none`三者之一。多选的组`--item`可以写几次（只能是候选，额外选项单独选，不超过max_select），history的这条记录多一个item_ids（item_id是其中第一个）；单选组写两个`--item`拒绝。写入：同一次提交里追加确认原话（confirmation={action:select_candidate,target_id:<CAND-ID>}，连同raw文件）、候选组history的一条select记录和一条select事件；当前站再没有等本人选的候选组时，流程的在等本人标记清掉。原话的来源：对话里选（via=chat）必须带`--quote`，没有就拒绝（退出码6）；网页点选（`--via workbench`）可以不带`--quote`，引擎写成“在天机工作台点选：<候选的称呼>（<CAND-ID>）”，网页传了按钮上的话就用网页传的。`--delegate`要求这一组allow_delegate=true；once流程里不带`--quote`的`--delegate`引用本人开流程时的flow_once原话，不另写原话。选择只能做一次，已经选过、已被替代、流程已结束都拒绝。
 - `candidates keep --group <CAND-ID> --item <候选ID> [--remove]`：“留下来比一比”的标记，读回在候选的kept上。存放在工作区`marks/<CAND-ID>.json`（group_id、kept、updated_at，由scripts/schemas.py的KEEP_MARKS校验），不进records快照，不改revision，不需要`--expected-revision`。只能标这一组里的候选（额外选项不行），选定、合稿或被替代后不能再标。标记文件被手改坏时，`candidates show`照常返回，kept全为false，kept_error说明是哪个文件。
 - `candidates reopen --group <CAND-ID> --quote "<本人原话>"`：本人明确要换时重开，追加确认原话（action:reopen_candidates）和一条reopen记录，之前的选择留在history里。只有selected、declined的组能重开，merged的不能。
+- `candidates promote --group <CAND-ID> --task <任务ID> --stage topic|hook`（R-038）：把本人在流程里选定的那一个选题或开头复制成任务的选项并设为已选，导出门禁“正文必须以已选开头起头”从此也管流程稿。只能带本人选的（交给天机挑的组用`--item`写明实际用的哪个；多选的组不能带）；文字取候选的`--field`栏（默认text），没有就取候选的name。新选项的extensions记source_group、source_flow、source_item、method_set、delegated、selection_ref，选择事件引用`candidates select`那句确认原话。任务这一栏已经有选择时，要本人要换的原话`--quote`（写成select_topic/select_hook确认原话），否则退出码6。带进来以后，旧简报的选题或开头对不上就清掉（要按新选择重存简报），已有稿件时任务标成需要复核，旧稿件对不上新开头，要另存一版以这个开头起头的。流程还没关联任务时顺带关联。
+- 重开或替代（R-038）：`candidates reopen`和`candidates save --replaces`时，如果这条流程关联了任务，任务标成需要复核（回执带task_requires_revalidation）；本人重新选好后再`candidates promote`，按“替换已有选择”处理。
 - `candidates merge --group <CAND-ID> [--item <ID>] [--version-id <V>]`：合稿后把这一组标成merged。只有status=selected的组能标；本人选了哪个只能合哪个（`--item`可省），本人交给天机挑的必须用`--item`写明实际用的候选；多选的组默认合进本人选的全部，只用了一部分时`--item`逐个写明（只能是本人选的），merged多一个item_ids；`--version-id`可选，必须是现有的稿件版本。流程结束之前做。
 - step流程的硬规则：当前站还有没选、没被替代的候选组时，`flow advance`和不带`--abandon`的`flow end`拒绝（退出码6）；once流程不受这条限制。
 - 写入：records的集合candidate_groups，一行`{id,flow_id,station,kind,title,columns,row_columns,sections,extras,allow_delegate,expect,replaces,history[{action,item_id,delegated,declined,confirmation_ref,created_at}],merged{item_id,version_id,merged_at},drafted_by,created_at}`。内容存下以后不能改，history只能追加，merged只能设一次。

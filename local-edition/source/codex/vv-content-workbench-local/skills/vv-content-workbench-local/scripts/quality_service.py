@@ -1,17 +1,13 @@
 """Deterministic gates plus explicit host/user semantic review contract."""
 import re
 from common import *
-from state_service import workspace,active,event,mutate,effective_scope,effective_permissions,effective_uses
+from state_service import workspace,active,event,mutate,effective_scope,effective_permissions,effective_uses,private_texts,private_hits,short_private_facts,PRIVATE_MIN_SPAN
 from duration import estimate,check_shots
 
-PRIVATE_MIN_SPAN=6
-
 def private_literals(state):
-    """Private facts block verbatim. Private raw turns block only when they are the person's own statements (not confirmation replies such as a topic number) of at least PRIVATE_MIN_SPAN non-space characters, so a one-character answer cannot match every digit in a draft. "Private" is the consent in force now, after any consent update."""
-    compact=lambda x:re.sub(r'\s+','',x)
-    facts=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content'] and compact(f['text'])]
-    turns=[t['raw_text'] for t in state['raw_turns'] if t['kind'] in ('user_answer','user_volunteered') and not effective_scope(state,t)['use_in_public_content'] and len(compact(t['raw_text']))>=PRIVATE_MIN_SPAN]
-    return facts+turns
+    """Facts and the person's own statements (not confirmation replies such as a topic number) not cleared for public use, of at least PRIVATE_MIN_SPAN letters,
+    under the consent in force now. A draft may not repeat one whole, or 24 letters of a long one in a row (state_service.private_hits)."""
+    return private_texts(state)
 
 COPY_SPAN=24
 
@@ -55,7 +51,8 @@ def validate_version(state,task,version):
     if '\n'.join(s['text'] for s in segments)!=text: blockers.append('正文与口播段落不一致')
     try: timing=check_shots(segments,version['shots'])
     except ValueError: timing=None;blockers.append('分镜段落引用或时间码不正确')
-    if any(t and t in text for t in private_literals(state)): blockers.append('正文含禁止公开的原文')
+    if private_hits(text,private_literals(state)): blockers.append('正文含禁止公开的原文')
+    short=short_private_facts(state)
     guidance=[e['excerpt'] for e in state['evidence'] if e['source_type'] in ('method','reference_content') and 'public_content' not in effective_uses(state,e)]
     if copied(text,guidance): blockers.append(f'正文逐字搬用了未获公开授权的参考或方法原文（连续{COPY_SPAN}字及以上）')
     selected=task['selected_refs']['hook_id']
@@ -101,6 +98,8 @@ def validate_version(state,task,version):
                 raw=next((r for r in state['raw_turns'] if r['id']==e['source_id']),None)
                 if raw is None or not effective_scope(state,raw)['use_in_public_content']: blockers.append('本人证据原始授权不可用')
                 facts=[f for f in state['facts'] if e['source_id'] in f['source_refs'] or e['evidence_id'] in f['source_refs']]
+                # R-039: a fact too short to look for in the text is guarded here, where a claim cites the words it came from.
+                if any(f['id'] in short for f in facts): blockers.append('声明引用了未获准公开的事实')
                 if facts and not any(active(state,'facts',f) for f in facts): blockers.append('个人事实已被更正或停用')
     # Heuristic only; semantic coverage remains mandatory even when no pattern fires.
     for sentence in re.split(r'[。！？\n]',text):
@@ -124,7 +123,7 @@ def export(path,expected,task_id,version_id,kind='draft'):
     require(kind in ('draft','approved'),'导出类型不正确')
     def op(root,s):
         t=find(s['tasks'],task_id);v=find(t['versions'],version_id);result=validate_version(s,t,v)
-        require(not any(x in v['text'] for x in private_literals(s) if x),'禁止将私人原文导出公开稿，即使是草稿',4)
+        require(not private_hits(v['text'],private_literals(s)),'禁止将私人原文导出公开稿，即使是草稿',4)
         if kind=='approved':
             require(not result['blockers'] and not t['requires_revalidation'],'导出门禁未通过',6)
             approvals=[e for e in s['change_log'] if e['entity_id']==task_id and e['action']=='approve' and e['related_id']==version_id]

@@ -11,7 +11,7 @@ from test_acceptance import SKILL,Fixture,covers,sc,WorkbenchError
 from common import read_json
 import modules_service as ms
 
-FIELDS=['id','name','group','use','shape','gives','gets','stops','reads','prompt','prompt_once','stops_once','placeholder','stations','uses_modules','uses_note','credit']
+FIELDS=['id','name','group','use','shape','gives','gets','stops','reads','prompt','prompt_once','stops_once','placeholder','stations','uses_modules','uses_note','credit','skill','skill_dir']
 IDS=['positioning','style','topics','ip','marketing','opening','prop','situation','uplift','vlog','analysis']
 
 class ModuleCatalog(unittest.TestCase):

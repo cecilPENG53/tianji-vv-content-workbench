@@ -1,5 +1,6 @@
 """Build/install checks, including Windows PowerShell in isolated fake homes."""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -103,7 +104,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual(before,(target/'package-manifest.json').read_bytes());self.assertEqual(record,(workspace/'records/rev_000000.json').read_bytes())
         result=self.installer.install(profile,workspace,upgrade=True);self.assertEqual(result['version'],read_json(SOURCE/'version.json')['version'])
         self.assertFalse(Path(result['previous_install']).is_relative_to(profile/'.agents/skills'))
-        self.assertTrue((Path(result['previous_install'])/'SKILL.md').exists())
+        self.assertTrue((Path(result['previous_install'])/'skills'/NAME/'SKILL.md').exists())
 
     @covers('A59','A61','A63:PowerShell')
     def test_actual_v01_upgrade_failure_and_retry(self):
@@ -168,9 +169,9 @@ class Distribution(unittest.TestCase):
         return found
 
     def assert_profile_clean(self,profile,host,backups=0):
-        """Nothing half-done is left behind: no staging folder, only the skill in skills, and the expected number of backups."""
+        """Nothing half-done is left behind: no staging folder, only the group (the core and its method skills) in skills, and the expected number of backups."""
         h=self.installer.HOSTS[host];base=(profile/h['skills']).parent
-        self.assertEqual(names(profile/h['skills']),[NAME]);self.assertFalse([n for n in names(base) if '.stage-' in n],names(base))
+        self.assertEqual(names(profile/h['skills']),sorted(self.installer.units()));self.assertFalse([n for n in names(base) if 'stage-' in n],names(base))
         self.assertEqual(len(names(profile/h['backups'])),backups)
 
     @covers('UPG01')
@@ -360,7 +361,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual(result['version'],read_json(SOURCE/'version.json')['version']);self.installer.verified_files(target)
         previous=Path(result['previous_install'])
         self.assertEqual(previous.parent,profile/'.claude/vv-content-workbench-backups');self.assertFalse(previous.is_relative_to(profile/'.claude/skills'))
-        self.assertTrue((previous/'SKILL.md').exists());self.assertEqual(before,record.read_bytes());self.assert_profile_clean(profile,'claude',backups=1)
+        self.assertTrue((previous/'skills'/NAME/'SKILL.md').exists());self.assertEqual(before,record.read_bytes());self.assert_profile_clean(profile,'claude',backups=1)
         with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,profile/'.claude/skills/我的资料',hosts=('claude',))
         self.assertEqual(cm.exception.code,4)
         with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,workspace,hosts=('cursor',))
@@ -372,7 +373,7 @@ class Distribution(unittest.TestCase):
         profile=self.real/'克劳德 回滚 用户';target,manifest=self.old_install(profile,('claude',))['claude']
         with self.assertRaises(OSError) as cm:self.installer.install(profile,upgrade=True,fail_at='switch',hosts=('claude',))
         self.assertEqual((target/'package-manifest.json').read_bytes(),manifest);self.assertTrue((target/'SKILL.md').exists())
-        self.assert_profile_clean(profile,'claude');self.assertEqual(names(profile/'.claude'),['skills'])
+        self.assert_profile_clean(profile,'claude');self.assertEqual(names(profile/'.claude'),['agents','skills'])
         self.assertIn('技能已经恢复成安装前的样子（Claude Code）','\n'.join(cm.exception.install_notes))
         fresh=self.real/'克劳德 首装失败 用户'
         with self.assertRaises(OSError):self.installer.install(fresh,fail_at='switch',hosts=('claude',))
@@ -459,5 +460,63 @@ class Distribution(unittest.TestCase):
                 for h in ('codex','claude'):self.installer.verified_files(both/self.installer.HOSTS[h]['skills']/NAME)
                 result=subprocess.run(base+[str(self.package/'Install-Codex.ps1'),'-ProfileRoot',str(both),'-Python',sys.executable,'-Host','claude','-Json'],capture_output=True,text=True,encoding='utf-8')
                 self.assertEqual(result.returncode,0,result.stderr);self.assertEqual([t['host'] for t in json.loads(result.stdout)['targets']],['claude'])
+
+    # ---- R-040: the core and its method family install as one group -------------
+
+    def rehash(self,core,rel):
+        """After a test edits one installed file, update the copy's own manifest so it still verifies (as an older install would)."""
+        m=read_json(core/'package-manifest.json')
+        for row in m['files']:
+            if row['path']==rel:row['sha256']=hashlib.sha256((core/rel).read_bytes()).hexdigest()
+        m['version']='0.1.test';write_json(core/'package-manifest.json',m)
+
+    @covers('R040')
+    def test_group_install_upgrade_and_conflicts(self):
+        """A host gets the core, the eleven method skills and (Claude Code) the tianji agent file together. A tianji-* folder the installer did not put there, or a tianji agent that is someone else's or was edited, stops the install before anything changes. A member the old core registered and the new one does not goes into the backup; another edition of the core needs --switch-edition and then goes into the backup too."""
+        units=self.installer.units();self.assertEqual(len(units),12);self.assertEqual(units[0],NAME)
+        profile=self.real/'整组 用户';self.installer.install(profile,hosts=('claude','codex'))
+        for host in ('.claude','.agents'):
+            self.assertEqual(names(profile/host/'skills'),sorted(units))
+            for u in units:self.installer.verified_files(profile/host/'skills'/u,u)
+        agent=profile/'.claude/agents/tianji.md';self.assertEqual(agent.read_bytes(),(self.package/'agents/tianji.md').read_bytes());self.assertFalse((profile/'.agents/agents').exists())
+        stray=self.real/'整组 冲突';(stray/'.claude/skills/tianji-vlog').mkdir(parents=True);(stray/'.claude/skills/tianji-vlog/我的.md').write_text('我自己的',encoding='utf-8')
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(stray,hosts=('claude',))
+        self.assertEqual(cm.exception.code,6);self.assertIn('不是天机装的',str(cm.exception));self.assertEqual(names(stray/'.claude/skills'),['tianji-vlog'])
+        other=self.real/'整组 别人的 Agent';(other/'.claude/agents').mkdir(parents=True);(other/'.claude/agents/tianji.md').write_text('别人的 Agent',encoding='utf-8')
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(other,hosts=('claude',))
+        self.assertEqual(cm.exception.code,6);self.assertFalse((other/'.claude/skills').exists())
+        core=profile/'.claude/skills'/NAME;original=agent.read_bytes()
+        agent.write_bytes(original+'\n我加的一行\n'.encode('utf-8'));make_old(core)
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(profile,upgrade=True,hosts=('claude',))
+        self.assertIn('内容被改过',str(cm.exception));self.assertEqual(agent.read_bytes(),original+'\n我加的一行\n'.encode('utf-8'))
+        agent.write_bytes(original)
+        family=core/'knowledge/family.json';data=read_json(family);data['members']['tianji-old']=dict(data['members']['tianji-prop']);write_json(family,data);self.rehash(core,'knowledge/family.json')
+        (profile/'.claude/skills/tianji-old').mkdir();(profile/'.claude/skills/tianji-old/SKILL.md').write_text('旧成员',encoding='utf-8')
+        up=self.installer.install(profile,upgrade=True,hosts=('claude',))
+        self.assertEqual(up['targets'][0]['removed'],['tianji-old']);self.assertFalse((profile/'.claude/skills/tianji-old').exists())
+        previous=Path(up['previous_install']);self.assertTrue((previous/'skills/tianji-old/SKILL.md').exists());self.assertTrue((previous/'skills'/NAME/'SKILL.md').exists())
+        self.assert_profile_clean(profile,'claude',backups=1)
+        edition=self.real/'整组 另一版';local=edition/'.claude/skills/vv-content-workbench-local';local.mkdir(parents=True);(local/'SKILL.md').write_text('本地版',encoding='utf-8')
+        with self.assertRaises(WorkbenchError) as cm:self.installer.install(edition,hosts=('claude',))
+        self.assertEqual(cm.exception.code,6);self.assertIn('--switch-edition',str(cm.exception));self.assertTrue(local.exists())
+        switched=self.installer.install(edition,hosts=('claude',),switch_edition=True)
+        self.assertEqual(switched['targets'][0]['removed'],['vv-content-workbench-local']);self.assertFalse(local.exists())
+        self.assertTrue((Path(switched['previous_install'])/'skills/vv-content-workbench-local/SKILL.md').exists())
+
+    @covers('R040')
+    def test_group_switch_failure_part_way_restores_every_member(self):
+        """A failure after some of the twelve folders were switched puts every old folder and the agent file back exactly, and leaves no staging or backup folder."""
+        profile=self.real/'整组 回滚 用户';self.old_install(profile,('claude',))
+        skills=profile/'.claude/skills';before={u:(skills/u/'package-manifest.json').read_bytes() for u in self.installer.units()};agent=(profile/'.claude/agents/tianji.md').read_bytes()
+        with self.assertRaises(OSError):self.installer.install(profile,upgrade=True,fail_at='switch:claude:5',hosts=('claude',))
+        self.assertEqual({u:(skills/u/'package-manifest.json').read_bytes() for u in self.installer.units()},before)
+        self.assertEqual((profile/'.claude/agents/tianji.md').read_bytes(),agent);self.assert_profile_clean(profile,'claude')
+
+    @covers('R040')
+    def test_package_paths_fit_a_default_double_extraction(self):
+        """Inside the package the skills sit under skills/<name>/; with the folder a default Windows "extract all" adds twice (about 80 characters) the longest path stays within Install-Codex.ps1's 240."""
+        longest=max(len(p.relative_to(self.package).as_posix()) for p in self.package.rglob('*') if p.is_file())
+        prefix=len('C:\\Users\\abcdefghij\\Downloads\\')+2*len(self.package.name)+2
+        self.assertLessEqual(prefix+longest,240,(prefix,longest));self.assertTrue((self.package/'skills'/NAME/'SKILL.md').exists());self.assertFalse((self.package/'codex').exists())
 
 if __name__=='__main__':unittest.main(verbosity=2)

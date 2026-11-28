@@ -16,9 +16,7 @@
     "workflow": "references/workflows.md"
   },
   "content_uplift": {
-    "documents": [
-      "M09"
-    ],
+    "documents": [],
     "workflow": "references/workflows.md"
   },
   "cover": {
@@ -32,11 +30,10 @@
   "hooks": {
     "documents": [
       "M03",
-      "M04",
-      "M11"
+      "M04"
     ],
     "featured": [
-      "M11-01",
+      "A-opening-001",
       "M03-08",
       "M04-04"
     ],
@@ -90,9 +87,7 @@
     "workflow": "references/workflows.md"
   },
   "prop_design": {
-    "documents": [
-      "M07"
-    ],
+    "documents": [],
     "workflow": "references/workflows.md"
   },
   "review": {
@@ -134,9 +129,7 @@
     "workflow": "references/workflows.md"
   },
   "situation_design": {
-    "documents": [
-      "M08"
-    ],
+    "documents": [],
     "workflow": "references/workflows.md"
   },
   "storyboard": {
@@ -167,9 +160,7 @@
     "workflow": "references/workflows.md"
   },
   "vlog_design": {
-    "documents": [
-      "M10"
-    ],
+    "documents": [],
     "workflow": "references/workflows.md"
   },
   "writing": {

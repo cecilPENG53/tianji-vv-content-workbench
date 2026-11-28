@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import re
 from common import *
-from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches,platform_profile
+from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches,platform_profile,private_facts,private_hits
 from schemas import PLATFORMS,canonical_platform,platform_name
 
 import knowledge_source
@@ -13,21 +13,36 @@ def packaged_methods():
     return read_json(SKILL/'knowledge/index.json')['methods']
 
 def methods():
-    """Packaged methods, plus in the local edition the bundled export segments (LKB-, see knowledge_source)."""
-    return packaged_methods()+knowledge_source.sections()
+    """Packaged methods, plus in the local edition the bundled export segments (LKB-, see knowledge_source), plus the sections of the original method packages (A-, R-040)."""
+    return packaged_methods()+knowledge_source.sections()+knowledge_source.family_sections()
+
+SLICED=('bundled_local_export','original_package','example')
+
+def retired():
+    """R-040: IDs of the rewritten first batch (M07-M11) and the original package sections they now point to."""
+    return read_json(SKILL/'knowledge/index.json').get('retired',{}).get('methods',{})
+
+def method_uses(row):
+    """What reading a method may be used for. Examples and cases from an original package are someone else's teaching material: guidance only, never public text (R-040)."""
+    return ['analysis','personalization'] if row.get('source_type')=='example' else ['analysis','public_content','personalization']
 
 def read_method(mid,_row=None,_files=None):
-    """One method body, checked against the index hash. _row skips the lookup and _files caches file bytes, for callers that read many methods (doctor, search)."""
+    """One method body, checked against the index hash. _row skips the lookup and _files caches file bytes, for callers that read many methods (doctor, search).
+    A retired ID (M07-M11) reads the original section it points to, marked retired_from."""
+    import family
     row=_row or next((x for x in methods() if x['id']==mid),None)
+    if row is None and mid in retired():
+        return {**read_method(retired()[mid]),'retired_from':mid}
     require(row is not None,'方法ID不存在')
     cache=_files if _files is not None else {}
-    if row['file'] not in cache:cache[row['file']]=child(SKILL,row['file']).read_bytes()
+    if row['file'] not in cache:cache[row['file']]=(family.family_file(row['file']) if row['file'].startswith(family.PREFIX) else child(SKILL,row['file'])).read_bytes()
     data=cache[row['file']]
     require(digest(data)==row['sha256'],'方法正文与索引哈希不符；请重新构建版本',5)
-    if row.get('source_type')=='bundled_local_export':
+    if row.get('source_type') in SLICED:
         text=data.decode('utf-8-sig')
         require(0<=row['start']<row['end']<=len(text),'本地分段索引越界',5)
-        return {**row,'body':text[row['start']:row['end']].strip(),'locator':row['file']+f"：第{row['line_start']}—{row['line_end']}行"}
+        where=row['file'][len(family.PREFIX):] if row['file'].startswith(family.PREFIX) else row['file']
+        return {**row,'body':text[row['start']:row['end']].strip(),'locator':where+f"：第{row['line_start']}—{row['line_end']}行"}
     parts=re.split(r'(?=^## )',data.decode('utf-8-sig'),flags=re.MULTILINE)
     body=next((s for s in parts if s.splitlines() and s.splitlines()[0]=='## '+row['heading']),None)
     require(body is not None,'方法章节不存在',5)
@@ -46,7 +61,8 @@ def weights(preset='general'):
     require(preset in config['presets'],'未知权重preset')
     return config['presets'][preset]
 
-ROUTE_RANK=dict(platform=0,borrowed=0,any=0,general=1,bundled=1,module_fallback=2)
+# family: an original method package (R-040). It ranks after the platform and general methods of the same score, so VV's own method cards are not pushed out by a long package.
+ROUTE_RANK=dict(platform=0,borrowed=0,any=0,general=1,bundled=1,family=1.5,module_fallback=2)
 
 def phrase_bonus(query,body):
     """Local edition: a body that contains the whole query gets 8 extra points, so an exact phrase in a long export segment ranks above scattered single characters."""
@@ -76,9 +92,12 @@ def routed_methods(task_type,platform,state=None):
     route=platform_route(state,platform) if platform else None
     owned={d for row in PLATFORMS.values() for d in row['documents']}
     chosen=[];fallback=[]
-    for m in packaged_methods():
-        if wanted is not None and m['document_id'] not in wanted: continue
-        if not platform: chosen.append((m,'any'))
+    # R-040: a module's original package joins its route by task type (the core sections: the entry and what it links to), not by document.
+    family=[m for m in knowledge_source.family_sections() if m['core'] and task_type in m['tasks']] if task_type else []
+    for m in packaged_methods()+family:
+        if wanted is not None and m['document_id'] not in wanted and not m['id'].startswith('A-'): continue
+        if m['id'].startswith('A-'): chosen.append((m,'family'))
+        elif not platform: chosen.append((m,'any'))
         elif route is None:
             if m['platform'] in ('*',platform): chosen.append((m,'general' if m['platform']=='*' else 'platform'))
         elif m['document_id'] in route['documents']: chosen.append((m,'borrowed' if route['borrowed_from'] else 'platform'))
@@ -123,6 +142,16 @@ def index(path):
     write_json(child(root,'indexes/knowledge.json'),value)
     return dict(indexed=len(rows),state_changed=False)
 
+def share(ranked,limit):
+    """The first `limit` candidates in rank order, with the teacher's packages (A-) holding at most half of them, so a package of a thousand sections cannot crowd VV's own methods and the person's synced library out of a search. Places left over go back to the packages (R-040)."""
+    cap=max(1,limit//2);out=[];held=[]
+    for row in ranked:
+        if len(out)>=limit:break
+        if row['source_id'].startswith('A-') and sum(r['source_id'].startswith('A-') for r in out)>=cap:held.append(row);continue
+        out.append(row)
+    out+=held[:limit-len(out)]
+    return sorted(out,key=ranked.index)
+
 def search(task,platform='',query='',limit=5,path=None,_all=False):
     """Ranked candidates, at most limit of them. _all is for bundle only: already-read evidence is matched against every candidate, so a method read earlier is not dropped for ranking below the first 30 (the synced library adds over a hundred documents)."""
     require(type(limit) is int and 1<=limit<=30,'limit范围1—30')
@@ -131,11 +160,16 @@ def search(task,platform='',query='',limit=5,path=None,_all=False):
     terms=tokens(query); ranked=[]; files={}
     root,s=workspace(path)[::2] if path else (None,None)
     routed,route=routed_methods(task,platform,s)
-    for m,label in routed+[(m,'bundled') for m in knowledge_source.query_sections(terms)]:
+    # The whole original package of a module (not only its entry) is a candidate for that module's tasks, so a section the host read is found again by bundle.
+    rows=routed+[(m,'family') for m in knowledge_source.family_sections() if not m['core'] and task in m['tasks']]+[(m,'family' if m['id'].startswith('A-') else 'bundled') for m in knowledge_source.query_sections(terms)]
+    seen=set()
+    for m,label in rows:
+        if m['id'] in seen:continue
+        seen.add(m['id'])
         data=read_method(m['id'],m,files); body=data['body']; matched=terms & tokens(m['heading']+' '+ ' '.join(m['keywords'])+' '+body)
         score=len(matched)+2*len(terms & tokens(m['heading']))+phrase_bonus(query,body)
         if score or not terms:
-            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=data.get('locator',m['heading']),source_file=m['file'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=['analysis','public_content','personalization'],read=False,route=label))
+            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=data.get('locator',m['heading']),source_file=m['file'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=method_uses(m),read=False,route=label))
     if path:
         # Candidates only need analysis/personalization consent; public reuse is decided per use via permitted_uses.
         for r,body in local_sources(root,s,public=False):
@@ -145,9 +179,10 @@ def search(task,platform='',query='',limit=5,path=None,_all=False):
     first=featured(task);last=len(first)
     ranked.sort(key=lambda x:(-x['score'],first.get(x['source_id'],last),ROUTE_RANK.get(x['route'],1),x['source_id']))
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
+    shown=ranked if _all else share(ranked,limit)
     corpus,fields=knowledge_source.search_fields(terms,tokens)
-    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=corpus,returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
-    return dict(status=status,candidates=ranked if _all else ranked[:limit],platform_route=route,retrieval_receipt=receipt,read_ids=[],degraded=not ranked,**fields)
+    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=corpus,returned_ids=[r['source_id'] for r in shown],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
+    return dict(status=status,candidates=shown,platform_route=route,retrieval_receipt=receipt,read_ids=[],degraded=not ranked,**fields)
 
 def materialize(root,state,source_id,body,source_type,locator,used_for,mode,permitted_uses,version,origin=None,published_at=None):
     require(body.strip() and locator.strip() and used_for.strip(),'正文、定位与用途不能为空')
@@ -161,31 +196,44 @@ def materialize(root,state,source_id,body,source_type,locator,used_for,mode,perm
     state['evidence'].append(e)
     return e
 
+READ_MANY_LIMIT=10
+
 def read(path,expected,source_id,locator,used_for):
-    def op(root,s):
-        m=next((m for m in methods() if m['id']==source_id),None)
-        if m:
-            data=read_method(source_id)
-            require(locator in ('全文',data['heading'],data.get('locator')),'方法定位不匹配')
-            # The local edition records which packaged file the excerpt came from; the original keeps origin empty as before.
-            return materialize(root,s,source_id,data['body'],'method',data.get('locator',data['heading']),used_for,'local',['analysis','public_content','personalization'],data['version'],data['file'] if knowledge_source.LOCAL else None)
-        raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
-        if raw:
-            require(raw['kind']!='assistant_question','问题不属于本人证据')
-            perm=effective_scope(s,raw); uses=['analysis']
-            if perm['use_for_personalization']: uses.append('personalization')
-            if perm['use_in_public_content']: uses.append('public_content')
-            return materialize(root,s,source_id,raw['raw_text'],'personal',locator,used_for,'local',uses,'raw-v1')
-        r=find(s['references'],source_id)
-        require(r['enabled'] and active(s,'references',r),'知识源已停用',4)
-        require(r['path'],'远程链接需要实际正文读取回执',4)
-        body=child(root,r['path']).read_text(encoding='utf-8-sig')
-        require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
-        require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
-        uses=source_uses(r,s)
-        remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
-        return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
-    return mutate(path,expected,op)
+    return mutate(path,expected,lambda root,s:read_one(root,s,source_id,locator,used_for))
+
+def read_many(path,expected,reads):
+    """R-037: several sources read in one commit, so a host reading a few method sections at once does not race itself on the revision. All or nothing."""
+    require(isinstance(reads,list) and 0<len(reads)<=READ_MANY_LIMIT and all(isinstance(r,dict) for r in reads),f'reads 写成列表，1到{READ_MANY_LIMIT}条，每条 {{"source_id":…,"locator":…,"used_for":…}}')
+    for r in reads:
+        unknown=sorted(set(r)-{'source_id','locator','used_for'})
+        require(not unknown and all(isinstance(r.get(k),str) and r[k].strip() for k in ('source_id','locator','used_for')),'每条要有 source_id、locator、used_for 三个文字字段'+('，不认识：'+'、'.join(unknown) if unknown else ''))
+    keys=[(r['source_id'],r['locator']) for r in reads]
+    require(len(set(keys))==len(keys),'同一个来源的同一处不要读两次')
+    return mutate(path,expected,lambda root,s:dict(read=[read_one(root,s,r['source_id'],r['locator'],r['used_for']) for r in reads],count=len(reads)))
+
+def read_one(root,s,source_id,locator,used_for):
+    m=next((m for m in methods() if m['id']==source_id),None)
+    if m:
+        data=read_method(source_id)
+        require(locator in ('全文',data['heading'],data.get('locator')),'方法定位不匹配')
+        # The local edition records which packaged file the excerpt came from; the original keeps origin empty as before.
+        return materialize(root,s,source_id,data['body'],'method',data.get('locator',data['heading']),used_for,'local',method_uses(m),data['version'],data['file'] if knowledge_source.LOCAL or data['file'].startswith('family:') else None)
+    raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
+    if raw:
+        require(raw['kind']!='assistant_question','问题不属于本人证据')
+        perm=effective_scope(s,raw); uses=['analysis']
+        if perm['use_for_personalization']: uses.append('personalization')
+        if perm['use_in_public_content']: uses.append('public_content')
+        return materialize(root,s,source_id,raw['raw_text'],'personal',locator,used_for,'local',uses,'raw-v1')
+    r=find(s['references'],source_id)
+    require(r['enabled'] and active(s,'references',r),'知识源已停用',4)
+    require(r['path'],'远程链接需要实际正文读取回执',4)
+    body=child(root,r['path']).read_text(encoding='utf-8-sig')
+    require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
+    require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
+    uses=source_uses(r,s)
+    remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
+    return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
 
 def ingest(path,expected,data):
     def op(root,s):
@@ -206,7 +254,9 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
     prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and scope_matches(p['platform'],platform,True) and scope_matches(p['purpose'],purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
     position=next((p for p in state['positionings'] if p['id']==state['active_positioning_id']),None)
     permitted_sources={r['id'] for r in state['raw_turns'] if effective_scope(state,r)['use_for_personalization'] and (not public or effective_scope(state,r)['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in effective_uses(state,e) and (not public or 'public_content' in effective_uses(state,e))}
-    if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
+    withheld=[]
+    if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}):
+        position=None;withheld.append(dict(part='active_positioning',reason='定位引用的原话或事实这次不能用（没有授权个性化'+('或公开' if public else '')+'，或已停用）'))
     task=find(state['tasks'],task_id) if task_id else None
     if task: require(platform_name(task['platform'])==platform_name(platform) and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
     output=dict(learner_id=state['learner_id'],revision=state['revision'],profile_revision=state['profile_revision'],synthetic=state['synthetic'],active_positioning=None,task=None,facts=[],active_preferences=[],source_weights=weights(state['settings']['weight_preset']),degraded=False,omitted_count=0,trimmed=[])
@@ -216,10 +266,11 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
         brief=find(task['briefs'],task['brief_ref']) if task['brief_ref'] else None
         full_task=dict(id=task['id'],state=task['state'],selected_refs=task['selected_refs'],brief=brief,requires_revalidation=task['requires_revalidation'])
     # A private literal must not leak via a derived positioning or task brief either.
-    private=[f['text'] for f in state['facts'] if public and not effective_permissions(state,f)['use_in_public_content']]
-    leaks=lambda value:any(text in json.dumps(value,ensure_ascii=False) for text in private)
-    if position and leaks(position):position=None
-    if full_task and leaks(full_task):full_task=None
+    # R-039: the same test as the draft gate; what is left out is said, never silently dropped.
+    private=private_facts(state) if public else []
+    leaks=lambda value:private_hits(json.dumps(value,ensure_ascii=False),private)
+    if position and leaks(position):position=None;withheld.append(dict(part='active_positioning',reason='定位正文含未获准公开的事实原文，没有带进上下文；status 或 profile 里能看到全文'))
+    if full_task and leaks(full_task):full_task=None;withheld.append(dict(part='task',reason='任务简报或选项含未获准公开的事实原文，没有带进上下文；workflow 命令里能看到全文'))
     rows=[('active_preferences',slim_preference(p)) for p in prefs]+[('facts',slim_fact(f)) for f in facts]
     def fill(limit):
         # Preferences first, then facts by relevance. One that does not fit is left for a later pass; a shorter one after it may still fit.
@@ -241,6 +292,7 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
         if size()>budget:output[key]=short(full);output['trimmed'].append(key)
     fill(budget)
     output['omitted_count']=len(rows)
+    if withheld:output['withheld']=withheld
     output['degraded']=not output['facts'] or output['omitted_count']>0
     while size()>budget and (output['facts'] or output['active_preferences']):
         (output['facts'] or output['active_preferences']).pop(); output['omitted_count']+=1
@@ -274,21 +326,26 @@ CARD_LIMIT=5
 def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
     """Title-and-id cards of methods that apply to the task type and platform, following the platform's knowledge route (see routed_methods). Bodies are not returned: a card is a pointer to knowledge read, never evidence. Bundled export segments (local edition) join only for real query words, and carry the locator knowledge read needs."""
     terms=tokens(query);cards=[];files={}
-    for m,label in routed_methods(task_type,platform,state)[0]+[(m,'bundled') for m in knowledge_source.query_sections(terms)]:
-        if label!='bundled' and not task_type and not m['tasks']: continue
+    seen=set()
+    for m,label in routed_methods(task_type,platform,state)[0]+[(m,'family' if m['id'].startswith('A-') else 'bundled') for m in knowledge_source.query_sections(terms)]:
+        if m['id'] in seen:continue
+        seen.add(m['id'])
+        if label not in ('bundled','family') and not task_type and not m['tasks']: continue
         data=read_method(m['id'],m,files);body=data['body'];matched=terms & tokens(m['heading']+' '+' '.join(m['keywords'])+' '+body)
         score=len(matched)+2*len(terms & tokens(m['heading']))+phrase_bonus(query,body)
-        if score or (not terms and label!='bundled'):
+        if score or (not terms and label not in ('bundled','family')) or (not terms and label=='family' and m['core']):
             card=dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],score=score,applicability='matched' if score else 'generic_fallback',read=False,route=label)
             # Bundled export segments (local edition) need a file and line range for knowledge read --locator; a packaged method's locator is its heading.
-            if 'locator' in data:card['locator']=data['locator']
+            # An original package section (A-) is read by its heading, so its card stays short.
+            if 'locator' in data and not m['id'].startswith('A-'):card['locator']=data['locator']
             cards.append(card)
     for r,body in local_sources(root,state,public=False):
         if platform and not scope_matches(r['platform'],platform,True): continue
         matched=terms & tokens(body)
         if matched: cards.append(dict(source_id=r['id'],heading=r['title'],document_id=r['id'],score=len(matched),applicability='matched',read=False,route='local'))
     first=featured(task_type);last=len(first)
-    cards.sort(key=lambda x:(-x['score'],first.get(x['source_id'],last),ROUTE_RANK.get(x['route'],1),x['source_id']))
+    # Original package cards (R-040) fill the places VV's own methods leave, so a long package never pushes a module's existing cards out; featured ones count as VV's.
+    cards.sort(key=lambda x:(x['route']=='family' and x['source_id'] not in first,-x['score'],first.get(x['source_id'],last),ROUTE_RANK.get(x['route'],1),x['source_id']))
     return cards[:limit]
 
 def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=None):
@@ -326,6 +383,10 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     if over() and route: knowledge['platform_route']=dict(platform=route['platform'],note=route['note']) if route['note'] else None
     if over():
         for card in output['method_cards']: card.pop('route',None)
+    # Still over: a card keeps only what knowledge read needs (its ID, heading and locator), before whole cards go.
+    if over():
+        for card in output['method_cards']:
+            for key in ('applicability','document_id'):card.pop(key,None)
     while len(json.dumps(output,ensure_ascii=False))>budget and output['method_cards']: output['method_cards'].pop()
     # Last resort so the budget holds: give up personal rows, counted as omitted.
     while over() and (output['facts'] or output['active_preferences']):
@@ -352,6 +413,8 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     save_notes=dict(saves_rule=saves_service.RULE,saves_next_action=saves_service.USED_ACTION+(saves_service.PROMOTE_ACTION if any(x['suggest_promote'] for x in saves) else '')) if saves else {}
     method_budget=knowledge_budget-learning_chars-save_chars-(len(json.dumps(save_notes,ensure_ascii=False)) if saves else 0)
     candidates=search(task_type,platform,query,30,path,_all=True)['candidates']
+    # A reading of a retired first-batch ID (M07-M11) counts for the original section it now points to (R-040).
+    moved=retired();sid=lambda e:moved.get(e['source_id'],e['source_id'])
     candidate_ids={c['source_id'] for c in candidates}
     candidate_rank={c['source_id']:i for i,c in enumerate(candidates)}
     current_versions={m['id']:m['version'] for m in methods()}
@@ -359,11 +422,11 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     result.update(save_notes)
     # Best-ranked source first, its latest reading only, and never a reading of an older version of a packaged method.
     seen=set()
-    for e in sorted(reversed(s['evidence']),key=lambda e:candidate_rank.get(e['source_id'],999)):
-        if e['source_type']!='method' or e['source_id'] not in candidate_ids or not {'public_content','personalization'}&set(effective_uses(s,e)):continue
-        if e['source_id'] in seen:continue
+    for e in sorted(reversed(s['evidence']),key=lambda e:candidate_rank.get(sid(e),999)):
+        if e['source_type']!='method' or sid(e) not in candidate_ids or not {'public_content','personalization'}&set(effective_uses(s,e)):continue
+        if sid(e) in seen:continue
         if e['source_id'] in current_versions and e['source_version']!=current_versions[e['source_id']]:continue
-        seen.add(e['source_id'])
+        seen.add(sid(e))
         row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}
         row['usage']='citable' if 'public_content' in effective_uses(s,e) else 'guidance_only'
         if e['source_id'].startswith(knowledge_source.LIBRARY_PREFIXES):

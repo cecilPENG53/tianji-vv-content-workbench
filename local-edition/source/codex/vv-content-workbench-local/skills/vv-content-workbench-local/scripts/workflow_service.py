@@ -10,14 +10,16 @@ def profile_id(state,platform):
     profile=platform_profile(state,platform)
     return profile['id'] if profile else None
 
+def new_task(s,data):
+    """Build and add one task inside a transaction that is already open (workflow start, or flow start opening a main-line flow together with its writing task)."""
+    registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
+    require(any(r['task_type']==data['task_type'] and r['mode']==data.get('mode') for r in registry),'模块或子模式未注册')
+    t=dict(id=data.get('id',uid('TASK')),content_id=uid('CONTENT'),task_type=data['task_type'],mode=data.get('mode'),platform=data['platform'],purpose=data['purpose'],state='collecting',source_profile_revision=s['profile_revision'],positioning_id=s['active_positioning_id'],selected_refs=dict(topic_id=None,hook_id=None,positioning_id=s['active_positioning_id'],brief_version_id=None),brief_ref=None,versions=[],topics=[],hooks=[],briefs=[],requires_revalidation=False,quality_state='not_checked',selected_version=None,published_version=None,extensions={},platform_profile_id=profile_id(s,data['platform']))
+    s['tasks'].append(t)
+    return t
+
 def start(path,expected,data):
-    def op(root,s):
-        registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
-        require(any(r['task_type']==data['task_type'] and r['mode']==data.get('mode') for r in registry),'模块或子模式未注册')
-        t=dict(id=data.get('id',uid('TASK')),content_id=uid('CONTENT'),task_type=data['task_type'],mode=data.get('mode'),platform=data['platform'],purpose=data['purpose'],state='collecting',source_profile_revision=s['profile_revision'],positioning_id=s['active_positioning_id'],selected_refs=dict(topic_id=None,hook_id=None,positioning_id=s['active_positioning_id'],brief_version_id=None),brief_ref=None,versions=[],topics=[],hooks=[],briefs=[],requires_revalidation=False,quality_state='not_checked',selected_version=None,published_version=None,extensions={},platform_profile_id=profile_id(s,data['platform']))
-        s['tasks'].append(t)
-        return t
-    return mutate(path,expected,op)
+    return mutate(path,expected,lambda root,s:new_task(s,data))
 
 def options(path,expected,task_id,stage,rows):
     require(stage in ('topics','hooks'),'选项阶段必须为topics或hooks')

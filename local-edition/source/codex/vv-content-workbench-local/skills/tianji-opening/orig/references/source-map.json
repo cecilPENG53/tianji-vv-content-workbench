@@ -1,0 +1,39 @@
+{
+  "skill": "tianji-opening",
+  "display_name": "开头处理",
+  "version": "1.4.0",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "6caade3a0fb0d6e54fa3ff70b379d79c996be67e6a7bd711a39f1283f2c18428"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "a773f4a31ec147272d5390fd5a01f3492ad4e199e707e10dacc8fda10e7684ab"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "d358fe7815f4658797d77123ba683cf8f2b21dba3f58eeedffce023e83518e34"
+    },
+    {
+      "target": "references/audience-context.md",
+      "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "target": "references/full-workflow-handoff.md",
+      "target_sha256": "46f7c05f42267607576aaa378a3aaa5595c096c296b2b53ffe9926c8c9f91975"
+    },
+    {
+      "target": "references/开头处理方法.md",
+      "target_sha256": "2629181752c7f3a923dcb69297ae1addf73dd6dfcb5481ace654114020a6e811"
+    },
+    {
+      "target": "references/开头执行规则.md",
+      "target_sha256": "75423db97a281a25bc7839636b2fb3c9adad31896f96bb707d7b22f260a963e1"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "67d793121017c4d3d305840c0a1d821d6e9dd7b3e35c700733075fe59d56117f"
+    }
+  ]
+}

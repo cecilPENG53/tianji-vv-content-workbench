@@ -9,6 +9,22 @@ from state_service import initialize,workspace,commit as save
 from schemas import CURRENT_VERSION,VIA_VALUES
 from retrieval_service import methods,read_method,search
 
+def family_status():
+    """R-040: are the method skills beside this one all there and intact? A missing or damaged one is named; the core skill still works without it."""
+    import family,hashlib
+    rows=[]
+    for name in sorted(family.members()):
+        folder=SKILL.parent/name;state='ok'
+        try:
+            manifest=read_json(folder/'package-manifest.json')
+            require(manifest['name']==name,'清单名字不对')
+            for f in manifest['files']:
+                require(hashlib.sha256((folder/f['path']).read_bytes()).hexdigest()==f['sha256'],'文件校验失败：'+f['path'])
+        except FileNotFoundError:state='missing' if not folder.exists() else 'damaged'
+        except (ValueError,KeyError,OSError):state='damaged'
+        if state!='ok':rows.append(dict(skill=name,state=state))
+    return dict(members=len(family.members()),problems=rows,status='pass' if not rows else 'incomplete',note='方法 skill 缺了或坏了只影响对应方法；重新安装整个安装包可以补齐' if rows else None)
+
 def doctor(path):
     import knowledge_source
     # doctor always re-reads the whole snapshot chain and every referenced file, whatever the verification note says.
@@ -23,9 +39,12 @@ def doctor(path):
     # The probe only proves a write can be read back; it is removed so doctor runs leave nothing behind.
     probe.unlink()
     remote,library,library_failed=knowledge_source.doctor_fields(path)
-    knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail')
+    knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail',family=family_status())
+    # R-040: a workspace instruction file written by an older init does not know the method skills; init never overwrites it, so doctor says so.
+    from state_service import INSTRUCTIONS
+    stale=[name for name,_ in INSTRUCTIONS if child(root,name).is_file() and '天机的方法 skill' not in child(root,name).read_text(encoding='utf-8',errors='replace')]
     if library is not None:knowledge['library']=library
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition=knowledge_source.EDITION,storage='pass',schema='pass',knowledge=knowledge,host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures and not library_failed)
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition=knowledge_source.EDITION,storage='pass',schema='pass',knowledge=knowledge,host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,workspace_instructions=dict(stale=stale,note='这几份工作区说明是旧版写的，不知道天机的方法 skill。init 不会覆盖本人改过的说明；本人同意的话，把天机安装包 assets 里对应模板的“天机的方法 skill”一段加进去' if stale else None),write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures and not library_failed)
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
@@ -74,6 +93,7 @@ def parser():
     c=cmd('save',groups['platform'],True);c.add_argument('--platform',required=True);c.add_argument('--input',required=True);c.add_argument('--quote');via(c)
     c=cmd('start',groups['flow'],True);c.add_argument('--module',required=True);c.add_argument('--title',required=True);c.add_argument('--rhythm',choices=['step','once'],default='step')
     c.add_argument('--quote',help='只在 --rhythm once 时用：本人要求一口气做完的原话');via(c);c.add_argument('--task-id',dest='task_id');c.add_argument('--station',action='append',help='方法目录没有给这样本事定站点时，自定站名；可重复')
+    c.add_argument('--platform',help='只给两条主线：开流程时同时开一个写稿任务，和 --purpose 一起写');c.add_argument('--purpose')
     c=cmd('save-station',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True)
     c=cmd('advance',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--to',type=int,help='直接去第几站；不写就是下一站')
     c=cmd('wait',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--clear',action='store_true')
@@ -87,6 +107,8 @@ def parser():
     c.add_argument('--quote',help='本人做出这个选择的原话；网页点选不带时由引擎写一句固定的话');via(c)
     c=cmd('keep',groups['candidates']);c.add_argument('--group',required=True);c.add_argument('--item',required=True);c.add_argument('--remove',action='store_true')
     c=cmd('reopen',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--quote');via(c)
+    c=cmd('promote',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--task',required=True);c.add_argument('--stage',required=True,choices=['topic','hook'])
+    c.add_argument('--item',help='本人交给天机挑时，写明实际用的是哪个候选');c.add_argument('--field',default='text',help='候选的哪一栏是选题或开头的文字，默认 text');c.add_argument('--quote',help='任务里已经有选择、要换成这一个时，本人要换的原话');via(c)
     c=cmd('merge',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',action='append',help='本人交给天机挑时，写明实际用的是哪个候选；多选的组只合其中一部分时逐个写明');c.add_argument('--version-id',dest='version_id')
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
     c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
@@ -106,7 +128,7 @@ def parser():
         c=cmd(name,groups['knowledge'],name in ('register','read','ingest'))
         if name in ('register','ingest'):c.add_argument('--input',required=True)
         if name=='sync':c.add_argument('--max-documents',type=int,default=20);c.add_argument('--refresh',action='store_true');c.add_argument('--consent-ref')
-        if name=='read':c.add_argument('--source-id',required=True);c.add_argument('--locator',required=True);c.add_argument('--used-for',required=True)
+        if name=='read':c.add_argument('--source-id');c.add_argument('--locator');c.add_argument('--used-for');c.add_argument('--input',help='一次读几处：{"reads":[{"source_id":…,"locator":…,"used_for":…}]}，最多10条，一次提交')
         if name=='search':c.add_argument('--task-type',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
         if name=='bundle':
             c.add_argument('--task-type',required=True);c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int,default=8000)
@@ -175,7 +197,7 @@ def run(a):
         import flow_service as m
         if a.action=='list':return m.listing(a.workspace,a.all)
         if a.action=='show':return m.show(a.workspace,a.id,a.all_versions)
-        if a.action=='start':return m.start(a.workspace,a.expected,dict(module=a.module,title=a.title,rhythm=a.rhythm,quote=a.quote,via=a.via,task_id=a.task_id,stations=a.station))
+        if a.action=='start':return m.start(a.workspace,a.expected,dict(module=a.module,title=a.title,rhythm=a.rhythm,quote=a.quote,via=a.via,task_id=a.task_id,stations=a.station,platform=a.platform,purpose=a.purpose))
         if a.action=='save-station':return m.save_station(a.workspace,a.expected,a.id,a.station,read_json(a.input))
         if a.action=='advance':return m.advance(a.workspace,a.expected,a.id,a.to)
         if a.action=='wait':return m.wait(a.workspace,a.expected,a.id,a.clear)
@@ -188,6 +210,7 @@ def run(a):
         if a.action=='save':return m.save(a.workspace,a.expected,a.flow,a.station,read_json(a.input),a.replaces)
         if a.action=='select':return m.select(a.workspace,a.expected,a.group,a.item,a.delegate,a.none,a.quote,a.via)
         if a.action=='reopen':return m.reopen(a.workspace,a.expected,a.group,a.quote,a.via)
+        if a.action=='promote':return m.promote(a.workspace,a.expected,a.group,a.task,a.stage,a.item,a.field,a.quote,a.via)
         return m.merge(a.workspace,a.expected,a.group,a.item,a.version_id)
     if a.command=='platform':
         import platform_service as m
@@ -229,7 +252,13 @@ def run(a):
             return knowledge_source.sync(a.action,a.workspace,getattr(a,'max_documents',20),getattr(a,'refresh',False),getattr(a,'consent_ref',None))
         if a.action=='index':return m.index(a.workspace)
         if a.action=='search':return m.search(a.task_type,a.platform,a.query,a.limit,a.workspace)
-        if a.action=='read':return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
+        if a.action=='read':
+            if a.input:
+                require(not (a.source_id or a.locator or a.used_for),'--input 和 --source-id/--locator/--used-for 二选一')
+                data=read_json(a.input);require(isinstance(data,dict) and set(data)=={'reads'},'--input 写成 {"reads":[...]}')
+                return m.read_many(a.workspace,a.expected,data['reads'])
+            require(a.source_id and a.locator and a.used_for,'knowledge read 要写 --source-id、--locator、--used-for；一次读几处用 --input')
+            return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
         if a.action=='bundle':return m.bundle(a.workspace,a.task_type,a.platform,a.purpose,a.query,a.task,a.budget)
         return getattr(m,a.action)(a.workspace,a.expected,read_json(a.input))
     if a.command=='learning':

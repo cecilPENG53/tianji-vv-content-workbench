@@ -1,0 +1,61 @@
+{
+  "base_version": "0.4.3",
+  "edition": "local",
+  "files": [
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "d24685cc4afa46420110587efa38be91b9bbda8113c61ecd7905930a557e7ac1"
+    },
+    {
+      "path": "orig/agents/openai.original.yaml",
+      "sha256": "756e78ebd751429493ec252cf6be845dfb7eb0ace89868933d814e74ea179fe3"
+    },
+    {
+      "path": "orig/METHOD.md",
+      "sha256": "3bf9b7d8327f5ffcc6ba51af0fb2d96b9a20fde969a49fd0500dca831cf9dcce"
+    },
+    {
+      "path": "orig/references/audience-context.md",
+      "sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "path": "orig/references/emotional-lines.md",
+      "sha256": "77dad28330f4800078053fdc87dfb24c5c021f7d237911eea11c017a0f07aad1"
+    },
+    {
+      "path": "orig/references/rational-uplift.md",
+      "sha256": "0a2a3d96bfdeb6066ae1b6def632740ead24ec9d97bce84e154eed671649a601"
+    },
+    {
+      "path": "orig/references/source-map.json",
+      "sha256": "b43d8a838df9386eda49c0e9be6648fa0e28a0c7f14ded097e0f2727fe97b8d8"
+    },
+    {
+      "path": "orig/references/sources.md",
+      "sha256": "44f0bb81449bb35b7bacfc4af17bb94d9b4df1ee29a0b4a26a3599221a8ed3be"
+    },
+    {
+      "path": "orig/references/student-context.md",
+      "sha256": "3e477f5ed7956e21cf68977a0b87eb03d06c30787f5e10a5cef97ead2a9b1e22"
+    },
+    {
+      "path": "orig/user_meta.json",
+      "sha256": "42a52bfff16ba3394a320f6c6b74cfc828529e95a076620ae552bd9c859cc55e"
+    },
+    {
+      "path": "orig/使用说明.md",
+      "sha256": "d738dc97299a5d6e179d3361b2b0ff25cfbbe00c4549ef31d3920569058c5b7d"
+    },
+    {
+      "path": "orig/示例.md",
+      "sha256": "32c8f40423c452a3e86f2e2e8ca64753107e1eb52a20cc2e291c90ebfd4b3aba"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "bae450136abb76a8ff1535626daba07608817c753545444d7c8f7bf878c23bb2"
+    }
+  ],
+  "name": "tianji-uplift",
+  "schema_version": "0.3",
+  "version": "0.4.3"
+}

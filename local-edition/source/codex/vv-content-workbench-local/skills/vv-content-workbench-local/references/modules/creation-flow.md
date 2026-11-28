@@ -10,7 +10,7 @@
 - 只是问一句、改一句话、查资料，不开流程。
 
 ```text
-workbench.py flow start --workspace <W> --module <目录里的id> --title "<这件事的标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID>] [--station "<站名>" ...] --expected-revision <N>
+workbench.py flow start --workspace <W> --module <目录里的id> --title "<这件事的标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID> | --platform <平台> --purpose <使命>] [--station "<站名>" ...] --expected-revision <N>
 ```
 - `--module`必须是方法目录里的id。目录给这样本事定了站点的（两条主线、Vlog），站点照目录来，不能自定。目录没定站点的，默认只有一站（站名就是本事的名字）；确实要分几步时用`--station`自定站名，可重复，最多12站。
 - 返回`flow_id`（`FLOW-`开头）、站数和`next_action`。
@@ -93,6 +93,7 @@ workbench.py flow end --workspace <W> --id <FLOW-ID> [--abandon] --expected-revi
 workbench.py flow link --workspace <W> --id <FLOW-ID> [--task-id <任务ID>] [--version-id <稿件版本ID>] --expected-revision <N>
 ```
 - 流程里写出来的初稿、终稿，照旧走任务和稿件版本（`workflow start`、`workflow add-version`），质量门禁和审阅不变。
+- 选题和开头要带进任务（R-038）：两条主线开流程时用`--task-id`或`--platform`、`--purpose`关联写稿任务；本人在选题站、开头站选定以后，用`candidates promote --group <CAND-ID> --task <任务ID> --stage topic`或`--stage hook`带进去。主线是先写初稿、后定开头：开头带进任务后，之前的稿件对不上，再存一版以这个开头起头的终稿，门禁才会放行。不带进任务，导出门禁查不到开头，`flow end`会提醒。
 - 关联是可选的，只是让稿件页和创作页能互相跳转：流程可以关联一个任务（开流程时`--task-id`，或之后`flow link`），再关联这个任务里的稿件版本。关联只能加，不能改成别的任务。
 
 ## 网页读什么、留言带什么
@@ -112,7 +113,7 @@ workbench.py candidates show --workspace <W> --id <CAND-ID>
 - 不能改写或删除已经存下的成果和候选；要改就再存一版、另存一组。
 - 候选和流程成果都是宿主生成的草稿：不能登记成本人原话、本人证据或本人事实，选候选的那句确认也不能当本人事实的来源。为了表达设计出来的故事、人物、情境不写回档案；当真实证明用的效果、案例、数据仍然要有依据。道具、情境、升华、Vlog 的稿件存进对应任务类型（`prop_design`、`situation_design`、`content_uplift`、`vlog_design`），档案里没有的经历由引擎列成提醒（`experience_reminders`），不拦截。
 - 不能把没核验过的链接写进url。
-- 不能凭印象编方法步骤：引擎只存流程和候选，方法正文要按知识库流程实际读到才算用过。道具设计、情境设计、内容升华、Vlog设计、开头十六法的正文在知识库 M07 至 M11，用法见各自的模块手册（[道具设计](prop-design.md)、[情境设计](situation-design.md)、[内容升华](content-uplift.md)、[Vlog设计](vlog-design.md)、[钩子](hooks.md)）。
+- 不能凭印象编方法步骤：引擎只存流程和候选，方法正文要按知识库流程实际读到才算用过。道具设计、情境设计、内容升华、Vlog设计、开头十六法以及两条主线的正文是老师原包，在对应的方法 skill（`tianji-prop`、`tianji-situation`、`tianji-uplift`、`tianji-vlog`、`tianji-opening`、`tianji-ip`、`tianji-marketing`）的 `orig/` 里，用法见各自的模块手册（[道具设计](prop-design.md)、[情境设计](situation-design.md)、[内容升华](content-uplift.md)、[Vlog设计](vlog-design.md)、[钩子](hooks.md)）。
 
 ## 清除
 `privacy purge --object-id <FLOW-ID 或 CAND-ID>`先预览。清除流程会连同它每一站的成果、它的候选组、选候选的确认原话、“留下来比”的标记和指向它的留言一起清除（预览的`flows_removed`、`candidate_groups_removed`）。只清除一组候选时，所在的流程保留。清除任务时，关联它的流程保留，只是关联清空（`flows_unlinked`）。流程成果或候选里原样引用了被清除的原话、事实时，整条流程或整组候选一起清除。

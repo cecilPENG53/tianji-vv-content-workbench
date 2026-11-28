@@ -2,7 +2,7 @@
 from __future__ import annotations
 import copy
 from common import *
-from state_service import workspace,mutate,event,effective_permissions
+from state_service import workspace,mutate,event,effective_permissions,private_facts,private_hits
 from schemas import FLOW,FLOW_ONCE_CONFIRMATION,RHYTHMS,STATION_MAX,check,check_blocks,check_via,confirmed_via,group_status,replaced_groups,open_groups
 import modules_service
 
@@ -86,7 +86,10 @@ def start(path,expected,data):
         require(all(custom) and len(custom)<=STATION_MAX and all(len(x)<=STATION_NAME_LIMIT for x in custom),f'自定站名不能为空，每个最长{STATION_NAME_LIMIT}字，最多{STATION_MAX}站')
         stations=[dict(n=i,name=x) for i,x in enumerate(custom,1)] or [dict(n=1,name=module['name'])]
     fid=data.get('id') or uid('FLOW');check(fid,FLOW['properties']['id'],'流程ID')
-    task_id=data.get('task_id')
+    task_id=data.get('task_id');platform=str(data.get('platform') or '').strip();purpose=str(data.get('purpose') or '').strip()
+    # R-038: a main-line flow ends in a draft, so it is tied to a writing task from the start when the host says which one (or which platform and purpose to open one for).
+    mainline=module.get('group')=='route'
+    require(not (platform or purpose) or (mainline and task_id is None and platform and purpose),'--platform 和 --purpose 只给两条主线用，而且要一起写：开流程时同时开一个写稿任务；已有任务用 --task-id')
     reject_secrets(dict(title=title,quote=quote,stations=custom))
     def op(root,s):
         require(all(f['id']!=fid for f in s['flows']),'流程ID已存在')
@@ -95,11 +98,15 @@ def start(path,expected,data):
         if rhythm=='once':
             from profile_service import confirmation_turn
             turn=confirmation_turn(root,s,quote,FLOW_ONCE_CONFIRMATION,fid,via=via)
-        stamp=now()
+        stamp=now();tid=task_id
+        if mainline and tid is None and platform:
+            from workflow_service import new_task
+            tid=new_task(s,dict(task_type='writing',mode=None,platform=platform,purpose=purpose))['id']
         s['flows'].append(dict(id=fid,module=module['id'],title=title,rhythm=rhythm,rhythm_ref=turn['id'] if turn else None,state='active',current=1,waiting=False,stations=stations,results=[],
-                               task_id=task_id,version_ids=[],created_at=stamp,updated_at=stamp,ended_at=None,extensions={}))
+                               task_id=tid,version_ids=[],created_at=stamp,updated_at=stamp,ended_at=None,extensions={}))
         event(s,'flow',fid,'transition',confirmation_ref=turn['id'] if turn else None,details=dict(state='active',station=1,rhythm=rhythm,module=module['id']))
-        out=dict(flow_id=fid,module=module['id'],rhythm=rhythm,total=len(stations))
+        out=dict(flow_id=fid,module=module['id'],rhythm=rhythm,total=len(stations),task_id=tid)
+        if tid and tid!=task_id:out['task_created']=True
         if turn:out.update(confirmation_turn_id=turn['id'],raw_file='raw/'+turn['id']+'.json',confirmed_via=via)
         return out
     outcome=mutate(path,expected,op);result=outcome['result']
@@ -109,7 +116,8 @@ def start(path,expected,data):
     if flow['rhythm_ref']:
         turn=find(saved['raw_turns'],flow['rhythm_ref'])
         result['readback'].update(confirmation_saved=turn['confirmation']==dict(action=FLOW_ONCE_CONFIRMATION,target_id=fid),confirmed_by=turn['raw_text'],confirmed_via=confirmed_via(turn),raw_file_matches=read_json(child(root,result['raw_file']))==turn)
-    result['next_action']=(f"按第1站「{flow['stations'][0]['name']}」做；做完用 flow save-station --id {fid} --station 1 --input <blocks.json> 存成果，"
+    link_note='' if not mainline or flow['task_id'] else '这条主线还没关联写稿任务：本人选定选题和开头后，用 candidates promote --task <任务ID> 带进任务（会顺带关联），或先 flow link --task-id。'
+    result['next_action']=link_note+(f"按第1站「{flow['stations'][0]['name']}」做；做完用 flow save-station --id {fid} --station 1 --input <blocks.json> 存成果，"
                            +('再 flow advance 到下一站，路上不停。' if rhythm=='once' else '给本人看过再 flow advance；要本人拿主意的地方先停下（出候选用 candidates save，别的用 flow wait）。'))
     return outcome
 
@@ -170,8 +178,20 @@ def end(path,expected,flow_id,abandon=False):
         if not abandon:hold(s,flow,'按做完结束（本人不做了用 --abandon）')
         flow['state']='abandoned' if abandon else 'done';flow['waiting']=False;flow['ended_at']=now();touch(flow)
         event(s,'flow',flow_id,'transition',details=dict(state=flow['state'],station=flow['current']))
-        return dict(flow_id=flow_id,state=flow['state'],current=flow['current'],total=len(flow['stations']),ended_at=flow['ended_at'])
+        out=dict(flow_id=flow_id,state=flow['state'],current=flow['current'],total=len(flow['stations']),ended_at=flow['ended_at'])
+        # R-038: a reminder, not a block. A main line that ends without its topic and opening in the task leaves the opening gate with nothing to check.
+        missing=[] if abandon or modules_service.find_module(flow['module']).get('group')!='route' else missing_promotions(s,flow)
+        if missing:out['reminders']=missing
+        return out
     return mutate(path,expected,op)
+
+def missing_promotions(state,flow):
+    from candidates_service import promoted
+    task=next((t for t in state['tasks'] if t['id']==flow['task_id']),None) if flow['task_id'] else None
+    if task is None:return ['这条主线没有关联写稿任务：选题和开头都没有带进任务，导出门禁查不到开头；用 candidates promote --task <任务ID> 补上']
+    stages={stage for stage,o in promoted(task,flow_id=flow['id'])}
+    names=dict(topic='选题',hook='开头')
+    return [f"本人在流程里选的{names[x]}没有带进任务 {task['id']}：用 candidates promote --stage {x} 补上，门禁才会核对" for x in ('topic','hook') if x not in stages]
 
 def listing(path,include_ended=False):
     """Flows in progress, most recently touched first; --all also lists the closed ones."""
@@ -190,7 +210,7 @@ def context_view(state):
     """For context: the flows in progress, most recently touched first, each with where it stands and what the host does next."""
     from candidates_service import choice
     active=sorted((f for f in state['flows'] if f['state']=='active'),key=lambda f:f['updated_at'],reverse=True);replaced=replaced_groups(state);items=[]
-    private=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content']] if active else []
+    private=private_facts(state) if active else []
     for flow in active[:CONTEXT_LIMIT]:
         n=flow['current'];name=flow['stations'][n-1]['name'];fid=flow['id'];once=flow['rhythm']=='once'
         onward='flow end 结束这条流程' if n==len(flow['stations']) else 'flow advance 到下一站'
@@ -206,7 +226,7 @@ def context_view(state):
         else:hint=f'接着做第{n}站“{name}”：做完 flow save-station 存成果，'+('直接 ' if once else '给本人看过再 ')+onward
         item=dict(id=fid,module=flow['module'],title=flow['title'],rhythm=flow['rhythm'],current=n,total=len(flow['stations']),station=name,waiting=flow['waiting'],open_groups=unchosen,to_merge=chosen,updated_at=flow['updated_at'],next_action=hint)
         # A fact the person has not cleared for public use must not reach a public draft through a flow's title or an option's name either.
-        if any(text in json.dumps(item,ensure_ascii=False) for text in private):item=dict(id=fid,current=n,total=len(flow['stations']),waiting=flow['waiting'],withheld='标题或候选的称呼里含未获准公开的事实原文，没有带进上下文；用 flow show 读')
+        if private_hits(json.dumps(item,ensure_ascii=False),private):item=dict(id=fid,current=n,total=len(flow['stations']),waiting=flow['waiting'],withheld='标题或候选的称呼里含未获准公开的事实原文，没有带进上下文；用 flow show 读')
         items.append(item)
     out=dict(active_count=len(active),items=items)
     if active:out['next_action']='有进行中的流程：同一件事接着做，不重复开；flow show --id <FLOW-ID> 读各站已经存下的成果'+('；其余的用 flow list 查看' if len(active)>len(items) else '')

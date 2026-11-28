@@ -6,7 +6,8 @@ param(
     [switch]$ApplyMigration,
     [switch]$NoMigration,
     [switch]$Json,
-    [switch]$Pause
+    [switch]$Pause,
+    [switch]$SwitchEdition
 )
 # Same installer as Install-Codex.ps1 with Claude Code as the target
 # (skill -> ~/.claude/skills/vv-content-workbench, old versions -> ~/.claude/vv-content-workbench-backups).

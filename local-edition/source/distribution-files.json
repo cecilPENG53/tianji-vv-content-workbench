@@ -6,6 +6,7 @@
     "Install-Claude.ps1",
     "Install-Codex.ps1",
     "README.md",
+    "agents/tianji.md",
     "build_release.py",
     "distribution-files.json",
     "install.py",

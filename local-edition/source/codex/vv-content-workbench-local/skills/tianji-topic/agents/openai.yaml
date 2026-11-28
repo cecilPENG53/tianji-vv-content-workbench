@@ -1,0 +1,6 @@
+interface:
+  display_name: "选题日报（天机）"
+  short_description: "按定位出三池选题日报：时事热点、时效需求、长青系列。天机方法，老师原包原样。"
+  default_prompt: "请用 $tianji-topic 按天机的方法帮我做选题日报。"
+policy:
+  allow_implicit_invocation: false

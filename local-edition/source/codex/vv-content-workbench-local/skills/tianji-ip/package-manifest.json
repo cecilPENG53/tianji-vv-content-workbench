@@ -1,0 +1,161 @@
+{
+  "base_version": "0.4.3",
+  "edition": "local",
+  "files": [
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "0c5244debac1634da131e2b5d2eceb3489b4f7ef7e8ce0601c8f3a6c5290fe87"
+    },
+    {
+      "path": "orig/agents/openai.original.yaml",
+      "sha256": "43fd4582503b1588b9b56f2dd6c904f7ca718240f0cf4544b16783210a6553c7"
+    },
+    {
+      "path": "orig/METHOD.md",
+      "sha256": "fd12e83b7bac43004c032d60c6524b7fab16e3bcd569c3ec8d8a2a55ea052c2e"
+    },
+    {
+      "path": "orig/references/audience-context.md",
+      "sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "path": "orig/references/continuity.md",
+      "sha256": "e82019d31a5aac2b7669a345304474b5d53a6b59199ea61b61c0b051fb2cb253"
+    },
+    {
+      "path": "orig/references/creative-extension-flow.md",
+      "sha256": "9e9b3ba7d448fecbff312a33381088207fc405370597d9abf60615ab2fe8d5dc"
+    },
+    {
+      "path": "orig/references/creative-fidelity.md",
+      "sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d"
+    },
+    {
+      "path": "orig/references/host-tools.md",
+      "sha256": "b7c0b674d9672c8fe901dec276f95cd8adb7e3e7a0142b422fddca46e91ea05c"
+    },
+    {
+      "path": "orig/references/language-style-handoff.md",
+      "sha256": "606db15887568f1da94ebfec8da21de135cce1302626560a609943baea198f04"
+    },
+    {
+      "path": "orig/references/library/knowledge/renshe-content/INDEX.md",
+      "sha256": "dfe1891a07bcd6ac1a6f3aaa0c53b3f86aa781f5a420cbc4ce49db62a30d1ef8"
+    },
+    {
+      "path": "orig/references/library/skills/positioning_profile_builder/instructions.md",
+      "sha256": "b52091abca40f026f773189f38908d9d657e90ff7d970bdeaae2a354f017dffe"
+    },
+    {
+      "path": "orig/references/library/skills/positioning_profile_builder/references/audience-and-public-strategy.md",
+      "sha256": "dce5c71278c8f5d159e5c4b54b81bb5d5abea63e227e525f6cc75c0f0b3a5811"
+    },
+    {
+      "path": "orig/references/library/skills/positioning_profile_builder/references/positioning-subject-contracts.md",
+      "sha256": "d53d2ad45b7c70710ebd56f4a07b2fa9811eff1977c10ed0603f72a305607912"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/instructions.md",
+      "sha256": "a0c86d2657605c27d30f7ced9919fa279698e226b32d7652cc87d20b8483efae"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/atomic-content-cards.md",
+      "sha256": "8a212fcc896d905afd600e64d791098d350a57e03de3c21ec36cd33934f5e809"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/base-topic-design.md",
+      "sha256": "d59406954a4780bb20935bee4568181b87a5242260d160734f94fd7b5ae775e8"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/content-value-judgment.md",
+      "sha256": "bdc7ebd962d10aa845aee31a1aff801b4e44eac66959683eb7567a6ebbbc337a"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/differentiation-design.md",
+      "sha256": "b6fb0c58de3cce340619ea221c356c52ee8f3901ccd332dd5ff9b745158e71dc"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/master-script-development.md",
+      "sha256": "26ad5ea2a39bd3aef7386945898024c03346b99877b29bfb6c6d2c750b6aabf6"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/motif-attraction-mechanisms.md",
+      "sha256": "f736450a9115fcf0274ab1316e3746dc9c754c759c8eadd802ae65d4f220bc08"
+    },
+    {
+      "path": "orig/references/library/skills/renshe_content_creation/references/topic-candidate-design.md",
+      "sha256": "7d460d8e38fde6de79b88812d8d5de35d4a625dcc9a93fe05918128bace96a48"
+    },
+    {
+      "path": "orig/references/method-coverage.md",
+      "sha256": "de1f44e8896e72cd355a12a4e4131ead58b6f62fae1c6b14d455cd669d91aec7"
+    },
+    {
+      "path": "orig/references/positioning-handoff.md",
+      "sha256": "26a59c7d654e143e626d70d60093f6d9b0ade5891cc8d2d1bcaf96fb59c174c9"
+    },
+    {
+      "path": "orig/references/positioning-report-views.md",
+      "sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "path": "orig/references/professional-stance.md",
+      "sha256": "c940fac764f346d5b527e6370e71c948e44b98f67c02cf1326a08a7e6d2d1f0f"
+    },
+    {
+      "path": "orig/references/profile-updates.md",
+      "sha256": "fe531dddce087a0b40dd499c276256a3aee09d4c03b734df7e5b6353f8b09d41"
+    },
+    {
+      "path": "orig/references/source-map.json",
+      "sha256": "b43cb9b448cc26d7c1429024030307869b88eb310b02744c188140401b41d26c"
+    },
+    {
+      "path": "orig/references/student-dialogue.md",
+      "sha256": "18e373462d03718d86e907e5d4d998481184b387fecf88f10cfc592e600dd4d0"
+    },
+    {
+      "path": "orig/references/task-entry.md",
+      "sha256": "77cd27be9dc27d75ed4833260fc0e8cd62f30b181c820c51a1a4ad36df12aa7a"
+    },
+    {
+      "path": "orig/references/timeliness-option.md",
+      "sha256": "3256d346f8d3ffba7d03b6c2a7ed87a9311284eca1b5580d858a5686e7470926"
+    },
+    {
+      "path": "orig/references/validation.md",
+      "sha256": "a69959ce8ed17fecb74cccaa4c4694994299877e5c440a484e5a96aa88ce2df8"
+    },
+    {
+      "path": "orig/references/video-tools.md",
+      "sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e"
+    },
+    {
+      "path": "orig/scripts/positioning_context.py",
+      "sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4"
+    },
+    {
+      "path": "orig/scripts/project_state.py",
+      "sha256": "d9e6de5216178b68b504b1ae37c0bb066e844cd635f55defe13357b8014c4b1f"
+    },
+    {
+      "path": "orig/user_meta.json",
+      "sha256": "76a3786898bd3ab7587648bfd56e3660bc37747bd9f19f54e60eb3ada5510a99"
+    },
+    {
+      "path": "orig/使用说明.md",
+      "sha256": "70f2634eb9e792bd5282c516654b79d6754154aa8dd59682ad371185dc4c01c6"
+    },
+    {
+      "path": "orig/示例.md",
+      "sha256": "a1baef1fb7c687c89fe0474e677669bfca2af191ee6103e8790e74029e59be25"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "df280a9bfa5af57a2e9093f4a1de9d90a929efecaa5bf005ff31eb0608bb8f3c"
+    }
+  ],
+  "name": "tianji-ip",
+  "schema_version": "0.3",
+  "version": "0.4.3"
+}

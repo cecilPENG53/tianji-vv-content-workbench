@@ -1,0 +1,147 @@
+{
+  "skill": "tianji-ip",
+  "display_name": "IP人设视频全流程",
+  "version": "1.12.0",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "4c3d34c04e6705f05a456bd3a249a428fe7d87d0c76879c19e7d6e322ddd66cb"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "76a3786898bd3ab7587648bfd56e3660bc37747bd9f19f54e60eb3ada5510a99"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "43fd4582503b1588b9b56f2dd6c904f7ca718240f0cf4544b16783210a6553c7"
+    },
+    {
+      "target": "references/audience-context.md",
+      "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "target": "references/continuity.md",
+      "target_sha256": "e82019d31a5aac2b7669a345304474b5d53a6b59199ea61b61c0b051fb2cb253"
+    },
+    {
+      "target": "references/creative-extension-flow.md",
+      "target_sha256": "7d3e58816a9f030faee78988c842f37c279ffbda0857db7fca4edf834b0cfdc5"
+    },
+    {
+      "target": "references/creative-fidelity.md",
+      "target_sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d"
+    },
+    {
+      "target": "references/host-tools.md",
+      "target_sha256": "5315723ac8f9d6cc93761c9b24843d744d29f27195d117b01a37139630696602"
+    },
+    {
+      "target": "references/language-style-handoff.md",
+      "target_sha256": "a18166b54b686f43ffdc6feed0453174b4261dba3b62467c7d734d7d632223ee"
+    },
+    {
+      "target": "references/library/knowledge/renshe-content/INDEX.md",
+      "target_sha256": "dfe1891a07bcd6ac1a6f3aaa0c53b3f86aa781f5a420cbc4ce49db62a30d1ef8"
+    },
+    {
+      "target": "references/library/skills/positioning_profile_builder/instructions.md",
+      "target_sha256": "3ed4aa9cfea99957f356005fe276dbb8354479320f6ed43bc3d64cb29db4f82e"
+    },
+    {
+      "target": "references/library/skills/positioning_profile_builder/references/audience-and-public-strategy.md",
+      "target_sha256": "dce5c71278c8f5d159e5c4b54b81bb5d5abea63e227e525f6cc75c0f0b3a5811"
+    },
+    {
+      "target": "references/library/skills/positioning_profile_builder/references/positioning-subject-contracts.md",
+      "target_sha256": "d53d2ad45b7c70710ebd56f4a07b2fa9811eff1977c10ed0603f72a305607912"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/instructions.md",
+      "target_sha256": "28c77bfb8433c730fbfefca4f644db5207ee37171e1135dbd2d2f052cd0ad8db"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/atomic-content-cards.md",
+      "target_sha256": "8a212fcc896d905afd600e64d791098d350a57e03de3c21ec36cd33934f5e809"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/base-topic-design.md",
+      "target_sha256": "d59406954a4780bb20935bee4568181b87a5242260d160734f94fd7b5ae775e8"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/content-value-judgment.md",
+      "target_sha256": "bdc7ebd962d10aa845aee31a1aff801b4e44eac66959683eb7567a6ebbbc337a"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/differentiation-design.md",
+      "target_sha256": "b6fb0c58de3cce340619ea221c356c52ee8f3901ccd332dd5ff9b745158e71dc"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/master-script-development.md",
+      "target_sha256": "26ad5ea2a39bd3aef7386945898024c03346b99877b29bfb6c6d2c750b6aabf6"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/motif-attraction-mechanisms.md",
+      "target_sha256": "f736450a9115fcf0274ab1316e3746dc9c754c759c8eadd802ae65d4f220bc08"
+    },
+    {
+      "target": "references/library/skills/renshe_content_creation/references/topic-candidate-design.md",
+      "target_sha256": "7d460d8e38fde6de79b88812d8d5de35d4a625dcc9a93fe05918128bace96a48"
+    },
+    {
+      "target": "references/method-coverage.md",
+      "target_sha256": "de1f44e8896e72cd355a12a4e4131ead58b6f62fae1c6b14d455cd669d91aec7"
+    },
+    {
+      "target": "references/positioning-handoff.md",
+      "target_sha256": "26a59c7d654e143e626d70d60093f6d9b0ade5891cc8d2d1bcaf96fb59c174c9"
+    },
+    {
+      "target": "references/positioning-report-views.md",
+      "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "target": "references/professional-stance.md",
+      "target_sha256": "c940fac764f346d5b527e6370e71c948e44b98f67c02cf1326a08a7e6d2d1f0f"
+    },
+    {
+      "target": "references/profile-updates.md",
+      "target_sha256": "b25e73ff59c553d14d1c28452da82b03bbc7ce49bd9369a540e67afe91d5e5fb"
+    },
+    {
+      "target": "references/student-dialogue.md",
+      "target_sha256": "18e373462d03718d86e907e5d4d998481184b387fecf88f10cfc592e600dd4d0"
+    },
+    {
+      "target": "references/task-entry.md",
+      "target_sha256": "77cd27be9dc27d75ed4833260fc0e8cd62f30b181c820c51a1a4ad36df12aa7a"
+    },
+    {
+      "target": "references/timeliness-option.md",
+      "target_sha256": "3256d346f8d3ffba7d03b6c2a7ed87a9311284eca1b5580d858a5686e7470926"
+    },
+    {
+      "target": "references/validation.md",
+      "target_sha256": "a69959ce8ed17fecb74cccaa4c4694994299877e5c440a484e5a96aa88ce2df8"
+    },
+    {
+      "target": "references/video-tools.md",
+      "target_sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e"
+    },
+    {
+      "target": "scripts/positioning_context.py",
+      "target_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508"
+    },
+    {
+      "target": "scripts/project_state.py",
+      "target_sha256": "a0f37a441c0b34442cb3c39e94c470d42ab690d3a3839f0bc0fb58690f5967f7"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "70f2634eb9e792bd5282c516654b79d6754154aa8dd59682ad371185dc4c01c6"
+    },
+    {
+      "target": "示例.md",
+      "target_sha256": "a1baef1fb7c687c89fe0474e677669bfca2af191ee6103e8790e74029e59be25"
+    }
+  ]
+}

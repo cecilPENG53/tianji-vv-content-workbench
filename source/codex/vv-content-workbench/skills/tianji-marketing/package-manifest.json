@@ -1,0 +1,171 @@
+{
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "2d1d6653b969426f1760e39b44a9b37ef633f731d60015822354ef9c6c99c82f"
+    },
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "dbd15c795199783021751e631484d75f2d7bee99ff422d2aec5e09d72c9b7479"
+    },
+    {
+      "path": "orig/METHOD.md",
+      "sha256": "f3f266dbb03db636cfe86e2b708698423a14cb3757ca04a339ed175fab6c609e"
+    },
+    {
+      "path": "orig/agents/openai.original.yaml",
+      "sha256": "03a530c4628acadac74e9a9429ccb06c9d3a90ced7159617ca8d534e1c054497"
+    },
+    {
+      "path": "orig/references/audience-context.md",
+      "sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "path": "orig/references/continuity.md",
+      "sha256": "8a2b173e2603bee605451a1b547bbdf13f43a63c071492a3abb42f697bf24857"
+    },
+    {
+      "path": "orig/references/creative-extension-flow.md",
+      "sha256": "9e9b3ba7d448fecbff312a33381088207fc405370597d9abf60615ab2fe8d5dc"
+    },
+    {
+      "path": "orig/references/creative-fidelity.md",
+      "sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d"
+    },
+    {
+      "path": "orig/references/host-tools.md",
+      "sha256": "0134cb208fd931e78883ba6dc03d309685c75270c43ad1a94febd96b3d926135"
+    },
+    {
+      "path": "orig/references/language-style-handoff.md",
+      "sha256": "a97f2ca778f31de5a0f0cb4fc094aec9c218e5f53857bd3bf67a5c2ab264c561"
+    },
+    {
+      "path": "orig/references/library/knowledge/huoke-full-funnel/INDEX.md",
+      "sha256": "2b31d5666b4b1bea5dce92f4f437f46d343363752a371383196bd918a1de2f5b"
+    },
+    {
+      "path": "orig/references/library/knowledge/huoke-full-funnel/atomic-understanding.md",
+      "sha256": "2f6bd27178388593f85ecb7e7cd4bf7e8d41e575ffa84a032f8e996869ca1836"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_content_creation/instructions.md",
+      "sha256": "54bfe4b4a4fc507415b5673223d06327eb3ea95ea83cd95b11a658b59e033135"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_content_creation/references/atomic-incremental-expansion.md",
+      "sha256": "eb7f0c4d1edf60caa37cae9d93f929a4921e8785fe0f5190ff6ac0aad268accb"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_content_creation/references/content-creation-workflow.md",
+      "sha256": "d288419ef584f14d759bc2243e38da74f341745785ca6c760700587e7ae5db05"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_content_creation/references/topic-strengthening.md",
+      "sha256": "f9e2590d5ab5df7d57a59c810868a280bf0fa105925a2e4302d787d9f480381a"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/instructions.md",
+      "sha256": "cf1062f8de50c453c150089d9542ced0a1f9852b7a4fa152b422de27c6270148"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/coverage-matrix.md",
+      "sha256": "f573472e6dff8e1b4c118c3c1a3a974d8d5188eeddd468094002ea336d2669e0"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/evidence-profile-state-revision.md",
+      "sha256": "9b2f3d35343fe1f62e7616f4198bdd25e48697ae24a31a28e7d2bbf508888269"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/method-traceability.md",
+      "sha256": "a1a3419d52eaedab7a2683e071939ac45c01db0dd4e522261b83c22141e86343"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/strategy-fit-contracts.md",
+      "sha256": "6145f20f3d5d4b09ee6a27e9fc35d03358f785513c27c15b51c8cb0b4c52375b"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/subject-contracts.md",
+      "sha256": "fea8f627326f3cf926f07f01793868b441e18ce36a3167071641f4aeae6aa9bf"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/topic-guidance-contract.md",
+      "sha256": "a0e1ef63ee1907459daa0f55fb0289ddbc4ce1c6c46493a414368dd138ce93e2"
+    },
+    {
+      "path": "orig/references/library/skills/huoke_topic_strategy/references/workflow-module-contracts.md",
+      "sha256": "b35e874992d1b452270a11ea191ad43554a1f0ffe528e8da72142dd8a0c126c9"
+    },
+    {
+      "path": "orig/references/method-coverage.md",
+      "sha256": "ad868fc508ac5491fdc50c219a83db22a679cf8a6019d8d95c5c662b982d70f8"
+    },
+    {
+      "path": "orig/references/positioning-handoff.md",
+      "sha256": "21e9c86b62cbf6b9117a58e78b9ae11b5d23c4637abc015b71eb863179fb6bfa"
+    },
+    {
+      "path": "orig/references/positioning-report-views.md",
+      "sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "path": "orig/references/product-interest-contract.md",
+      "sha256": "3e60a2073aeaf887ecf9d4a65bfe09b12231da1572890259fafff7d802781680"
+    },
+    {
+      "path": "orig/references/professional-stance.md",
+      "sha256": "03a143e3ec5add74ece93f6b425a13b16ba94fdce241d387a5cab394e0bc9196"
+    },
+    {
+      "path": "orig/references/profile-updates.md",
+      "sha256": "7d86dab9b5a794a8a3ca21531247645bb369d3b199c6913a926823fdbbf77c15"
+    },
+    {
+      "path": "orig/references/source-map.json",
+      "sha256": "d0b8ccd939535037ffeeaddd2d712cf18805fca560c38e3a398fa3e66f1f1795"
+    },
+    {
+      "path": "orig/references/student-dialogue.md",
+      "sha256": "51c4277edeaaa9136087f2b4de4f4433dcfa47b51bdcd9f61902d92aba3d003c"
+    },
+    {
+      "path": "orig/references/task-entry.md",
+      "sha256": "ce68eac9e5815b3674f8c7523e292fd9420b698d5f442ac5505c1f7f42cadf53"
+    },
+    {
+      "path": "orig/references/timeliness-option.md",
+      "sha256": "b49449112c2407e266caf9221d8446750e656c9da138638e12146133541b07f5"
+    },
+    {
+      "path": "orig/references/validation.md",
+      "sha256": "e1e2535272c010e03d63a4649d1ec4c33ea8f91a1ae2887512e5422b122587ab"
+    },
+    {
+      "path": "orig/references/video-tools.md",
+      "sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e"
+    },
+    {
+      "path": "orig/scripts/positioning_context.py",
+      "sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4"
+    },
+    {
+      "path": "orig/scripts/project_state.py",
+      "sha256": "d9e6de5216178b68b504b1ae37c0bb066e844cd635f55defe13357b8014c4b1f"
+    },
+    {
+      "path": "orig/user_meta.json",
+      "sha256": "bac0660070981bcad3a137121c9ce52cd0e83853763705cee7a95c57f8e51fef"
+    },
+    {
+      "path": "orig/使用说明.md",
+      "sha256": "e014be169c12460c13c1b1b70d02601b7243d923f4321ab614d8ba6ee012b014"
+    },
+    {
+      "path": "orig/示例.md",
+      "sha256": "499534c8dd37ed5a14b22d8fe99d40564ce4a5741f107ccde950ec694abe504c"
+    }
+  ],
+  "name": "tianji-marketing",
+  "schema_version": "0.3",
+  "version": "0.4.3"
+}

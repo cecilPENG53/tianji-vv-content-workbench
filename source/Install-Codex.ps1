@@ -11,7 +11,8 @@
     [switch]$Json,
     [switch]$Pause,
     [switch]$NoInstallPython,
-    [switch]$CheckOnly
+    [switch]$CheckOnly,
+    [switch]$SwitchEdition
 )
 # 本脚本需带 UTF-8 BOM 保存，否则 Windows PowerShell 5.1 会把中文读成乱码。
 # 名字沿用 Install-Codex.ps1；-Target claude 装到 Claude Code，-Target auto 检测到哪个装哪个。
@@ -133,9 +134,9 @@ function Show-Checks($envResult) {
 # 1. 安装包是否完整解压
 $installer = Join-Path $PSScriptRoot 'install.py'
 $versionFile = Join-Path $PSScriptRoot 'version.json'
-if (-not (Test-Path -LiteralPath $installer) -or -not (Test-Path -LiteralPath $versionFile) -or -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'codex'))) {
+if (-not (Test-Path -LiteralPath $installer) -or -not (Test-Path -LiteralPath $versionFile) -or (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'skills')) -and -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'codex')))) {
     Say '天机 VV 内容工作台 · 安装'
-    Say '  [需处理] 安装包不完整：没有找到 install.py、version.json 或 codex 文件夹。什么都没有安装。' Red
+    Say '  [需处理] 安装包不完整：没有找到 install.py、version.json 或 skills 文件夹。什么都没有安装。' Red
     Say '           办法：先把压缩包"全部解压"到一个普通文件夹（例如桌面），再双击里面的"双击安装.bat"。不要在压缩包里直接运行。' Red
     Finish 4
 }
@@ -207,6 +208,7 @@ $vvArgs = @() + $prefix + @('-B', '-X', 'utf8', $installer, '--profile-root', $P
 foreach ($t in $Target) { $vvArgs += @('--host', $t) }
 if ($Workspace) { $vvArgs += @('--workspace', $Workspace) }
 if ($NoMigration) { $vvArgs += '--no-migrate' }
+if ($SwitchEdition) { $vvArgs += '--switch-edition' }
 if ($CheckOnly) { $vvArgs += '--check-only' }
 
 if ($Json) {

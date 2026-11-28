@@ -1,0 +1,89 @@
+{
+  "base_version": "0.4.3",
+  "edition": "local",
+  "files": [
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "86790fe1fc1ea75906030928fde3c361ec45198c137d8a60ae5e477a05957bfc"
+    },
+    {
+      "path": "orig/agents/openai.original.yaml",
+      "sha256": "3d4329b3d21f10fe84fefba0b5892abc2259f644e70093a7ab216cc6c04539e6"
+    },
+    {
+      "path": "orig/assets/project-rules.md",
+      "sha256": "66e8ecf4e417c44a2be91657e364e2775510af9cc02c481b7acb3d0f787f3d84"
+    },
+    {
+      "path": "orig/assets/templates/changes.md",
+      "sha256": "4cc29a10f7862862c5c6189726e2496c385f34c99328b55ad0a419d4da4eed79"
+    },
+    {
+      "path": "orig/assets/templates/profile.md",
+      "sha256": "dac1b7c915e12a704e1c1c2d54d0d4d6bfdb7060b743e5c17ccfc0584c646841"
+    },
+    {
+      "path": "orig/assets/templates/rule.md",
+      "sha256": "be6b9e71edecde9f8fd110cb3c046156002f8895454c63e1be4d71887527506d"
+    },
+    {
+      "path": "orig/METHOD.md",
+      "sha256": "953745351cecdd784d4caa9532da6723e1a2bced71a4e569e2f9db40504c14b8"
+    },
+    {
+      "path": "orig/references/application.md",
+      "sha256": "bf31f56a060178abf85de0674c473c03f11f3a0b827b93b7977d0bc24e23651b"
+    },
+    {
+      "path": "orig/references/language-style-handoff.md",
+      "sha256": "76e9859606944745ca0ac60f8e986cd42f01d844199682b88c6572384a3c71e3"
+    },
+    {
+      "path": "orig/references/learning.md",
+      "sha256": "7313910f3bebd1cc81ba7259c568b4e96353bd5672e193543910dde63d5e5c26"
+    },
+    {
+      "path": "orig/references/positioning-report-views.md",
+      "sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "path": "orig/references/profile-updates.md",
+      "sha256": "9f91ec653070549ae1c9af2f829f07e0938adfc0cc5800fef779afd0bbfd851e"
+    },
+    {
+      "path": "orig/references/source-map.json",
+      "sha256": "63c17078a4dceffad73aaa763bf27bc6e6c66612cfcbd9a345cc43c145c82fad"
+    },
+    {
+      "path": "orig/references/source-map.md",
+      "sha256": "99082d2d62ec74d818c1f461f771d4e81523266b06d2d00b46d3106e713403ca"
+    },
+    {
+      "path": "orig/references/storage.md",
+      "sha256": "d9420c4bf55d17d4ea6cb2ddea59858e9bef1b21bc9e89f9e4112b65665a8118"
+    },
+    {
+      "path": "orig/references/validation.md",
+      "sha256": "65bf9645476d78bc5e16baebd542c3831357e89ed9a6beab0559330297c15215"
+    },
+    {
+      "path": "orig/scripts/style_store.py",
+      "sha256": "014badf9a754df301ff1cfbccb30bdbe58c4953b9151957dc05e4f85482c3cc9"
+    },
+    {
+      "path": "orig/user_meta.json",
+      "sha256": "48925c48a38bd1fffec776462a44fa9b43eb45281ee0cb9245559567cdb3dd93"
+    },
+    {
+      "path": "orig/使用说明.md",
+      "sha256": "cb7b2b00ad9b66f5402cd515c3fb559451730a64cc380ae1f4f9e706813e10e0"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "e2ee6a2afbfa8e38cacc7a76a47efae8c3112c1508259a0e0dae736e1fc1c084"
+    }
+  ],
+  "name": "tianji-style",
+  "schema_version": "0.3",
+  "version": "0.4.3"
+}

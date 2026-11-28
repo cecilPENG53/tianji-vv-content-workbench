@@ -1,0 +1,35 @@
+{
+  "skill": "tianji-prop",
+  "display_name": "道具设计",
+  "version": "1.4.1",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "142e7e18eed45298211dfe2bcf45e2f761955a6f90f0919dc6a87259316dc851"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "5813bb90c439176714ac6fd6dcf4b48272ca49d56c7c54b6fccbf9bf760f217e"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "0b29e9e3dd79ab00881d93c446b7c88966105d08ee4adb56c56254694d34193e"
+    },
+    {
+      "target": "references/audience-context.md",
+      "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
+    },
+    {
+      "target": "references/道具设计方法.md",
+      "target_sha256": "ec271a809ddd230e2c904eecca59c26c948fc8cceec3337337254d67cdaee19c"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "c6bb3cfd9d588a8fc52e5712c6f91196651d8287f57a33a970776c6327d2cda0"
+    },
+    {
+      "target": "示例.md",
+      "target_sha256": "9bd5cfaae2e527452677d2b811199ea960b2059a779d5693ebebae2c06fcc7ac"
+    }
+  ]
+}

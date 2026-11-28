@@ -2,7 +2,7 @@
 from __future__ import annotations
 import copy
 from common import *
-from state_service import workspace,mutate,event,platform_profile,scope_matches,scope_values,active,effective_permissions
+from state_service import workspace,mutate,event,platform_profile,scope_matches,scope_values,active,effective_permissions,private_facts,private_hits
 from schemas import PLATFORMS,PLATFORM_CONFIRMATION,PLATFORM_FIELDS,canonical_platform,platform_name,check,check_via,confirmed_via
 
 # Tasks still being worked on; a new profile version asks these to be checked again.
@@ -172,8 +172,7 @@ def context_view(state,platform,task=None):
     if not profile:return dict(status='missing',platform=name,next_action=missing_action(name))
     out=dict(status='confirmed',platform=name,id=profile['id'],version=profile['version'],confirmed_at=profile['created_at'],fields=profile['fields'],inherit_rule='这篇按档案写；只有和档案不同的地方才写进简报的 platform_exceptions')
     # A fact the person has not cleared for public use must not reach a public draft through the profile either.
-    private=[f['text'] for f in state['facts'] if not effective_permissions(state,f)['use_in_public_content']]
-    if any(text in json.dumps(profile['fields'],ensure_ascii=False) for text in private):
+    if private_hits(json.dumps(profile['fields'],ensure_ascii=False),private_facts(state)):
         out['fields']=None;out['withheld']='档案正文含未获准公开的事实原文，没有带进上下文；请本人确认后用 platform save 存一版不含它的档案'
     if task:
         out['task_inherits']=dict(profile_id=task.get('platform_profile_id'),is_current=task.get('platform_profile_id')==profile['id'])

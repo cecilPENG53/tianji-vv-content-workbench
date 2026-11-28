@@ -13,7 +13,8 @@
     "Install-Claude.ps1",
     "Install-Codex.ps1",
     "install.py",
-    "双击安装.bat"
+    "双击安装.bat",
+    "agents/tianji.md"
   ],
   "keep": [
     "codex/vv-content-workbench-local/skills/vv-content-workbench-local/knowledge/library/",

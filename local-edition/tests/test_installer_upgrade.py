@@ -44,7 +44,7 @@ class InstallerUpgrade(unittest.TestCase):
 
     def assert_profile_clean(self,profile,host,backups=0):
         h=self.installer.HOSTS[host];base=(profile/h['skills']).parent
-        self.assertEqual(names(profile/h['skills']),[NAME]);self.assertFalse([n for n in names(base) if '.stage-' in n],names(base))
+        self.assertEqual(names(profile/h['skills']),sorted(self.installer.units()));self.assertFalse([n for n in names(base) if 'stage-' in n],names(base))
         self.assertEqual(len(names(profile/h['backups'])),backups)
 
     @covers('UPG02')

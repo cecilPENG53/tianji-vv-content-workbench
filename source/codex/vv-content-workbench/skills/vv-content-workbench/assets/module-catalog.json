@@ -12,6 +12,7 @@
   "modules": [
     {
       "id": "positioning",
+      "skill": "tianji-positioning",
       "name": "深度定位",
       "group": "base",
       "use": "搞清账号做给谁看、给什么、你凭什么",
@@ -27,6 +28,7 @@
     },
     {
       "id": "style",
+      "skill": "tianji-style",
       "name": "语言风格",
       "group": "base",
       "use": "让稿子像你自己说的话",
@@ -42,6 +44,7 @@
     },
     {
       "id": "topics",
+      "skill": "tianji-topic",
       "name": "选题日报",
       "group": "topic",
       "use": "回答“今天拍什么”",
@@ -57,6 +60,7 @@
     },
     {
       "id": "ip",
+      "skill": "tianji-ip",
       "name": "IP人设视频全流程",
       "group": "route",
       "use": "把你的经历和想法，做成一条立人设的视频",
@@ -83,6 +87,7 @@
     },
     {
       "id": "marketing",
+      "skill": "tianji-marketing",
       "name": "引流获客视频全流程",
       "group": "route",
       "use": "做一条卖产品或引流的视频文案",
@@ -110,6 +115,7 @@
     },
     {
       "id": "opening",
+      "skill": "tianji-opening",
       "name": "开头处理",
       "group": "shared",
       "use": "设计、改写或诊断一条视频的开头",
@@ -125,6 +131,7 @@
     },
     {
       "id": "prop",
+      "skill": "tianji-prop",
       "name": "道具设计",
       "group": "addon",
       "use": "把观点变成观众看得见的东西",
@@ -136,10 +143,11 @@
       "prompt": "用道具设计，给我这篇稿想道具",
       "placeholder": "比如：我一个人在店里拍，尽量用现成的东西",
       "uses_modules": ["prop_design"],
-      "uses_note": "道具设计模块：方法在知识库 M07，选定后的融合稿存成稿件版本"
+      "uses_note": "道具设计模块：方法在原包 tianji-prop，选定后的融合稿存成稿件版本"
     },
     {
       "id": "situation",
+      "skill": "tianji-situation",
       "name": "情境设计",
       "group": "addon",
       "use": "定下谁在哪、对谁说、谁在拍",
@@ -151,10 +159,11 @@
       "prompt": "用情境设计，给我这篇稿设计情境",
       "placeholder": "比如：只有我一个人、一部手机",
       "uses_modules": ["situation_design"],
-      "uses_note": "情境设计模块：方法在知识库 M08，选定后的融合稿存成稿件版本"
+      "uses_note": "情境设计模块：方法在原包 tianji-situation，选定后的融合稿存成稿件版本"
     },
     {
       "id": "uplift",
+      "skill": "tianji-uplift",
       "name": "内容升华",
       "group": "addon",
       "use": "给稿子补金句和理论拔高",
@@ -166,10 +175,11 @@
       "prompt": "用内容升华，看看我这篇稿哪里可以补",
       "placeholder": "比如：只补最后两段，少用排比",
       "uses_modules": ["content_uplift"],
-      "uses_note": "内容升华模块：方法在知识库 M09，可以一次选多条，确认后的整合稿存成稿件版本"
+      "uses_note": "内容升华模块：方法在原包 tianji-uplift，可以一次选多条，确认后的整合稿存成稿件版本"
     },
     {
       "id": "vlog",
+      "skill": "tianji-vlog",
       "name": "Vlog设计",
       "group": "other",
       "use": "策划一条日常 Vlog，一直做到故事板",
@@ -181,7 +191,7 @@
       "prompt": "用 Vlog 设计，给我三套方案",
       "placeholder": "比如：想拍周一闭店那天，体现我爱较真",
       "uses_modules": ["vlog_design"],
-      "uses_note": "Vlog设计模块：方法在知识库 M10，现在做到分镜和参考音乐，故事板等以后的做图能力",
+      "uses_note": "Vlog设计模块：方法在原包 tianji-vlog，现在做到分镜和参考音乐，故事板等以后的做图能力",
       "stations": [
         {"n": 1, "name": "说想法", "gives": "只问一次：有没有想拍的小事，或者想让观众看到的特点", "you": "有就说，没有就让它照你的定位来", "stop": "maybe"},
         {"n": 2, "name": "三套里选一套", "gives": "三套方案，每套有人物暗线、整体感觉和 15 个场景", "you": "选一整套", "stop": "pick"},
@@ -191,6 +201,7 @@
     },
     {
       "id": "analysis",
+      "skill": "tianji-video",
       "name": "视频分析",
       "group": "other",
       "use": "拆一条现成的视频，看它好在哪",

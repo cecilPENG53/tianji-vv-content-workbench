@@ -9,6 +9,22 @@ from state_service import initialize,workspace,commit as save
 from schemas import CURRENT_VERSION,VIA_VALUES
 from retrieval_service import methods,read_method,search
 
+def family_status():
+    """R-040: are the method skills beside this one all there and intact? A missing or damaged one is named; the core skill still works without it."""
+    import family,hashlib
+    rows=[]
+    for name in sorted(family.members()):
+        folder=SKILL.parent/name;state='ok'
+        try:
+            manifest=read_json(folder/'package-manifest.json')
+            require(manifest['name']==name,'清单名字不对')
+            for f in manifest['files']:
+                require(hashlib.sha256((folder/f['path']).read_bytes()).hexdigest()==f['sha256'],'文件校验失败：'+f['path'])
+        except FileNotFoundError:state='missing' if not folder.exists() else 'damaged'
+        except (ValueError,KeyError,OSError):state='damaged'
+        if state!='ok':rows.append(dict(skill=name,state=state))
+    return dict(members=len(family.members()),problems=rows,status='pass' if not rows else 'incomplete',note='方法 skill 缺了或坏了只影响对应方法；重新安装整个安装包可以补齐' if rows else None)
+
 def doctor(path):
     import knowledge_source
     # doctor always re-reads the whole snapshot chain and every referenced file, whatever the verification note says.
@@ -23,9 +39,12 @@ def doctor(path):
     # The probe only proves a write can be read back; it is removed so doctor runs leave nothing behind.
     probe.unlink()
     remote,library,library_failed=knowledge_source.doctor_fields(path)
-    knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail')
+    knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail',family=family_status())
+    # R-040: a workspace instruction file written by an older init does not know the method skills; init never overwrites it, so doctor says so.
+    from state_service import INSTRUCTIONS
+    stale=[name for name,_ in INSTRUCTIONS if child(root,name).is_file() and '天机的方法 skill' not in child(root,name).read_text(encoding='utf-8',errors='replace')]
     if library is not None:knowledge['library']=library
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition=knowledge_source.EDITION,storage='pass',schema='pass',knowledge=knowledge,host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures and not library_failed)
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition=knowledge_source.EDITION,storage='pass',schema='pass',knowledge=knowledge,host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,workspace_instructions=dict(stale=stale,note='这几份工作区说明是旧版写的，不知道天机的方法 skill。init 不会覆盖本人改过的说明；本人同意的话，把天机安装包 assets 里对应模板的“天机的方法 skill”一段加进去' if stale else None),write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures and not library_failed)
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)

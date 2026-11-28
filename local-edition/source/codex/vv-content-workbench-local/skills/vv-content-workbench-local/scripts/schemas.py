@@ -244,7 +244,10 @@ def validate(state):
         route=p['fields']['knowledge_route']
         if documents is None:
             from common import read_json,SKILL
-            documents={m['document_id'] for m in read_json(SKILL/'knowledge/index.json')['methods']}
+            import family
+            index=read_json(SKILL/'knowledge/index.json')
+            # Old profiles may still route to a retired first-batch document (R-040); they stay readable. The original packages count as documents too.
+            documents={m['document_id'] for m in index['methods']}|set(index.get('retired',{}).get('documents',{}))|{r['document_id'] for r in family.sections()}
         require(len(set(route['documents']))==len(route['documents']) and set(route['documents'])<=documents,'平台档案的知识路由含重复或不存在的方法文档')
         require(route['borrowed_from']!=p['platform'],'知识路由不能标成借用自己')
         require(len(set(p['fields']['forbidden']))==len(p['fields']['forbidden']),'平台档案的禁区重复')
@@ -318,7 +321,8 @@ MODULE_CREDIT = 'VVAI 调整整理'
 MODULE_GROUPS = ('base','topic','route','shared','addon','other')
 STOP_KINDS = ('none','pick','maybe')
 MODULE_STATION = obj(dict(n=dict(type='integer',minimum=1),name=S,gives=S,you=S,stop=enum(*STOP_KINDS)))
-MODULE = obj(dict(id=SLUG,name=S,group=enum(*MODULE_GROUPS),use=S,shape=S,gives=S,gets=S,stops=S,reads=S,prompt=S,prompt_once=S,stops_once=S,placeholder=S,uses_modules=arr(S),uses_note=TXT,stations=arr(MODULE_STATION)),optional=('prompt_once','stops_once','stations'))
+# skill: the tianji-* method skill that carries this module's original package (R-040).
+MODULE = obj(dict(id=SLUG,name=S,group=enum(*MODULE_GROUPS),use=S,shape=S,gives=S,gets=S,stops=S,reads=S,prompt=S,prompt_once=S,stops_once=S,placeholder=S,uses_modules=arr(S),uses_note=TXT,stations=arr(MODULE_STATION),skill=S),optional=('prompt_once','stops_once','stations','skill'))
 MODULE_CATALOG = obj(dict(catalog_version=S,credit=enum(MODULE_CREDIT),groups=arr(obj(dict(id=enum(*MODULE_GROUPS),title=S))),modules=arr(MODULE)))
 MODULE_LIMITS = dict(name=40,use=120,shape=60,gives=300,gets=400,stops=300,reads=200,prompt=200,prompt_once=200,stops_once=300,placeholder=80)
 STATION_LIMITS = dict(name=40,gives=300,you=300)

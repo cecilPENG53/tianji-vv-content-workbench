@@ -1,0 +1,135 @@
+{
+  "skill": "tianji-video",
+  "display_name": "视频分析",
+  "version": "1.5.7",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "36cfe6c95c7c406a78d0606746fd473a0dfe3b8e89019a98a5582414a4f12bb2"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "a0dfd88095a0d6b9988f8ccf3ac45682d4e33881c17c09cfb5f4ffe1f30c9f6c"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "26d7bc7a53307c2baf81b35b26fa91a58aea8bbea09dd3ab9344923bb277db44"
+    },
+    {
+      "target": "references/analysis-method-map.md",
+      "target_sha256": "435e2066b7225978c6170c0d87784299cad4e46b64efdc900cb35d1f89fdf988"
+    },
+    {
+      "target": "references/continuity.md",
+      "target_sha256": "a6a96fa1faa68c607261cec902f65e9657e479496483074199050fa81d07bac5"
+    },
+    {
+      "target": "references/creative-fidelity.md",
+      "target_sha256": "18a0d9ba5dbc4648986eb42cb3b77e3cc70a09d06602eb0cfeccc61a912a6bad"
+    },
+    {
+      "target": "references/host-tools.md",
+      "target_sha256": "8fe2243efb984cfe65b6254109310a45a0ec51c4ddd2f2c6b07f5eb66fbd9798"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/人格与商业分析.md",
+      "target_sha256": "0dc9c6885ed9c7738c1dee97a68dc3e32f470cec83aedaf4c27bbac8ef66ad72"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/内容供给类型与成立方法论.md",
+      "target_sha256": "f10409eac5b5b6c116acc26c20eb7388c9f6c8cf55d7c850cbd02b8f7f3ee3d5"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/内容影像设计.md",
+      "target_sha256": "22968481b542f5001f2b64067ba64c73c8abe5a10e689772c3fd0c71f3700757"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/内容深度与事件叙事分析.md",
+      "target_sha256": "94e5e3d74a9b369e094781ab4faa243a7d1a43a864bb9e71237bb13234f81450"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/切入角度分析.md",
+      "target_sha256": "9929c04dd0af86e0a98f32afa2079340966f94062b1075e3f1d01955266ef420"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/原子理解.md",
+      "target_sha256": "29717bb5fa706575573b3161a3c5747bd33f5a23fa39dd5a8bc8cb92476d491b"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/开头优化完整方法论.md",
+      "target_sha256": "60bfaf6207374eaa35bc602a2e9d75d03a8397b02bf4b4ef94b2700078001a4f"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/情境与道具分析.md",
+      "target_sha256": "c0bf8e1d6ff65a5528d135d398afa7b655083ec3967f9f7ca25137f575cf9780"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/社交关系完整方法论.md",
+      "target_sha256": "62f2fa3b4896165d04d99abded4600c8099a500fe4276458dc2851e2599453ea"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/视频分析专业报告合同.md",
+      "target_sha256": "e003b39015be5a7b70d7f67bc8ae3a7312c38bb0cc044d75f5a1a1745b2fffa2"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/需求与兴趣完整方法论.md",
+      "target_sha256": "9cbfa1ad9e2f60584c1bbd2ced30dd5ae5b4269cf5335963e92b394a4650d696"
+    },
+    {
+      "target": "references/library/knowledge/video-analysis/风格与视听分析.md",
+      "target_sha256": "cbdb613129e847214f1d307e864b5ca85d90c857f70035ae2f0b305fbbc6a723"
+    },
+    {
+      "target": "references/library/skills/video_analysis_advisor/instructions.md",
+      "target_sha256": "22bb80d282da02682064a3a348b50d9434a1146abef71c26e9270fa6500cd0f5"
+    },
+    {
+      "target": "references/method-coverage.md",
+      "target_sha256": "670699e0b9f948fb77f2f177ec8896268c8e45da41503b06ee4d80c8e2189770"
+    },
+    {
+      "target": "references/positioning-handoff.md",
+      "target_sha256": "3ddbc4ecc85ce87e33c61cb6ea001351452034c47efa167fe37b3f963729eaee"
+    },
+    {
+      "target": "references/positioning-report-views.md",
+      "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "target": "references/professional-stance.md",
+      "target_sha256": "7e66864ae21ab098f49c8f7f490706120dce1a9560dfbc0d164e2b7215ba3665"
+    },
+    {
+      "target": "references/profile-updates.md",
+      "target_sha256": "77961d2c84e1824a9cf54e365e779bb7cc22195f5740b700016247ffc046afbb"
+    },
+    {
+      "target": "references/validation.md",
+      "target_sha256": "37f23bb21d90b95cd8e182ac69f470e476f675eedc4cf0661dc1565e2fc749e2"
+    },
+    {
+      "target": "references/video-tools.md",
+      "target_sha256": "3c18f47326d496edfe45a7893144491a596ae7eb134af5ed0cf2901339011f5a"
+    },
+    {
+      "target": "scripts/positioning_context.py",
+      "target_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508"
+    },
+    {
+      "target": "scripts/prepare_video.py",
+      "target_sha256": "aa6e84da3ec18484bd10ecf21e42e911fb35609a79411707280b6ca5643982f4"
+    },
+    {
+      "target": "scripts/project_state.py",
+      "target_sha256": "a0f37a441c0b34442cb3c39e94c470d42ab690d3a3839f0bc0fb58690f5967f7"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "9e82f2449d5c4af92b6749dcc40a1ed992152a7e0d9143933a17eed7821df736"
+    },
+    {
+      "target": "示例.md",
+      "target_sha256": "14c131b4065d320990114e18ec765bc19f7d55b534f41e28d7a715c45343b6a2"
+    }
+  ]
+}
