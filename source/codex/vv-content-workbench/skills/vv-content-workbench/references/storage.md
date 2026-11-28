@@ -153,7 +153,7 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 - 继承：`workflow start`和`workflow brief`自动记下当时继承的版本（任务和简报的platform_profile_id，没有档案时为null）；简报字段可带platform_exceptions（字符串列表），只写这一篇和档案不同的地方。这三个字段都是可选的，以前保存的任务和简报没有它们，不需要迁移。
 - 档案更新：新版本保存时，该平台上状态为collecting、options_ready、selection_pending、drafting、review_pending、blocked的任务标requires_revalidation（回执的requires_revalidation列出任务ID）；其他平台和已通过、已导出、已归档的任务不动。`workflow review`通过后任务的platform_profile_id改记当前版本。平台档案不计入profile_revision，不影响其他平台的任务。
 - `context --platform <平台>`的platform_profile栏：没有档案时status=missing并在next_action里写明先`platform init`；有档案时status=confirmed并带fields；带`--task`时task_inherits说明任务继承的是不是当前版本；五个平台以外是unregistered。platform_materials栏列出归在这个平台名下（不含`*`）的偏好ID、收藏（ID和要点）和学习条目，只是指针。预算不够时先省指针，再省档案正文（标truncated，用platform show读全文）。档案正文里含未获准公开的事实原文时不带出，withheld说明原因。
-- 清除：`privacy purge --object-id <PLAT-ID>`连同它之后的版本和对应确认原话一起清除；继承过它的任务和简报保留，platform_profile_id清成null。清除定位会连带清除基于它建的平台档案。
+- 清除：`privacy purge --object-id <PLAT-ID>`连同它之后的版本和对应确认原话一起清除；继承过它的任务和简报保留，platform_profile_id清成null。清除定位时，基于它建的平台档案、任务和人物报告保留，只把指向它的positioning_id清成null。
 
 ## 留言箱（inbox）
 
@@ -239,4 +239,9 @@ workbench.py artifact export --workspace <W> --task-id <T> --version-id <V> --ki
 
 旧ID合法且不冲突时保持；跨任务重复版本ID或不适用于文件名的旧ID会有显式migration_id_map，原始完整对象保留在legacy_v01，dry-run列出映射。学员标识保持不变。失败回滚后可重新尝试同一旧档迁移，复用备份前先核对其内容和身份。
 
-`privacy disable --collection facts|preferences|references|saves --object-id <ID> --expected-revision <N>`仅停用。`privacy purge --object-id <ID>`预览；`--confirm`永久清除相关原话、历史快照对象与依赖，清空所有可重建视图、输出、受控备份及legacy全文区。该保守范围可能使关联采访/稿件一并消失，应先说明。清除授权变更的某个对象时，变更对其余对象继续有效；清除确认授权的那句原话会连带清除这次变更，预览里的consent_reverted列出授权将退回变更前状态的对象。中断时工作台封闭读取，`privacy resume --confirm`继续。清除日志只存ID；无法删除宿主聊天、模型日志、系统备份和外部副本。
+`privacy disable --collection facts|preferences|references|saves --object-id <ID> --expected-revision <N>`仅停用。`privacy purge --object-id <ID>`预览；`--confirm`永久清除相关原话、历史快照对象与依赖，清空所有可重建视图、输出、受控备份及legacy全文区。预览的summary按类别列出数量和前几条（只在预览里返回，不写进清除日志），范围过大时先和本人说明。范围规则：
+- 事实、证据摘录连同它们的来源原话一起清除；人物报告、定位等综合材料被清除时，它引用的原话保留。
+- 采访本身不随某段原话清除：被清除的原话、问题只从采访里拿掉，其余原话的序号不重排（允许有空号），回答里指向被清除问题的question_ids去掉；已完成采访的人物报告或本人核对被清除时，采访改为partial_completed。只有直接清除这场采访（INT-ID）才连同它的全部原话一起清除。
+- 按文字连带只用被清除对象自己至少12字（不计空白）的原文，原样出现这段文字的其他对象一起清除；确认回复和更短的文字只按ID连带。
+- 其他对象的extensions只去掉指向或原样引用被清除内容的条目，标题、方法套、试读秒数、同步映射照旧保留。
+- 任务、平台档案、人物报告里记的“当时生效的定位”是指针：定位被清除时清成null，对象本身保留。清除授权变更的某个对象时，变更对其余对象继续有效；清除确认授权的那句原话会连带清除这次变更，预览里的consent_reverted列出授权将退回变更前状态的对象。中断时工作台封闭读取，`privacy resume --confirm`继续。清除日志只存ID；无法删除宿主聊天、模型日志、系统备份和外部副本。
