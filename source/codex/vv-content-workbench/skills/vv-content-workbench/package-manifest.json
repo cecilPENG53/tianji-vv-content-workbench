@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "2b8175993d5ca00c4ec827da37e8256ac207dc17c6d4e8a0abb57318f52f568d"
+      "sha256": "10940c425692bdbef3ea3d7f6a0bf72d8bfd53f5a03fc105e1f9da61e44b4c7c"
     },
     {
       "path": "agents/openai.yaml",
@@ -230,7 +230,7 @@
     },
     {
       "path": "references/storage.md",
-      "sha256": "a02afd9900d0da2a59db1766d5b43c41f60176aea773bbd3d282552fdfdbca04"
+      "sha256": "9680b31545f125ad45d1f441fc3e717b01c4f4abf2a0ca0b339ed9cef06285af"
     },
     {
       "path": "references/workflows.md",
@@ -318,15 +318,15 @@
     },
     {
       "path": "scripts/schemas.py",
-      "sha256": "685e5d70b02b68a46c94493d847c900d09544a966de51c4fcd5ffcf489ad3146"
+      "sha256": "94a5d4cb89c6de55381e4451b3f4477ce4f75bbc7dec563d6507b261baac1778"
     },
     {
       "path": "scripts/state_service.py",
-      "sha256": "9798cf8179ed9633a7a81b2dee3c99170134e97abbf4457df84ede3cf4eb2fef"
+      "sha256": "5a3b305ca5c49e721424103e3cc17e0de4995936ecfa0f7ba94b381e72c9e6f1"
     },
     {
       "path": "scripts/workbench.py",
-      "sha256": "a6edb649e2c6c018379e704822e19789d38984d7c0fc41b3fa38e8116629d1ad"
+      "sha256": "53245bfafd6d1b7902196720122deebbc9f7bae0897eb766191cdb3687e3d30e"
     },
     {
       "path": "scripts/workflow_service.py",
@@ -335,5 +335,5 @@
   ],
   "name": "vv-content-workbench",
   "schema_version": "0.3",
-  "version": "0.4.1"
+  "version": "0.4.2"
 }
