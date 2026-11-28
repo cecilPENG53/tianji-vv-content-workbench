@@ -1,5 +1,5 @@
 {
-  "base_version": "0.5.0",
+  "base_version": "0.5.1",
   "edition": "local",
   "files": [
     {
@@ -145,5 +145,5 @@
   ],
   "name": "tianji-video",
   "schema_version": "0.3",
-  "version": "0.5.0"
+  "version": "0.5.1"
 }

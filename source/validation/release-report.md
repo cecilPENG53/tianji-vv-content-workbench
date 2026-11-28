@@ -1,12 +1,51 @@
-# VV 内容工作台 v0.5.0 功能与验证报告
+# VV 内容工作台 v0.5.1 功能与验证报告
 
-本版本发出需求池 R-040（天机改成“一个 Agent + 11 个方法 skill”，老师的 11 个授权方法包整包原样并入），以及原排在 v0.4.4、没有单独发版的三条修复：R-038（流程选题和开头接进写稿任务）、R-039（私密原文拦截改准）、R-037 第 4 条（knowledge read 一次读多节）；另有 R-041（定位较长时 platform init 崩溃）。数据格式没有改，仍是 schema 0.3：0.3 的工作区不需要迁移。原版和本地知识库版同一个版本号。
+本版本是修复版，发出需求池 R-042：v0.5.0 的安装器在 Claude Code 的 `~/.claude/agents` 是链接（符号链接或目录联接）时，会在预检阶段把整组安装拦下（退出码 4，“拒绝重解析点路径”，什么都没装）。这是把 v0.5.0 装到本机时实测发现的：本机的 agents 文件夹是指向另一个项目的目录联接。数据格式没有改，仍是 schema 0.3；功能和 v0.5.0 相同。
 
 ## 变更
 
+- 安装器（`install.py`）：agents 文件夹是链接时跳过天机 Agent 文件 `tianji.md`，不往链接指向的地方写；天机本体和 11 个方法 skill 照常整组装好。安装结果的 `targets[].agent_skipped` 和说明写明原因，以及怎么自己把安装包里的 `agents/tianji.md` 放过去。
+- 发布报告：v0.5.0 报告里有一句提到了两个原包旧标识的原名，违反“分发内容不出现原技能标识”，本版改成描述性的写法（v0.5.0 的安装包里带着那句原文）。
+- 文档：CHANGELOG、`00_安装与开始使用.md`；归档 v0.5.0 的测试与发布报告。
+
+## 结果
+
+自动测试 205 组：通过 205，失败 0，跳过 0；测试时间 2026-11-28T15:37:29.242225+00:00，Windows 11（10.0.26300），Python 3.12.14，PowerShell 5.1.26100.9818。比 v0.5.0 多 1 组：`test_distribution.test_linked_agents_folder_is_skipped_not_written_through`，在 Windows 上真建一个目录联接当 `~/.claude/agents`，确认技能照常装好、联接指向的文件夹里没有多出文件、结果里写明原因，重装时保持不变。
+
+开发中第一次整套运行有 1 组失败：检查分发内容不出现原技能标识的测试抓到 v0.5.0 发布报告里的那句（见变更），改正后重跑整套。
+
+本地版测试 188 组：通过 188，失败 0，跳过 0（原版测试 164 组原样在本地版上跑，加本地版自己的 24 组）。网页测试没有重跑：本版只改了安装器，网页只调用引擎命令，沿用 v0.5.0 的 127 组通过（`reports/v0.5.0-web-tests.json`）。
+
+验收矩阵 A01—A64 按同一映射规则用本次测试结果重算：40 项通过，24 项仍含未执行的宿主、语义或原生部分（NOT_TESTED），0 项失败。
+
+## 已实际验证的范围
+
+- 自动测试：全部在临时合成工作区运行，PowerShell 测试用 Windows PowerShell 5.1 实际运行 `Install-Codex.ps1`、`Install-Claude.ps1`。
+- 装到本机和真实工作区 doctor 的结果见 `reports/v0.5.1-install-verification.md`。
+
+## 未测（NOT_TESTED）
+
+同 v0.5.0（见下文）：Codex 递归扫描和技能列表上限；`tianji.md` 只在 `--agent` 下生效；真机单独调用方法 skill 时不另写档案文件；用户名带空格时 `${CLAUDE_SKILL_DIR}`；PowerShell 自动安装 Python 的分支；双击 `双击安装.bat`；macOS 和 Linux；PowerShell 7；飞书真实联网读取。另加：agents 文件夹是符号链接（不是目录联接）的情况，安装器走的是同一条路径，但没有单独实测。
+
+## 证据
+
+[自动测试](automated-tests.json) · [构建校验](build-verification.json) · [验收矩阵 A01—A64](acceptance-matrix.json) · [原生宿主清单](native-host-checklist.md) · [v0.5.0 报告](v0.5.0-release-report.md)。
+
+重跑测试：`python -B tests/run_tests.py --output <report>`；构建：`python -B build_release.py --output <new-directory>`。
+
+---
+
+以下是 v0.5.0 的报告原文。
+
+## VV 内容工作台 v0.5.0 功能与验证报告
+
+本版本发出需求池 R-040（天机改成“一个 Agent + 11 个方法 skill”，老师的 11 个授权方法包整包原样并入），以及原排在 v0.4.4、没有单独发版的三条修复：R-038（流程选题和开头接进写稿任务）、R-039（私密原文拦截改准）、R-037 第 4 条（knowledge read 一次读多节）；另有 R-041（定位较长时 platform init 崩溃）。数据格式没有改，仍是 schema 0.3：0.3 的工作区不需要迁移。原版和本地知识库版同一个版本号。
+
+### 变更
+
 - 方法 skill（R-040）：
   - 技能目录里天机本体 `vv-content-workbench` 旁边多 11 个 `tianji-*`。每个由一份短入口 `SKILL.md`、关闭 Codex 自动调用的 `agents/openai.yaml` 和 `orig/`（老师原包整包）组成。
-  - 原包由开发仓库的 `tools/import_originals.py` 从原材料只读导入，只做本人定下的机械改动：老师名字换成 VVAI；原技能标识 an-* 换成 tianji-*（含 an-positioning-report、an-style-version）；按各包 `source-map.json` 去掉文件名水印；原包入口 `SKILL.md` 改名 `orig/METHOD.md`、`agents/openai.yaml` 改名 `openai.original.yaml`；四类存档脚本（10 份）换成拦截桩；指向原包入口和总规则的链接改到新位置；包内旧版总规则副本顶部加一行说明。每个文件的原始哈希、导入后哈希和做过的改动记在开发仓库 `docs/内部/原包锁定.json`（不分发）。
+  - 原包由开发仓库的 `tools/import_originals.py` 从原材料只读导入，只做本人定下的机械改动：老师名字换成 VVAI；原技能标识 an-* 换成 tianji-*（含定位报告模板和风格存档里两处不是技能名的旧标识）；按各包 `source-map.json` 去掉文件名水印；原包入口 `SKILL.md` 改名 `orig/METHOD.md`、`agents/openai.yaml` 改名 `openai.original.yaml`；四类存档脚本（10 份）换成拦截桩；指向原包入口和总规则的链接改到新位置；包内旧版总规则副本顶部加一行说明。每个文件的原始哈希、导入后哈希和做过的改动记在开发仓库 `docs/内部/原包锁定.json`（不分发）。
   - 总规则改名《VVAI创作方法项目规则》，放在天机本体 `references/方法总规则.md`。
   - Claude Code 的 Agent 文件 `agents/tianji.md`：只用于 `claude --agent tianji` 开主会话，正文写明不接受子 Agent 委派。Codex 本轮不装 Agent 文件。
 - 引擎（R-040）：
@@ -31,7 +70,7 @@
 - 文档：两份工作区说明模板加“天机的方法 skill”一段；`00_安装与开始使用.md`、CHANGELOG。
 - 分发清单：新增 `scripts/family.py`、`knowledge/family.json`、`references/方法总规则.md`、`agents/tianji.md`、`tests/test_family.py` 和 11 个方法 skill；删除 `knowledge/07`–`11`；归档 v0.4.3 的测试与发布报告。
 
-## 结果
+### 结果
 
 自动测试 204 组：通过 204，失败 0，跳过 0；测试时间 2026-11-28T14:54:41.698570+00:00，Windows 11（10.0.26300），Python 3.12.14，PowerShell 5.1.26100.9818（本机没有 PowerShell 7）。比 v0.4.3 多 17 组：R-040 方法家族 9 组（原包和锁定文件逐字节核对，本机有原材料时重新导入比对；没有老师名字、旧标识和水印，拦截桩拒绝运行；索引覆盖全部成员；`family:` 路径跳不出去；工作区不能放进方法 skill；示例照搬被拦；退役 ID 能转到原包；方法卡和搜索能到原包）、整组安装 3 组（冲突和换版、中途失败全部退回、包内路径长度）、R-038 2 组、R-039 2 组、R-037 1 组、R-041 1 组，另把 R-027 第一批的方法测试改成检查退役后的状态（少了 1 组，合计净增 17）。
 
@@ -41,13 +80,13 @@
 
 验收矩阵 A01—A64 按同一映射规则用本次测试结果重算：40 项通过，24 项仍含未执行的宿主、语义或原生部分（NOT_TESTED），0 项失败。
 
-## 已实际验证的范围
+### 已实际验证的范围
 
 - 自动测试：全部在临时合成工作区运行，PowerShell 测试用 Windows PowerShell 5.1 实际运行 `Install-Codex.ps1`、`Install-Claude.ps1`。
 - 开工前真机预检（`reports/r040-precheck.md`）：Claude Code 不会把子文件夹里的 `SKILL.md` 当成单独的 skill。
 - 构建和装机结果见 `reports/v0.5.0-install-verification.md`。
 
-## 未测（NOT_TESTED）
+### 未测（NOT_TESTED）
 
 - Codex 会不会递归扫子文件夹里的 `SKILL.md`、多装 11 个关闭自动调用的 skill 后技能列表会不会挤掉别的：本机没有 `codex` 命令行。原包入口已改名 `METHOD.md`、`openai.yaml` 已改名，就算会扫也扫不到。
 - Claude Code 桌面端和命令行里 `tianji.md` 只通过 `--agent` 生效、不被当子 Agent 委派。
@@ -55,14 +94,14 @@
 - 用户名带空格时 `${CLAUDE_SKILL_DIR}` 路径正常执行。
 - PowerShell 自动安装 Python 的分支；双击 `双击安装.bat`；macOS 和 Linux；PowerShell 7；飞书真实联网读取（本版未重跑）。
 
-## 已知限制
+### 已知限制
 
 - 原包方法按关键词和模块的任务类型进候选，没有语义检索；方法卡只给入口，其余章节要宿主按入口指引读。
 - 原包里的示例只当写法参考，引擎靠 24 字滑窗拦照搬，改写过的近似照搬拦不住，仍要本人审阅。
 - R-037 其余几条（确认一步写入、参数统一、`modules guide`）和改 schema 的那批顺延 v0.6.0。
 - 原地改旧快照又把大小和修改时间改回原样，只有 `doctor` 能发现（v0.4.2 起）。
 
-## 证据
+### 证据
 
 [自动测试](automated-tests.json) · [构建校验](build-verification.json) · [验收矩阵 A01—A64](acceptance-matrix.json) · [原生宿主清单](native-host-checklist.md) · [v0.4.3 报告](v0.4.3-release-report.md)。连接与同步专项（connection-feature-tests.json）沿用 v0.2.2 的结论，本版未重跑真实同步。demo-results.json 和模块操作演示.md 是 v0.2.0 的合成演示，本版未重跑。历史报告保留原结论。
 

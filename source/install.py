@@ -151,11 +151,16 @@ def host_plan(profile,h,upgrade,switch_edition):
         except WorkbenchError as e:
             raise WorkbenchError(f"{host['label']} 里已安装的 {u} 和它自己的清单对不上（{target}）：{e}。可能被手工改过，或多了 __pycache__ 之类的文件。安装器没有动它；确认里面没有要保留的改动后，把这个文件夹移走再重新安装",e.code) from None
     remove=sorted(m for m in registered-set(units()) if (skills/m).exists())+others
-    agent_target=child(profile,host['agents']+'/tianji.md') if host['agents'] else None
-    agent=agent_state(agent_target,core) if agent_target else None
+    agent_target=None;agent=None;agent_note=None
+    if host['agents'] and AGENT.exists():
+        # R-042: the agent file is an extra. A linked agents folder (symlink or junction, e.g. shared with another project) is never written through; the skills still install.
+        try:agent_target=child(profile,host['agents']+'/tianji.md')
+        except WorkbenchError:
+            agent_note=f"{host['label']}：{profile/host['agents']} 是一个链接（符号链接或目录联接），安装器不往链接里写，天机 Agent 文件 tianji.md 这次没有装；技能照常装好。要用 claude --agent tianji，可以自己把安装包里的 agents/tianji.md 复制到你想放的 agents 文件夹"
+        else:agent=agent_state(agent_target,core)
     unchanged=all(same.values()) and not remove and agent in (None,'same')
     require(unchanged or upgrade or not any((skills/u).exists() for u in units()),f"{host['label']} 里已有不同版本；使用--upgrade显式升级，个人资料独立保留",6)
-    return dict(host=h,skills=skills,target=core,same=unchanged,remove=remove,agent=agent,agent_target=agent_target,stage=None,backup=None,moves=[])
+    return dict(host=h,skills=skills,target=core,same=unchanged,remove=remove,agent=agent,agent_target=agent_target,agent_note=agent_note,stage=None,backup=None,moves=[])
 
 def run_cli(source,args):
     r=subprocess.run([sys.executable,'-B','-X','utf8',str(source/'scripts/workbench.py'),*args],capture_output=True,text=True,encoding='utf-8',env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'})
@@ -348,13 +353,14 @@ def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=No
     targets=[]
     for p in plans:
         h=HOSTS[p['host']];cleanup=prune_backups(child(profile,h['backups']))
-        targets.append(dict(host=p['host'],label=h['label'],skill_path=str(p['target']),skills=[str(p['skills']/u) for u in units()],agent_path=str(p['agent_target']) if p['agent'] else None,
+        targets.append(dict(host=p['host'],label=h['label'],skill_path=str(p['target']),skills=[str(p['skills']/u) for u in units()],agent_path=str(p['agent_target']) if p['agent'] else None,agent_skipped=p['agent_note'],
                             removed=list(p['remove']),existing_preserved=p['same'],previous_install=str(p['backup']) if p['backup'] else None,backup_cleanup=cleanup))
         group=f"天机本体和 {len(units())-1} 个方法 skill" if len(units())>1 else '天机'
         agent=f"，以及 Agent 文件 {p['agent_target']}" if p['agent'] in ('new','ours') else ''
         if p['same']:notes.append(f"{h['label']}：已经是 {manifest['version']} 这一版，没有改动（{p['target']}）。")
         elif p['backup']:notes.append(f"{h['label']}：已升级到 {manifest['version']}：{group}{agent}（{p['target']}）。旧版本整组移到了 {p['backup']}"+(f"；不再需要的 {'、'.join(p['remove'])} 也一起移了进去" if p['remove'] else '')+'。')
         else:notes.append(f"{h['label']}：已安装 {manifest['version']}：{group}{agent}（{p['target']}）。")
+        if p['agent_note']:notes.append(p['agent_note']+'。')
         notes.append(describe_cleanup(h['label'],cleanup))
     if workspace is None:
         notes.append('这次没有指定资料工作区，所以只装了技能，没有读也没有改任何资料。第一次用新版本打开旧资料时，天机会提示先升级：先给你看会改什么，你同意后再升级，失败自动还原。')

@@ -512,6 +512,19 @@ class Distribution(unittest.TestCase):
         self.assertEqual({u:(skills/u/'package-manifest.json').read_bytes() for u in self.installer.units()},before)
         self.assertEqual((profile/'.claude/agents/tianji.md').read_bytes(),agent);self.assert_profile_clean(profile,'claude')
 
+    @covers('R042')
+    def test_linked_agents_folder_is_skipped_not_written_through(self):
+        """R-042: when ~/.claude/agents is a junction (shared with another project), the skills install as usual, tianji.md is not written into the linked folder, and the result says so and how to place it by hand."""
+        if os.name!='nt':self.skipTest('Windows junctions only')
+        import _winapi
+        profile=self.real/'联接 Agent 用户';other=self.real/'另一个项目的 agents';other.mkdir(parents=True);(other/'别人的.md').write_text('别人的 Agent',encoding='utf-8')
+        (profile/'.claude').mkdir(parents=True);_winapi.CreateJunction(str(other),str(profile/'.claude/agents'))
+        result=self.installer.install(profile,hosts=('claude',))
+        self.assertTrue(result['installed']);self.assertEqual(names(profile/'.claude/skills'),sorted(self.installer.units()))
+        self.assertEqual(names(other),['别人的.md']);target=result['targets'][0]
+        self.assertIsNone(target['agent_path']);self.assertIn('不往链接里写',target['agent_skipped']);self.assertIn('agents/tianji.md','\n'.join(result['messages']))
+        again=self.installer.install(profile,hosts=('claude',));self.assertTrue(again['existing_preserved'])
+
     @covers('R040')
     def test_package_paths_fit_a_default_double_extraction(self):
         """Inside the package the skills sit under skills/<name>/; with the folder a default Windows "extract all" adds twice (about 80 characters) the longest path stays within Install-Codex.ps1's 240."""
