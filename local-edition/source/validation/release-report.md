@@ -1,4 +1,39 @@
-# 天机本地知识库版 v0.3.0 验证报告
+# 天机本地知识库版 v0.4.3 验证报告
+
+## v0.4.3 变更：改由原版生成，和原版同一个版本号（R-035）
+
+从这一版起，本地版不再靠三方合并移植，而是由开发仓库里的 `local-edition/derive.py` 从原版 v0.4.3 直接生成，版本号和原版一致（上一个本地版是 v0.3.0）。知识库快照不变（114 篇文档、267 段，指纹 `9c59fc1c131a64f3…`，与 v0.3.0 相同）。
+
+- 生成方式：原版技能目录按原版白名单整份带过来，改名到 `vv-content-workbench-local`；不带飞书连接和同步（connection_service、library_sync、connection-onboarding.md、feishu.md、remote-library.json）。本地版自己的文件（local_library.py、local-library.md、edition.json、插件清单、三份说明、README、build_release.py）放在 overlay；共用文档里本地版的写法（技能名、启动步骤、检索说明等 18 处）写成锚定原文的补丁，原版改了那段原文时生成会停下，要人看过再改。
+- 引擎是原版的同一份代码：以前本地版自己改过的 retrieval_service、workbench 收回原版，和知识来源有关的地方集中到 `knowledge_source.py`，按 `assets/edition.json`（本地版为 `local`）选随包导出。本地版的行为保持：`LKB-` 分段只在查询词命中时加入、整句命中加 8 分、图片资源、`knowledge library-status`、connection 只回 not_required、`knowledge sync` 拒绝（退出码 4）、doctor 发现资料损坏时退出码 5。一处小变化：方法卡只有 `LKB-` 分段带 locator（包内方法的定位就是标题），这样 1024 字的最小预算里也放得下方法卡。
+- 安装器是原版的同一份：环境自检、`--check-only`、默认 auto、默认工作区、自动装 Python 都和以前一样；自检不再新建目录（只在最近的已存在目录里写探针）。安装包多了 `Install-Claude.ps1`。
+- 由此带进本地版的原版功能（v0.4.0—v0.4.3）：道具设计、情境设计、内容升华、Vlog 设计四个模块和开头十六法（方法从 63 条到 99 条）、两套各半和多选候选、永久清除不再删过头、写稿时个人材料先装、读取提速和 batch。
+- 测试：本地版不再保留原版测试的拷贝。原版 `source/tests` 原样在本地版上跑，不跑的只有 test_connection.py、test_distribution.py、test_library_sync.py（飞书连接、同步和原版自己的打包测试）；本地版自己的测试保留 4 个文件（知识库、安装器宿主、安装升级、工作区搬迁）。
+
+## 已完成验证
+
+Windows 11 / Python 3.12.14，174 项自动测试：通过 174，失败 0，跳过 0（原版测试 150 项，本地版自己的 24 项）；明细见 `automated-tests.json`，测试时间 2026-11-28T07:37:46.315121+00:00。
+
+开发中在本地版上跑原版测试失败 3 项，已处理：两项读原版的 `release-files.json`（本地版的清单在 package-manifest 和 distribution-files，测试改为按版别取）；一项在 1024 字预算下放不进方法卡（见上面 locator 的变化）。另有一项原版断言“钩子检索‘反常’时开头十六法排第一”，在本地版上随包分段得分更高（13 比 11），前 30 个候选全是随包分段；测试改为在全部候选里只比包内方法的排序，这一点记在下面的限制里。
+
+分发验收见 `distribution-tests.json`：PASS（codex_workbuddy_file_parity、deterministic_archive、full_archive_hash_inventory、installed_actual_readback、installed_snapshot、relocated_install_and_doctor、replacement_export_and_upgrade_preserve_records）。
+
+## 未测（NOT_TESTED）
+
+- Codex、WorkBuddy 原生界面导入；新开宿主会话实际调用 `$vv-content-workbench-local`、`/vv-content-workbench-local`。
+- PowerShell 自动安装 Python 的分支（本机已有 Python）。
+- macOS 和 Linux。
+
+## 已知限制
+
+- 随包分段和包内方法按同一个分数排序，查询词在分段里命中更多时，分段会排在包内方法前面（例如钩子检索“反常”，前 5 个候选都是随包分段，开头十六法第 3 节在后面）。
+- 知识库是导出快照，不自动更新；图片未 OCR。
+
+---
+
+以下是 v0.3.0 的报告原文。
+
+## 天机本地知识库版 v0.3.0 验证报告
 
 ## v0.3.0 变更：与原版 v0.3.0 功能对齐
 

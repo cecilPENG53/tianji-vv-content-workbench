@@ -1,72 +1,51 @@
-# VV 内容工作台 v0.4.2 功能与验证报告
+# VV 内容工作台 v0.4.3 功能与验证报告
 
-本版本是提速版，发出需求池 R-034（引擎读取提速和网页跟改，并入 R-029）。数据格式没有改，仍是 schema 0.3：0.3 的工作区不需要迁移。
+本版本是整理版，发出需求池 R-035（本地知识库版改由原版生成，安装器的环境自检收回原版）和 R-036（测试只留一份）。数据格式没有改，仍是 schema 0.3：0.3 的工作区不需要迁移。创作功能和 v0.4.2 相同。
 
 ## 变更
 
-- 读取（`scripts/state_service.py`）：
-  - 新增核对记录 `indexes/verified-head.json`（format 1）：学员 ID、快照编号、快照头摘要，以及 `records`、`raw`、`evidence`、`receipts`、`artifacts` 下每个普通文件的大小和修改时间（不跟随符号链接和重解析点）。它是可以重建的运行文件，不进快照，坏了、对不上学员 ID 或格式不认识就当没有。
-  - 普通读取：记录担保的快照及以前的快照没有变过、头摘要对得上时，只读最新快照，从担保的头起按父哈希和原有检查接上新快照；文件只复查新增或大小、修改时间变过的，以及记录行和担保头里不一样的。对不上就退回完整读取，读完重写记录。
-  - `doctor`（`scripts/workbench.py`）始终用完整读取，不用核对记录。
-  - 写入（`commit`）：mutate 把已经加载的状态交给 commit，同一把锁里不再重读；只核对这次新增行的文件；读回后把记录推到新快照。写记录失败不影响写入本身。
-- `schemas.py`：任务类型登记表每次 `validate` 只读一遍。
-- 新命令 `batch --workspace <W> --input <calls.json>`（`scripts/workbench.py`）：`{"calls": [[命令, 参数...], ...]}`，1 到 50 条；每条按普通命令解析并补上 `--workspace`；只允许只读命令（status、context、consent show、preference list、inbox list、saves list/show、platform list/show/init、flow list/show、candidates show、modules list、learning list、artifact validate、knowledge sync-status、connection status、tools title/duration），写命令单条报错；调用里自带 `--workspace` 整批拒绝（退出码 2）。同一进程里资料只加载一次，每条拿到独立的副本。
-- 文档：`references/storage.md` 写明核对记录、它的限制和 batch。`00_安装与开始使用.md` 的“本版新增”改为本版内容，v0.4.1 的修复并进“以前版本加入”。
-- 分发清单：新增测试 `tests/test_fast_load.py`；归档 v0.4.1 的测试与发布报告（`v0.4.1-automated-tests.json`、`v0.4.1-release-report.md`）。
-- 天机工作台网页（不在安装包里，同一次提交）：一页一次 batch，旧引擎一条条跑；读取不再排队，写入仍一次一个；写入带最近读到的快照编号，撞上别处写入才重读 status；读取中显示提示，切页放弃上一页的结果；引擎查找加上 Codex 和本地版，仓库引擎版本不同时页脚写出来。
+- 安装器（`install.py`、`Install-Codex.ps1`）：
+  - 本地知识库版的环境自检收回原版：Python 3.10+、安装包完整、磁盘空间（300 MB）、安装路径长度（250 字符）、每个要装的宿主的技能目录能否写入、检测不到 Codex 和 Claude Code 时给下载地址、资料工作区（给了路径时）。不通过就不装，退出码 4；`--check-only`（`-CheckOnly`）只自检。写入检查改为在最近的已存在目录里写探针再删掉，自检不新建任何文件夹（本地版原来的检查会先建目录，原版的测试“什么都没装时不能留下文件夹”抓到了这一点）。
+  - PowerShell 入口：包解压检查（压缩包预览里直接运行、包内路径超过 240 字符时停下）、缺 Python 时自动为当前用户装 Python 3.12（winget，不行再 python.org 官方安装程序并核对签名为 Python Software Foundation；`-NoInstallPython` 关闭）、窗口内容另存 `安装体检结果.txt`（`-Json` 时不写）；参数 `-Target` 另有别名 `-Host`、`-Host_`。
+  - 一份安装器两版共用：读包根目录 `version.json` 的 `name` 和 `edition`。本地版不写目标时检测到哪个装哪个、没给工作区时用 `文档/VV-Content-Workbench-Local`；原版照旧默认 Codex、只在给了工作区时碰资料。安装结果多了 `edition`、`knowledge`（装后 doctor 的知识部分）和 `environment`。
+- 引擎：
+  - 新增 `scripts/knowledge_source.py` 和 `assets/edition.json`（原版为 `original`）。retrieval_service 和 workbench 里和知识来源有关的地方都经过它：doctor 的 remote 块、connection 命令、knowledge sync / sync-status、检索结果里的 retrieval_plan，以及本地版才有的随包分段、图片资源、整句命中加分、`knowledge library-status`。原版下这些行为不变。
+  - 原版能看到的变化：doctor 多 `edition`；检索候选多 `source_file`；`read_method` 和 doctor 同一个文件只读一次。
+- 测试（R-036）：
+  - 开发仓库外层 `tests/` 只留入口 `run_tests.py`，设好仓库根目录后调用 `source/tests/run_tests.py`，参数原样转发。
+  - `source/tests` 按 `VV_SOURCE` 指向的包取技能名（读它的 `version.json`），`VV_REPO_ROOT` 指向仓库时用 `inputs/` 里的 v0.1.2 基线，这样同一套测试能在派生的本地版上跑；几处断言按版别写（本地版 doctor 的 remote 为 not_required、方法卡里可以有 `LKB-` 分段、包清单从 package-manifest 读）。
+- 文档：`00_安装与开始使用.md` 写明环境自检、自动装 Python 和 `安装体检结果.txt`；CHANGELOG。
+- 分发清单：新增 `assets/edition.json`、`scripts/knowledge_source.py`；归档 v0.4.2 的测试与发布报告。
 
 ## 结果
 
-自动测试 187 组：通过 187，失败 0，跳过 0；测试时间 2026-11-28T06:16:29.907949+00:00，Windows 11（10.0.26300），Python 3.12.14，PowerShell 5.1.26100.9818（本机没有 PowerShell 7）。比 v0.4.1 的 181 组多 6 组：
+自动测试 187 组：通过 187，失败 0，跳过 0；测试时间 2026-11-28T07:37:08.932357+00:00，Windows 11（10.0.26300），Python 3.12.14，PowerShell 5.1.26100.9818（本机没有 PowerShell 7）。组数和 v0.4.2 相同，没有新增原版测试；改动由原有的安装器测试（含 PowerShell 实跑）和检索测试覆盖。
 
-- R34F01：读取一次后核对记录担保最新快照，下一次读取只读一份快照、不重读原话文件。
-- R34F02：写入后记录推到新快照，之后的读取仍不重读整条链。
-- R34F03：改过的原话文件、删掉的正文、改过的旧快照，下一次普通读取都报错（退出码 5）。
-- R34F04：记下的限制：原地改旧快照并把大小和修改时间改回原样，普通读取发现不了；完整读取和 `doctor` 能发现。
-- R34F05：核对记录损坏或属于别的学员时退回完整读取，并重写记录。
-- R34F06：batch 只加载一次，单条失败不影响别的，写命令被拒，调用里带 `--workspace` 整批拒绝。
+开发过程中原版测试有 3 组失败、已修复：PowerShell 输出改版后缺少“安装完成。”（2 组），环境自检建了技能目录、违反“什么都没装时不留下文件夹”（1 组）。`test_r027_methods.py` 里“钩子检索‘反常’时开头十六法第 3 节排在包内方法第一”的断言改为在全部候选里只看包内方法：本地版的随包分段会排在前面，原版结果不变。
 
-原有 181 组全部保留并通过。
+本地版测试 174 组：通过 174，失败 0，跳过 0（原版测试 150 组原样在本地版上跑，加本地版自己的 24 组；不在本地版跑的原版测试：test_connection.py、test_distribution.py、test_library_sync.py）。
 
 验收矩阵 A01—A64 按同一映射规则用本次测试结果重算：40 项通过，24 项仍含未执行的宿主、语义或原生部分（NOT_TESTED），0 项失败。
 
 ## 已实际验证的范围
 
-- 自动测试：全部在临时合成工作区运行。
-- 开发过程中在合成工作区（300 个快照、80 段原话、197 条证据）上用 v0.4.1 引擎和本版引擎各跑一遍：
-
-  | | v0.4.1 | v0.4.2 |
-  |---|---|---|
-  | `status` | 5.61 秒 | 0.16 秒（装上后第一次读取 5.59 秒，写出核对记录） |
-  | `doctor` | 16.9 秒 | 5.79 秒 |
-  | 网页档案页 | 11.33 秒 | 0.32 秒 |
-  | 网页首页 | 16.99 秒 | 0.22 秒 |
-  | 网页稿件页 | 5.76 秒 | 0.19 秒 |
-  | 网页收藏箱 | 22.8 秒 | 0.22 秒 |
-  | 网页平台页 | 11.29 秒 | 0.20 秒 |
-
-- 同一工作区用本版引擎追加 170 次写入共 42 秒（约 0.25 秒一次）。
-- 在内置浏览器里打开网页：档案页正常加载，停用一条合成事实成功并从引擎读回核对；对 v0.4.1 引擎（没有 batch）一条条读取的兜底正常，读取提示在数据到达后消失。
-- 天机工作台网页测试 126 组通过（对仓库引擎源码；网页不在本安装包里）。
+- 自动测试：全部在临时合成工作区运行，PowerShell 测试用 Windows PowerShell 5.1 实际运行 `Install-Codex.ps1`、`Install-Claude.ps1`。
+- 构建：`release/VV内容工作台_安装包_v0.4.3` 是在写这份报告、改最后一处测试之前误打的一次，里面的发布报告还是 v0.4.2 的，`test_r027_methods.py` 也是旧的，不作发布用（release/ 里已有的不覆盖，所以留着）。发布用的是 `release/v0.4.3-final/VV内容工作台_安装包_v0.4.3`。
+- 派生的本地版：`local-edition/derive.py` 生成后 `--check` 报告一致；在合成工作区上 doctor 通过（方法 366 条：原版 99 条加随包导出 267 段），`connection check` 返回 not_required，`knowledge sync` 被拒（退出码 4）。
 
 ## 未测（NOT_TESTED）
 
-- 在真实个人工作区上的读取耗时（不读个人资料；装到本机后只跑 `doctor`）。
-- 多个进程同时读写时核对记录的竞争：写记录是尽力而为、写坏了下次退回完整读取，没有专门的并发测试。
-- 装到真实主目录、实际双击 `双击安装.bat`；macOS 和 Linux；PowerShell 7。
+- PowerShell 自动安装 Python 的分支（winget 和 python.org 下载）：本机已有 Python，测试都给了 `-Python`，这条路径本版没有实际跑过；它是从本地版 v0.3.0 原样搬来的。
+- 双击 `双击安装.bat`；macOS 和 Linux；PowerShell 7。
 - 飞书真实联网读取，本版未重跑。
-- 本地知识库版（local-edition）未同步本版改动。
 
 ## 已知限制
 
-- 装上本版后第一次读取、核对记录丢失或对不上时，仍完整核对一次（上面的工作区 5.6 秒）。
-- 原地改旧快照又把大小和修改时间改回原样，只有 `doctor` 能发现。
-- 网页切页时，服务端已经起的那次引擎调用不会被中止，只是新页面不再等它。
 - 私密原文拦截只做整段原样匹配（R-039，v0.5）；流程里选的选题和开头还没接进写稿任务的门禁（R-038，v0.5）。
-- 采访清除后序号允许空号（v0.4.1 起），装了 v0.4.1 及以后版本再做清除，就不要退回 v0.4.0 及更早版本。
+- 原地改旧快照又把大小和修改时间改回原样，只有 `doctor` 能发现（v0.4.2 起）。
 
 ## 证据
 
-[自动测试](automated-tests.json) · [构建校验](build-verification.json) · [验收矩阵 A01—A64](acceptance-matrix.json) · [原生宿主清单](native-host-checklist.md) · [v0.4.1 报告](v0.4.1-release-report.md)。连接与同步专项（connection-feature-tests.json）沿用 v0.2.2 的结论，本版未重跑真实同步。demo-results.json 和模块操作演示.md 是 v0.2.0 的合成演示，本版未重跑。历史报告保留原结论。
+[自动测试](automated-tests.json) · [构建校验](build-verification.json) · [验收矩阵 A01—A64](acceptance-matrix.json) · [原生宿主清单](native-host-checklist.md) · [v0.4.2 报告](v0.4.2-release-report.md)。连接与同步专项（connection-feature-tests.json）沿用 v0.2.2 的结论，本版未重跑真实同步。demo-results.json 和模块操作演示.md 是 v0.2.0 的合成演示，本版未重跑。历史报告保留原结论。
 
 重跑测试：`python -B tests/run_tests.py --output <report>`；构建：`python -B build_release.py --output <new-directory>`。
