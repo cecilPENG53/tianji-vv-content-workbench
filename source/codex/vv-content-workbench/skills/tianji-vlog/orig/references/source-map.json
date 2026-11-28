@@ -1,0 +1,71 @@
+{
+  "skill": "tianji-vlog",
+  "display_name": "Vlog设计",
+  "version": "1.10.0",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "13f975bc6bf5d5142443e1128c9823f14225bdb07b405468d5e49068ffd06145"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "c4bcf54abf568a85b299b7ba4caead73791d2277788eb0ce733b0a833c205fd5"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "1cd6d8d3a92c85b04dc8284e019daa3460c7a05c84a8a3263e265c10320a3c67"
+    },
+    {
+      "target": "assets/storyboard-realistic.html",
+      "target_sha256": "56118a411e45ec2aecd36a66f41ab856b0e275957911eaa6e532df4017589c18"
+    },
+    {
+      "target": "references/acceptance.md",
+      "target_sha256": "645945b36152f3ac9fdd42f1eef72263e1f89a23b68720d245779acbf4d4f402"
+    },
+    {
+      "target": "references/creative-fidelity.md",
+      "target_sha256": "f5c48c2f1a7843009451286ac2466b22fe4981032f84b9c28751f25e85a63054"
+    },
+    {
+      "target": "references/event-planning.md",
+      "target_sha256": "c80ebd91d10988774a0262810abb6069f314783da82c71fbdec2891116e42cbb"
+    },
+    {
+      "target": "references/filming-review.md",
+      "target_sha256": "95559fa57de2bf9318c9d2c8c59b0e732fa4fe11c1321b021fc689d3a5a275ef"
+    },
+    {
+      "target": "references/music-reference.md",
+      "target_sha256": "1aeadb62e3a09f661ca82d259fe7a2acb88abc70852aad4cea4cb9dde07fc7d5"
+    },
+    {
+      "target": "references/principles.md",
+      "target_sha256": "e0da23e60483506383fb67a14323a901e8e71c70a8d09ccd6a6209d2ed820745"
+    },
+    {
+      "target": "references/sources.md",
+      "target_sha256": "1c85473ffc6a7b084684979a55849384f4e851a6c75d66f5109cf9b80e1a1fe0"
+    },
+    {
+      "target": "references/storyboard.md",
+      "target_sha256": "ddd55184a63342176b09196479c760adae6acba3b3b3e1e5d62a85e655b0df20"
+    },
+    {
+      "target": "references/student-project.md",
+      "target_sha256": "b82e39263a55fb72e09fd08577dbf1e12952ee35d9696bb1eae29200c52aa8a4"
+    },
+    {
+      "target": "references/timeliness-option.md",
+      "target_sha256": "250f9ad8c0e6d4a302f93564250d6002fffdef24b5a6db3a2bba6fc935b17796"
+    },
+    {
+      "target": "references/worked-example.md",
+      "target_sha256": "42475f5c2523afa3d21158d3bafd235fcbcf6af99051b39e700304516936ebbc"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "d2e75625df3fdaaf58450143fd1ad4cfa94b76a4b033ace82248326656cfba01"
+    }
+  ]
+}

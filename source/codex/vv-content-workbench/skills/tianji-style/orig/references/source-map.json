@@ -1,0 +1,75 @@
+{
+  "skill": "tianji-style",
+  "display_name": "语言风格",
+  "version": "1.5.15",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "9b37d373921d7b2eb56082ff7aa0d6cfdc639eddd0445ea097df8b044359b215"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "48925c48a38bd1fffec776462a44fa9b43eb45281ee0cb9245559567cdb3dd93"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "3d4329b3d21f10fe84fefba0b5892abc2259f644e70093a7ab216cc6c04539e6"
+    },
+    {
+      "target": "assets/project-rules.md",
+      "target_sha256": "f0df73934d270527ed2184a4bb86e9cba7247eefa96a52f7a13218e46e05a58e"
+    },
+    {
+      "target": "assets/templates/changes.md",
+      "target_sha256": "4cc29a10f7862862c5c6189726e2496c385f34c99328b55ad0a419d4da4eed79"
+    },
+    {
+      "target": "assets/templates/profile.md",
+      "target_sha256": "dac1b7c915e12a704e1c1c2d54d0d4d6bfdb7060b743e5c17ccfc0584c646841"
+    },
+    {
+      "target": "assets/templates/rule.md",
+      "target_sha256": "be6b9e71edecde9f8fd110cb3c046156002f8895454c63e1be4d71887527506d"
+    },
+    {
+      "target": "references/application.md",
+      "target_sha256": "bf31f56a060178abf85de0674c473c03f11f3a0b827b93b7977d0bc24e23651b"
+    },
+    {
+      "target": "references/language-style-handoff.md",
+      "target_sha256": "47302b4471e237fda29e2a9de24c28e71ae60fb98d887c48d257c2a010194880"
+    },
+    {
+      "target": "references/learning.md",
+      "target_sha256": "7313910f3bebd1cc81ba7259c568b4e96353bd5672e193543910dde63d5e5c26"
+    },
+    {
+      "target": "references/positioning-report-views.md",
+      "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "target": "references/profile-updates.md",
+      "target_sha256": "1558e53913417d5881bdb7ed971236cd937e9dc5b2f85947dc041289be0cbe0b"
+    },
+    {
+      "target": "references/source-map.md",
+      "target_sha256": "99082d2d62ec74d818c1f461f771d4e81523266b06d2d00b46d3106e713403ca"
+    },
+    {
+      "target": "references/storage.md",
+      "target_sha256": "5004bb699cf20968f1de20ed2dda7665f598743fb61bdc49792a0d40215fa123"
+    },
+    {
+      "target": "references/validation.md",
+      "target_sha256": "65bf9645476d78bc5e16baebd542c3831357e89ed9a6beab0559330297c15215"
+    },
+    {
+      "target": "scripts/style_store.py",
+      "target_sha256": "fbc22bf693944cc4175e25d1e3e94957ca5c5fef607060b87b7e0d4511961641"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "481739ee404727a6fbd558f0d850e48ebf49a71e8d2ce71fd01dc3b1b1d01bf4"
+    }
+  ]
+}

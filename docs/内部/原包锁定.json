@@ -1,0 +1,1988 @@
+{
+ "lock_version": 1,
+ "note": "R-040 原包锁定：每个文件的原始哈希、导入后的哈希和做过的机械改动。原材料不在仓库里；测试用它核对导入结果没被改动。",
+ "rules": {
+  "source": "安先生创作方法项目规则.md",
+  "target": "vv-content-workbench/references/方法总规则.md",
+  "source_sha256": "65d744945c14af852180f190b469c5bb1bfdb70fd71617be1a8f902870a70d4d",
+  "target_sha256": "14f16656bd1218a81ab50b49ef63fb8fb0fb12a2caf36c49c0f993f06da07b4d",
+  "transforms": [
+   "author",
+   "skill_ids"
+  ]
+ },
+ "packages": [
+  {
+   "package": "an-deep-positioning",
+   "skill": "tianji-positioning",
+   "display_name": "深度定位",
+   "version": "1.11.1",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "3aa1b4e20a99b6364c3d8e01831dec445f2161ba74d4699f027f3cabfbd2394c",
+     "target_sha256": "3aa1b4e20a99b6364c3d8e01831dec445f2161ba74d4699f027f3cabfbd2394c",
+     "transforms": [
+      "rename_entry"
+     ]
+    },
+    {
+     "source": "assets/定位报告模板.md",
+     "target": "orig/assets/定位报告模板.md",
+     "source_sha256": "8daaa11fd0ec7a600093f70589919adfacbad22edf30541df716a0943d01471f",
+     "target_sha256": "d6aec3855c9ac75a6526e32aa44e231ed7705c26a6cad3f6a14d31c8478b9406",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/audience-and-public-strategy.md",
+     "target": "orig/references/audience-and-public-strategy.md",
+     "source_sha256": "a2162a1e9f0a8514b48f72e4d02b565b436ece810cde1eefe084631f69fd26f5",
+     "target_sha256": "a2162a1e9f0a8514b48f72e4d02b565b436ece810cde1eefe084631f69fd26f5",
+     "transforms": []
+    },
+    {
+     "source": "references/consultation.md",
+     "target": "orig/references/consultation.md",
+     "source_sha256": "18e27fae1d29e3ac1c7c01ad2b85ffc7db54bb09cd54987c220140057e1192ae",
+     "target_sha256": "18e27fae1d29e3ac1c7c01ad2b85ffc7db54bb09cd54987c220140057e1192ae",
+     "transforms": []
+    },
+    {
+     "source": "references/continuity.md",
+     "target": "orig/references/continuity.md",
+     "source_sha256": "95e88c2b4c046078e7e4886e7d71826423124d402cc258b2114d950de64a9e73",
+     "target_sha256": "9006d8868ef5f87a6e6755ae918dccb4c983e81a172ebaf7a7eb92bb341fcf18",
+     "transforms": [
+      "entry_link"
+     ]
+    },
+    {
+     "source": "references/creative-fidelity.md",
+     "target": "orig/references/creative-fidelity.md",
+     "source_sha256": "2d991033c1129e92f4371f28e44137833c8babc486260dd9de9d9edeeea924d0",
+     "target_sha256": "2d991033c1129e92f4371f28e44137833c8babc486260dd9de9d9edeeea924d0",
+     "transforms": []
+    },
+    {
+     "source": "references/entry-flow.md",
+     "target": "orig/references/entry-flow.md",
+     "source_sha256": "8020b9c3babd8f514f53e4e67d0cedc46617755035c94b833970e45aa6c816c5",
+     "target_sha256": "8020b9c3babd8f514f53e4e67d0cedc46617755035c94b833970e45aa6c816c5",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-handoff.md",
+     "target": "orig/references/positioning-handoff.md",
+     "source_sha256": "30b7a63daee2206139ccc4b1159b09b5929a3c5cad8a9971a7ffba6f2b0bda72",
+     "target_sha256": "30b7a63daee2206139ccc4b1159b09b5929a3c5cad8a9971a7ffba6f2b0bda72",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-subject-contracts.md",
+     "target": "orig/references/positioning-subject-contracts.md",
+     "source_sha256": "34d9504ced0ba250b707e354bfd0f4ab9ad3e2e2b88dad49fb457ed6c9db82fe",
+     "target_sha256": "34d9504ced0ba250b707e354bfd0f4ab9ad3e2e2b88dad49fb457ed6c9db82fe",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "bd42785a67d420f3cb31cc1f93c2e152322927d5575515f54132959ca04fe6c2",
+     "target_sha256": "49fb6d9ebcc6b6cd08c1e06b55333bfc8f35e56e09e970904019be1b7f6be615",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/session-template.json",
+     "target": "orig/references/session-template.json",
+     "source_sha256": "1d901b9e36f87abef80291d3773cfe5504980f15504bc921075b0c33fe900234",
+     "target_sha256": "1d901b9e36f87abef80291d3773cfe5504980f15504bc921075b0c33fe900234",
+     "transforms": []
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "32c88390dd004257ac36c54382dfd7df7adea5240a0e53f65191115810333f17",
+     "target_sha256": "f4836fe7b0a2646beababd5dbb51841f5d4cffb4f75c2bf2bdc3caaac223c8e1",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/source-map.md",
+     "target": "orig/references/source-map.md",
+     "source_sha256": "b9d4d299991cf7076658e1c1b5bbc8ee97ba139f4efd58cc749f4504c94bab6a",
+     "target_sha256": "896b7ca31a4fb407b3ddddcf8febbcec5341fad982bc3a60a5cf7ccfc6044f5d",
+     "transforms": [
+      "entry_link"
+     ]
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "dd8882e09df290574b75c1acea2801d2f15554666c88aad324fcfbf5f7e0dfeb",
+     "target_sha256": "dd8882e09df290574b75c1acea2801d2f15554666c88aad324fcfbf5f7e0dfeb",
+     "transforms": []
+    },
+    {
+     "source": "scripts/positioning_context.py",
+     "target": "orig/scripts/positioning_context.py",
+     "source_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508",
+     "target_sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "scripts/session_store.py",
+     "target": "orig/scripts/session_store.py",
+     "source_sha256": "70a2fd902c0e6d4d425314f09d06cfdbc5272b07bc1bea94010430d755f3beda",
+     "target_sha256": "19edd92b768756fc9acc025f0025f201662d5d8a095ba21108ae937b5cd2046b",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "67409de2467bf02602b5f9016c65288418d9249cc2b37ea3bf591214d30df005",
+     "target_sha256": "6e2266e43c64129ce6b938f9ec6fc4f3aeae705a42a04ac284e7d74c690979d3",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "fb21a4f1b07185ebdf692931b1658dd353e03a9e13ea83a000fe89e05c3b44a9",
+     "target_sha256": "fb21a4f1b07185ebdf692931b1658dd353e03a9e13ea83a000fe89e05c3b44a9",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "38585e31172311ef554689f00b91c2f0f02094b4753492a009bbc30673788ecb",
+     "target_sha256": "c35819a35dab254a0e47ef701367d760c523fe59ed8a0c9214b4ad2a93f668d7",
+     "transforms": [
+      "skill_ids"
+     ]
+    }
+   ],
+   "excluded": {
+    "duplicates": 20,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-language-style",
+   "skill": "tianji-style",
+   "display_name": "语言风格",
+   "version": "1.5.15",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "3d4329b3d21f10fe84fefba0b5892abc2259f644e70093a7ab216cc6c04539e6",
+     "target_sha256": "3d4329b3d21f10fe84fefba0b5892abc2259f644e70093a7ab216cc6c04539e6",
+     "transforms": [
+      "rename_entry"
+     ]
+    },
+    {
+     "source": "assets/project-rules.md",
+     "target": "orig/assets/project-rules.md",
+     "source_sha256": "f0df73934d270527ed2184a4bb86e9cba7247eefa96a52f7a13218e46e05a58e",
+     "target_sha256": "66e8ecf4e417c44a2be91657e364e2775510af9cc02c481b7acb3d0f787f3d84",
+     "transforms": [
+      "author",
+      "skill_ids",
+      "old_rules_notice"
+     ]
+    },
+    {
+     "source": "assets/templates/changes.md",
+     "target": "orig/assets/templates/changes.md",
+     "source_sha256": "4cc29a10f7862862c5c6189726e2496c385f34c99328b55ad0a419d4da4eed79",
+     "target_sha256": "4cc29a10f7862862c5c6189726e2496c385f34c99328b55ad0a419d4da4eed79",
+     "transforms": []
+    },
+    {
+     "source": "assets/templates/profile.md",
+     "target": "orig/assets/templates/profile.md",
+     "source_sha256": "dac1b7c915e12a704e1c1c2d54d0d4d6bfdb7060b743e5c17ccfc0584c646841",
+     "target_sha256": "dac1b7c915e12a704e1c1c2d54d0d4d6bfdb7060b743e5c17ccfc0584c646841",
+     "transforms": []
+    },
+    {
+     "source": "assets/templates/rule.md",
+     "target": "orig/assets/templates/rule.md",
+     "source_sha256": "be6b9e71edecde9f8fd110cb3c046156002f8895454c63e1be4d71887527506d",
+     "target_sha256": "be6b9e71edecde9f8fd110cb3c046156002f8895454c63e1be4d71887527506d",
+     "transforms": []
+    },
+    {
+     "source": "references/application.md",
+     "target": "orig/references/application.md",
+     "source_sha256": "bf31f56a060178abf85de0674c473c03f11f3a0b827b93b7977d0bc24e23651b",
+     "target_sha256": "bf31f56a060178abf85de0674c473c03f11f3a0b827b93b7977d0bc24e23651b",
+     "transforms": []
+    },
+    {
+     "source": "references/language-style-handoff.md",
+     "target": "orig/references/language-style-handoff.md",
+     "source_sha256": "47302b4471e237fda29e2a9de24c28e71ae60fb98d887c48d257c2a010194880",
+     "target_sha256": "76e9859606944745ca0ac60f8e986cd42f01d844199682b88c6572384a3c71e3",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/learning.md",
+     "target": "orig/references/learning.md",
+     "source_sha256": "7313910f3bebd1cc81ba7259c568b4e96353bd5672e193543910dde63d5e5c26",
+     "target_sha256": "7313910f3bebd1cc81ba7259c568b4e96353bd5672e193543910dde63d5e5c26",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "1558e53913417d5881bdb7ed971236cd937e9dc5b2f85947dc041289be0cbe0b",
+     "target_sha256": "9f91ec653070549ae1c9af2f829f07e0938adfc0cc5800fef779afd0bbfd851e",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "b5bb63eec2db2d22745b5a7b619f4561e772dd0a306ab13b90b729a364684525",
+     "target_sha256": "63c17078a4dceffad73aaa763bf27bc6e6c66612cfcbd9a345cc43c145c82fad",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/source-map.md",
+     "target": "orig/references/source-map.md",
+     "source_sha256": "99082d2d62ec74d818c1f461f771d4e81523266b06d2d00b46d3106e713403ca",
+     "target_sha256": "99082d2d62ec74d818c1f461f771d4e81523266b06d2d00b46d3106e713403ca",
+     "transforms": []
+    },
+    {
+     "source": "references/storage.md",
+     "target": "orig/references/storage.md",
+     "source_sha256": "5004bb699cf20968f1de20ed2dda7665f598743fb61bdc49792a0d40215fa123",
+     "target_sha256": "d9420c4bf55d17d4ea6cb2ddea59858e9bef1b21bc9e89f9e4112b65665a8118",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "65bf9645476d78bc5e16baebd542c3831357e89ed9a6beab0559330297c15215",
+     "target_sha256": "65bf9645476d78bc5e16baebd542c3831357e89ed9a6beab0559330297c15215",
+     "transforms": []
+    },
+    {
+     "source": "scripts/style_store.py",
+     "target": "orig/scripts/style_store.py",
+     "source_sha256": "fbc22bf693944cc4175e25d1e3e94957ca5c5fef607060b87b7e0d4511961641",
+     "target_sha256": "014badf9a754df301ff1cfbccb30bdbe58c4953b9151957dc05e4f85482c3cc9",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "9b37d373921d7b2eb56082ff7aa0d6cfdc639eddd0445ea097df8b044359b215",
+     "target_sha256": "953745351cecdd784d4caa9532da6723e1a2bced71a4e569e2f9db40504c14b8",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "48925c48a38bd1fffec776462a44fa9b43eb45281ee0cb9245559567cdb3dd93",
+     "target_sha256": "48925c48a38bd1fffec776462a44fa9b43eb45281ee0cb9245559567cdb3dd93",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "481739ee404727a6fbd558f0d850e48ebf49a71e8d2ce71fd01dc3b1b1d01bf4",
+     "target_sha256": "cb7b2b00ad9b66f5402cd515c3fb559451730a64cc380ae1f4f9e706813e10e0",
+     "transforms": [
+      "skill_ids"
+     ]
+    }
+   ],
+   "excluded": {
+    "duplicates": 18,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-topic-recommendation",
+   "skill": "tianji-topic",
+   "display_name": "选题日报",
+   "version": "1.10.3",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "1983f821731f355809412c5540d58116edd3b6716c7d3867c825f84a9d45032f",
+     "target_sha256": "1983f821731f355809412c5540d58116edd3b6716c7d3867c825f84a9d45032f",
+     "transforms": [
+      "rename_entry"
+     ]
+    },
+    {
+     "source": "assets/选题日报模板.md",
+     "target": "orig/assets/选题日报模板.md",
+     "source_sha256": "96d7892e4381e685a5656cf5e833621415f1998aff95a1414ccd81cc8b8c08ae",
+     "target_sha256": "96d7892e4381e685a5656cf5e833621415f1998aff95a1414ccd81cc8b8c08ae",
+     "transforms": []
+    },
+    {
+     "source": "references/creative-fidelity.md",
+     "target": "orig/references/creative-fidelity.md",
+     "source_sha256": "75b692656b72d3b967ed852300ddfba58071aa2601c7cb53a27ad255094a36bc",
+     "target_sha256": "75b692656b72d3b967ed852300ddfba58071aa2601c7cb53a27ad255094a36bc",
+     "transforms": []
+    },
+    {
+     "source": "references/editorial-stance.md",
+     "target": "orig/references/editorial-stance.md",
+     "source_sha256": "dcb8aa5ca7d5b04edfd26d90962f9d60203bdf15bb301a6744fc6a198c8d2785",
+     "target_sha256": "dcb8aa5ca7d5b04edfd26d90962f9d60203bdf15bb301a6744fc6a198c8d2785",
+     "transforms": []
+    },
+    {
+     "source": "references/hotspot-input.md",
+     "target": "orig/references/hotspot-input.md",
+     "source_sha256": "abca5cb6b8903be37dd4dd76ea15b97e0bbbc006ecdaa303b781bc9245388b7c",
+     "target_sha256": "abca5cb6b8903be37dd4dd76ea15b97e0bbbc006ecdaa303b781bc9245388b7c",
+     "transforms": []
+    },
+    {
+     "source": "references/language-style-handoff.md",
+     "target": "orig/references/language-style-handoff.md",
+     "source_sha256": "47302b4471e237fda29e2a9de24c28e71ae60fb98d887c48d257c2a010194880",
+     "target_sha256": "76e9859606944745ca0ac60f8e986cd42f01d844199682b88c6572384a3c71e3",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/methods/content-supply-and-origin-topic.md",
+     "target": "orig/references/methods/content-supply-and-origin-topic.md",
+     "source_sha256": "51410fb9722411828363b83e5483461b7ec6748160ccef66d7846f5c26f4f811",
+     "target_sha256": "51410fb9722411828363b83e5483461b7ec6748160ccef66d7846f5c26f4f811",
+     "transforms": []
+    },
+    {
+     "source": "references/methods/mars-differentiation-strengthening/instructions.md",
+     "target": "orig/references/methods/mars-differentiation-strengthening/instructions.md",
+     "source_sha256": "b6a60b3fdfb8efdfb1f4cd25ce7746192a87be230428dc78213535fc7e252c6a",
+     "target_sha256": "b6a60b3fdfb8efdfb1f4cd25ce7746192a87be230428dc78213535fc7e252c6a",
+     "transforms": []
+    },
+    {
+     "source": "references/methods/mars-differentiation-strengthening/references/knowledge.md",
+     "target": "orig/references/methods/mars-differentiation-strengthening/references/knowledge.md",
+     "source_sha256": "9e3b3e5268184a458c61921f1e8462627b183ee047964a8d886bbe40929b9d94",
+     "target_sha256": "9e3b3e5268184a458c61921f1e8462627b183ee047964a8d886bbe40929b9d94",
+     "transforms": []
+    },
+    {
+     "source": "references/methods/mother-cores.md",
+     "target": "orig/references/methods/mother-cores.md",
+     "source_sha256": "e2a2810a7ce16fb707b1fb2a3ed5d5b8c5aa9a858179ce41e4c64833c7de8ce5",
+     "target_sha256": "e2a2810a7ce16fb707b1fb2a3ed5d5b8c5aa9a858179ce41e4c64833c7de8ce5",
+     "transforms": []
+    },
+    {
+     "source": "references/methods/needs-and-interests.md",
+     "target": "orig/references/methods/needs-and-interests.md",
+     "source_sha256": "81e0f3151696d4d817ea3554accc53b6c7006462a238e1d4fc59cc0b818bc021",
+     "target_sha256": "81e0f3151696d4d817ea3554accc53b6c7006462a238e1d4fc59cc0b818bc021",
+     "transforms": []
+    },
+    {
+     "source": "references/methods/topic-coherence.md",
+     "target": "orig/references/methods/topic-coherence.md",
+     "source_sha256": "21523944d2fc25c9399e5d19c8280cde82962516349bb2be6a37fb21b8c1e8ba",
+     "target_sha256": "21523944d2fc25c9399e5d19c8280cde82962516349bb2be6a37fb21b8c1e8ba",
+     "transforms": []
+    },
+    {
+     "source": "references/methods/video-stakes.md",
+     "target": "orig/references/methods/video-stakes.md",
+     "source_sha256": "8eb87166842f9d188995863b87de61f1d4656ffcf0c5fbcdeefcf107c1dcb827",
+     "target_sha256": "8eb87166842f9d188995863b87de61f1d4656ffcf0c5fbcdeefcf107c1dcb827",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-handoff.md",
+     "target": "orig/references/positioning-handoff.md",
+     "source_sha256": "b193921198d32de8405927e7bde1391f395cf22a322359235405503c309598f0",
+     "target_sha256": "b193921198d32de8405927e7bde1391f395cf22a322359235405503c309598f0",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "1558e53913417d5881bdb7ed971236cd937e9dc5b2f85947dc041289be0cbe0b",
+     "target_sha256": "9f91ec653070549ae1c9af2f829f07e0938adfc0cc5800fef779afd0bbfd851e",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "4cbf107c3c040124335e87a4ca475717b54f8c20b9b4e1fcacf798413f45a011",
+     "target_sha256": "509616dfd0d3a6c497352340692a982bcc7133ca17075794582d421a98a41cad",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/source-map.md",
+     "target": "orig/references/source-map.md",
+     "source_sha256": "04ab8081d0f865cfdfd70befbf52e2a9ee77d0dfed198b27af78edbea5f6810d",
+     "target_sha256": "04ab8081d0f865cfdfd70befbf52e2a9ee77d0dfed198b27af78edbea5f6810d",
+     "transforms": []
+    },
+    {
+     "source": "references/source-presets.md",
+     "target": "orig/references/source-presets.md",
+     "source_sha256": "495db444134e3896ab008459fcdce32799079be700c6d3b0a8a0b5f2c50843f9",
+     "target_sha256": "495db444134e3896ab008459fcdce32799079be700c6d3b0a8a0b5f2c50843f9",
+     "transforms": []
+    },
+    {
+     "source": "references/timely-demand-pool.md",
+     "target": "orig/references/timely-demand-pool.md",
+     "source_sha256": "45e1d732b3e645a6cd3255e458356302a91ab17ef2d07529f4d9798bc13bf2ab",
+     "target_sha256": "45e1d732b3e645a6cd3255e458356302a91ab17ef2d07529f4d9798bc13bf2ab",
+     "transforms": []
+    },
+    {
+     "source": "references/topic-workflow.md",
+     "target": "orig/references/topic-workflow.md",
+     "source_sha256": "4ed56b600b4cfc0860ef3fa1c356d93f352d4781d2d31f71eecb0f3677454f79",
+     "target_sha256": "2dba808d4f02794595e6afc7dc28cf35e66d3aed1cd896e5193bfffb2a1bc6c0",
+     "transforms": [
+      "entry_link"
+     ]
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "630726cc558234598a13d45fb792d0a638890568107e51d6e0182d5c3dd90bd3",
+     "target_sha256": "630726cc558234598a13d45fb792d0a638890568107e51d6e0182d5c3dd90bd3",
+     "transforms": []
+    },
+    {
+     "source": "scripts/positioning_context.py",
+     "target": "orig/scripts/positioning_context.py",
+     "source_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508",
+     "target_sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "9ebbfd200fffca3ed3d3ad8836cb5e309d9f19efd279a526cfcec1b9bae9e616",
+     "target_sha256": "2d3ed1f8cafdbac644b1790cbae88ecd7af8fe32a661bc81008c8ba8279e0402",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "be408441d64bcedd5c61626ca7b7aeed780ffe2f552c33fb7a17e73f2e1447c6",
+     "target_sha256": "be408441d64bcedd5c61626ca7b7aeed780ffe2f552c33fb7a17e73f2e1447c6",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "d54d284e222c39fe5b7d16fb91dbbbe026aa72172d4354793c51a0c64aeebd6f",
+     "target_sha256": "cec99e9337e298abcb5d48ec44bdbdc41ab5c3dc228ecf41232f1596c92e8162",
+     "transforms": [
+      "author",
+      "rules_link",
+      "skill_ids"
+     ]
+    }
+   ],
+   "excluded": {
+    "duplicates": 26,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-personal-ip",
+   "skill": "tianji-ip",
+   "display_name": "IP人设视频全流程",
+   "version": "1.12.0",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "43fd4582503b1588b9b56f2dd6c904f7ca718240f0cf4544b16783210a6553c7",
+     "target_sha256": "43fd4582503b1588b9b56f2dd6c904f7ca718240f0cf4544b16783210a6553c7",
+     "transforms": [
+      "rename_entry"
+     ]
+    },
+    {
+     "source": "references/audience-context.md",
+     "target": "orig/references/audience-context.md",
+     "source_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "transforms": []
+    },
+    {
+     "source": "references/continuity.md",
+     "target": "orig/references/continuity.md",
+     "source_sha256": "e82019d31a5aac2b7669a345304474b5d53a6b59199ea61b61c0b051fb2cb253",
+     "target_sha256": "e82019d31a5aac2b7669a345304474b5d53a6b59199ea61b61c0b051fb2cb253",
+     "transforms": []
+    },
+    {
+     "source": "references/creative-extension-flow.md",
+     "target": "orig/references/creative-extension-flow.md",
+     "source_sha256": "7d3e58816a9f030faee78988c842f37c279ffbda0857db7fca4edf834b0cfdc5",
+     "target_sha256": "9e9b3ba7d448fecbff312a33381088207fc405370597d9abf60615ab2fe8d5dc",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/creative-fidelity.md",
+     "target": "orig/references/creative-fidelity.md",
+     "source_sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d",
+     "target_sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d",
+     "transforms": []
+    },
+    {
+     "source": "references/host-tools.md",
+     "target": "orig/references/host-tools.md",
+     "source_sha256": "5315723ac8f9d6cc93761c9b24843d744d29f27195d117b01a37139630696602",
+     "target_sha256": "b7c0b674d9672c8fe901dec276f95cd8adb7e3e7a0142b422fddca46e91ea05c",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/language-style-handoff.md",
+     "target": "orig/references/language-style-handoff.md",
+     "source_sha256": "a18166b54b686f43ffdc6feed0453174b4261dba3b62467c7d734d7d632223ee",
+     "target_sha256": "606db15887568f1da94ebfec8da21de135cce1302626560a609943baea198f04",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/library/knowledge/renshe-content/INDEX.md",
+     "target": "orig/references/library/knowledge/renshe-content/INDEX.md",
+     "source_sha256": "dfe1891a07bcd6ac1a6f3aaa0c53b3f86aa781f5a420cbc4ce49db62a30d1ef8",
+     "target_sha256": "dfe1891a07bcd6ac1a6f3aaa0c53b3f86aa781f5a420cbc4ce49db62a30d1ef8",
+     "transforms": []
+    },
+    {
+     "source": "references/library/skills/positioning_profile_builder/instructions【.qicok.com】获取更多资源.md",
+     "target": "orig/references/library/skills/positioning_profile_builder/instructions.md",
+     "source_sha256": "3ed4aa9cfea99957f356005fe276dbb8354479320f6ed43bc3d64cb29db4f82e",
+     "target_sha256": "b52091abca40f026f773189f38908d9d657e90ff7d970bdeaae2a354f017dffe",
+     "transforms": [
+      "watermark_name",
+      "author"
+     ]
+    },
+    {
+     "source": "references/library/skills/positioning_profile_builder/references【qicok.c_om】获取更多资源/audience-and-public-strategy.md",
+     "target": "orig/references/library/skills/positioning_profile_builder/references/audience-and-public-strategy.md",
+     "source_sha256": "dce5c71278c8f5d159e5c4b54b81bb5d5abea63e227e525f6cc75c0f0b3a5811",
+     "target_sha256": "dce5c71278c8f5d159e5c4b54b81bb5d5abea63e227e525f6cc75c0f0b3a5811",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/positioning_profile_builder/references【qicok.c_om】获取更多资源/positioning-subject-contracts【海量资源_~qi丨cok.com】.md",
+     "target": "orig/references/library/skills/positioning_profile_builder/references/positioning-subject-contracts.md",
+     "source_sha256": "d53d2ad45b7c70710ebd56f4a07b2fa9811eff1977c10ed0603f72a305607912",
+     "target_sha256": "d53d2ad45b7c70710ebd56f4a07b2fa9811eff1977c10ed0603f72a305607912",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/instructions【海量资源q丨icok.com】.md",
+     "target": "orig/references/library/skills/renshe_content_creation/instructions.md",
+     "source_sha256": "28c77bfb8433c730fbfefca4f644db5207ee37171e1135dbd2d2f052cd0ad8db",
+     "target_sha256": "a0c86d2657605c27d30f7ced9919fa279698e226b32d7652cc87d20b8483efae",
+     "transforms": [
+      "watermark_name",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/atomic-content-cards【海量资源qicok.co.m】.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/atomic-content-cards.md",
+     "source_sha256": "8a212fcc896d905afd600e64d791098d350a57e03de3c21ec36cd33934f5e809",
+     "target_sha256": "8a212fcc896d905afd600e64d791098d350a57e03de3c21ec36cd33934f5e809",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/base-topic-design【丨qicok.com】获取更多资源.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/base-topic-design.md",
+     "source_sha256": "d59406954a4780bb20935bee4568181b87a5242260d160734f94fd7b5ae775e8",
+     "target_sha256": "d59406954a4780bb20935bee4568181b87a5242260d160734f94fd7b5ae775e8",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/content-value-judgment丨【qicok.com】获取更多资源.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/content-value-judgment.md",
+     "source_sha256": "bdc7ebd962d10aa845aee31a1aff801b4e44eac66959683eb7567a6ebbbc337a",
+     "target_sha256": "bdc7ebd962d10aa845aee31a1aff801b4e44eac66959683eb7567a6ebbbc337a",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/differentiation-design.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/differentiation-design.md",
+     "source_sha256": "b6fb0c58de3cce340619ea221c356c52ee8f3901ccd332dd5ff9b745158e71dc",
+     "target_sha256": "b6fb0c58de3cce340619ea221c356c52ee8f3901ccd332dd5ff9b745158e71dc",
+     "transforms": []
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/master-script-development【qicok.c-om】_获取更_多资源.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/master-script-development.md",
+     "source_sha256": "26ad5ea2a39bd3aef7386945898024c03346b99877b29bfb6c6d2c750b6aabf6",
+     "target_sha256": "26ad5ea2a39bd3aef7386945898024c03346b99877b29bfb6c6d2c750b6aabf6",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/motif-attraction-mechanisms【qico-k.com】获取更多资源.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/motif-attraction-mechanisms.md",
+     "source_sha256": "f736450a9115fcf0274ab1316e3746dc9c754c759c8eadd802ae65d4f220bc08",
+     "target_sha256": "f736450a9115fcf0274ab1316e3746dc9c754c759c8eadd802ae65d4f220bc08",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/renshe_content_creation/references/topic-candidate-design.md",
+     "target": "orig/references/library/skills/renshe_content_creation/references/topic-candidate-design.md",
+     "source_sha256": "7d460d8e38fde6de79b88812d8d5de35d4a625dcc9a93fe05918128bace96a48",
+     "target_sha256": "7d460d8e38fde6de79b88812d8d5de35d4a625dcc9a93fe05918128bace96a48",
+     "transforms": []
+    },
+    {
+     "source": "references/method-coverage.md",
+     "target": "orig/references/method-coverage.md",
+     "source_sha256": "de1f44e8896e72cd355a12a4e4131ead58b6f62fae1c6b14d455cd669d91aec7",
+     "target_sha256": "de1f44e8896e72cd355a12a4e4131ead58b6f62fae1c6b14d455cd669d91aec7",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-handoff.md",
+     "target": "orig/references/positioning-handoff.md",
+     "source_sha256": "26a59c7d654e143e626d70d60093f6d9b0ade5891cc8d2d1bcaf96fb59c174c9",
+     "target_sha256": "26a59c7d654e143e626d70d60093f6d9b0ade5891cc8d2d1bcaf96fb59c174c9",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/professional-stance.md",
+     "target": "orig/references/professional-stance.md",
+     "source_sha256": "c940fac764f346d5b527e6370e71c948e44b98f67c02cf1326a08a7e6d2d1f0f",
+     "target_sha256": "c940fac764f346d5b527e6370e71c948e44b98f67c02cf1326a08a7e6d2d1f0f",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "b25e73ff59c553d14d1c28452da82b03bbc7ce49bd9369a540e67afe91d5e5fb",
+     "target_sha256": "fe531dddce087a0b40dd499c276256a3aee09d4c03b734df7e5b6353f8b09d41",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "4c9b6bb9c76795c4f9409b609ccb32ba0a16028e5c6d9b9a95f43f333a511423",
+     "target_sha256": "b43cb9b448cc26d7c1429024030307869b88eb310b02744c188140401b41d26c",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/student-dialogue.md",
+     "target": "orig/references/student-dialogue.md",
+     "source_sha256": "18e373462d03718d86e907e5d4d998481184b387fecf88f10cfc592e600dd4d0",
+     "target_sha256": "18e373462d03718d86e907e5d4d998481184b387fecf88f10cfc592e600dd4d0",
+     "transforms": []
+    },
+    {
+     "source": "references/task-entry.md",
+     "target": "orig/references/task-entry.md",
+     "source_sha256": "77cd27be9dc27d75ed4833260fc0e8cd62f30b181c820c51a1a4ad36df12aa7a",
+     "target_sha256": "77cd27be9dc27d75ed4833260fc0e8cd62f30b181c820c51a1a4ad36df12aa7a",
+     "transforms": []
+    },
+    {
+     "source": "references/timeliness-option.md",
+     "target": "orig/references/timeliness-option.md",
+     "source_sha256": "3256d346f8d3ffba7d03b6c2a7ed87a9311284eca1b5580d858a5686e7470926",
+     "target_sha256": "3256d346f8d3ffba7d03b6c2a7ed87a9311284eca1b5580d858a5686e7470926",
+     "transforms": []
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "a69959ce8ed17fecb74cccaa4c4694994299877e5c440a484e5a96aa88ce2df8",
+     "target_sha256": "a69959ce8ed17fecb74cccaa4c4694994299877e5c440a484e5a96aa88ce2df8",
+     "transforms": []
+    },
+    {
+     "source": "references/video-tools.md",
+     "target": "orig/references/video-tools.md",
+     "source_sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e",
+     "target_sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e",
+     "transforms": []
+    },
+    {
+     "source": "scripts/positioning_context.py",
+     "target": "orig/scripts/positioning_context.py",
+     "source_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508",
+     "target_sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "scripts/project_state.py",
+     "target": "orig/scripts/project_state.py",
+     "source_sha256": "a0f37a441c0b34442cb3c39e94c470d42ab690d3a3839f0bc0fb58690f5967f7",
+     "target_sha256": "d9e6de5216178b68b504b1ae37c0bb066e844cd635f55defe13357b8014c4b1f",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "4c3d34c04e6705f05a456bd3a249a428fe7d87d0c76879c19e7d6e322ddd66cb",
+     "target_sha256": "fd12e83b7bac43004c032d60c6524b7fab16e3bcd569c3ec8d8a2a55ea052c2e",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "76a3786898bd3ab7587648bfd56e3660bc37747bd9f19f54e60eb3ada5510a99",
+     "target_sha256": "76a3786898bd3ab7587648bfd56e3660bc37747bd9f19f54e60eb3ada5510a99",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "70f2634eb9e792bd5282c516654b79d6754154aa8dd59682ad371185dc4c01c6",
+     "target_sha256": "70f2634eb9e792bd5282c516654b79d6754154aa8dd59682ad371185dc4c01c6",
+     "transforms": []
+    },
+    {
+     "source": "示例.md",
+     "target": "orig/示例.md",
+     "source_sha256": "a1baef1fb7c687c89fe0474e677669bfca2af191ee6103e8790e74029e59be25",
+     "target_sha256": "a1baef1fb7c687c89fe0474e677669bfca2af191ee6103e8790e74029e59be25",
+     "transforms": []
+    }
+   ],
+   "excluded": {
+    "duplicates": 36,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-marketing",
+   "skill": "tianji-marketing",
+   "display_name": "引流获客视频全流程",
+   "version": "1.14.0",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "03a530c4628acadac74e9a9429ccb06c9d3a90ced7159617ca8d534e1c054497",
+     "target_sha256": "03a530c4628acadac74e9a9429ccb06c9d3a90ced7159617ca8d534e1c054497",
+     "transforms": [
+      "rename_entry"
+     ]
+    },
+    {
+     "source": "references/audience-context.md",
+     "target": "orig/references/audience-context.md",
+     "source_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "transforms": []
+    },
+    {
+     "source": "references/continuity.md",
+     "target": "orig/references/continuity.md",
+     "source_sha256": "8a2b173e2603bee605451a1b547bbdf13f43a63c071492a3abb42f697bf24857",
+     "target_sha256": "8a2b173e2603bee605451a1b547bbdf13f43a63c071492a3abb42f697bf24857",
+     "transforms": []
+    },
+    {
+     "source": "references/creative-extension-flow.md",
+     "target": "orig/references/creative-extension-flow.md",
+     "source_sha256": "7d3e58816a9f030faee78988c842f37c279ffbda0857db7fca4edf834b0cfdc5",
+     "target_sha256": "9e9b3ba7d448fecbff312a33381088207fc405370597d9abf60615ab2fe8d5dc",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/creative-fidelity.md",
+     "target": "orig/references/creative-fidelity.md",
+     "source_sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d",
+     "target_sha256": "463cd458116c5dae1b17b7c195a4d6e148580ca9d07385117559b1affc443d3d",
+     "transforms": []
+    },
+    {
+     "source": "references/host-tools.md",
+     "target": "orig/references/host-tools.md",
+     "source_sha256": "0134cb208fd931e78883ba6dc03d309685c75270c43ad1a94febd96b3d926135",
+     "target_sha256": "0134cb208fd931e78883ba6dc03d309685c75270c43ad1a94febd96b3d926135",
+     "transforms": []
+    },
+    {
+     "source": "references/language-style-handoff.md",
+     "target": "orig/references/language-style-handoff.md",
+     "source_sha256": "016e71eda2edea9331eeec747f357b5c211cf7748e5c5d551038f6afaca85507",
+     "target_sha256": "a97f2ca778f31de5a0f0cb4fc094aec9c218e5f53857bd3bf67a5c2ab264c561",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/library/knowledge/huoke-full-funnel/atomic-understanding【~qi丨cok.com】-获取更多资源.md",
+     "target": "orig/references/library/knowledge/huoke-full-funnel/atomic-understanding.md",
+     "source_sha256": "2f6bd27178388593f85ecb7e7cd4bf7e8d41e575ffa84a032f8e996869ca1836",
+     "target_sha256": "2f6bd27178388593f85ecb7e7cd4bf7e8d41e575ffa84a032f8e996869ca1836",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/knowledge/huoke-full-funnel/INDEX.md",
+     "target": "orig/references/library/knowledge/huoke-full-funnel/INDEX.md",
+     "source_sha256": "2b31d5666b4b1bea5dce92f4f437f46d343363752a371383196bd918a1de2f5b",
+     "target_sha256": "2b31d5666b4b1bea5dce92f4f437f46d343363752a371383196bd918a1de2f5b",
+     "transforms": []
+    },
+    {
+     "source": "references/library/skills/huoke_content_creation/instructions【海量资源qicok.com】~.md",
+     "target": "orig/references/library/skills/huoke_content_creation/instructions.md",
+     "source_sha256": "54bfe4b4a4fc507415b5673223d06327eb3ea95ea83cd95b11a658b59e033135",
+     "target_sha256": "54bfe4b4a4fc507415b5673223d06327eb3ea95ea83cd95b11a658b59e033135",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_content_creation/references/atomic-incremental-expansion【_qicok.com】获取更多.资源.md",
+     "target": "orig/references/library/skills/huoke_content_creation/references/atomic-incremental-expansion.md",
+     "source_sha256": "eb7f0c4d1edf60caa37cae9d93f929a4921e8785fe0f5190ff6ac0aad268accb",
+     "target_sha256": "eb7f0c4d1edf60caa37cae9d93f929a4921e8785fe0f5190ff6ac0aad268accb",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_content_creation/references/content-creation-workflow【海·~量资源qicok.com】_.md",
+     "target": "orig/references/library/skills/huoke_content_creation/references/content-creation-workflow.md",
+     "source_sha256": "d288419ef584f14d759bc2243e38da74f341745785ca6c760700587e7ae5db05",
+     "target_sha256": "d288419ef584f14d759bc2243e38da74f341745785ca6c760700587e7ae5db05",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_content_creation/references/topic-strengthening【海量资源丨丨qicok.com】.md",
+     "target": "orig/references/library/skills/huoke_content_creation/references/topic-strengthening.md",
+     "source_sha256": "f9e2590d5ab5df7d57a59c810868a280bf0fa105925a2e4302d787d9f480381a",
+     "target_sha256": "f9e2590d5ab5df7d57a59c810868a280bf0fa105925a2e4302d787d9f480381a",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/instructions【qicok_.com】_获取更~多资源.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/instructions.md",
+     "source_sha256": "cf1062f8de50c453c150089d9542ced0a1f9852b7a4fa152b422de27c6270148",
+     "target_sha256": "cf1062f8de50c453c150089d9542ced0a1f9852b7a4fa152b422de27c6270148",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/coverage-matrix.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/coverage-matrix.md",
+     "source_sha256": "f573472e6dff8e1b4c118c3c1a3a974d8d5188eeddd468094002ea336d2669e0",
+     "target_sha256": "f573472e6dff8e1b4c118c3c1a3a974d8d5188eeddd468094002ea336d2669e0",
+     "transforms": []
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/evidence-profile-state-revision【海量资源qic.ok.com】.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/evidence-profile-state-revision.md",
+     "source_sha256": "9b2f3d35343fe1f62e7616f4198bdd25e48697ae24a31a28e7d2bbf508888269",
+     "target_sha256": "9b2f3d35343fe1f62e7616f4198bdd25e48697ae24a31a28e7d2bbf508888269",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/method-traceability丨【海量资源qicok.co·m】.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/method-traceability.md",
+     "source_sha256": "a1a3419d52eaedab7a2683e071939ac45c01db0dd4e522261b83c22141e86343",
+     "target_sha256": "a1a3419d52eaedab7a2683e071939ac45c01db0dd4e522261b83c22141e86343",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/strategy-fit-contracts【更多资源qi丨cok..com】.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/strategy-fit-contracts.md",
+     "source_sha256": "6145f20f3d5d4b09ee6a27e9fc35d03358f785513c27c15b51c8cb0b4c52375b",
+     "target_sha256": "6145f20f3d5d4b09ee6a27e9fc35d03358f785513c27c15b51c8cb0b4c52375b",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/subject-contracts【更多.~资源qicok.com】.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/subject-contracts.md",
+     "source_sha256": "fea8f627326f3cf926f07f01793868b441e18ce36a3167071641f4aeae6aa9bf",
+     "target_sha256": "fea8f627326f3cf926f07f01793868b441e18ce36a3167071641f4aeae6aa9bf",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/topic-guidance-contract.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/topic-guidance-contract.md",
+     "source_sha256": "a0e1ef63ee1907459daa0f55fb0289ddbc4ce1c6c46493a414368dd138ce93e2",
+     "target_sha256": "a0e1ef63ee1907459daa0f55fb0289ddbc4ce1c6c46493a414368dd138ce93e2",
+     "transforms": []
+    },
+    {
+     "source": "references/library/skills/huoke_topic_strategy/references/workflow-module-contracts【海量丨资源qicok.com】·.md",
+     "target": "orig/references/library/skills/huoke_topic_strategy/references/workflow-module-contracts.md",
+     "source_sha256": "b35e874992d1b452270a11ea191ad43554a1f0ffe528e8da72142dd8a0c126c9",
+     "target_sha256": "b35e874992d1b452270a11ea191ad43554a1f0ffe528e8da72142dd8a0c126c9",
+     "transforms": [
+      "watermark_name"
+     ]
+    },
+    {
+     "source": "references/method-coverage.md",
+     "target": "orig/references/method-coverage.md",
+     "source_sha256": "ad868fc508ac5491fdc50c219a83db22a679cf8a6019d8d95c5c662b982d70f8",
+     "target_sha256": "ad868fc508ac5491fdc50c219a83db22a679cf8a6019d8d95c5c662b982d70f8",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-handoff.md",
+     "target": "orig/references/positioning-handoff.md",
+     "source_sha256": "21e9c86b62cbf6b9117a58e78b9ae11b5d23c4637abc015b71eb863179fb6bfa",
+     "target_sha256": "21e9c86b62cbf6b9117a58e78b9ae11b5d23c4637abc015b71eb863179fb6bfa",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/product-interest-contract.md",
+     "target": "orig/references/product-interest-contract.md",
+     "source_sha256": "3e60a2073aeaf887ecf9d4a65bfe09b12231da1572890259fafff7d802781680",
+     "target_sha256": "3e60a2073aeaf887ecf9d4a65bfe09b12231da1572890259fafff7d802781680",
+     "transforms": []
+    },
+    {
+     "source": "references/professional-stance.md",
+     "target": "orig/references/professional-stance.md",
+     "source_sha256": "03a143e3ec5add74ece93f6b425a13b16ba94fdce241d387a5cab394e0bc9196",
+     "target_sha256": "03a143e3ec5add74ece93f6b425a13b16ba94fdce241d387a5cab394e0bc9196",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "666762a25fdfdac36d251803a7751fdaf3f229b884f78b2389b9bb7c386d7fd0",
+     "target_sha256": "7d86dab9b5a794a8a3ca21531247645bb369d3b199c6913a926823fdbbf77c15",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "ef2efe90dd71133401dde03f03e39aee8e77ce4392c5331d589b849e0812b2ed",
+     "target_sha256": "d0b8ccd939535037ffeeaddd2d712cf18805fca560c38e3a398fa3e66f1f1795",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/student-dialogue.md",
+     "target": "orig/references/student-dialogue.md",
+     "source_sha256": "51c4277edeaaa9136087f2b4de4f4433dcfa47b51bdcd9f61902d92aba3d003c",
+     "target_sha256": "51c4277edeaaa9136087f2b4de4f4433dcfa47b51bdcd9f61902d92aba3d003c",
+     "transforms": []
+    },
+    {
+     "source": "references/task-entry.md",
+     "target": "orig/references/task-entry.md",
+     "source_sha256": "ce68eac9e5815b3674f8c7523e292fd9420b698d5f442ac5505c1f7f42cadf53",
+     "target_sha256": "ce68eac9e5815b3674f8c7523e292fd9420b698d5f442ac5505c1f7f42cadf53",
+     "transforms": []
+    },
+    {
+     "source": "references/timeliness-option.md",
+     "target": "orig/references/timeliness-option.md",
+     "source_sha256": "b49449112c2407e266caf9221d8446750e656c9da138638e12146133541b07f5",
+     "target_sha256": "b49449112c2407e266caf9221d8446750e656c9da138638e12146133541b07f5",
+     "transforms": []
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "e1e2535272c010e03d63a4649d1ec4c33ea8f91a1ae2887512e5422b122587ab",
+     "target_sha256": "e1e2535272c010e03d63a4649d1ec4c33ea8f91a1ae2887512e5422b122587ab",
+     "transforms": []
+    },
+    {
+     "source": "references/video-tools.md",
+     "target": "orig/references/video-tools.md",
+     "source_sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e",
+     "target_sha256": "81edf1a04c2a3cdcaf925cb952c1a6ed2804331c7f68735bb805209407d7a08e",
+     "transforms": []
+    },
+    {
+     "source": "scripts/positioning_context.py",
+     "target": "orig/scripts/positioning_context.py",
+     "source_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508",
+     "target_sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "scripts/project_state.py",
+     "target": "orig/scripts/project_state.py",
+     "source_sha256": "a0f37a441c0b34442cb3c39e94c470d42ab690d3a3839f0bc0fb58690f5967f7",
+     "target_sha256": "d9e6de5216178b68b504b1ae37c0bb066e844cd635f55defe13357b8014c4b1f",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "b9da7dbdc8d76f4a415d85437b28a01513911e1b4a6ddebdc171e23d50711f06",
+     "target_sha256": "f3f266dbb03db636cfe86e2b708698423a14cb3757ca04a339ed175fab6c609e",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "bac0660070981bcad3a137121c9ce52cd0e83853763705cee7a95c57f8e51fef",
+     "target_sha256": "bac0660070981bcad3a137121c9ce52cd0e83853763705cee7a95c57f8e51fef",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "e014be169c12460c13c1b1b70d02601b7243d923f4321ab614d8ba6ee012b014",
+     "target_sha256": "e014be169c12460c13c1b1b70d02601b7243d923f4321ab614d8ba6ee012b014",
+     "transforms": []
+    },
+    {
+     "source": "示例.md",
+     "target": "orig/示例.md",
+     "source_sha256": "499534c8dd37ed5a14b22d8fe99d40564ce4a5741f107ccde950ec694abe504c",
+     "target_sha256": "499534c8dd37ed5a14b22d8fe99d40564ce4a5741f107ccde950ec694abe504c",
+     "transforms": []
+    }
+   ],
+   "excluded": {
+    "duplicates": 39,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-opening-design",
+   "skill": "tianji-opening",
+   "display_name": "开头处理",
+   "version": "1.4.0",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "d358fe7815f4658797d77123ba683cf8f2b21dba3f58eeedffce023e83518e34",
+     "target_sha256": "fd2eb36144f92d670b3ff38f4d46866fc2faeaaf55c3817aafb566d8b229f27f",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/audience-context.md",
+     "target": "orig/references/audience-context.md",
+     "source_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "transforms": []
+    },
+    {
+     "source": "references/full-workflow-handoff.md",
+     "target": "orig/references/full-workflow-handoff.md",
+     "source_sha256": "46f7c05f42267607576aaa378a3aaa5595c096c296b2b53ffe9926c8c9f91975",
+     "target_sha256": "46f7c05f42267607576aaa378a3aaa5595c096c296b2b53ffe9926c8c9f91975",
+     "transforms": []
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "d9882412457e56e7a6b49aa2efdcdebbb59d747693afa75849ec6dd58c0cdaab",
+     "target_sha256": "817ea3bdcd5059de44843485be99ca38212ae5aa5e6cfa761aad84f5fbe0b5e3",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/开头处理方法.md",
+     "target": "orig/references/开头处理方法.md",
+     "source_sha256": "2629181752c7f3a923dcb69297ae1addf73dd6dfcb5481ace654114020a6e811",
+     "target_sha256": "2629181752c7f3a923dcb69297ae1addf73dd6dfcb5481ace654114020a6e811",
+     "transforms": []
+    },
+    {
+     "source": "references/开头执行规则.md",
+     "target": "orig/references/开头执行规则.md",
+     "source_sha256": "75423db97a281a25bc7839636b2fb3c9adad31896f96bb707d7b22f260a963e1",
+     "target_sha256": "75423db97a281a25bc7839636b2fb3c9adad31896f96bb707d7b22f260a963e1",
+     "transforms": []
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "6caade3a0fb0d6e54fa3ff70b379d79c996be67e6a7bd711a39f1283f2c18428",
+     "target_sha256": "834a5c63e743837337e517b7d706a0db5d0305ea10105f024605efaab121c4a8",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "a773f4a31ec147272d5390fd5a01f3492ad4e199e707e10dacc8fda10e7684ab",
+     "target_sha256": "a773f4a31ec147272d5390fd5a01f3492ad4e199e707e10dacc8fda10e7684ab",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "67d793121017c4d3d305840c0a1d821d6e9dd7b3e35c700733075fe59d56117f",
+     "target_sha256": "4dde9fcf118be802fa100a4f1f18d0f5b9538d1475f44492a38b636dbbaf1665",
+     "transforms": [
+      "skill_ids"
+     ]
+    }
+   ],
+   "excluded": {
+    "duplicates": 9,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-prop-design",
+   "skill": "tianji-prop",
+   "display_name": "道具设计",
+   "version": "1.4.1",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "0b29e9e3dd79ab00881d93c446b7c88966105d08ee4adb56c56254694d34193e",
+     "target_sha256": "c53e7620926fe5d584ecfc9da9ce0f12f9c6ffd8bc9c75cb3b236313407e5f96",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/audience-context.md",
+     "target": "orig/references/audience-context.md",
+     "source_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "transforms": []
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "b9d3c4ccb7327338a217269a1b0898ed2473095deb924331b2cfd89dd6bc8573",
+     "target_sha256": "48c1e137f4068de9557fe926672b54f265bf9f0ec51e268e6694fac3641245ba",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/道具设计方法.md",
+     "target": "orig/references/道具设计方法.md",
+     "source_sha256": "ec271a809ddd230e2c904eecca59c26c948fc8cceec3337337254d67cdaee19c",
+     "target_sha256": "ec271a809ddd230e2c904eecca59c26c948fc8cceec3337337254d67cdaee19c",
+     "transforms": []
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "142e7e18eed45298211dfe2bcf45e2f761955a6f90f0919dc6a87259316dc851",
+     "target_sha256": "4e6c7c182adfe084ccb04ebebe669d30493c9f3badd2b07e13474a3e1cd755b0",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "5813bb90c439176714ac6fd6dcf4b48272ca49d56c7c54b6fccbf9bf760f217e",
+     "target_sha256": "5813bb90c439176714ac6fd6dcf4b48272ca49d56c7c54b6fccbf9bf760f217e",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "c6bb3cfd9d588a8fc52e5712c6f91196651d8287f57a33a970776c6327d2cda0",
+     "target_sha256": "f16d3e363efa87ce894c3627624e5edf0cf2c015738c9c9d5c72a93cb9825ec0",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "示例.md",
+     "target": "orig/示例.md",
+     "source_sha256": "9bd5cfaae2e527452677d2b811199ea960b2059a779d5693ebebae2c06fcc7ac",
+     "target_sha256": "9bd5cfaae2e527452677d2b811199ea960b2059a779d5693ebebae2c06fcc7ac",
+     "transforms": []
+    }
+   ],
+   "excluded": {
+    "duplicates": 8,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-situation-design",
+   "skill": "tianji-situation",
+   "display_name": "情境设计",
+   "version": "1.4.1",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "7548306877ae095bad4231945ad4eca0f69c009640cb332d8023fab55bc223e7",
+     "target_sha256": "c64a41fa32a402268ce427e0daffce0146b73e2461d941af5e82de7aafcdb600",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/four-situations.md",
+     "target": "orig/references/four-situations.md",
+     "source_sha256": "69c57cf019f7cab40812d40f15b224f2ca7ecb9570b0df7f09a10c1856e5b992",
+     "target_sha256": "69c57cf019f7cab40812d40f15b224f2ca7ecb9570b0df7f09a10c1856e5b992",
+     "transforms": []
+    },
+    {
+     "source": "references/language-style-handoff.md",
+     "target": "orig/references/language-style-handoff.md",
+     "source_sha256": "47302b4471e237fda29e2a9de24c28e71ae60fb98d887c48d257c2a010194880",
+     "target_sha256": "76e9859606944745ca0ac60f8e986cd42f01d844199682b88c6572384a3c71e3",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "1558e53913417d5881bdb7ed971236cd937e9dc5b2f85947dc041289be0cbe0b",
+     "target_sha256": "9f91ec653070549ae1c9af2f829f07e0938adfc0cc5800fef779afd0bbfd851e",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/situation-card.md",
+     "target": "orig/references/situation-card.md",
+     "source_sha256": "1543111a6c17e138fbe3a9e44ee20c32912c9251a66bcec0017f0a6acb97b3ab",
+     "target_sha256": "1543111a6c17e138fbe3a9e44ee20c32912c9251a66bcec0017f0a6acb97b3ab",
+     "transforms": []
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "4a774de12e2aeda5eb0c9fb2ce561e95d30392f5ab794283cd70c2faff6ac1d1",
+     "target_sha256": "5cb27bcab5e309d346a2d97d368c09a11a8806e8b3a64b2bdaf422d64dac8775",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/sources.md",
+     "target": "orig/references/sources.md",
+     "source_sha256": "6d0ab3729b42499d15a8fc43bf3825a198ad1701072dcbd5a201b5249f3cd002",
+     "target_sha256": "6d0ab3729b42499d15a8fc43bf3825a198ad1701072dcbd5a201b5249f3cd002",
+     "transforms": []
+    },
+    {
+     "source": "references/student-project.md",
+     "target": "orig/references/student-project.md",
+     "source_sha256": "450825b60977846b727524400deb31119d96998e3ea30df1f6a4a86eaa7eb237",
+     "target_sha256": "450825b60977846b727524400deb31119d96998e3ea30df1f6a4a86eaa7eb237",
+     "transforms": []
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "5d147ac6c86a385cc569da4a01bfc35738c51862cdd6e20f7f068e1738cc076b",
+     "target_sha256": "dcc1cb7484bd21d023b4f6b7d95eb965f0c2148b6e038392c697c97ac250d6b5",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/情境设计方法.md",
+     "target": "orig/references/情境设计方法.md",
+     "source_sha256": "0eaa195ace541664872eac3a4b8db17312637429ffa61a19df2082884f96f268",
+     "target_sha256": "0eaa195ace541664872eac3a4b8db17312637429ffa61a19df2082884f96f268",
+     "transforms": []
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "7e0ad11ebade907224d760d83437594a4ccee2393310eadbc845e87ea3198005",
+     "target_sha256": "121df4e69b15139ac76a5bb055b498836ca24d4813a920da1cc7cc951825709a",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "bbbae5bf1e3a4fe83c6655f255acb79f883ce923817ba9af327f3c4a4e162ec8",
+     "target_sha256": "bbbae5bf1e3a4fe83c6655f255acb79f883ce923817ba9af327f3c4a4e162ec8",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "4cd57b86490ecb77eff0f2dee8a5990265ff65787d25205d60242fa17fee8c5b",
+     "target_sha256": "b4ff7d0aa7ae27ca3718e38da225867ecdb1eed7bd482e26f8406514544bc3b0",
+     "transforms": [
+      "author",
+      "skill_ids"
+     ]
+    }
+   ],
+   "excluded": {
+    "duplicates": 14,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-content-uplift",
+   "skill": "tianji-uplift",
+   "display_name": "内容升华",
+   "version": "1.2.4",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "2d374ad8383f51020953973cd5a0a1d763f06c88596629ca443c4a85a6386cb8",
+     "target_sha256": "756e78ebd751429493ec252cf6be845dfb7eb0ace89868933d814e74ea179fe3",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/audience-context.md",
+     "target": "orig/references/audience-context.md",
+     "source_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "target_sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748",
+     "transforms": []
+    },
+    {
+     "source": "references/emotional-lines.md",
+     "target": "orig/references/emotional-lines.md",
+     "source_sha256": "bb1045ee603c2f2880139345651419b9e242e98138b7d7c48284e9adb71ba735",
+     "target_sha256": "77dad28330f4800078053fdc87dfb24c5c021f7d237911eea11c017a0f07aad1",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/rational-uplift.md",
+     "target": "orig/references/rational-uplift.md",
+     "source_sha256": "e91e0c87a4f85c1a9cbc2402fd9eada5313b1d5c31e9343fb6fe336fb887eee0",
+     "target_sha256": "0a2a3d96bfdeb6066ae1b6def632740ead24ec9d97bce84e154eed671649a601",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "d3b851fb01d65765bc3c3106cfc72c1a9d2bff1c903d5a68068259c0fd9ea6c8",
+     "target_sha256": "b43d8a838df9386eda49c0e9be6648fa0e28a0c7f14ded097e0f2727fe97b8d8",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/sources.md",
+     "target": "orig/references/sources.md",
+     "source_sha256": "44f0bb81449bb35b7bacfc4af17bb94d9b4df1ee29a0b4a26a3599221a8ed3be",
+     "target_sha256": "44f0bb81449bb35b7bacfc4af17bb94d9b4df1ee29a0b4a26a3599221a8ed3be",
+     "transforms": []
+    },
+    {
+     "source": "references/student-context.md",
+     "target": "orig/references/student-context.md",
+     "source_sha256": "3e477f5ed7956e21cf68977a0b87eb03d06c30787f5e10a5cef97ead2a9b1e22",
+     "target_sha256": "3e477f5ed7956e21cf68977a0b87eb03d06c30787f5e10a5cef97ead2a9b1e22",
+     "transforms": []
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "701a533e9c564d1a3d506591441e9f5f6afadb275a30f91b67ec3f311d768d42",
+     "target_sha256": "3bf9b7d8327f5ffcc6ba51af0fb2d96b9a20fde969a49fd0500dca831cf9dcce",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "42a52bfff16ba3394a320f6c6b74cfc828529e95a076620ae552bd9c859cc55e",
+     "target_sha256": "42a52bfff16ba3394a320f6c6b74cfc828529e95a076620ae552bd9c859cc55e",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "d17e36e2c666cbce6b202e0b81135b829fa84dbeb31900a978dd29f19d7db5ff",
+     "target_sha256": "d738dc97299a5d6e179d3361b2b0ff25cfbbe00c4549ef31d3920569058c5b7d",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "示例.md",
+     "target": "orig/示例.md",
+     "source_sha256": "32c8f40423c452a3e86f2e2e8ca64753107e1eb52a20cc2e291c90ebfd4b3aba",
+     "target_sha256": "32c8f40423c452a3e86f2e2e8ca64753107e1eb52a20cc2e291c90ebfd4b3aba",
+     "transforms": []
+    }
+   ],
+   "excluded": {
+    "duplicates": 11,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-vlog-design",
+   "skill": "tianji-vlog",
+   "display_name": "Vlog设计",
+   "version": "1.10.0",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "1cd6d8d3a92c85b04dc8284e019daa3460c7a05c84a8a3263e265c10320a3c67",
+     "target_sha256": "a583dc8397857d28b0d924af0851eacd523c7f79fd8108dbf135457636566bed",
+     "transforms": [
+      "rename_entry",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "assets/storyboard-realistic.html",
+     "target": "orig/assets/storyboard-realistic.html",
+     "source_sha256": "56118a411e45ec2aecd36a66f41ab856b0e275957911eaa6e532df4017589c18",
+     "target_sha256": "56118a411e45ec2aecd36a66f41ab856b0e275957911eaa6e532df4017589c18",
+     "transforms": []
+    },
+    {
+     "source": "references/acceptance.md",
+     "target": "orig/references/acceptance.md",
+     "source_sha256": "645945b36152f3ac9fdd42f1eef72263e1f89a23b68720d245779acbf4d4f402",
+     "target_sha256": "645945b36152f3ac9fdd42f1eef72263e1f89a23b68720d245779acbf4d4f402",
+     "transforms": []
+    },
+    {
+     "source": "references/creative-fidelity.md",
+     "target": "orig/references/creative-fidelity.md",
+     "source_sha256": "f5c48c2f1a7843009451286ac2466b22fe4981032f84b9c28751f25e85a63054",
+     "target_sha256": "f5c48c2f1a7843009451286ac2466b22fe4981032f84b9c28751f25e85a63054",
+     "transforms": []
+    },
+    {
+     "source": "references/event-planning.md",
+     "target": "orig/references/event-planning.md",
+     "source_sha256": "c80ebd91d10988774a0262810abb6069f314783da82c71fbdec2891116e42cbb",
+     "target_sha256": "c80ebd91d10988774a0262810abb6069f314783da82c71fbdec2891116e42cbb",
+     "transforms": []
+    },
+    {
+     "source": "references/filming-review.md",
+     "target": "orig/references/filming-review.md",
+     "source_sha256": "95559fa57de2bf9318c9d2c8c59b0e732fa4fe11c1321b021fc689d3a5a275ef",
+     "target_sha256": "95559fa57de2bf9318c9d2c8c59b0e732fa4fe11c1321b021fc689d3a5a275ef",
+     "transforms": []
+    },
+    {
+     "source": "references/music-reference.md",
+     "target": "orig/references/music-reference.md",
+     "source_sha256": "1aeadb62e3a09f661ca82d259fe7a2acb88abc70852aad4cea4cb9dde07fc7d5",
+     "target_sha256": "1aeadb62e3a09f661ca82d259fe7a2acb88abc70852aad4cea4cb9dde07fc7d5",
+     "transforms": []
+    },
+    {
+     "source": "references/principles.md",
+     "target": "orig/references/principles.md",
+     "source_sha256": "e0da23e60483506383fb67a14323a901e8e71c70a8d09ccd6a6209d2ed820745",
+     "target_sha256": "e0da23e60483506383fb67a14323a901e8e71c70a8d09ccd6a6209d2ed820745",
+     "transforms": []
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "374b646ba83f3f3d55da566b6a4f9b37220bff8e8a6aab1eac128ea44fe758f5",
+     "target_sha256": "687aad3f2007f8c9a4f41dfba93e410f41b54c3042b03d6f564cace8f8bb8b2b",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/sources.md",
+     "target": "orig/references/sources.md",
+     "source_sha256": "1c85473ffc6a7b084684979a55849384f4e851a6c75d66f5109cf9b80e1a1fe0",
+     "target_sha256": "1c85473ffc6a7b084684979a55849384f4e851a6c75d66f5109cf9b80e1a1fe0",
+     "transforms": []
+    },
+    {
+     "source": "references/storyboard.md",
+     "target": "orig/references/storyboard.md",
+     "source_sha256": "ddd55184a63342176b09196479c760adae6acba3b3b3e1e5d62a85e655b0df20",
+     "target_sha256": "ddd55184a63342176b09196479c760adae6acba3b3b3e1e5d62a85e655b0df20",
+     "transforms": []
+    },
+    {
+     "source": "references/student-project.md",
+     "target": "orig/references/student-project.md",
+     "source_sha256": "b82e39263a55fb72e09fd08577dbf1e12952ee35d9696bb1eae29200c52aa8a4",
+     "target_sha256": "b82e39263a55fb72e09fd08577dbf1e12952ee35d9696bb1eae29200c52aa8a4",
+     "transforms": []
+    },
+    {
+     "source": "references/timeliness-option.md",
+     "target": "orig/references/timeliness-option.md",
+     "source_sha256": "250f9ad8c0e6d4a302f93564250d6002fffdef24b5a6db3a2bba6fc935b17796",
+     "target_sha256": "250f9ad8c0e6d4a302f93564250d6002fffdef24b5a6db3a2bba6fc935b17796",
+     "transforms": []
+    },
+    {
+     "source": "references/worked-example.md",
+     "target": "orig/references/worked-example.md",
+     "source_sha256": "42475f5c2523afa3d21158d3bafd235fcbcf6af99051b39e700304516936ebbc",
+     "target_sha256": "42475f5c2523afa3d21158d3bafd235fcbcf6af99051b39e700304516936ebbc",
+     "transforms": []
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "13f975bc6bf5d5142443e1128c9823f14225bdb07b405468d5e49068ffd06145",
+     "target_sha256": "004b0b5a77f62f6f1b56035df8a03f349c8afc357a689189fda84140fc316100",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "c4bcf54abf568a85b299b7ba4caead73791d2277788eb0ce733b0a833c205fd5",
+     "target_sha256": "c4bcf54abf568a85b299b7ba4caead73791d2277788eb0ce733b0a833c205fd5",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "d39f53dd546fa13787b648d68c3d5021aa5fb5fd6e9df27e46c777715100916a",
+     "target_sha256": "d4d1551488b0cbcc7ea3c63efeaf51bdc07640c6a115a4682323f6df43ab6e76",
+     "transforms": [
+      "author",
+      "skill_ids"
+     ]
+    }
+   ],
+   "excluded": {
+    "duplicates": 17,
+    "ds_store": 2
+   }
+  },
+  {
+   "package": "an-video-analysis",
+   "skill": "tianji-video",
+   "display_name": "视频分析",
+   "version": "1.5.7",
+   "files": [
+    {
+     "source": "agents/openai.yaml",
+     "target": "orig/agents/openai.original.yaml",
+     "source_sha256": "26d7bc7a53307c2baf81b35b26fa91a58aea8bbea09dd3ab9344923bb277db44",
+     "target_sha256": "26d7bc7a53307c2baf81b35b26fa91a58aea8bbea09dd3ab9344923bb277db44",
+     "transforms": [
+      "rename_entry"
+     ]
+    },
+    {
+     "source": "references/analysis-method-map.md",
+     "target": "orig/references/analysis-method-map.md",
+     "source_sha256": "435e2066b7225978c6170c0d87784299cad4e46b64efdc900cb35d1f89fdf988",
+     "target_sha256": "435e2066b7225978c6170c0d87784299cad4e46b64efdc900cb35d1f89fdf988",
+     "transforms": []
+    },
+    {
+     "source": "references/continuity.md",
+     "target": "orig/references/continuity.md",
+     "source_sha256": "a6a96fa1faa68c607261cec902f65e9657e479496483074199050fa81d07bac5",
+     "target_sha256": "a6a96fa1faa68c607261cec902f65e9657e479496483074199050fa81d07bac5",
+     "transforms": []
+    },
+    {
+     "source": "references/creative-fidelity.md",
+     "target": "orig/references/creative-fidelity.md",
+     "source_sha256": "18a0d9ba5dbc4648986eb42cb3b77e3cc70a09d06602eb0cfeccc61a912a6bad",
+     "target_sha256": "18a0d9ba5dbc4648986eb42cb3b77e3cc70a09d06602eb0cfeccc61a912a6bad",
+     "transforms": []
+    },
+    {
+     "source": "references/host-tools.md",
+     "target": "orig/references/host-tools.md",
+     "source_sha256": "8fe2243efb984cfe65b6254109310a45a0ec51c4ddd2f2c6b07f5eb66fbd9798",
+     "target_sha256": "8fe2243efb984cfe65b6254109310a45a0ec51c4ddd2f2c6b07f5eb66fbd9798",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/人格与商业分析.md",
+     "target": "orig/references/library/knowledge/video-analysis/人格与商业分析.md",
+     "source_sha256": "0dc9c6885ed9c7738c1dee97a68dc3e32f470cec83aedaf4c27bbac8ef66ad72",
+     "target_sha256": "0dc9c6885ed9c7738c1dee97a68dc3e32f470cec83aedaf4c27bbac8ef66ad72",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/内容供给类型与成立方法论.md",
+     "target": "orig/references/library/knowledge/video-analysis/内容供给类型与成立方法论.md",
+     "source_sha256": "f10409eac5b5b6c116acc26c20eb7388c9f6c8cf55d7c850cbd02b8f7f3ee3d5",
+     "target_sha256": "f10409eac5b5b6c116acc26c20eb7388c9f6c8cf55d7c850cbd02b8f7f3ee3d5",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/内容影像设计.md",
+     "target": "orig/references/library/knowledge/video-analysis/内容影像设计.md",
+     "source_sha256": "22968481b542f5001f2b64067ba64c73c8abe5a10e689772c3fd0c71f3700757",
+     "target_sha256": "22968481b542f5001f2b64067ba64c73c8abe5a10e689772c3fd0c71f3700757",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/内容深度与事件叙事分析.md",
+     "target": "orig/references/library/knowledge/video-analysis/内容深度与事件叙事分析.md",
+     "source_sha256": "94e5e3d74a9b369e094781ab4faa243a7d1a43a864bb9e71237bb13234f81450",
+     "target_sha256": "94e5e3d74a9b369e094781ab4faa243a7d1a43a864bb9e71237bb13234f81450",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/切入角度分析.md",
+     "target": "orig/references/library/knowledge/video-analysis/切入角度分析.md",
+     "source_sha256": "9929c04dd0af86e0a98f32afa2079340966f94062b1075e3f1d01955266ef420",
+     "target_sha256": "9929c04dd0af86e0a98f32afa2079340966f94062b1075e3f1d01955266ef420",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/原子理解.md",
+     "target": "orig/references/library/knowledge/video-analysis/原子理解.md",
+     "source_sha256": "29717bb5fa706575573b3161a3c5747bd33f5a23fa39dd5a8bc8cb92476d491b",
+     "target_sha256": "29717bb5fa706575573b3161a3c5747bd33f5a23fa39dd5a8bc8cb92476d491b",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/开头优化完整方法论.md",
+     "target": "orig/references/library/knowledge/video-analysis/开头优化完整方法论.md",
+     "source_sha256": "60bfaf6207374eaa35bc602a2e9d75d03a8397b02bf4b4ef94b2700078001a4f",
+     "target_sha256": "60bfaf6207374eaa35bc602a2e9d75d03a8397b02bf4b4ef94b2700078001a4f",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/情境与道具分析.md",
+     "target": "orig/references/library/knowledge/video-analysis/情境与道具分析.md",
+     "source_sha256": "c0bf8e1d6ff65a5528d135d398afa7b655083ec3967f9f7ca25137f575cf9780",
+     "target_sha256": "c0bf8e1d6ff65a5528d135d398afa7b655083ec3967f9f7ca25137f575cf9780",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/社交关系完整方法论.md",
+     "target": "orig/references/library/knowledge/video-analysis/社交关系完整方法论.md",
+     "source_sha256": "62f2fa3b4896165d04d99abded4600c8099a500fe4276458dc2851e2599453ea",
+     "target_sha256": "62f2fa3b4896165d04d99abded4600c8099a500fe4276458dc2851e2599453ea",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/视频分析专业报告合同.md",
+     "target": "orig/references/library/knowledge/video-analysis/视频分析专业报告合同.md",
+     "source_sha256": "e003b39015be5a7b70d7f67bc8ae3a7312c38bb0cc044d75f5a1a1745b2fffa2",
+     "target_sha256": "e003b39015be5a7b70d7f67bc8ae3a7312c38bb0cc044d75f5a1a1745b2fffa2",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/需求与兴趣完整方法论.md",
+     "target": "orig/references/library/knowledge/video-analysis/需求与兴趣完整方法论.md",
+     "source_sha256": "9cbfa1ad9e2f60584c1bbd2ced30dd5ae5b4269cf5335963e92b394a4650d696",
+     "target_sha256": "9cbfa1ad9e2f60584c1bbd2ced30dd5ae5b4269cf5335963e92b394a4650d696",
+     "transforms": []
+    },
+    {
+     "source": "references/library/knowledge/video-analysis/风格与视听分析.md",
+     "target": "orig/references/library/knowledge/video-analysis/风格与视听分析.md",
+     "source_sha256": "cbdb613129e847214f1d307e864b5ca85d90c857f70035ae2f0b305fbbc6a723",
+     "target_sha256": "cbdb613129e847214f1d307e864b5ca85d90c857f70035ae2f0b305fbbc6a723",
+     "transforms": []
+    },
+    {
+     "source": "references/library/skills/video_analysis_advisor/instructions.md",
+     "target": "orig/references/library/skills/video_analysis_advisor/instructions.md",
+     "source_sha256": "22bb80d282da02682064a3a348b50d9434a1146abef71c26e9270fa6500cd0f5",
+     "target_sha256": "22bb80d282da02682064a3a348b50d9434a1146abef71c26e9270fa6500cd0f5",
+     "transforms": []
+    },
+    {
+     "source": "references/method-coverage.md",
+     "target": "orig/references/method-coverage.md",
+     "source_sha256": "670699e0b9f948fb77f2f177ec8896268c8e45da41503b06ee4d80c8e2189770",
+     "target_sha256": "670699e0b9f948fb77f2f177ec8896268c8e45da41503b06ee4d80c8e2189770",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-handoff.md",
+     "target": "orig/references/positioning-handoff.md",
+     "source_sha256": "3ddbc4ecc85ce87e33c61cb6ea001351452034c47efa167fe37b3f963729eaee",
+     "target_sha256": "3ddbc4ecc85ce87e33c61cb6ea001351452034c47efa167fe37b3f963729eaee",
+     "transforms": []
+    },
+    {
+     "source": "references/positioning-report-views.md",
+     "target": "orig/references/positioning-report-views.md",
+     "source_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299",
+     "transforms": []
+    },
+    {
+     "source": "references/professional-stance.md",
+     "target": "orig/references/professional-stance.md",
+     "source_sha256": "7e66864ae21ab098f49c8f7f490706120dce1a9560dfbc0d164e2b7215ba3665",
+     "target_sha256": "7e66864ae21ab098f49c8f7f490706120dce1a9560dfbc0d164e2b7215ba3665",
+     "transforms": []
+    },
+    {
+     "source": "references/profile-updates.md",
+     "target": "orig/references/profile-updates.md",
+     "source_sha256": "77961d2c84e1824a9cf54e365e779bb7cc22195f5740b700016247ffc046afbb",
+     "target_sha256": "9798aacfcfcb506133e608ecf084e3165c7cb9cae1cd1a02eadb9cd190ce78f7",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "references/source-map.json",
+     "target": "orig/references/source-map.json",
+     "source_sha256": "efb0ded93adadce2446eb2014c97fac7fb32e05f9302b9d6bfe81635df0c63e5",
+     "target_sha256": "d6d44b6f29eb5b10d33b95a954c9d5ddb03e42e1b4e026a82004b82230f13e4f",
+     "transforms": [
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "references/validation.md",
+     "target": "orig/references/validation.md",
+     "source_sha256": "37f23bb21d90b95cd8e182ac69f470e476f675eedc4cf0661dc1565e2fc749e2",
+     "target_sha256": "37f23bb21d90b95cd8e182ac69f470e476f675eedc4cf0661dc1565e2fc749e2",
+     "transforms": []
+    },
+    {
+     "source": "references/video-tools.md",
+     "target": "orig/references/video-tools.md",
+     "source_sha256": "3c18f47326d496edfe45a7893144491a596ae7eb134af5ed0cf2901339011f5a",
+     "target_sha256": "3c18f47326d496edfe45a7893144491a596ae7eb134af5ed0cf2901339011f5a",
+     "transforms": []
+    },
+    {
+     "source": "scripts/positioning_context.py",
+     "target": "orig/scripts/positioning_context.py",
+     "source_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508",
+     "target_sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "scripts/prepare_video.py",
+     "target": "orig/scripts/prepare_video.py",
+     "source_sha256": "aa6e84da3ec18484bd10ecf21e42e911fb35609a79411707280b6ca5643982f4",
+     "target_sha256": "aa6e84da3ec18484bd10ecf21e42e911fb35609a79411707280b6ca5643982f4",
+     "transforms": []
+    },
+    {
+     "source": "scripts/project_state.py",
+     "target": "orig/scripts/project_state.py",
+     "source_sha256": "a0f37a441c0b34442cb3c39e94c470d42ab690d3a3839f0bc0fb58690f5967f7",
+     "target_sha256": "d9e6de5216178b68b504b1ae37c0bb066e844cd635f55defe13357b8014c4b1f",
+     "transforms": [
+      "archive_stub"
+     ]
+    },
+    {
+     "source": "SKILL.md",
+     "target": "orig/METHOD.md",
+     "source_sha256": "36cfe6c95c7c406a78d0606746fd473a0dfe3b8e89019a98a5582414a4f12bb2",
+     "target_sha256": "3d4f2720ad04b2a9d986141301b7ee5ea8d0fbfc4bdae6522e0027f9b29857a8",
+     "transforms": [
+      "rename_entry",
+      "author",
+      "skill_ids"
+     ]
+    },
+    {
+     "source": "user_meta.json",
+     "target": "orig/user_meta.json",
+     "source_sha256": "a0dfd88095a0d6b9988f8ccf3ac45682d4e33881c17c09cfb5f4ffe1f30c9f6c",
+     "target_sha256": "a0dfd88095a0d6b9988f8ccf3ac45682d4e33881c17c09cfb5f4ffe1f30c9f6c",
+     "transforms": []
+    },
+    {
+     "source": "使用说明.md",
+     "target": "orig/使用说明.md",
+     "source_sha256": "9e82f2449d5c4af92b6749dcc40a1ed992152a7e0d9143933a17eed7821df736",
+     "target_sha256": "e7c9353782f149610a3c23b8409e0062503c82493a76ec74565955a8652b5d8c",
+     "transforms": [
+      "author"
+     ]
+    },
+    {
+     "source": "示例.md",
+     "target": "orig/示例.md",
+     "source_sha256": "14c131b4065d320990114e18ec765bc19f7d55b534f41e28d7a715c45343b6a2",
+     "target_sha256": "14c131b4065d320990114e18ec765bc19f7d55b534f41e28d7a715c45343b6a2",
+     "transforms": []
+    }
+   ],
+   "excluded": {
+    "duplicates": 33,
+    "ds_store": 2
+   }
+  }
+ ]
+}

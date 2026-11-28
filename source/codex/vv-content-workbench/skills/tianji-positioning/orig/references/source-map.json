@@ -1,0 +1,83 @@
+{
+  "skill": "tianji-positioning",
+  "display_name": "深度定位",
+  "version": "1.11.1",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "67409de2467bf02602b5f9016c65288418d9249cc2b37ea3bf591214d30df005"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "fb21a4f1b07185ebdf692931b1658dd353e03a9e13ea83a000fe89e05c3b44a9"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "3aa1b4e20a99b6364c3d8e01831dec445f2161ba74d4699f027f3cabfbd2394c"
+    },
+    {
+      "target": "assets/定位报告模板.md",
+      "target_sha256": "8daaa11fd0ec7a600093f70589919adfacbad22edf30541df716a0943d01471f"
+    },
+    {
+      "target": "references/audience-and-public-strategy.md",
+      "target_sha256": "a2162a1e9f0a8514b48f72e4d02b565b436ece810cde1eefe084631f69fd26f5"
+    },
+    {
+      "target": "references/consultation.md",
+      "target_sha256": "18e27fae1d29e3ac1c7c01ad2b85ffc7db54bb09cd54987c220140057e1192ae"
+    },
+    {
+      "target": "references/continuity.md",
+      "target_sha256": "95e88c2b4c046078e7e4886e7d71826423124d402cc258b2114d950de64a9e73"
+    },
+    {
+      "target": "references/creative-fidelity.md",
+      "target_sha256": "2d991033c1129e92f4371f28e44137833c8babc486260dd9de9d9edeeea924d0"
+    },
+    {
+      "target": "references/entry-flow.md",
+      "target_sha256": "8020b9c3babd8f514f53e4e67d0cedc46617755035c94b833970e45aa6c816c5"
+    },
+    {
+      "target": "references/positioning-handoff.md",
+      "target_sha256": "30b7a63daee2206139ccc4b1159b09b5929a3c5cad8a9971a7ffba6f2b0bda72"
+    },
+    {
+      "target": "references/positioning-report-views.md",
+      "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "target": "references/positioning-subject-contracts.md",
+      "target_sha256": "34d9504ced0ba250b707e354bfd0f4ab9ad3e2e2b88dad49fb457ed6c9db82fe"
+    },
+    {
+      "target": "references/profile-updates.md",
+      "target_sha256": "bd42785a67d420f3cb31cc1f93c2e152322927d5575515f54132959ca04fe6c2"
+    },
+    {
+      "target": "references/session-template.json",
+      "target_sha256": "1d901b9e36f87abef80291d3773cfe5504980f15504bc921075b0c33fe900234"
+    },
+    {
+      "target": "references/source-map.md",
+      "target_sha256": "b9d4d299991cf7076658e1c1b5bbc8ee97ba139f4efd58cc749f4504c94bab6a"
+    },
+    {
+      "target": "references/validation.md",
+      "target_sha256": "dd8882e09df290574b75c1acea2801d2f15554666c88aad324fcfbf5f7e0dfeb"
+    },
+    {
+      "target": "scripts/positioning_context.py",
+      "target_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508"
+    },
+    {
+      "target": "scripts/session_store.py",
+      "target_sha256": "70a2fd902c0e6d4d425314f09d06cfdbc5272b07bc1bea94010430d755f3beda"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "38585e31172311ef554689f00b91c2f0f02094b4753492a009bbc30673788ecb"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "情境设计"
+  short_description: "设计四个情境及匹配开头，主动邀选后保留原稿信息完成全文情境化"
+  default_prompt: "请用 $tianji-situation 为以下材料设计四个情境和匹配开头，保持两个直接对观众说、两个第三方记录并比较优缺点，请我选择，选定后不删减信息地融合原稿："

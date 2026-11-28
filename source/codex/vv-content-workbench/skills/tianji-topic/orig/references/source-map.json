@@ -1,0 +1,107 @@
+{
+  "skill": "tianji-topic",
+  "display_name": "选题日报",
+  "version": "1.10.3",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "9ebbfd200fffca3ed3d3ad8836cb5e309d9f19efd279a526cfcec1b9bae9e616"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "be408441d64bcedd5c61626ca7b7aeed780ffe2f552c33fb7a17e73f2e1447c6"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "1983f821731f355809412c5540d58116edd3b6716c7d3867c825f84a9d45032f"
+    },
+    {
+      "target": "assets/选题日报模板.md",
+      "target_sha256": "96d7892e4381e685a5656cf5e833621415f1998aff95a1414ccd81cc8b8c08ae"
+    },
+    {
+      "target": "references/creative-fidelity.md",
+      "target_sha256": "75b692656b72d3b967ed852300ddfba58071aa2601c7cb53a27ad255094a36bc"
+    },
+    {
+      "target": "references/editorial-stance.md",
+      "target_sha256": "dcb8aa5ca7d5b04edfd26d90962f9d60203bdf15bb301a6744fc6a198c8d2785"
+    },
+    {
+      "target": "references/hotspot-input.md",
+      "target_sha256": "abca5cb6b8903be37dd4dd76ea15b97e0bbbc006ecdaa303b781bc9245388b7c"
+    },
+    {
+      "target": "references/language-style-handoff.md",
+      "target_sha256": "47302b4471e237fda29e2a9de24c28e71ae60fb98d887c48d257c2a010194880"
+    },
+    {
+      "target": "references/methods/content-supply-and-origin-topic.md",
+      "target_sha256": "51410fb9722411828363b83e5483461b7ec6748160ccef66d7846f5c26f4f811"
+    },
+    {
+      "target": "references/methods/mars-differentiation-strengthening/instructions.md",
+      "target_sha256": "b6a60b3fdfb8efdfb1f4cd25ce7746192a87be230428dc78213535fc7e252c6a"
+    },
+    {
+      "target": "references/methods/mars-differentiation-strengthening/references/knowledge.md",
+      "target_sha256": "9e3b3e5268184a458c61921f1e8462627b183ee047964a8d886bbe40929b9d94"
+    },
+    {
+      "target": "references/methods/mother-cores.md",
+      "target_sha256": "e2a2810a7ce16fb707b1fb2a3ed5d5b8c5aa9a858179ce41e4c64833c7de8ce5"
+    },
+    {
+      "target": "references/methods/needs-and-interests.md",
+      "target_sha256": "81e0f3151696d4d817ea3554accc53b6c7006462a238e1d4fc59cc0b818bc021"
+    },
+    {
+      "target": "references/methods/topic-coherence.md",
+      "target_sha256": "21523944d2fc25c9399e5d19c8280cde82962516349bb2be6a37fb21b8c1e8ba"
+    },
+    {
+      "target": "references/methods/video-stakes.md",
+      "target_sha256": "8eb87166842f9d188995863b87de61f1d4656ffcf0c5fbcdeefcf107c1dcb827"
+    },
+    {
+      "target": "references/positioning-handoff.md",
+      "target_sha256": "b193921198d32de8405927e7bde1391f395cf22a322359235405503c309598f0"
+    },
+    {
+      "target": "references/positioning-report-views.md",
+      "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "target": "references/profile-updates.md",
+      "target_sha256": "1558e53913417d5881bdb7ed971236cd937e9dc5b2f85947dc041289be0cbe0b"
+    },
+    {
+      "target": "references/source-map.md",
+      "target_sha256": "04ab8081d0f865cfdfd70befbf52e2a9ee77d0dfed198b27af78edbea5f6810d"
+    },
+    {
+      "target": "references/source-presets.md",
+      "target_sha256": "495db444134e3896ab008459fcdce32799079be700c6d3b0a8a0b5f2c50843f9"
+    },
+    {
+      "target": "references/timely-demand-pool.md",
+      "target_sha256": "45e1d732b3e645a6cd3255e458356302a91ab17ef2d07529f4d9798bc13bf2ab"
+    },
+    {
+      "target": "references/topic-workflow.md",
+      "target_sha256": "4ed56b600b4cfc0860ef3fa1c356d93f352d4781d2d31f71eecb0f3677454f79"
+    },
+    {
+      "target": "references/validation.md",
+      "target_sha256": "630726cc558234598a13d45fb792d0a638890568107e51d6e0182d5c3dd90bd3"
+    },
+    {
+      "target": "scripts/positioning_context.py",
+      "target_sha256": "7b46c1cadeae2233ffad7d058d3dfa533cf6515ee6369bcbd10b50d020dcd508"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "d54d284e222c39fe5b7d16fb91dbbbe026aa72172d4354793c51a0c64aeebd6f"
+    }
+  ]
+}

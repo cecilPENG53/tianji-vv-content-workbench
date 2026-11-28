@@ -1,0 +1,59 @@
+{
+  "skill": "tianji-situation",
+  "display_name": "情境设计",
+  "version": "1.4.1",
+  "files": [
+    {
+      "target": "SKILL.md",
+      "target_sha256": "dfc5df229489aa473195828182979a75ee80beb00d4424f59fe54c1f883dac98"
+    },
+    {
+      "target": "_user_meta.json",
+      "target_sha256": "bbbae5bf1e3a4fe83c6655f255acb79f883ce923817ba9af327f3c4a4e162ec8"
+    },
+    {
+      "target": "agents/openai.yaml",
+      "target_sha256": "7548306877ae095bad4231945ad4eca0f69c009640cb332d8023fab55bc223e7"
+    },
+    {
+      "target": "references/four-situations.md",
+      "target_sha256": "69c57cf019f7cab40812d40f15b224f2ca7ecb9570b0df7f09a10c1856e5b992"
+    },
+    {
+      "target": "references/language-style-handoff.md",
+      "target_sha256": "47302b4471e237fda29e2a9de24c28e71ae60fb98d887c48d257c2a010194880"
+    },
+    {
+      "target": "references/positioning-report-views.md",
+      "target_sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
+    },
+    {
+      "target": "references/profile-updates.md",
+      "target_sha256": "1558e53913417d5881bdb7ed971236cd937e9dc5b2f85947dc041289be0cbe0b"
+    },
+    {
+      "target": "references/situation-card.md",
+      "target_sha256": "1543111a6c17e138fbe3a9e44ee20c32912c9251a66bcec0017f0a6acb97b3ab"
+    },
+    {
+      "target": "references/sources.md",
+      "target_sha256": "6d0ab3729b42499d15a8fc43bf3825a198ad1701072dcbd5a201b5249f3cd002"
+    },
+    {
+      "target": "references/student-project.md",
+      "target_sha256": "450825b60977846b727524400deb31119d96998e3ea30df1f6a4a86eaa7eb237"
+    },
+    {
+      "target": "references/validation.md",
+      "target_sha256": "5d147ac6c86a385cc569da4a01bfc35738c51862cdd6e20f7f068e1738cc076b"
+    },
+    {
+      "target": "references/情境设计方法.md",
+      "target_sha256": "0eaa195ace541664872eac3a4b8db17312637429ffa61a19df2082884f96f268"
+    },
+    {
+      "target": "使用说明.md",
+      "target_sha256": "4cd57b86490ecb77eff0f2dee8a5990265ff65787d25205d60242fa17fee8c5b"
+    }
+  ]
+}
