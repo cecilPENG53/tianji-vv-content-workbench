@@ -258,9 +258,10 @@ def validate(state):
         require(selections,'生效定位缺少确认事件',6)
         confirmation(state,selections[-1]['confirmation_ref'],'positioning',state['active_positioning_id'])
     for r in state['profile_reports']: refs(r['source_refs']); refs(r['positioning_ids'],{p['id'] for p in state['positionings']})
+    # The registry ships with the skill; read it once per validation, not once per task.
+    from common import read_json,SKILL
+    registry=read_json(SKILL/'assets/workflow-registry.json')['modules'] if state['tasks'] else []
     for t in state['tasks']:
-        from common import read_json,SKILL
-        registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
         require(any(r['task_type']==t['task_type'] and r['mode']==t['mode'] for r in registry),'任务类型或模式未注册')
         if t['positioning_id']: find(state['positionings'],t['positioning_id'])
         inherited(t.get('platform_profile_id'),t)

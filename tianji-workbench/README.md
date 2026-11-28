@@ -17,7 +17,7 @@ python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>
 | 选项 | 作用 |
 |---|---|
 | `--workspace` | 必填。天机的资料文件夹 |
-| `--engine` | 引擎 `workbench.py` 的位置。不填先找已安装的 `%USERPROFILE%\.claude\skills\vv-content-workbench\scripts\workbench.py`，没有再用仓库 `source/` 里的 |
+| `--engine` | 引擎 `workbench.py` 的位置。不填按顺序找已安装的：Claude Code 的原版 `%USERPROFILE%\.claude\skills\vv-content-workbench`、Codex 的原版 `%USERPROFILE%\.agents\skills\vv-content-workbench`，再是本地知识库版（`vv-content-workbench-local`，两个宿主各一处）；都没有才用仓库 `source/` 里的。真实资料默认交给已安装、发过版的引擎；仓库里的引擎版本和它不同时，页脚会写出来 |
 | `--demo` | 引擎还没有的板块（现在是画像，和创作页的流程进度、候选）用内置的虚构示例展示，页面标“示例数据”，点什么都不写进资料。引擎已有的板块照常显示真数据 |
 | `--port` | 指定端口。不填自动找空闲的 |
 | `--no-open` | 不自动打开浏览器 |
@@ -92,6 +92,8 @@ python -B -X utf8 tianji-workbench/serve.py --workspace scratch/tianji-ws-demo -
 | 给天机留言 | `inbox list --status pending` | `inbox add --text` |
 
 启动时逐条探测引擎有没有这些命令（`<命令> --help`）。没有的，页面不显示对应的按钮，只留一句说明；引擎文件更新后，下次读取会自动重新探测。命令在但参数和网页预期的不一样时，同样不显示按钮并说明原因。网页认得的参数写法在 `bridge.py` 的 `FUTURE` 里。
+
+读取：引擎有 `batch`（v0.4.2 起）时，一页要用的几条只读命令在一个引擎进程里跑完，资料只加载一次；改过授权的档案页再加一次 `consent show`。旧引擎没有 `batch` 就一条条跑。读取不排队：上一页没读完时切到别的页，新页面不用等它，页面也会放弃上一页的结果；写入仍然一次一个。第一次读到资料之前，页面顶上和空着的板块里写着“正在读取……”，读不到再显示原因。写入带上最近一次读到的快照编号，撞上别处刚写过（编号对不上）才重读一次 `status` 再试。
 
 修改分两种，写完都从引擎重读一遍核对，再把结果告诉你：
 

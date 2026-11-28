@@ -535,14 +535,27 @@ class Startup(unittest.TestCase):
         self.assertEqual(serve.main(['--workspace', str(empty), '--engine', str(support.REAL_ENGINE), '--no-open']), 2)
 
     def test_engine_lookup(self):
-        """--engine 指定的文件不存在时报错；不指定时先找已安装的，再找仓库里的。"""
+        """--engine 指定的文件不存在时报错；不指定时按顺序找已安装的（Claude Code、Codex 的原版，再是本地知识库版），都没有才用仓库里的。"""
         with self.assertRaises(bridge.EngineError):
             bridge.find_engine(str(support.base() / 'no-engine.py'))
         self.assertEqual(bridge.find_engine(str(support.REAL_ENGINE)), support.REAL_ENGINE.resolve())
         found = bridge.find_engine()
-        self.assertIn(found, (bridge.INSTALLED_ENGINE.resolve(), bridge.REPO_ENGINE.resolve()))
-        if bridge.INSTALLED_ENGINE.is_file():
-            self.assertEqual(found, bridge.INSTALLED_ENGINE.resolve())
+        order = [p for p in (*bridge.INSTALLED_ENGINES, bridge.REPO_ENGINE) if p.is_file()]
+        self.assertEqual(found, order[0].resolve())
+        self.assertIn(Path.home() / '.agents/skills/vv-content-workbench/scripts/workbench.py', bridge.INSTALLED_ENGINES)
+        self.assertIn(Path.home() / '.claude/skills/vv-content-workbench-local/scripts/workbench.py', bridge.INSTALLED_ENGINES)
+
+    def test_batch_reads_in_one_process(self):
+        """引擎有 batch 时，档案页的几条只读命令在一个引擎进程里跑完，结果和一条条跑一样。"""
+        workspace, _ = fresh_workspace('一次读完')
+        engine = bridge.Engine(support.REAL_ENGINE, workspace)
+        self.assertTrue(engine.batch_ready())
+        together = engine.runs([('status',), ('inbox', 'list', '--status=pending'), ('platform', 'list')])
+        apart = [engine.run('status'), engine.run('inbox', 'list', '--status=pending'), engine.run('platform', 'list')]
+        self.assertEqual(together[0]['state']['revision'], apart[0]['state']['revision'])
+        self.assertEqual(together[1:], apart[1:])
+        with self.assertRaises(bridge.EngineError):
+            engine.runs([('status',), ('inbox', 'add', '--text=不能在 batch 里写')])
 
     def test_one_command_starts_the_site(self):
         """一条命令启动：打印本机地址，页面和档案接口都能访问。"""

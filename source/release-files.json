@@ -137,6 +137,7 @@
     "tests/test_consent.py",
     "tests/test_distribution.py",
     "tests/test_edge_cases.py",
+    "tests/test_fast_load.py",
     "tests/test_flow.py",
     "tests/test_inbox.py",
     "tests/test_learning.py",

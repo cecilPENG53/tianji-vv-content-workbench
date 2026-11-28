@@ -59,15 +59,17 @@ window.Tianji = (() => {
 
   const when = (iso) => (dayName(iso) ? dayName(iso) + ' ' + clock(iso) : '');
 
-  async function api(path, body, keepalive) {
+  async function api(path, body, keepalive, signal) {
     const options = body === undefined ? { method: 'GET' } : {
       method: 'POST', body: JSON.stringify(Object.assign({ view: page.view }, body)), keepalive: !!keepalive,
       headers: { 'Content-Type': 'application/json', 'X-Tianji-Token': TOKEN },
     };
+    if (signal) options.signal = signal;
     let response;
     try {
       response = await fetch(path, Object.assign({ cache: 'no-store' }, options));
     } catch (error) {
+      if (error && error.name === 'AbortError') throw error;   // 换页或重读时主动放弃的，不算连不上
       throw new Error('连不上天机工作台。启动它的那个窗口可能已经关了。');
     }
     let data = null;
@@ -115,22 +117,48 @@ window.Tianji = (() => {
     }
   }
 
+  // 第一次读到资料之前，页面顶上写明“正在读取”，板块里也写，免得看起来像是空的。
+  function loading(on) {
+    const box = $('load-error');
+    document.body.classList.toggle('is-loading', on);
+    if (on) {
+      box.textContent = '正在读取你的资料……资料多的时候要等几秒。';
+      box.classList.add('is-loading-note');
+      box.hidden = false;
+    } else if (box.classList.contains('is-loading-note')) {
+      box.classList.remove('is-loading-note');
+      box.hidden = true;
+    }
+  }
+
+  let reading = null;   // 正在进行的那次读取；新的读取开始或离开页面时放弃它
   async function load(quiet) {
     const path = page.path();
+    if (reading) reading.abort();
+    const controller = new AbortController();
+    reading = controller;
+    const first = !page.data;
+    if (first) loading(true);
     try {
-      const got = await (page.request ? api(...page.request()) : api(path));
+      const request = page.request ? page.request() : [path];
+      const got = await api(request[0], request[1], false, controller.signal);
       if (path !== page.path()) return false;   // 读的过程中换了一篇，这份不要了
       page.data = got.page || got.profile;
       app.lastLoad = Date.now();
+      loading(false);
       $('load-error').hidden = true;
       render();
       if (!quiet) toast('已重新读取。', { life: 2000 });
       return true;
     } catch (error) {
+      if (controller.signal.aborted) return false;
+      loading(false);
       const box = $('load-error');
       box.textContent = '没读到资料：' + error.message;
       box.hidden = false;
       return false;
+    } finally {
+      if (reading === controller) reading = null;
     }
   }
 
@@ -195,6 +223,7 @@ window.Tianji = (() => {
   }
 
   window.addEventListener('pagehide', () => {
+    if (reading) reading.abort();
     const step = app.pending;
     if (!step) return;
     clearTimeout(step.timer);
@@ -335,7 +364,8 @@ window.Tianji = (() => {
     $('page-foot').replaceChildren(...[
       h('span', {}, '资料上次保存：' + when(data.workspace.updated_at)),
       h('span', {}, '页面读取于 ' + when(new Date(app.lastLoad).toISOString())),
-      data.engine.version ? h('span', {}, '天机引擎 ' + data.engine.version) : null].filter(Boolean));
+      data.engine.version ? h('span', {}, '天机引擎 ' + data.engine.version) : null,
+      data.engine.note ? h('span', {}, data.engine.note) : null].filter(Boolean));
   }
 
   function start() {

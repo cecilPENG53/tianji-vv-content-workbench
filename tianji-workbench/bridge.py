@@ -22,6 +22,14 @@ import views
 HERE = Path(__file__).resolve().parent
 REPO_ENGINE = HERE.parent / 'source/codex/vv-content-workbench/skills/vv-content-workbench/scripts/workbench.py'
 INSTALLED_ENGINE = Path.home() / '.claude/skills/vv-content-workbench/scripts/workbench.py'
+# 装好的引擎按这个顺序找：Claude Code 和 Codex 里的原版，再是本地知识库版；都没有才用开发仓库里的源码。
+# 真实资料默认交给已安装、发过版的引擎，不交给开发中的源码。
+INSTALLED_ENGINES = (
+    INSTALLED_ENGINE,
+    Path.home() / '.agents/skills/vv-content-workbench/scripts/workbench.py',
+    Path.home() / '.claude/skills/vv-content-workbench-local/scripts/workbench.py',
+    Path.home() / '.agents/skills/vv-content-workbench-local/scripts/workbench.py',
+)
 ID_PATTERN = re.compile(r'^[A-Za-z][A-Za-z0-9_.-]{0,99}$')
 
 # 引擎 v0.3 起陆续加的命令（旧引擎没有，所以要探测）。每个逻辑参数列出网页认得的写法，第一个是首选；True 表示必须有。
@@ -82,13 +90,21 @@ class Refused(EngineError):
     """网页这一层拒绝的请求（参数不对、功能还没有），没有调用引擎。"""
 
 
+def engine_version(script: Path) -> str | None:
+    try:
+        manifest = Path(script).resolve().parents[1] / 'package-manifest.json'
+        return json.loads(manifest.read_text(encoding='utf-8-sig')).get('version')
+    except (OSError, ValueError):
+        return None
+
+
 def find_engine(explicit: str | None = None) -> Path:
     if explicit:
         path = Path(explicit).expanduser().resolve()
         if not path.is_file():
             raise Refused('找不到引擎文件：' + str(path))
         return path
-    for path in (INSTALLED_ENGINE, REPO_ENGINE):
+    for path in (*INSTALLED_ENGINES, REPO_ENGINE):
         if path.is_file():
             return path.resolve()
     raise Refused('找不到引擎。请先安装天机，或用 --engine 指定 workbench.py 的位置。')
@@ -97,6 +113,27 @@ def find_engine(explicit: str | None = None) -> Path:
 class Engine:
     def __init__(self, script: Path, workspace: Path, timeout: int = 120):
         self.script, self.workspace, self.timeout = Path(script), Path(workspace), timeout
+        self.has_batch = None   # 引擎有没有 batch（v0.4.2 起有）；第一次用到时探测
+
+    def batch_ready(self) -> bool:
+        if self.has_batch is None:
+            self.has_batch = self.probe('batch', '') is not None
+        return self.has_batch
+
+    def runs(self, calls: list, force: bool = False) -> list:
+        """几条只读命令一起跑。引擎有 batch 就一个进程跑完（资料只加载一次）；没有就一条条跑。
+        calls 里每条是参数列表；('tools', ...) 这类不带资料文件夹的命令照原样传。任何一条失败就抛它的错。
+        force：只有一条也走 batch（参数放在输入文件里，不受命令行长度限制）。"""
+        if not self.batch_ready() or (len(calls) == 1 and not force):
+            return [self.run(*c, workspace=c[0] != 'tools') for c in calls]
+        with input_file(dict(calls=[list(c) for c in calls])) as name:
+            done = self.run('batch', '--input=' + name)
+        out = []
+        for item in done['results']:
+            if not item.get('ok'):
+                raise self._failed(str(item.get('error') or ''), int(item.get('exit_code') or 2))
+            out.append(item['result'])
+        return out
 
     def _spawn(self, args: list) -> subprocess.CompletedProcess:
         env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
@@ -129,6 +166,10 @@ class Engine:
                 continue
         if not message:
             message = ((done.stderr or '').strip().splitlines() or ['引擎报错，没有给出原因。'])[-1]
+        return Engine._failed(message, code)
+
+    @staticmethod
+    def _failed(message: str, code: int) -> EngineError:
         if code == 3:
             return EngineError('资料刚被别处改过（比如对话里的天机正在写）。请再点一次。', 3, 409)
         if '锁定' in message:
@@ -136,8 +177,8 @@ class Engine:
         return EngineError(message, code, 400)
 
     def probe(self, group: str, action: str) -> set | None:
-        """命令存在就返回它认得的选项，不存在返回 None。"""
-        done = self._spawn([group, action, '--help'])
+        """命令存在就返回它认得的选项，不存在返回 None。action 为空时探测的是没有子命令的命令（比如 batch）。"""
+        done = self._spawn([group, action, '--help'] if action else [group, '--help'])
         if done.returncode != 0:
             return None
         return set(re.findall(r'(?<![\w-])--[a-z][a-z0-9-]*', done.stdout))
@@ -218,7 +259,8 @@ class Workbench:
 
     def __init__(self, engine: Engine, demo: bool = False):
         self.engine, self.demo = engine, demo
-        self.lock = threading.RLock()
+        self.lock = threading.RLock()   # 只给写入用；读取不排队，切页时上一页没跑完的读取不会挡住下一页
+        self.last_revision = None       # 最近一次读到的快照编号，写入时先用它
         self.commands = probe_all(engine)
         self.probed_at = self._engine_stamp()
         self.demo_data = demo_seed() if demo else None
@@ -254,13 +296,13 @@ class Workbench:
         return {name: self.feature(name) for name in FEATURES}
 
     def engine_info(self) -> dict:
-        version = None
-        try:
-            manifest = self.engine.script.resolve().parents[1] / 'package-manifest.json'
-            version = json.loads(manifest.read_text(encoding='utf-8-sig')).get('version')
-        except (OSError, ValueError):
-            pass
-        return dict(version=version)
+        version = engine_version(self.engine.script)
+        info = dict(version=version, path=str(self.engine.script))
+        if REPO_ENGINE.is_file() and self.engine.script.resolve() != REPO_ENGINE.resolve():
+            repo = engine_version(REPO_ENGINE)
+            if repo and repo != version:
+                info['note'] = '开发仓库里的引擎是 %s，网页用的是已安装的 %s' % (repo, version)
+        return info
 
     # ---- 调用引擎 ----
     def _flag(self, command: str, key: str) -> str | None:
@@ -280,18 +322,29 @@ class Workbench:
                     args.append(flag + '=' + str(item))
         return args
 
+    def _status(self) -> dict:
+        status = self.engine.run('status')
+        self.last_revision = status['state']['revision']
+        return status
+
     def _write(self, args: list, needs_revision: bool = True) -> dict:
-        """带上当前快照编号去写；撞上别处刚写过就重读再试一次。"""
+        """带上最近读到的快照编号去写；撞上别处刚写过（编号对不上）就重读一次 status 再试。"""
         last = None
-        for _ in range(2):
-            revision = self.engine.run('status')['state']['revision']
-            extra = ['--expected-revision=' + str(revision)] if needs_revision else []
+        for attempt in range(2):
+            if needs_revision and (attempt or self.last_revision is None):
+                self._status()
+            extra = ['--expected-revision=' + str(self.last_revision)] if needs_revision else []
             try:
-                return self.engine.run(*args, *extra)
+                done = self.engine.run(*args, *extra)
             except EngineError as error:
                 if error.code != 3:
                     raise
                 last = error
+                continue
+            receipt = done.get('persistence_receipt') if isinstance(done, dict) else None
+            if isinstance(receipt, dict) and type(receipt.get('committed_revision')) is int:
+                self.last_revision = receipt['committed_revision']
+            return done
         raise last
 
     def _future_write(self, command: str, **values) -> dict:
@@ -301,38 +354,46 @@ class Workbench:
 
     # ---- 读 ----
     def profile(self) -> dict:
-        with self.lock:
-            self.refresh_commands()
-            status = self.engine.run('status')
-            features = self.features()
-            page = views.profile_view(status, self._effective_consent(status['state'], features))
-            known = {t['id'] for t in status['state']['raw_turns']}
-            page.update(demo=self.demo, features=features, engine=self.engine_info(),
-                        portrait=self._portrait(features, known), inbox=self._inbox(features))
-            return page
+        self.refresh_commands()
+        features = self.features()
+        # 画像命令还没有哪个引擎有（现在只有测试替身提供），不放进 batch：batch 只认引擎自己的只读命令。
+        calls = [('status',)]
+        if features['inbox']['state'] == 'ready':
+            calls.append(tuple(self._future_args('inbox.list', status='pending')))
+        got = dict(zip([c[0] for c in calls], self.engine.runs(calls)))
+        status = got['status']
+        self.last_revision = status['state']['revision']
+        page = views.profile_view(status, self._effective_consent(status['state'], features))
+        known = {t['id'] for t in status['state']['raw_turns']}
+        page.update(demo=self.demo, features=features, engine=self.engine_info(),
+                    portrait=self._portrait(features, known), inbox=self._inbox(features, got.get('inbox')))
+        return page
 
     def _effective_consent(self, state: dict, features: dict) -> dict | None:
-        """授权改过以后，以引擎 consent show 算出的“现在生效的授权”为准。"""
+        """授权改过以后，以引擎 consent show 算出的“现在生效的授权”为准。引擎有 batch 时一次问完；没有就按 150 条分批，免得命令行太长。"""
         if features['consent_update']['state'] != 'ready' or not state.get('consent_events'):
             return None
         targets, scopes = views.consent_targets(state), {}
-        for start in range(0, len(targets), 150):
-            shown = self.engine.run(*self._future_args('consent.show', id=targets[start:start + 150]))
+        if not targets:
+            return scopes
+        size = len(targets) if self.engine.batch_ready() else 150
+        calls = [tuple(self._future_args('consent.show', id=targets[start:start + size])) for start in range(0, len(targets), size)]
+        for shown in self.engine.runs(calls, force=True):
             scopes.update({item['id']: item['effective'] for item in shown.get('items') or []})
         return scopes
 
-    def _portrait(self, features: dict, known: set) -> dict | None:
+    def _portrait(self, features: dict, known: set, listed: dict | None = None) -> dict | None:
         state = features['portrait']['state']
         if state == 'ready':
-            return views.portrait_view(self.engine.run('portrait', 'list'), known)
+            return views.portrait_view(listed if listed is not None else self.engine.run('portrait', 'list'), known)
         if state == 'demo':
             return views.portrait_view(dict(traits=self.demo_data['traits'], report=self.demo_data['report']), known)
         return None
 
-    def _inbox(self, features: dict) -> dict | None:
+    def _inbox(self, features: dict, listed: dict | None = None) -> dict | None:
         state = features['inbox']['state']
         if state == 'ready':
-            return views.inbox_view(self.engine.run(*self._future_args('inbox.list', status='pending')))
+            return views.inbox_view(listed if listed is not None else self.engine.run(*self._future_args('inbox.list', status='pending')))
         if state == 'demo':
             return views.inbox_view(dict(items=self.demo_data['items']))
         return None
@@ -366,43 +427,58 @@ class Workbench:
                     demo=self.demo, features=self.features(), engine=self.engine_info())
 
     def home(self) -> dict:
-        with self.lock:
-            self.refresh_commands()
-            status = self.engine.run('status')
-            features = self.features()
-            can_confirm = self.commands['preference.add']['state'] == 'ready' and '--replaces' in self.commands['preference.add']['flags']
-            page = pages.home_view(status, self._notes('all'), can_confirm)
-            page.update(self._chrome(status), inbox=self._inbox(features))
-            return page
+        self.refresh_commands()
+        features = self.features()
+        inbox = features['inbox']['state'] == 'ready'
+        calls = [('status',)] + ([tuple(self._future_args('inbox.list', status='all')),
+                                  tuple(self._future_args('inbox.list', status='pending'))] if inbox else [])
+        got = self.engine.runs(calls)
+        status = got[0]
+        self.last_revision = status['state']['revision']
+        notes = (got[1].get('result', got[1]).get('items') or []) if inbox else []
+        can_confirm = self.commands['preference.add']['state'] == 'ready' and '--replaces' in self.commands['preference.add']['flags']
+        page = pages.home_view(status, notes, can_confirm)
+        page.update(self._chrome(status), inbox=self._inbox(features, got[2]) if inbox else self._inbox(features))
+        return page
 
     def drafts(self) -> dict:
-        with self.lock:
-            self.refresh_commands()
-            status = self.engine.run('status')
-            page = pages.drafts_view(status['state'])
-            page.update(self._chrome(status))
-            return page
+        self.refresh_commands()
+        status = self._status()
+        page = pages.drafts_view(status['state'])
+        page.update(self._chrome(status))
+        return page
 
     def draft(self, task_id, version_id=None) -> dict:
         check_id(task_id)
         if version_id is not None:
             check_id(version_id)
-        with self.lock:
-            self.refresh_commands()
-            status = self.engine.run('status')
-            page = pages.draft_view(status['state'], task_id, version_id)
-            if page is None:
-                raise Refused('这篇稿子已经不在了。', 2, 404)
-            page.update(self._chrome(status))
-            version = page['version']
+        self.refresh_commands()
+        status = self._status()
+        page = pages.draft_view(status['state'], task_id, version_id)
+        if page is None:
+            raise Refused('这篇稿子已经不在了。', 2, 404)
+        page.update(self._chrome(status))
+        version, items = page['version'], page['titles']['items']
+        inbox = self.feature('inbox')['state'] == 'ready'
+        # 检查结果、标题字数、这篇的留言：一个引擎进程里一起读
+        with input_file(dict(titles=[i['text'] for i in items])) as name:
+            calls = []
             if version:
-                outcome = self.engine.run('artifact', 'validate', '--task-id=' + task_id, '--version-id=' + version['id'])
-                version['check'] = pages.validation_view(outcome, version.pop('reminders', None))
-            page['titles']['items'] = self._check_titles(page['titles']['items'])
-            targets = set(page.pop('target_ids'))
-            notes = [n for n in self._notes('pending') if n.get('target') in targets]
-            page['notes'] = views.inbox_view(dict(items=notes)) if self.feature('inbox')['state'] == 'ready' else None
-            return page
+                calls.append(('artifact', 'validate', '--task-id=' + task_id, '--version-id=' + version['id']))
+            if items:
+                calls.append(('tools', 'title', '--input=' + name))
+            if inbox:
+                calls.append(tuple(self._future_args('inbox.list', status='pending')))
+            got = list(self.engine.runs(calls)) if calls else []
+        if version:
+            version['check'] = pages.validation_view(got.pop(0), version.pop('reminders', None))
+        if items:
+            page['titles']['items'] = self._apply_titles(items, got.pop(0))
+        targets = set(page.pop('target_ids'))
+        listed = got.pop(0) if inbox else {}
+        notes = [n for n in (listed.get('result', listed).get('items') or []) if n.get('target') in targets]
+        page['notes'] = views.inbox_view(dict(items=notes)) if inbox else None
+        return page
 
     def _check_titles(self, items: list) -> list:
         """标题字数用引擎的 tools title 数，不自己数。"""
@@ -410,6 +486,10 @@ class Workbench:
             return items
         with input_file(dict(titles=[i['text'] for i in items])) as name:
             checked = self.engine.run('tools', 'title', '--input=' + name, workspace=False)
+        return self._apply_titles(items, checked)
+
+    @staticmethod
+    def _apply_titles(items: list, checked: dict) -> list:
         for item, result in zip(items, checked['results']):
             item.update(count=result['counted_characters'], limit=checked['limit'], ok=result['ok'], over_by=result['over_by'])
         return items
@@ -422,25 +502,34 @@ class Workbench:
         if not isinstance(tags, list) or len(tags) > 10 or not all(isinstance(t, str) and t.strip() for t in tags):
             raise Refused('标签格式不对。')
         tags = [clean_text(t, 60, '标签') for t in tags]
-        with self.lock:
-            self.refresh_commands()
-            status = self.engine.run('status')
-            page = dict(self._chrome(status), saves=None)
-            if page['features']['saves']['state'] == 'ready':
-                everything = self.engine.run(*self._future_args('saves.list', everything=True, limit=200))
-                plain = not (query or tags or platform) and include_stopped
-                listed = everything if plain else self.engine.run(*self._future_args(
-                    'saves.list', query=query, tag=tags, platform=platform, everything=bool(include_stopped), limit=200))
-                page['saves'] = pages.saves_view(listed, everything, pages.version_titles(status['state']))
-                page['platform_names'] = [p['name'] for p in self._platform_rows()]
-            return page
+        self.refresh_commands()
+        ready = self.feature('saves')['state'] == 'ready'
+        plain = not (query or tags or platform) and include_stopped
+        platforms = self.feature('platforms')['state'] == 'ready'
+        calls = [('status',)]
+        if ready:
+            calls.append(tuple(self._future_args('saves.list', everything=True, limit=200)))
+            if not plain:
+                calls.append(tuple(self._future_args('saves.list', query=query, tag=tags, platform=platform,
+                                                     everything=bool(include_stopped), limit=200)))
+            if platforms:
+                calls.append(tuple(self._future_args('platform.list')))
+        got = list(self.engine.runs(calls))
+        status = got.pop(0)
+        self.last_revision = status['state']['revision']
+        page = dict(self._chrome(status), saves=None)
+        if ready:
+            everything = got.pop(0)
+            listed = everything if plain else got.pop(0)
+            page['saves'] = pages.saves_view(listed, everything, pages.version_titles(status['state']))
+            page['platform_names'] = [p['name'] for p in pages.platforms_view(got.pop(0))['items']] if platforms else []
+        return page
 
     def save_text(self, identifier) -> dict:
         """一条收藏的原文和你当时点头的那句话。"""
         check_id(identifier)
-        with self.lock:
-            shown = self.engine.run(*self._future_args('saves.show', id=identifier))
-            return dict(ok=True, save=pages.save_detail(shown, self.engine.run('status')['state']))
+        shown, status = self.engine.runs([tuple(self._future_args('saves.show', id=identifier)), ('status',)])
+        return dict(ok=True, save=pages.save_detail(shown, status['state']))
 
     def _platform_rows(self) -> list:
         if self.feature('platforms')['state'] != 'ready':
@@ -448,23 +537,23 @@ class Workbench:
         return pages.platforms_view(self.engine.run(*self._future_args('platform.list')))['items']
 
     def platforms(self) -> dict:
-        with self.lock:
-            self.refresh_commands()
-            status = self.engine.run('status')
-            page = dict(self._chrome(status), platforms=None, inbox_ready=self.feature('inbox')['state'] == 'ready')
-            if page['features']['platforms']['state'] == 'ready':
-                page['platforms'] = pages.platforms_view(self.engine.run(*self._future_args('platform.list')))
-            return page
+        self.refresh_commands()
+        ready = self.feature('platforms')['state'] == 'ready'
+        got = self.engine.runs([('status',)] + ([tuple(self._future_args('platform.list'))] if ready else []))
+        status = got[0]
+        self.last_revision = status['state']['revision']
+        page = dict(self._chrome(status), platforms=None, inbox_ready=self.feature('inbox')['state'] == 'ready')
+        if ready:
+            page['platforms'] = pages.platforms_view(got[1])
+        return page
 
     def platform(self, name) -> dict:
         """一个平台的档案和历史版本；还没建档的，带上建档要问的问题。"""
         name = clean_text(name, 40, '平台')
-        with self.lock:
-            shown = self.engine.run(*self._future_args('platform.show', name=name, history=True))
-            init = None
-            if shown.get('status') != 'confirmed':
-                init = self.engine.run(*self._future_args('platform.init', name=name))
-            return dict(ok=True, platform=pages.platform_detail(shown, init))
+        # 建档要问的问题只读不写，和档案一起取，用不上就丢掉
+        shown, init = self.engine.runs([tuple(self._future_args('platform.show', name=name, history=True)),
+                                        tuple(self._future_args('platform.init', name=name))])
+        return dict(ok=True, platform=pages.platform_detail(shown, None if shown.get('status') == 'confirmed' else init))
 
     # ---- 写：稿件 ----
     def save_version(self, task_id, base_id, paragraphs) -> dict:

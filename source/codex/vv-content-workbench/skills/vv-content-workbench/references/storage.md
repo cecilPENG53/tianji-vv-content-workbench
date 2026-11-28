@@ -4,11 +4,16 @@
 
 个人业务记录变更使用`--expected-revision`（兼容`--expected`），来自最近status。低层record_store CLI不能提交。普通commit同样运行schema、来源文件验证和深度不可变规则，不能跳过业务保护。连接状态是独立运行配置，使用同一工作区锁和原子写入/读回，不改变个人快照revision。
 
+校验记号：读取时会在`indexes/verified-head.json`记下最近一次完整核对过的快照（编号和哈希）以及各快照、原话、证据、正文文件的大小和修改时间。之后的读取只读最新快照，核对它和记号里那份快照的哈希；大小和修改时间都没变、对应记录也没变的文件不再逐个重读，变了的、新增的照旧全部核对，记号缺失、损坏或对不上就整条快照链和全部文件重新核对。提交时只核对这次新增的文件，提交后更新记号。记号是可重建的运行文件，不进快照，删掉只会让下一次读取做完整核对。`doctor`始终做完整核对，不看记号：在原处改动旧快照又把大小和修改时间改回原样，平常的读取发现不了，doctor能发现；这和core-policy一样，不防拥有本机写权限的人。
+
+`batch --input <calls.json>`在一个进程里跑多条只读命令，资料只加载和核对一次。输入是`{"calls":[["status"],["inbox","list","--status","pending"],["platform","list"]]}`，1到50条，每条是一条命令的参数，不写`--workspace`（统一用batch的）。只接受只读命令：status、context、consent show、preference list、inbox list、saves list/show、platform list/show/init、flow list/show、candidates show、modules list、learning list、artifact validate、knowledge sync-status、connection status、tools title/duration；写命令被拒，其他条照常返回。结果是`{"results":[{"ok":true,"result":…},{"ok":false,"error":…,"exit_code":2}]}`，顺序和输入一致，一条失败不影响其他条。天机工作台网页每页用它一次读完。
+
 ## 可运行接口
 
 ```text
 workbench.py init --workspace <W> [--synthetic]
 workbench.py status --workspace <W>
+workbench.py batch --workspace <W> --input <calls.json>
 workbench.py connection setup --workspace <W>
 workbench.py connection diagnose --workspace <W>
 workbench.py connection status --workspace <W>
