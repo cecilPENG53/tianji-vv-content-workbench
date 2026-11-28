@@ -104,7 +104,8 @@ def index(path):
     write_json(child(root,'indexes/knowledge.json'),value)
     return dict(indexed=len(rows),state_changed=False)
 
-def search(task,platform='',query='',limit=5,path=None):
+def search(task,platform='',query='',limit=5,path=None,_all=False):
+    """Ranked candidates, at most limit of them. _all is for bundle only: already-read evidence is matched against every candidate, so a method read earlier is not dropped for ranking below the first 30 (the synced library adds over a hundred documents)."""
     require(type(limit) is int and 1<=limit<=30,'limit范围1—30')
     routes=read_json(SKILL/'knowledge/routes.json')
     require(task in routes,'任务未注册')
@@ -127,7 +128,7 @@ def search(task,platform='',query='',limit=5,path=None):
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
     remote=read_json(SKILL/'knowledge/remote-library.json')
     receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
-    return dict(status=status,candidates=ranked[:limit],platform_route=route,retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
+    return dict(status=status,candidates=ranked if _all else ranked[:limit],platform_route=route,retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
 
 def materialize(root,state,source_id,body,source_type,locator,used_for,mode,permitted_uses,version,origin=None,published_at=None):
     require(body.strip() and locator.strip() and used_for.strip(),'正文、定位与用途不能为空')
@@ -188,25 +189,65 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
     if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
     task=find(state['tasks'],task_id) if task_id else None
     if task: require(platform_name(task['platform'])==platform_name(platform) and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
-    output=dict(learner_id=state['learner_id'],revision=state['revision'],profile_revision=state['profile_revision'],synthetic=state['synthetic'],active_positioning=position,task=None,facts=[],active_preferences=[],source_weights=weights(state['settings']['weight_preset']),degraded=False,omitted_count=0)
+    output=dict(learner_id=state['learner_id'],revision=state['revision'],profile_revision=state['profile_revision'],synthetic=state['synthetic'],active_positioning=None,task=None,facts=[],active_preferences=[],source_weights=weights(state['settings']['weight_preset']),degraded=False,omitted_count=0,trimmed=[])
+    size=lambda:len(json.dumps(output,ensure_ascii=False))
+    full_task=None
     if task:
         brief=find(task['briefs'],task['brief_ref']) if task['brief_ref'] else None
-        output['task']=dict(id=task['id'],state=task['state'],selected_refs=task['selected_refs'],brief=brief,requires_revalidation=task['requires_revalidation'])
-    for key,rows in [('active_preferences',prefs),('facts',facts)]:
-        for row in rows:
-            output[key].append(row)
-            if len(json.dumps(output,ensure_ascii=False))>budget:
-                output[key].pop(); output['omitted_count']+=1
+        full_task=dict(id=task['id'],state=task['state'],selected_refs=task['selected_refs'],brief=brief,requires_revalidation=task['requires_revalidation'])
     # A private literal must not leak via a derived positioning or task brief either.
     private=[f['text'] for f in state['facts'] if public and not effective_permissions(state,f)['use_in_public_content']]
+    leaks=lambda value:any(text in json.dumps(value,ensure_ascii=False) for text in private)
+    if position and leaks(position):position=None
+    if full_task and leaks(full_task):full_task=None
+    rows=[('active_preferences',slim_preference(p)) for p in prefs]+[('facts',slim_fact(f)) for f in facts]
+    def fill(limit):
+        # Preferences first, then facts by relevance. One that does not fit is left for a later pass; a shorter one after it may still fit.
+        for item in list(rows):
+            key,row=item;output[key].append(row)
+            if size()>limit:output[key].pop()
+            else:rows.remove(item)
+    # The person's own preferences and facts go in first, leaving room only for the short views of the task and positioning, so a long brief cannot squeeze them out.
+    reserve=sum(len(json.dumps(short(full),ensure_ascii=False)) for full,short in ((full_task,compact_task),(position,compact_position)) if full)
+    fill(budget-reserve)
+    # Short views first; each is then shown whole if that still fits.
+    parts=[(key,full,short) for key,full,short in (('task',full_task,compact_task),('active_positioning',position,compact_position)) if full]
+    for key,full,short in parts:output[key]=short(full)
     for key in ('active_positioning','task'):
-        if any(text in json.dumps(output[key],ensure_ascii=False) for text in private): output[key]=None
-    for key in ('task','active_positioning'):
-        if len(json.dumps(output,ensure_ascii=False))>budget: output[key]=None
+        if size()>budget and output[key] is not None:output[key]=None;output['trimmed'].append(key)
+    for key,full,short in parts:
+        if output[key] is None:continue
+        output[key]=full
+        if size()>budget:output[key]=short(full);output['trimmed'].append(key)
+    fill(budget)
+    output['omitted_count']=len(rows)
     output['degraded']=not output['facts'] or output['omitted_count']>0
-    while len(json.dumps(output,ensure_ascii=False))>budget and (output['facts'] or output['active_preferences']):
+    while size()>budget and (output['facts'] or output['active_preferences']):
         (output['facts'] or output['active_preferences']).pop(); output['omitted_count']+=1
     return output
+
+FACT_KEEP=('id','kind','section','text','status','source_refs')
+
+def slim_fact(fact):
+    """What writing needs from a fact. Consent and provenance are already applied by the filter above; the whole row is in status."""
+    row={k:fact[k] for k in FACT_KEEP}
+    row.update({k:fact[k] for k in ('valid_from','valid_to','previous_id') if fact.get(k)})
+    return row
+
+def slim_preference(pref):
+    return {k:pref[k] for k in ('id','rule','platform','purpose')}
+
+BRIEF_KEEP=('audience','mission','selected_topic_id','selected_hook_id','stance','takeaway','tone','forbidden_patterns','cta','platform','format','target_duration_seconds')
+POSITION_KEEP=('industry','audience','need','service','role','difference','boundaries','credibility','content_pillars')
+
+def compact_task(task):
+    """The task with its brief cut to the fields writing leans on; the whole brief stays readable with a larger context budget or status."""
+    brief=task['brief']
+    short=dict(id=brief['id'],parent_id=brief.get('parent_id'),fields={k:brief['fields'][k] for k in BRIEF_KEEP if k in brief['fields']},view='compact') if brief else None
+    return dict(task,brief=short)
+
+def compact_position(position):
+    return dict(id=position['id'],profile_revision=position.get('profile_revision'),fields={k:position['fields'][k] for k in POSITION_KEEP if k in position['fields']},view='compact')
 
 CARD_LIMIT=5
 
@@ -286,11 +327,19 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
     # The usage notes that go with saves are paid for out of the method share, so the fixed structure reserve stays what it was.
     save_notes=dict(saves_rule=saves_service.RULE,saves_next_action=saves_service.USED_ACTION+(saves_service.PROMOTE_ACTION if any(x['suggest_promote'] for x in saves) else '')) if saves else {}
     method_budget=knowledge_budget-learning_chars-save_chars-(len(json.dumps(save_notes,ensure_ascii=False)) if saves else 0)
-    candidate_ids={c['source_id'] for c in search(task_type,platform,query,30,path)['candidates']}
+    candidates=search(task_type,platform,query,30,path,_all=True)['candidates']
+    candidate_ids={c['source_id'] for c in candidates}
+    candidate_rank={c['source_id']:i for i,c in enumerate(candidates)}
+    current_versions={m['id']:m['version'] for m in methods()}
     result=dict(source_weights=w,semantics='decision_preference_not_measured_internal_contribution',personal=personal,learnings=learnings,saves=saves,method_evidence=[],guidance_only_rule=GUIDANCE_ONLY,target_budgets=dict(personal=personal_budget,knowledge=knowledge_budget,learnings=knowledge_budget//2,saves=knowledge_budget//4),actual_characters=dict(personal=len(json.dumps(personal,ensure_ascii=False)),learnings=learning_chars,saves=save_chars,knowledge=0),degraded=False,missing=[],read_ids=[])
     result.update(save_notes)
-    for e in s['evidence']:
+    # Best-ranked source first, its latest reading only, and never a reading of an older version of a packaged method.
+    seen=set()
+    for e in sorted(reversed(s['evidence']),key=lambda e:candidate_rank.get(e['source_id'],999)):
         if e['source_type']!='method' or e['source_id'] not in candidate_ids or not {'public_content','personalization'}&set(effective_uses(s,e)):continue
+        if e['source_id'] in seen:continue
+        if e['source_id'] in current_versions and e['source_version']!=current_versions[e['source_id']]:continue
+        seen.add(e['source_id'])
         row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}
         row['usage']='citable' if 'public_content' in effective_uses(s,e) else 'guidance_only'
         if e['source_id'].startswith('REF-FEISHU-'):

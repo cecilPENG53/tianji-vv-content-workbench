@@ -34,13 +34,14 @@ def options(path,expected,task_id,stage,rows):
         t=find(s['tasks'],task_id)
         if stage=='hooks': require(t['selected_refs']['topic_id'],'先选定选题')
         from retrieval_service import weights
-        preset='hooks' if stage=='hooks' else 'general'; w=weights(preset)
+        # Hooks always rank by the hooks preset; topics by the preset the task's own type registers (general when it registers none).
+        preset='hooks' if stage=='hooks' else next((r.get('weight_preset') for r in read_json(SKILL/'assets/workflow-registry.json')['modules'] if r['task_type']==t['task_type'] and r['mode']==t['mode']),None) or 'general'; w=weights(preset)
         scores=[]
         for row in rows:
             require(all(0<=n<=5 for n in row['scores'].values()),'候选评分范围0—5')
             for ref in row['evidence_refs']: find(s['evidence'],ref)
             for ref in row['personal_refs']: find(s['facts'],ref)
-            scores.append(dict(id=row['id'],score=round(sum(w[k]*row['scores'][k] for k in w),3),meaning='仅本轮适配排序，不是爆款概率'))
+            scores.append(dict(id=row['id'],score=round(sum(w[k]*row['scores'][k] for k in w),3),weight_preset=preset,meaning='仅本轮适配排序，不是爆款概率'))
         t[stage].extend(copy.deepcopy(rows)); t['state']='selection_pending'
         event(s,'task',task_id,'transition',details=dict(stage=stage))
         return dict(option_ids=[r['id'] for r in rows],ranking=scores,mechanism_count=len({r['mechanism'] for r in rows}),semantic_diversity_review_required=True)
