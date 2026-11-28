@@ -242,6 +242,39 @@ def validation_view(outcome: dict, saved_reminders=None) -> dict:
 
 
 # ---------- 首页 ----------
+def flow_link(flow: dict) -> str:
+    return '/create#flow=' + flow['id'] + '&station=' + str(flow['current'])
+
+
+def flow_title(flow: dict) -> str:
+    return short(flow.get('title') or '创作流程', 30)
+
+
+def open_groups(state: dict, flow: dict) -> list:
+    """这条流程当前这一站还没选的候选组（被新的一组替代的不算）。"""
+    replaced = {g['replaces'] for g in state.get('candidate_groups', []) if g.get('replaces')}
+    rows = []
+    for g in state.get('candidate_groups', []):
+        if g['flow_id'] != flow['id'] or g['station'] != flow['current'] or g['id'] in replaced:
+            continue
+        last = g['history'][-1] if g['history'] else None
+        if last is None or last['action'] != 'select':
+            rows.append(g)
+    return rows
+
+
+def last_flow_view(state: dict) -> dict | None:
+    """上次停在哪：最近动过、还在进行的那条创作流程。"""
+    active = [f for f in state.get('flows', []) if f['state'] == 'active']
+    if not active:
+        return None
+    flow = max(active, key=lambda f: f['updated_at'])
+    station = flow['stations'][flow['current'] - 1]['name'] if flow['stations'] else ''
+    waiting = bool(open_groups(state, flow)) or flow['waiting']
+    return dict(id=flow['id'], title=flow_title(flow), current=flow['current'], total=len(flow['stations']), station=station,
+                waiting=waiting, touched_at=flow['updated_at'], link=flow_link(flow))
+
+
 def last_view(state: dict) -> dict | None:
     """上次停在哪：最近动过的那篇。"""
     rows = [draft_row(state, t) for t in state.get('tasks', [])]
@@ -281,6 +314,17 @@ def waiting_view(state: dict, can_confirm_preference: bool) -> dict:
         if session['state'] == 'review_pending':
             items.append(dict(kind='report', id=session['id'], when=None,
                               text=views.SESSION_TYPES.get(session['session_type'], '采访') + '做完了，人物报告等你核对。'))
+    for flow in state.get('flows', []):
+        if flow['state'] != 'active' or flow['rhythm'] != 'step':
+            continue
+        groups = open_groups(state, flow)
+        if not groups and not flow['waiting']:
+            continue
+        station = flow['stations'][flow['current'] - 1]['name'] if flow['stations'] else ''
+        count = sum(sum(len(s['items']) for s in g['sections']) for g in groups)
+        text = ('《%s》停在第 %d 站“%s”，有 %d 个候选等你选。' % (flow_title(flow), flow['current'], station, count) if groups
+                else '《%s》停在第 %d 站“%s”，等你拿主意。' % (flow_title(flow), flow['current'], station))
+        items.append(dict(kind='flow', id=flow['id'], when=flow['updated_at'], text=text, link=flow_link(flow), has_candidates=bool(groups)))
     candidates = [p for p in state.get('positionings', []) if p['id'] != state.get('active_positioning_id')]
     if candidates and not state.get('active_positioning_id'):
         items.append(dict(kind='positioning', id=candidates[-1]['id'], when=candidates[-1]['created_at'],
@@ -339,6 +383,19 @@ def timeline_view(state: dict, notes: list, limit: int = 40) -> list:
         add(reference['created_at'], ('收进学习库：' if learned else '登记了一份资料：') + short(reference['title']), 'you')
     for save in state.get('saves', []):
         add(save['created_at'], '收藏箱里存了一条：' + short(save['gist']), 'you', '/saves')
+    flows = {f['id']: f for f in state.get('flows', [])}
+    for flow in flows.values():
+        add(flow['created_at'], '开了一条创作流程：《%s》。' % flow_title(flow), 'tianji', '/create#flow=' + flow['id'])
+    for g in state.get('candidate_groups', []):
+        flow = flows.get(g['flow_id'])
+        if not flow:
+            continue
+        link = '/create#flow=' + flow['id'] + '&station=' + str(g['station'])
+        add(g['created_at'], '天机在《%s》第 %d 站出了一组候选，等你选。' % (flow_title(flow), g['station']), 'tianji', link)
+        for e in g['history']:
+            if e['action'] == 'select':
+                said = '交给天机挑' if e['delegated'] else '这一组都不要' if e['declined'] else '选定了一个'
+                add(e['created_at'], '你在《%s》第 %d 站%s。' % (flow_title(flow), g['station'], said), 'you', link)
     for profile in state.get('platform_profiles', []):
         add(profile['created_at'], '定了%s的平台档案（第 %d 版）。' % (profile['platform'], profile['version']), 'you', '/platforms')
     for change in state.get('consent_events', []):
@@ -401,7 +458,7 @@ def home_view(status: dict, notes: list | None, can_confirm_preference: bool) ->
     return dict(
         workspace=dict(name=views.file_name(status['workspace']), synthetic=bool(state.get('synthetic')),
                        revision=state['revision'], updated_at=state['updated_at']),
-        last=last_view(state), timeline=timeline, waiting=waiting_view(state, can_confirm_preference),
+        last=last_view(state), last_flow=last_flow_view(state), timeline=timeline, waiting=waiting_view(state, can_confirm_preference),
         draft_count=len(state.get('tasks', [])))
 
 

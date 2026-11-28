@@ -127,10 +127,14 @@ def save(path,expected,flow_id,station,data,replaces=None):
             require((old['flow_id'],old['station'])==(flow_id,n),f'{replaces} 不是这条流程这一站的候选组，不能被这一组替代')
             require(group_status(old)!='merged' and replaces not in replaced_groups(s),f'{replaces} 已经合稿或已经被替代过，不能再被替代')
         s['candidate_groups'].append(row)
+        # R-038: a group replacing an earlier one changes a choice a tied task may already carry.
+        review=needs_review(s,flow) if replaces else None
         # One step at a time: candidates on the current station mean the person has something to choose.
         if flow['rhythm']=='step' and n==flow['current']:flow['waiting']=True
         flow_service.touch(flow)
-        return dict(group_id=gid,flow_id=flow_id,station=n,kind=row['kind'],sections=len(sections),items=sum(len(x['items']) for x in sections),extras=len(extras),replaces=replaces,flow_waiting=flow['waiting'],drafted_by='host')
+        out=dict(group_id=gid,flow_id=flow_id,station=n,kind=row['kind'],sections=len(sections),items=sum(len(x['items']) for x in sections),extras=len(extras),replaces=replaces,flow_waiting=flow['waiting'],drafted_by='host')
+        if review:out['task_requires_revalidation']=review
+        return out
     outcome=mutate(path,expected,op);result=outcome['result']
     root,_,saved=workspace(path)
     shown=view(root,saved,get(saved,gid))
@@ -245,8 +249,76 @@ def reopen(path,expected,group_id,quote,via=None):
         group['history'].append(dict(action='reopen',item_id=None,delegated=False,declined=False,confirmation_ref=turn['id'],created_at=now()))
         event(s,'candidate_group',group_id,'transition',confirmation_ref=turn['id'],details=dict(state='open',flow_id=flow['id'],station=group['station']))
         if flow['rhythm']=='step' and group['station']==flow['current']:flow['waiting']=True
+        review=needs_review(s,flow)
         flow_service.touch(flow)
-        return dict(group_id=group_id,status='open',confirmation_turn_id=turn['id'],raw_file='raw/'+turn['id']+'.json',confirmed_via=via,flow_waiting=flow['waiting'])
+        out=dict(group_id=group_id,status='open',confirmation_turn_id=turn['id'],raw_file='raw/'+turn['id']+'.json',confirmed_via=via,flow_waiting=flow['waiting'])
+        if review:out.update(task_requires_revalidation=review,next_action='本人重新选好以后，用 candidates promote 把新的选择带进任务 '+review+'（换掉任务里已有的选择要本人的原话 --quote）')
+        return out
+    return mutate(path,expected,op)
+
+# ---- R-038: the topic and the opening chosen in a flow become the writing task's own selection, so the opening gate covers flow drafts too ----
+PROMOTE_STAGES=dict(topic=('topics','topic_id'),hook=('hooks','hook_id'))
+
+def needs_review(state,flow):
+    """A choice in a flow changed (reopened, or a group replaced): a task the flow is tied to has to be checked again."""
+    task=next((t for t in state['tasks'] if t['id']==flow['task_id']),None) if flow['task_id'] else None
+    if task:task['requires_revalidation']=True
+    return task['id'] if task else None
+
+def promoted(task,group_id=None,flow_id=None):
+    """Options of this task that came from a candidate group (of this group, or of any group of this flow)."""
+    rows=[(stage,o) for stage,(pool,_) in PROMOTE_STAGES.items() for o in task[pool] if isinstance(o.get('extensions'),dict) and o['extensions'].get('source_group')]
+    return [(stage,o) for stage,o in rows if (group_id is None or o['extensions']['source_group']==group_id) and (flow_id is None or o['extensions'].get('source_flow')==flow_id)]
+
+def promote(path,expected,group_id,task_id,stage,item=None,field='text',quote=None,via=None):
+    """Copy the one candidate the person chose (or the one the host used, when they handed the choice over) into the task as its topic or hook option and select it.
+    The selection rests on the person's words from candidates select; replacing a selection the task already has needs their words again (--quote)."""
+    require(stage in PROMOTE_STAGES,'--stage 只能是 topic（选题）或 hook（开头）')
+    items=as_items(item);quote=str(quote or '').strip();via=check_via(via or 'chat');reject_secrets(quote)
+    def op(root,s):
+        group=get(s,group_id);flow=flow_service.get(s,group['flow_id']);task=find(s['tasks'],task_id);status=group_status(group)
+        require(status in ('selected','merged'),dict(open='这一组本人还没选，也没有交给天机挑：先等本人选（candidates select），再带进任务',declined='本人说这一组都不要，没有可以带进任务的选择').get(status,''),6)
+        require(group_id not in replaced_groups(s),'这一组已经被新的一组替代，请带新的一组里本人选的')
+        require(flow['task_id'] in (None,task_id),f"这条流程关联的是任务 {flow['task_id']}，不能带进别的任务")
+        last=[e for e in group['history'] if e['action']=='select'][-1];chosen=picked(last)
+        if last['delegated']:
+            require(len(items)==1 and items[0] in item_ids(group),'本人把这一组交给天机挑：用 --item 写明实际用的是哪一个候选（只能一个）')
+            used=items[0]
+        else:
+            require(len(chosen)==1,'选题和开头只能带一个：本人在这一组选了几个，用 candidates reopen 请本人重新选一个')
+            require(not items or items==chosen,f"本人选定的是 {labels(group,chosen)}，只能带这一个",6)
+            used=chosen[0]
+        require(used in item_ids(group),'本人选的是额外选项，不是候选，不能当选题或开头')
+        section,candidate=next((x,i) for x in group['sections'] for i in x['items'] if i['id']==used)
+        text=str((candidate.get('fields') or {}).get(field) or '').strip() if field else ''
+        text=text or str(candidate.get('name') or '').strip()
+        require(text,f'这个候选没有“{field}”这一栏，也没有名字；用 --field 写明哪一栏是{"开头" if stage=="hook" else "选题"}的文字')
+        pool,key=PROMOTE_STAGES[stage];old=task['selected_refs'][key]
+        oid=uid('HOOK' if stage=='hook' else 'TOPIC')
+        mechanism=str(section.get('name') or '').strip() or group['title']
+        option=dict(id=oid,text=text,mechanism=mechanism,evidence_refs=[],personal_refs=[],scores=dict(personal=0,knowledge=0,ai_suggestion=0),
+                    reasons=dict(personal='本人在候选组里选定（或交给天机挑），不再排序',knowledge='候选来自'+(mechanism or '流程这一站'),ai_suggestion='宿主起草的候选'),
+                    assumptions=['候选是宿主起草的，效果待验证'],tradeoff='沿用本人在流程里的选择',
+                    extensions=dict(source_group=group_id,source_flow=flow['id'],source_item=used,method_set=candidate.get('method_set'),delegated=bool(last['delegated']),selection_ref=last['confirmation_ref']))
+        ref=last['confirmation_ref']
+        if old and old!=oid:
+            from profile_service import confirmation_turn
+            require(quote,'这个任务已经选过'+('开头' if stage=='hook' else '选题')+'：换成流程里的这一个，需要本人要换的原话（--quote）',6)
+            ref=confirmation_turn(root,s,quote,'select_'+stage,oid,via=via)['id']
+        task[pool].append(option);task['selected_refs'][key]=oid
+        if stage=='topic' and old and old!=oid:task['selected_refs']['hook_id']=None
+        # A brief or draft made before this choice no longer matches it: the brief has to be saved again, and the next draft has to open with this hook.
+        brief=find(task['briefs'],task['brief_ref'])['fields'] if task['brief_ref'] else None
+        if brief and (brief['selected_topic_id'],brief['selected_hook_id'])!=(task['selected_refs']['topic_id'],task['selected_refs']['hook_id']):
+            task['brief_ref']=None;task['selected_refs']['brief_version_id']=None
+        if task['versions'] or old:task['requires_revalidation']=True
+        task['state']='drafting';task['quality_state']='not_checked'
+        if flow['task_id'] is None:flow['task_id']=task_id
+        event(s,'task',task_id,'select',oid,ref,dict(stage=stage,previous_id=old,source_group=group_id,delegated=bool(last['delegated'])))
+        flow_service.touch(flow)
+        out=dict(task_id=task_id,stage=stage,option_id=oid,text=text,source_group=group_id,source_item=used,delegated=bool(last['delegated']),replaced=old,selected_refs=dict(task['selected_refs']),confirmation_ref=ref,brief_cleared=task['brief_ref'] is None and brief is not None)
+        out['next_action']=('简报要按新的选择重存（workflow brief）；' if out['brief_cleared'] else '')+('下一版稿件要以这个开头起头，再用 workflow add-version 存' if stage=='hook' else '接着定开头（流程里本人选的开头也用 candidates promote --stage hook 带进来）')
+        return out
     return mutate(path,expected,op)
 
 def merge(path,expected,group_id,item=None,version_id=None):

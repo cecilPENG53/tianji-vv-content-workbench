@@ -10,7 +10,7 @@
 - 只是问一句、改一句话、查资料，不开流程。
 
 ```text
-workbench.py flow start --workspace <W> --module <目录里的id> --title "<这件事的标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID>] [--station "<站名>" ...] --expected-revision <N>
+workbench.py flow start --workspace <W> --module <目录里的id> --title "<这件事的标题>" [--rhythm step|once] [--quote "<本人要求一口气做完的原话>"] [--via chat|workbench] [--task-id <任务ID> | --platform <平台> --purpose <使命>] [--station "<站名>" ...] --expected-revision <N>
 ```
 - `--module`必须是方法目录里的id。目录给这样本事定了站点的（两条主线、Vlog），站点照目录来，不能自定。目录没定站点的，默认只有一站（站名就是本事的名字）；确实要分几步时用`--station`自定站名，可重复，最多12站。
 - 返回`flow_id`（`FLOW-`开头）、站数和`next_action`。
@@ -93,6 +93,7 @@ workbench.py flow end --workspace <W> --id <FLOW-ID> [--abandon] --expected-revi
 workbench.py flow link --workspace <W> --id <FLOW-ID> [--task-id <任务ID>] [--version-id <稿件版本ID>] --expected-revision <N>
 ```
 - 流程里写出来的初稿、终稿，照旧走任务和稿件版本（`workflow start`、`workflow add-version`），质量门禁和审阅不变。
+- 选题和开头要带进任务（R-038）：两条主线开流程时用`--task-id`或`--platform`、`--purpose`关联写稿任务；本人在选题站、开头站选定以后，用`candidates promote --group <CAND-ID> --task <任务ID> --stage topic`或`--stage hook`带进去。主线是先写初稿、后定开头：开头带进任务后，之前的稿件对不上，再存一版以这个开头起头的终稿，门禁才会放行。不带进任务，导出门禁查不到开头，`flow end`会提醒。
 - 关联是可选的，只是让稿件页和创作页能互相跳转：流程可以关联一个任务（开流程时`--task-id`，或之后`flow link`），再关联这个任务里的稿件版本。关联只能加，不能改成别的任务。
 
 ## 网页读什么、留言带什么

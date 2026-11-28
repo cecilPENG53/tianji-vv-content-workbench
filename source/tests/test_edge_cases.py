@@ -188,4 +188,58 @@ class Edges(unittest.TestCase):
         self.assertEqual(proc.returncode,0,proc.stderr);out=json.loads(proc.stdout)
         self.assertEqual(out['result']['knowledge']['task_type'],'rewrite') if 'result' in out else self.assertEqual(out['knowledge']['task_type'],'rewrite')
 
+    @covers('R039')
+    def test_reworded_private_quote_is_still_blocked(self):
+        """R-039: a long private statement with a changed comma or a few characters cut off still blocks the draft and the export; a near-copy of a private fact does too."""
+        secret='去年亏了八十万，我没敢告诉家里人，一直自己扛着，后来才慢慢把账还清了。'
+        self.f.turn(secret,public=False)
+        t,_,h,_=self.f.chain()
+        for changed in (secret.replace('，','。',1),secret[3:],secret.replace(' ','')[:-4]):
+            v=self.f.version(t,h,text=h['text']+changed)
+            self.assertIn('正文含禁止公开的原文',v['validation']['blockers'],changed)
+        with self.assertRaises(WorkbenchError):qa.export(self.f.path,self.f.rev,t['id'],v['version_id'])
+        fact='我在杭州开了三家奶茶店，后来关掉了两家，现在只剩下滨江那一家还在营业。'
+        self.f.fact(fact,public=False)
+        v=self.f.version(t,h,text=h['text']+fact.replace('，','、'))
+        self.assertIn('正文含禁止公开的原文',v['validation']['blockers'])
+
+    @covers('R039')
+    def test_short_private_fact_does_not_wipe_context(self):
+        """R-039: a private fact as short as a city name no longer removes the positioning from context or blocks a draft that happens to contain it; a claim citing the words it came from is still blocked, and anything context holds back is named with a reason."""
+        p=self.f.position();c=self.f.confirm('positioning',p['id']);pf.confirm_positioning(self.f.path,self.f.rev,p['id'],c['id'])
+        short=self.f.fact('上海',public=False)
+        c=rt.context(self.f.path,'douyin','trust')
+        self.assertEqual(c['active_positioning']['id'],p['id']);self.assertNotIn('withheld',c)
+        t,_,h,_=self.f.chain()
+        v=self.f.version(t,h,text=h['text']+'上海的同学也可以先列材料清单。')
+        self.assertNotIn('正文含禁止公开的原文',v['validation']['blockers'])
+        e=self.f.evidence(short['source_refs'][0])
+        claim=dict(id=uid('C'),text_span='上海',claim_type='personal_fact',evidence_refs=[e['evidence_id']],support_status='supported',review_note='本人说过')
+        v=self.f.version(t,h,text=h['text']+'我在上海。',claims=[claim],evidence_refs=[e['evidence_id']])
+        self.assertIn('声明引用了未获准公开的事实',v['validation']['blockers'])
+        # A longer private fact that the positioning repeats still keeps it out, now with the reason.
+        self.f.fact('私下给过两位亲戚免费改文书',public=False)
+        q=copy.deepcopy(p);q.update(id=uid('POS'),profile_revision=self.f.state['profile_revision'],previous_id=p['id']);q['fields']['difference']='明确材料与判断过程，私下给过两位亲戚免费改文书'
+        pf.append(self.f.path,self.f.rev,'positionings',q);c=self.f.confirm('positioning',q['id']);pf.confirm_positioning(self.f.path,self.f.rev,q['id'],c['id'])
+        c=rt.context(self.f.path,'douyin','trust')
+        self.assertIsNone(c['active_positioning']);self.assertEqual([w['part'] for w in c['withheld']],['active_positioning'])
+
+    @covers('R037')
+    def test_read_several_sources_in_one_commit(self):
+        """R-037: knowledge read --input reads several method sections in one commit (one revision step, one receipt each); a bad entry writes nothing; the CLI takes either the single-source flags or --input, not both."""
+        ms=rt.methods()[:3];before=self.f.rev
+        out=rt.read_many(self.f.path,before,[dict(source_id=m['id'],locator=m['heading'],used_for='一次读三节') for m in ms])['result']
+        self.assertEqual((out['count'],[e['source_id'] for e in out['read']],self.f.rev),(3,[m['id'] for m in ms],before+1))
+        self.assertTrue(all((self.f.path/e['snapshot_ref']).exists() for e in out['read']))
+        rev=self.f.rev
+        with self.assertRaises(WorkbenchError):rt.read_many(self.f.path,rev,[dict(source_id=ms[0]['id'],locator=ms[0]['heading'],used_for='好的'),dict(source_id='M-none',locator='全文',used_for='不存在')])
+        with self.assertRaises(WorkbenchError):rt.read_many(self.f.path,rev,[dict(source_id=ms[0]['id'],locator=ms[0]['heading'],used_for='重复')]*2)
+        with self.assertRaises(WorkbenchError):rt.read_many(self.f.path,rev,[])
+        self.assertEqual(self.f.rev,rev)
+        payload=Path(self.tmp.name)/'reads.json';write_json(payload,dict(reads=[dict(source_id=ms[1]['id'],locator=ms[1]['heading'],used_for='命令行读')]))
+        engine=SKILL/'scripts/workbench.py'
+        run=lambda *a:subprocess.run([sys.executable,'-B','-X','utf8',str(engine),'knowledge','read','--workspace',str(self.f.path),'--expected-revision',str(self.f.rev),*a],capture_output=True,encoding='utf-8')
+        done=run('--input',str(payload));self.assertEqual(done.returncode,0,done.stderr);self.assertEqual(json.loads(done.stdout)['result']['count'],1)
+        self.assertNotEqual(run('--input',str(payload),'--source-id',ms[1]['id']).returncode,0)
+
 if __name__=='__main__':unittest.main(verbosity=2)

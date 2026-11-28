@@ -71,6 +71,21 @@ class Home(WithSite):
         self.assertEqual(self.site.page('/api/home')['inbox']['items'][0]['text'], '写一篇周三烘豆子的')
         self.assertIn('profile', self.site.post('/api/inbox/add', dict(text='再留一句'))[1])
 
+    def test_home_shows_flows_waiting_for_a_choice(self):
+        """R-038：流程停在一站等你选候选时，首页的“等你点头”“上次停在哪”“最近动态”都看得到这条流程。"""
+        flow = engine_write(self.workspace, 'flow', 'start', '--module', 'opening', '--title', '周三烘豆子的开头')['result']['flow_id']
+        engine_write(self.workspace, 'candidates', 'save', '--flow', flow, payload=dict(
+            kind='choice', title='两个开头选一个', columns=[dict(key='text', label='开头')],
+            sections=[dict(n=1, name='开头', items=[dict(fields=dict(text='合成开头甲')), dict(fields=dict(text='合成开头乙'))])]))
+        home = self.site.page('/api/home')
+        row = next(i for i in home['waiting']['items'] if i['kind'] == 'flow')
+        self.assertEqual((row['id'], row['has_candidates'], row['link']), (flow, True, '/create#flow=' + flow + '&station=1'))
+        self.assertIn('有 2 个候选等你选', row['text'])
+        self.assertEqual((home['last_flow']['id'], home['last_flow']['waiting']), (flow, True))
+        texts = [r['text'] for r in home['timeline']]
+        self.assertIn('天机在《周三烘豆子的开头》第 1 站出了一组候选，等你选。', texts)
+        self.assertIn('开了一条创作流程：《周三烘豆子的开头》。', texts)
+
     def test_pick_a_topic(self):
         """在候选里点一个选题：写进引擎，读回一致；已经选过的不能在网页上换。"""
         task, first, second = self.ids['waiting_task'], self.ids['waiting_topics'][0], self.ids['waiting_topics'][1]

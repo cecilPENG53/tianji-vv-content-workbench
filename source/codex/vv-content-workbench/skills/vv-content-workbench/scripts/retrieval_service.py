@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import re
 from common import *
-from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches,platform_profile
+from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches,platform_profile,private_facts,private_hits
 from schemas import PLATFORMS,canonical_platform,platform_name
 
 import knowledge_source
@@ -161,31 +161,44 @@ def materialize(root,state,source_id,body,source_type,locator,used_for,mode,perm
     state['evidence'].append(e)
     return e
 
+READ_MANY_LIMIT=10
+
 def read(path,expected,source_id,locator,used_for):
-    def op(root,s):
-        m=next((m for m in methods() if m['id']==source_id),None)
-        if m:
-            data=read_method(source_id)
-            require(locator in ('全文',data['heading'],data.get('locator')),'方法定位不匹配')
-            # The local edition records which packaged file the excerpt came from; the original keeps origin empty as before.
-            return materialize(root,s,source_id,data['body'],'method',data.get('locator',data['heading']),used_for,'local',['analysis','public_content','personalization'],data['version'],data['file'] if knowledge_source.LOCAL else None)
-        raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
-        if raw:
-            require(raw['kind']!='assistant_question','问题不属于本人证据')
-            perm=effective_scope(s,raw); uses=['analysis']
-            if perm['use_for_personalization']: uses.append('personalization')
-            if perm['use_in_public_content']: uses.append('public_content')
-            return materialize(root,s,source_id,raw['raw_text'],'personal',locator,used_for,'local',uses,'raw-v1')
-        r=find(s['references'],source_id)
-        require(r['enabled'] and active(s,'references',r),'知识源已停用',4)
-        require(r['path'],'远程链接需要实际正文读取回执',4)
-        body=child(root,r['path']).read_text(encoding='utf-8-sig')
-        require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
-        require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
-        uses=source_uses(r,s)
-        remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
-        return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
-    return mutate(path,expected,op)
+    return mutate(path,expected,lambda root,s:read_one(root,s,source_id,locator,used_for))
+
+def read_many(path,expected,reads):
+    """R-037: several sources read in one commit, so a host reading a few method sections at once does not race itself on the revision. All or nothing."""
+    require(isinstance(reads,list) and 0<len(reads)<=READ_MANY_LIMIT and all(isinstance(r,dict) for r in reads),f'reads 写成列表，1到{READ_MANY_LIMIT}条，每条 {{"source_id":…,"locator":…,"used_for":…}}')
+    for r in reads:
+        unknown=sorted(set(r)-{'source_id','locator','used_for'})
+        require(not unknown and all(isinstance(r.get(k),str) and r[k].strip() for k in ('source_id','locator','used_for')),'每条要有 source_id、locator、used_for 三个文字字段'+('，不认识：'+'、'.join(unknown) if unknown else ''))
+    keys=[(r['source_id'],r['locator']) for r in reads]
+    require(len(set(keys))==len(keys),'同一个来源的同一处不要读两次')
+    return mutate(path,expected,lambda root,s:dict(read=[read_one(root,s,r['source_id'],r['locator'],r['used_for']) for r in reads],count=len(reads)))
+
+def read_one(root,s,source_id,locator,used_for):
+    m=next((m for m in methods() if m['id']==source_id),None)
+    if m:
+        data=read_method(source_id)
+        require(locator in ('全文',data['heading'],data.get('locator')),'方法定位不匹配')
+        # The local edition records which packaged file the excerpt came from; the original keeps origin empty as before.
+        return materialize(root,s,source_id,data['body'],'method',data.get('locator',data['heading']),used_for,'local',['analysis','public_content','personalization'],data['version'],data['file'] if knowledge_source.LOCAL else None)
+    raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
+    if raw:
+        require(raw['kind']!='assistant_question','问题不属于本人证据')
+        perm=effective_scope(s,raw); uses=['analysis']
+        if perm['use_for_personalization']: uses.append('personalization')
+        if perm['use_in_public_content']: uses.append('public_content')
+        return materialize(root,s,source_id,raw['raw_text'],'personal',locator,used_for,'local',uses,'raw-v1')
+    r=find(s['references'],source_id)
+    require(r['enabled'] and active(s,'references',r),'知识源已停用',4)
+    require(r['path'],'远程链接需要实际正文读取回执',4)
+    body=child(root,r['path']).read_text(encoding='utf-8-sig')
+    require(digest(body)==r['source_version'],'知识源已变化，请登记新版本',5)
+    require(locator=='全文','本地源目前支持全文定位；引用时注明具体段落')
+    uses=source_uses(r,s)
+    remote_method=r['extensions'].get('remote_library_id')=='VV-FEISHU'
+    return materialize(root,s,source_id,body,'method' if remote_method else 'reference_content',locator,used_for,'host_reported' if remote_method else 'local',uses,r['source_version'],r['origin'])
 
 def ingest(path,expected,data):
     def op(root,s):
@@ -206,7 +219,9 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
     prefs=[p for p in state['preferences'] if p['status']=='active' and active(state,'preferences',p) and scope_matches(p['platform'],platform,True) and scope_matches(p['purpose'],purpose) and effective_permissions(state,p)['use_for_personalization'] and (not public or effective_permissions(state,p)['use_in_public_content'])]
     position=next((p for p in state['positionings'] if p['id']==state['active_positioning_id']),None)
     permitted_sources={r['id'] for r in state['raw_turns'] if effective_scope(state,r)['use_for_personalization'] and (not public or effective_scope(state,r)['use_in_public_content'])} | {e['evidence_id'] for e in state['evidence'] if 'personalization' in effective_uses(state,e) and (not public or 'public_content' in effective_uses(state,e))}
-    if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}): position=None
+    withheld=[]
+    if position and (not set(position['evidence_refs'])<=permitted_sources or not set(position['fields']['credibility'])<={f['id'] for f in facts}):
+        position=None;withheld.append(dict(part='active_positioning',reason='定位引用的原话或事实这次不能用（没有授权个性化'+('或公开' if public else '')+'，或已停用）'))
     task=find(state['tasks'],task_id) if task_id else None
     if task: require(platform_name(task['platform'])==platform_name(platform) and task['purpose']==purpose,'跨平台或使命须建立关联新任务')
     output=dict(learner_id=state['learner_id'],revision=state['revision'],profile_revision=state['profile_revision'],synthetic=state['synthetic'],active_positioning=None,task=None,facts=[],active_preferences=[],source_weights=weights(state['settings']['weight_preset']),degraded=False,omitted_count=0,trimmed=[])
@@ -216,10 +231,11 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
         brief=find(task['briefs'],task['brief_ref']) if task['brief_ref'] else None
         full_task=dict(id=task['id'],state=task['state'],selected_refs=task['selected_refs'],brief=brief,requires_revalidation=task['requires_revalidation'])
     # A private literal must not leak via a derived positioning or task brief either.
-    private=[f['text'] for f in state['facts'] if public and not effective_permissions(state,f)['use_in_public_content']]
-    leaks=lambda value:any(text in json.dumps(value,ensure_ascii=False) for text in private)
-    if position and leaks(position):position=None
-    if full_task and leaks(full_task):full_task=None
+    # R-039: the same test as the draft gate; what is left out is said, never silently dropped.
+    private=private_facts(state) if public else []
+    leaks=lambda value:private_hits(json.dumps(value,ensure_ascii=False),private)
+    if position and leaks(position):position=None;withheld.append(dict(part='active_positioning',reason='定位正文含未获准公开的事实原文，没有带进上下文；status 或 profile 里能看到全文'))
+    if full_task and leaks(full_task):full_task=None;withheld.append(dict(part='task',reason='任务简报或选项含未获准公开的事实原文，没有带进上下文；workflow 命令里能看到全文'))
     rows=[('active_preferences',slim_preference(p)) for p in prefs]+[('facts',slim_fact(f)) for f in facts]
     def fill(limit):
         # Preferences first, then facts by relevance. One that does not fit is left for a later pass; a shorter one after it may still fit.
@@ -241,6 +257,7 @@ def personal_context(state,platform,purpose,task_id=None,query='',budget=None,pu
         if size()>budget:output[key]=short(full);output['trimmed'].append(key)
     fill(budget)
     output['omitted_count']=len(rows)
+    if withheld:output['withheld']=withheld
     output['degraded']=not output['facts'] or output['omitted_count']>0
     while size()>budget and (output['facts'] or output['active_preferences']):
         (output['facts'] or output['active_preferences']).pop(); output['omitted_count']+=1

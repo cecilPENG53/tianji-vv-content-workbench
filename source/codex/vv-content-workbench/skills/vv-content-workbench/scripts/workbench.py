@@ -74,6 +74,7 @@ def parser():
     c=cmd('save',groups['platform'],True);c.add_argument('--platform',required=True);c.add_argument('--input',required=True);c.add_argument('--quote');via(c)
     c=cmd('start',groups['flow'],True);c.add_argument('--module',required=True);c.add_argument('--title',required=True);c.add_argument('--rhythm',choices=['step','once'],default='step')
     c.add_argument('--quote',help='只在 --rhythm once 时用：本人要求一口气做完的原话');via(c);c.add_argument('--task-id',dest='task_id');c.add_argument('--station',action='append',help='方法目录没有给这样本事定站点时，自定站名；可重复')
+    c.add_argument('--platform',help='只给两条主线：开流程时同时开一个写稿任务，和 --purpose 一起写');c.add_argument('--purpose')
     c=cmd('save-station',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True)
     c=cmd('advance',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--to',type=int,help='直接去第几站；不写就是下一站')
     c=cmd('wait',groups['flow'],True);c.add_argument('--id',required=True);c.add_argument('--clear',action='store_true')
@@ -87,6 +88,8 @@ def parser():
     c.add_argument('--quote',help='本人做出这个选择的原话；网页点选不带时由引擎写一句固定的话');via(c)
     c=cmd('keep',groups['candidates']);c.add_argument('--group',required=True);c.add_argument('--item',required=True);c.add_argument('--remove',action='store_true')
     c=cmd('reopen',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--quote');via(c)
+    c=cmd('promote',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--task',required=True);c.add_argument('--stage',required=True,choices=['topic','hook'])
+    c.add_argument('--item',help='本人交给天机挑时，写明实际用的是哪个候选');c.add_argument('--field',default='text',help='候选的哪一栏是选题或开头的文字，默认 text');c.add_argument('--quote',help='任务里已经有选择、要换成这一个时，本人要换的原话');via(c)
     c=cmd('merge',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',action='append',help='本人交给天机挑时，写明实际用的是哪个候选；多选的组只合其中一部分时逐个写明');c.add_argument('--version-id',dest='version_id')
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
     c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
@@ -106,7 +109,7 @@ def parser():
         c=cmd(name,groups['knowledge'],name in ('register','read','ingest'))
         if name in ('register','ingest'):c.add_argument('--input',required=True)
         if name=='sync':c.add_argument('--max-documents',type=int,default=20);c.add_argument('--refresh',action='store_true');c.add_argument('--consent-ref')
-        if name=='read':c.add_argument('--source-id',required=True);c.add_argument('--locator',required=True);c.add_argument('--used-for',required=True)
+        if name=='read':c.add_argument('--source-id');c.add_argument('--locator');c.add_argument('--used-for');c.add_argument('--input',help='一次读几处：{"reads":[{"source_id":…,"locator":…,"used_for":…}]}，最多10条，一次提交')
         if name=='search':c.add_argument('--task-type',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
         if name=='bundle':
             c.add_argument('--task-type',required=True);c.add_argument('--platform',required=True);c.add_argument('--purpose',required=True);c.add_argument('--task');c.add_argument('--query',default='');c.add_argument('--budget',type=int,default=8000)
@@ -175,7 +178,7 @@ def run(a):
         import flow_service as m
         if a.action=='list':return m.listing(a.workspace,a.all)
         if a.action=='show':return m.show(a.workspace,a.id,a.all_versions)
-        if a.action=='start':return m.start(a.workspace,a.expected,dict(module=a.module,title=a.title,rhythm=a.rhythm,quote=a.quote,via=a.via,task_id=a.task_id,stations=a.station))
+        if a.action=='start':return m.start(a.workspace,a.expected,dict(module=a.module,title=a.title,rhythm=a.rhythm,quote=a.quote,via=a.via,task_id=a.task_id,stations=a.station,platform=a.platform,purpose=a.purpose))
         if a.action=='save-station':return m.save_station(a.workspace,a.expected,a.id,a.station,read_json(a.input))
         if a.action=='advance':return m.advance(a.workspace,a.expected,a.id,a.to)
         if a.action=='wait':return m.wait(a.workspace,a.expected,a.id,a.clear)
@@ -188,6 +191,7 @@ def run(a):
         if a.action=='save':return m.save(a.workspace,a.expected,a.flow,a.station,read_json(a.input),a.replaces)
         if a.action=='select':return m.select(a.workspace,a.expected,a.group,a.item,a.delegate,a.none,a.quote,a.via)
         if a.action=='reopen':return m.reopen(a.workspace,a.expected,a.group,a.quote,a.via)
+        if a.action=='promote':return m.promote(a.workspace,a.expected,a.group,a.task,a.stage,a.item,a.field,a.quote,a.via)
         return m.merge(a.workspace,a.expected,a.group,a.item,a.version_id)
     if a.command=='platform':
         import platform_service as m
@@ -229,7 +233,13 @@ def run(a):
             return knowledge_source.sync(a.action,a.workspace,getattr(a,'max_documents',20),getattr(a,'refresh',False),getattr(a,'consent_ref',None))
         if a.action=='index':return m.index(a.workspace)
         if a.action=='search':return m.search(a.task_type,a.platform,a.query,a.limit,a.workspace)
-        if a.action=='read':return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
+        if a.action=='read':
+            if a.input:
+                require(not (a.source_id or a.locator or a.used_for),'--input 和 --source-id/--locator/--used-for 二选一')
+                data=read_json(a.input);require(isinstance(data,dict) and set(data)=={'reads'},'--input 写成 {"reads":[...]}')
+                return m.read_many(a.workspace,a.expected,data['reads'])
+            require(a.source_id and a.locator and a.used_for,'knowledge read 要写 --source-id、--locator、--used-for；一次读几处用 --input')
+            return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
         if a.action=='bundle':return m.bundle(a.workspace,a.task_type,a.platform,a.purpose,a.query,a.task,a.budget)
         return getattr(m,a.action)(a.workspace,a.expected,read_json(a.input))
     if a.command=='learning':

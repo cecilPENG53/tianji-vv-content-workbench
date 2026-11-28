@@ -426,4 +426,49 @@ class Candidates(unittest.TestCase):
             for flag in flags:self.assertIn(flag,proc.stdout,(action,flag))
         proc=subprocess.run(cli+['candidates','keep','--help'],capture_output=True,text=True,encoding='utf-8');self.assertNotIn('--expected-revision',proc.stdout)
 
+    @covers('R038')
+    def test_promoted_opening_closes_the_gate(self):
+        """R-038: the opening the person chose in a flow becomes the task's selected hook (copied, with where it came from); a draft without it is blocked, the draft saved before it was bound no longer matches, and a draft that opens with it passes the gate."""
+        t,_,h,_=self.f.chain();before=self.f.version(t,h,text='先写正文，开头等流程里选。'+'先写下目标和已有材料。')
+        fid=self.flow(station=7,task_id=t['id']);gid=self.save(fid)['group_id'];item=self.first(gid,2,1)
+        self.select(gid,item,quote='就用第三法的第二个')
+        self.rejected(lambda:cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook'),6)
+        out=cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook',quote='开头就用流程里选的这个')['result']
+        task=find(self.f.state['tasks'],t['id']);hook=find(task['hooks'],out['option_id'])
+        self.assertEqual((task['selected_refs']['hook_id'],hook['text'],hook['mechanism'],hook['extensions']['source_group'],hook['extensions']['source_item'],out['replaced']),(out['option_id'],'合成开头3-2：占位文案','合成法3',gid,item,h['id']))
+        self.assertTrue(task['requires_revalidation']);self.assertIsNone(task['brief_ref'])
+        import quality_service as qa
+        self.assertIn('稿件与当前选项不一致',qa.validate_artifact(self.f.path,t['id'],before['version_id'])['blockers'])
+        # The brief has to be saved again for the new hook; then a draft without the hook is blocked and one that opens with it is not.
+        fields=copy.deepcopy(task['briefs'][-1]['fields']);fields['selected_hook_id']=out['option_id']
+        wf.brief(self.f.path,self.f.rev,t['id'],fields)
+        bad=self.f.version(t,h,text='先写下目标和已有材料，再把不确定的要求列成问题。')
+        self.assertIn('正文未保留已选钩子；需要新版本或明确选择变体',bad['validation']['blockers'])
+        good=self.f.version(t,h,text='合成开头3-2：占位文案'+'先写下目标和已有材料，再把不确定的要求列成问题。')
+        self.assertFalse([b for b in good['validation']['blockers'] if '钩子' in b or '选项' in b])
+
+    @covers('R038')
+    def test_promote_rules_and_reopen_marks_the_task(self):
+        """R-038: only what the person chose can be promoted (a handed-over group names the one used); replacing a selection the task already has needs the person's words; reopening a group in a flow tied to a task marks that task for review; flow end reminds when a main line never promoted its topic and opening."""
+        t=self.f.task();fid=self.flow(station=7,task_id=t['id']);gid=self.save(fid)['group_id']
+        self.rejected(lambda:cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook'),6)
+        self.select(gid,delegate=True,quote='你帮我挑')
+        self.rejected(lambda:cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook'))
+        first=cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook',self.first(gid))['result']
+        self.assertTrue(find(find(self.f.state['tasks'],t['id'])['hooks'],first['option_id'])['extensions']['delegated'])
+        cs.reopen(self.f.path,self.f.rev,gid,'我想换一个开头')
+        self.assertTrue(find(self.f.state['tasks'],t['id'])['requires_revalidation'])
+        self.select(gid,self.first(gid,1,0),quote='换成第二法第一个')
+        self.rejected(lambda:cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook'),6)
+        again=cs.promote(self.f.path,self.f.rev,gid,t['id'],'hook',quote='用第二法第一个替换原来的开头')['result']
+        self.assertEqual((again['replaced'],find(self.f.state['tasks'],t['id'])['selected_refs']['hook_id']),(first['option_id'],again['option_id']))
+        other=self.f.task();self.rejected(lambda:cs.promote(self.f.path,self.f.rev,gid,other['id'],'hook'))
+        ended=fl.end(self.f.path,self.f.rev,fid)['result']
+        self.assertEqual(len(ended['reminders']),1);self.assertIn('选题',ended['reminders'][0])
+        lone=self.flow('marketing','没关联任务的一条',8);self.assertIn('还没关联写稿任务',fl.start(self.f.path,self.f.rev,dict(module='ip',title='再开一条'))['result']['next_action'])
+        self.assertIn('没有关联写稿任务',fl.end(self.f.path,self.f.rev,lone)['result']['reminders'][0])
+        made=fl.start(self.f.path,self.f.rev,dict(module='ip',title='带任务开的一条',platform='douyin',purpose='trust'))['result']
+        self.assertTrue(made['task_created']);self.assertEqual(find(self.f.state['flows'],made['flow_id'])['task_id'],made['task_id'])
+        self.rejected(lambda:fl.start(self.f.path,self.f.rev,dict(module='vlog',title='Vlog不开任务',platform='douyin',purpose='trust')))
+
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -27,6 +27,12 @@
         h('a', { class: 'btn btn-pri', href: draftLink(last.id) }, '打开这篇稿'),
         data.draft_count > 1 ? h('a', { class: 'btn btn-night', href: '/drafts' }, '看全部 ' + data.draft_count + ' 篇') : null));
     }
+    const flow = data.last_flow;
+    if (flow) {
+      body.push(h('div', { class: 'group' }, h('h3', {}, '进行中的创作流程'),
+        h('p', { class: 'row-text', text: '《' + flow.title + '》第 ' + flow.current + ' / ' + flow.total + ' 站“' + flow.station + '”' + (flow.waiting ? '，等你选' : '') }),
+        h('div', { class: 'btn-row' }, h('a', { class: 'btn ' + (last ? 'btn-night' : 'btn-pri'), href: flow.link }, '打开这条流程'))));
+    }
     $('b-last').replaceChildren(...body);
   }
 
@@ -73,6 +79,12 @@
           h('span', { class: 'chip ' + (item.check_label === '被拦下' ? 'chip-warn' : 'chip-ok') }, item.check_label), h('span', { class: 'chip' }, when(item.when))),
         h('p', { class: 'row-text', text: '《' + item.title + '》第 ' + item.version_number + ' 版等你看。' }),
         h('div', { class: 'row-actions is-left' }, h('a', { class: 'btn btn-pri btn-sm', href: draftLink(item.id) }, '去看这一版')));
+    }
+    if (item.kind === 'flow') {
+      return h('div', { class: 'row', id: 'wait-' + item.id },
+        h('div', { class: 'row-meta' }, h('span', { class: 'chip chip-kind' }, '创作流程'), h('span', { class: 'chip' }, when(item.when))),
+        h('p', { class: 'row-text', text: item.text }),
+        h('div', { class: 'row-actions is-left' }, h('a', { class: 'btn btn-pri btn-sm', href: item.link }, item.has_candidates ? '去选' : '去看看')));
     }
     const hint = item.kind === 'report' ? '回到对话里说“看人物报告”，核对完采访才算做完。' : '回到对话里看这几版，选定一版才会生效。';
     return h('div', { class: 'row', id: 'wait-' + item.id },
