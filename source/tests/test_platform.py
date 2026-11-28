@@ -57,6 +57,21 @@ class PlatformProfile(unittest.TestCase):
         self.assertTrue(st.scope_matches('xhs','小红书',True));self.assertFalse(st.scope_matches('xhs','小红书'))
 
     @covers('PLAT02','R016')
+    @covers('R041')
+    def test_init_reads_a_long_positioning_whole(self):
+        """R-041: a confirmed positioning longer than the context budget still gives platform init its starting values (feasibility included) instead of a KeyError; nothing is written."""
+        position=self.f.position();long=copy.deepcopy(position)
+        long.update(id=uid('POS'),previous_id=position['id'],profile_revision=self.f.state['profile_revision'])
+        long['fields'].update(difference='明确材料与判断过程。'*800,feasibility='单机位口播，偶尔外拍')
+        pf.append(self.f.path,self.f.rev,'positionings',long);confirming=self.f.confirm('positioning',long['id']);pf.confirm_positioning(self.f.path,self.f.rev,long['id'],confirming['id'])
+        revision=self.f.rev
+        for name in ('xhs','小红书'):
+            out=ps.init(self.f.path,name)
+            self.assertTrue(out['positioning'])
+            self.assertEqual(out['suggested_defaults']['audience_slice'],dict(value='本科生',basis='positioning',source=long['id']))
+            self.assertEqual(out['suggested_defaults']['forbidden']['source'],long['id'])
+        self.assertEqual(self.f.rev,revision)
+
     def test_init_asks_and_suggests_without_writing(self):
         """platform init writes nothing: it returns the questions to ask, starting values traced to the positioning or the platform's method document, and what still has no answer; 视频号 says its methods are borrowed, X says it has none."""
         bare=ps.init(self.f.path,'xhs')

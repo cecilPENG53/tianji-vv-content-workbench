@@ -75,9 +75,10 @@ def missing_action(name):
     return f'{name}还没有本人确认的平台档案。先运行 platform init --platform {name} 取建档问题和建议默认值，逐个问过本人后 platform save；本人说先不建也可以继续写，但要说明这篇没有平台档案可继承'
 
 def positioning_for(state,name):
-    """The active positioning as the person allowed it to be used for personalization, or None."""
+    """The active positioning as the person allowed it to be used for personalization, or None.
+    R-041: read whole, without the writing context's budget; a long positioning used to come back in its compact view, which has no feasibility, and init crashed."""
     from retrieval_service import personal_context
-    return personal_context(copy.deepcopy(state),name,'*',public=False)['active_positioning']
+    return personal_context(copy.deepcopy(state),name,'*',budget=10**9,public=False)['active_positioning']
 
 def init(path,platform):
     """Nothing is written. Returns what to ask the person and where each suggested starting value comes from; the profile exists only after platform save with their confirming words."""
