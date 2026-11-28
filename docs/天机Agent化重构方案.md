@@ -3,7 +3,7 @@
 - 日期：2026-11-28
 - 对应需求：R-040（见 `需求池.md`）
 - 状态：方案阶段。本人确认范围和版本号之前，不改 `source/` 和 `local-edition/`。
-- 审核：Antigravity 独立审核的意见和回应见第 11 节，报告原文在 `scratch/antigravity-review-r040.md`。
+- 审核：Antigravity 已独立审核（2026-11-28）。意见、回应和修订要点见第 11 节；和第 4–10 节不一致的地方以第 11.2 节为准。报告原文在 `scratch/antigravity-review-r040.md`。
 
 ## 0. 一句话
 
@@ -412,27 +412,66 @@ docs/内部/方法来源对照.md                更新：第一批改写退役�
 
 ## 11. Antigravity 独立审核
 
-状态（2026-11-28）：**还没审核。**
+状态（2026-11-28）：**已审核。** 本机没有 `agy`，oil-delegate 委托不了，所以由本人在 Antigravity 里按任务书 `scratch/antigravity-task-r040.md` 跑了一遍。报告原文在 `scratch/antigravity-review-r040.md`（不进 git）。
 
-- 本机没有 Antigravity 命令行 `agy`，所以 oil-delegate 委托不了。
-- 改用正在运行的 Antigravity 本机接口 `agentapi`，被拒绝了：它要一个本机安全令牌（CSRF），只有在 Antigravity 自己的终端里才会自动带上。我没有去读令牌文件绕过这一步。
-- 审核任务书已经写好：`scratch/antigravity-task-r040.md`。
+**总评**：方案 B（技能家族）能做，不换成插件；但不能按草案原样施工，要先改 4 处阻塞问题和 4 处高风险问题。
 
-审核完成后在这里填：审核意见逐条、我的回应、方案因此做的修改。报告原文放 `scratch/antigravity-review-r040.md`。
+**我核对过的事实**（自己重新看过代码或重新统计过，不是照抄报告）：
+- 引擎给所有方法条目写死了公开授权（`retrieval_service.py:138,171`），而 24 字照搬检查只查没有公开授权的证据（`quality_service.py:59-60`）。所以原包示例按草案并进来，照搬检查管不到。草案里“照搬检查照旧管”这句话**是错的**。
+- 原包 186 份 md：24 份没有 `##` 标题，按 `##` 切共约 1,043 节（现在 99 节），47 节超过 2,500 字。
+- `common.py:52-53` 的 `child()` 不允许路径里有冒号和 `..`，草案的 `family:` 写法会直接被拒。`workspace_root()` 只防工作区放进天机本体，没防放进兄弟 skill 文件夹。
+- `Install-Codex.ps1:169` 包内最长路径超过 240 字符就停。路径长度的具体数字我没重算，标 NOT_TESTED，实施时由测试来卡。
+- 旧平台档案里引用过 M07–M11 的会被 `schemas.py:248` 拒读；网页 `create_views.py:172-212` 写死了“知识库 M07–M10”；`test_acceptance.py:92`、`test_modules.py:28,58` 写死了 M07–M11、11 个模块、27 个任务类型。
+- 11 份 `source-map.json` 都没有水印，可以拿来还原干净文件名。`an-language-style/assets/project-rules.md` 是另一份 76KB 的旧版总规则。
+- 需求池里 R-037、R-038、R-039 都标着“不改 schema”，原来排在 R-027 第二批之前。
+
+### 11.1 逐条回应
+
+| 编号 | 审核意见（简述） | 回应 | 方案怎么改 |
+|---|---|---|---|
+| P0-1 | 原包示例默认带公开授权，24 字照搬检查失效 | 接受，核对属实 | 原包示例在索引里标 `source_type: example`，读取时授权只给“分析、个性化”，不给“公开使用”；示例证据不能放进稿件的 `evidence_refs`；加回归测试：读示例后正文连续照搬 24 字必须被拦 |
+| P0-2 | 按 `##` 切节：24 份切不出、47 节太大被打包丢掉、节数暴涨、重复文件刷屏 | 接受 | 原包索引改按字符位置切，复用本地版 `local_library.py` 的做法：没有 `##` 的整篇算一节，太长的按 `###` 或段落再切；`A-` 前缀走“预算内摘录”；内容相同的公共文件只收一份；默认卡片只放各包主入口和核心方法，其余长参考只在带关键词搜索时出现；切好的节缓存起来，不拖慢 R-034 的提速 |
+| P0-3 | Windows 默认解压会套两层目录，超过 240 字符 | 接受（具体数字 NOT_TESTED） | 安装包里的 `codex/<名字>/skills/` 压成 `skills/`，只在 Codex 插件源码包里保留原层级；skill 名缩短（见 D7）；`original/` 改成 `orig/`；加测试：模拟约 80 字符的解压前缀，包内最长路径加前缀必须不超过 240 |
+| P0-4 | `family:` 和路径沙箱冲突；工作区可能落进兄弟 skill 文件夹 | 接受 | `common.py` 加一个统一的 `family_file()`：只认 `family.json` 登记过的成员名，再逐层做 `no_links()` 和 `child()` 检查，引擎和 build 共用；`workspace_root()` 和 install.py 都检查工作区不能落在整组任何一个目录里 |
+| P1-1 | 原包存档脚本是真能跑的“后门”；没有工作区时会静默降级；单独跑 skill 时写档的命令链不全；引擎路径写死 | 接受 | ① 4 类存档脚本（10 份）换成同名“拦截桩”：一运行就退出（码 4），并提示改用 `workbench.py`；替换写进锁定文件（要本人定，见 D11）。② 没有工作区时，第一句必须先说明“当前目录不是天机工作区，没加载你的档案和授权边界；要用已有工作区请给路径，否则这次只在对话里交付”。③ 薄入口按顺序找 `../vv-content-workbench/` 或 `../vv-content-workbench-local/` 下的 `workbench.py`，都找不到就进无档案模式；本地版因此不用给每个方法 skill 打补丁。④ 薄入口写全最短的写档顺序：`status` → `flow start --module <id>` → `candidates save` → `workflow add-version` |
+| P1-2 | Codex 的 `tianji.toml` 只是子 Agent，放全流程是错配；Claude 的 `tianji.md` 可能被当子 Agent 用；VV 6 个空壳 skill 让列表膨胀、名字易混 | 接受 | 天机 Agent 的主体就是“工作区 CLAUDE.md / AGENTS.md + 天机本体调度”；**本轮不装 Codex `tianji.toml`**；Claude `tianji.md` 的说明和正文写明“只用来以 `claude --agent tianji` 开主会话，不接受委派”；**本轮不做 VV 01–06 的 6 个入口**，先做 1 + 11 = 12 个 skill（D6 改了） |
+| P1-3 | 整组安装 5 个坑：暂存目录结构不对导致自检必败、和 v0.4.3 双版并存的互斥盲区、整组“没变化”的判定、备份名不兼容清理、Windows 多次替换中途失败 | 全部接受 | 整组暂存到一个父目录，里面的结构和正式目录一样，先在暂存区跑通 `doctor` 和自检再切换；互斥检查同时看 `family.json` 和另一版本体的文件夹名，`--switch-edition` 把另一版整组移进备份；备份名沿用 `.previous-<时间>-<随机>`，里面分 `skills/`、`agent/`；所有成员先全部预检再动文件，遇到不是天机登记的同名 `tianji-*` 就停；Windows 替换失败时短暂重试；`Install-Codex.ps1` 和本地版 README 一起改。发版说明写明：从 v0.5.0 起，同一个宿主上原版和本地版不再并存 |
+| P1-4 | 退役 M07–M11 有 4 处会坏：旧平台档案、进行中的旧任务、网页、两个测试 | 接受；报告里“旧快照不会坏”我也认同 | `schemas.py` 读旧记录时允许已退役的 ID，新建时只认现行 ID；`read-method` 自动转到新章节并注明 `retired_from`；`bundle` 通过 `retired` 映射认旧证据；网页 `create_views.py` 改文案；`test_acceptance.py`、`test_modules.py` 跟着改；另外跑网页测试 `tianji-workbench/tests/run_tests.py` |
+| P2-1 | 冲突清单漏了 7 处 | 接受 | 新增 C13（包内旧版总规则：不进索引，文件顶部加一行指向《方法总规则》）、C14（`source-map.json`：不随包分发，由锁定文件代替）；C3 的替换表加上 `an-positioning-report`、`an-style-version`；修正跨包死链 `../安先生创作方法项目规则.md`；C7 去水印改用 `source-map.json` 作对照表，不靠正则，导入后断言全包没有断链；C2 次数按实测改成 29 处；C1 说法改为“这个 HTML 只是三镜风格样张，真做故事板还要出图工具，包会因此变大很多”；`original/SKILL.md` **这次就改名**为 `orig/METHOD.md`，`orig/agents/openai.yaml` 改名 `openai.original.yaml`，不留到发版前碰运气 |
+| P2-2 | R-037/038/039 不改 schema，又是前置修复，顺延到 v0.6 是排期倒挂 | 接受 | 版本排法改成：**先出 v0.4.4**（R-038 闭合开头门禁、R-039 私密拦截、R-037 一次读多节），**再出 v0.5.0**（R-040）；改 schema 的那批进 v0.6.0。要本人定（D1） |
+| P2-3 | 测试漏 5 类；有两项真机检查应在开工前做 | 接受 | 第 9 节加上：照搬门禁、大节打包和去重、解压路径长度、0 断链和拦截桩、跨目录安全和旧档兼容、网页测试。开工前做两项真机预检：Codex 多装 11 个关闭自动调用的 skill 后列表会不会挤掉别的；两个宿主会不会扫到子目录里的 `SKILL.md`（改名后仍检查 `openai.yaml`）。这两项要装到本机，需本人另外同意，否则标 NOT_TESTED |
+| P3-1 | 本地版打包和 WorkBuddy 单包导入的细节 | 接受 | 第 6 步同时改 `local-edition/overlay/source/build_release.py` 和 `prepare_source.py`（多 skill、多 manifest、`family.json`、HTML 窄口子）；薄入口找不到引擎就进无档案模式 |
+
+### 11.2 修订后的方案要点（以这里为准，和第 4–10 节不一致的地方按这里）
+
+1. 装 **12 个 skill**：天机本体 `vv-content-workbench` + 11 个原包方法 skill。VV 01–06 暂不单独做 skill。
+2. 天机 Agent = 工作区 CLAUDE.md / AGENTS.md + 天机本体调度；Claude 另有 `tianji.md`（只用于 `--agent` 开主会话）；Codex 本轮不装 Agent 文件。
+3. 原包放在 `tianji-x/orig/` 下，原包入口改名 `orig/METHOD.md`；正文和示例逐字不动，只做 D2/D3/D5 定下的机械替换。
+4. 4 类原包存档脚本换成拦截桩（待 D11）。
+5. 原包示例只作写法参考，不带公开授权，照搬检查能管到。
+6. 索引按字符位置切、去重、带摘录；`family_file()` 统一做路径检查。
+7. 安装包目录压平，skill 名缩短；整组安装按 11.1 的 P1-3 做。
+8. 版本：v0.4.4（R-037/038/039）→ v0.5.0（R-040）→ v0.6.0（改 schema）。待 D1。
+
+实施步骤相应调整：第 2 步只写 11 个薄入口和一份 `tianji.md`；第 3 步加上照搬授权、切节、`family_file()`、退役兼容和网页文案；第 4 步加上目录压平和整组安装的 5 处加固；第 7 步加上 11.1 列出的测试。
 
 ---
 
 ## 12. 需要本人定的事
 
+（审核后已按第 11 节修订。）
+
 | # | 问题 | 建议 |
 |---|---|---|
-| D1 | 版本号 | v0.5.0；原 v0.5 那批顺延 v0.6 |
-| D2 | 老师名字（C2） | 机械替换成“VVAI”，其余逐字不动 |
-| D3 | 原技能标识 `an-*`（C3） | 机械替换成 `tianji-*` |
-| D4 | Vlog 的 HTML 故事板模板（C1） | 开窄口子，只放行这一个文件 |
-| D5 | 资源站水印文件名（C7） | 去掉，恢复干净名字；另向老师确认版本 |
-| D6 | VV 自己的 6 份方法要不要也各成 skill | 要，6 个入口，正文留在天机本体 |
-| D7 | 技能名前缀 `tianji-`，天机本体保留 `vv-content-workbench` | 同意；不加 `/tianji` 短入口，用 `claude --agent tianji` |
-| D8 | Claude Code 里方法 skill 允不允许模型自己调起 | 允许（天机 Agent 要预载和调用）；Codex 关掉 |
-| D9 | 装法 | 方案 B 技能家族；插件（方案 C）随 R-019 / R-020 再做 |
-| D10 | 本轮范围 | 第 10 节 1–7 步；两个“干重活的帮手”子 Agent、插件装法、13 项报告字段化放后面 |
+| D1 | 版本号和先后 | 先出 v0.4.4（R-038、R-039、R-037 一次读多节，都不改 schema），再出 v0.5.0（R-040）；改 schema 那批进 v0.6.0。另一种做法：R-040 先做，R-037/038/039 紧跟着出 v0.5.1 |
+| D2 | 老师名字（C2，实测 29 处） | 机械替换成“VVAI”，其余逐字不动 |
+| D3 | 原技能标识 `an-*`（C3，含 `an-positioning-report`、`an-style-version`） | 机械替换成 `tianji-*` |
+| D4 | Vlog 的 3MB HTML 故事板样张（C1） | 开窄口子只放行这一个文件。注意：它只是三镜风格样张，真做故事板还要出图工具。也可以不放，只留文字说明 |
+| D5 | 资源站水印文件名（C7） | 按 `source-map.json` 恢复干净名字；另向老师确认版本 |
+| D6 | VV 自己的 6 份方法要不要也各成 skill | **改为本轮不做**，先 1 + 11 = 12 个 |
+| D7 | 技能名 | 天机本体保留 `vv-content-workbench`；11 个用短名：`tianji-positioning`、`tianji-style`、`tianji-topic`、`tianji-ip`、`tianji-marketing`、`tianji-opening`、`tianji-prop`、`tianji-situation`、`tianji-uplift`、`tianji-vlog`、`tianji-video` |
+| D8 | 方法 skill 能不能由模型自己调起 | Claude Code 允许；Codex 关掉 |
+| D9 | 装法 | 方案 B 技能家族；Claude 只加 `tianji.md`，Codex 本轮不装 Agent 文件；插件随 R-019 / R-020 再做 |
+| D10 | 本轮范围 | 第 10 节 1–7 步，按 11.2 调整；子 Agent 帮手、插件、13 项报告字段化放后面 |
+| D11 | 原包里 10 份存档脚本 | 换成同名拦截桩（这是对原包唯一的“非机械替换”改动，写进锁定文件）；不同意的话就原样保留，只靠说明禁止 |
+| D12 | 开工前两项真机预检（要往本机装测试 skill） | 同意的话装到本机测完就删；不同意就标 NOT_TESTED，留到发版前 |
