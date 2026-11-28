@@ -12,4 +12,4 @@ saves_service负责收藏箱：本人点头才入库的别人的内容，一行�
 
 platform_service负责平台档案：定位一个，每个平台一份逐版追加的档案（records的platform_profiles），任务和简报记下继承的版本；平台名在schemas的PLATFORMS里归一，方法卡和检索按平台的知识路由取方法。
 
-local_library负责随包资料的相对路径、完整性状态与编译索引；retrieval_service统一检索原63条方法、本地导出段落及获准个人知识源。原63条方法按模块和平台路由取，`LKB-`本地导出分段不属于任何模块或平台路由，只在查询词实际命中时作为route=bundled候选加入。连接与远程同步实现未随包分发。兼容connection命令只返回not_required，不创建或修改旧工作区的飞书状态。工作区kind仍为vv-content-workbench，数据格式0.3，和原版v0.3.0的工作区互通；0.2工作区按迁移流程升级。安装Skill ID为vv-content-workbench-local，避免覆盖原版。
+local_library负责随包资料的相对路径、完整性状态与编译索引；retrieval_service统一检索原版全部方法（M01—M11）、本地导出段落及获准个人知识源。原版全部方法（M01—M11）按模块和平台路由取，`LKB-`本地导出分段不属于任何模块或平台路由，只在查询词实际命中时作为route=bundled候选加入。连接与远程同步实现未随包分发。兼容connection命令只返回not_required，不创建或修改旧工作区的飞书状态。工作区kind仍为vv-content-workbench，数据格式0.3，和同版本原版的工作区互通；0.2工作区按迁移流程升级。安装Skill ID为vv-content-workbench-local，避免覆盖原版。

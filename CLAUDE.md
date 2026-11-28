@@ -7,16 +7,17 @@
 
 | 路径 | 内容 | 能否修改 |
 |---|---|---|
-| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本 0.4.0（数据格式 0.3）。**主要开发对象** | 可以，受白名单约束 |
+| `source/` | 飞书原版 skill 的规范源码，`vv-content-workbench`，当前版本见 `source/version.json`（数据格式 0.3）。**主要开发对象** | 可以，受白名单约束 |
 | `source/codex/vv-content-workbench/skills/vv-content-workbench/` | skill 本体：SKILL.md、references、knowledge、scripts | 可以 |
-| `local-edition/` | 本地知识库版，`vv-content-workbench-local`，当前版本 0.3.0，与原版 v0.3.0 功能对齐（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
+| `local-edition/` | 本地知识库版，`vv-content-workbench-local`（给学员用，不需要飞书；学员把安装包拖进 AI 窗口即可安装，入口是包根目录 README.md）。从 v0.4.3 起由 `local-edition/derive.py` 从原版生成，版本号和原版一致；`local-edition/source/` 是生成结果，不手改，本地版独有的东西放 `local-edition/overlay/`。有自己的 README 和构建流程；`export_feishu.py` 从飞书只读导出知识库，导出放 `local-edition/exports/`（不进 git） | 可以，按它自己的 README 操作 |
 | `tianji-workbench/` | 天机工作台（本机网页，只用标准库，只调引擎命令）。启动：`python -B -X utf8 tianji-workbench/serve.py --workspace <资料文件夹>`，测试：`tianji-workbench/tests/run_tests.py --output <报告>` | 可以 |
 | `docs/` | 使用说明 | 可以 |
 | `web-workbench/` | 旧的本地网页版 WebCompanion 1.0.0（停在 v0.2.1，已被 `tianji-workbench/` 取代，不进 git） | 只作参考 |
 | `release/` | 历次构建产物（不进 git，安装包另传 GitHub Releases） | **只读**，不改、不覆盖 |
 | `inputs/` | 原始基线，例如 v0.1.2 | **只读** |
 | `reports/` | 测试报告、安装验证报告 | 只追加新文件 |
-| `tests/`、`tools/` | 外层测试入口。在本目录运行时，会读取 `inputs/` 里的原始基线 | 与 `source/tests` 保持一致 |
+| `tests/` | 只有 `run_tests.py`：测试入口，设好仓库根目录后调用 `source/tests/run_tests.py`，参数原样转发，会读取 `inputs/` 里的原始基线。测试本体只在 `source/tests` 里（R-036） | 只改入口；测试改 `source/tests` |
+| `tools/` | 历次发布的一次性脚本 | 只作参考 |
 | `scratch/`、`demonstrations/` | 演练用的合成工作区 | 可以 |
 | `需求池.md` | 待开发的需求 | 可以 |
 
@@ -52,7 +53,8 @@
       python -B -X utf8 source/build_release.py --output release
       ```
    build 会就地改写几个文件：SKILL.md 标题里的版本号、`knowledge/index.json`、`package-manifest.json`、`plugin.json`。这是正常现象，改动要一起提交。
-   - 版本号注意：原版和本地版各自编号，互不对应（原版现在是 0.4.0，本地版是 0.3.0）。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批确定。
+   - 版本号注意：从 v0.4.3 起本地版和原版同一个版本号（本地版由原版生成，见 `local-edition/README.md`）；之前的本地版 v0.2.x、v0.3.0 是另外编的号。原版的下一个版本号先和我确认，按 `需求池.md` 的版本分批确定。
+   - 原版发版后，本地版跟着重新生成、测试、发布：`local-edition/derive.py`，`local-edition/tests/run_tests.py`，`local-edition/source/build_release.py --output release/local-vX.Y.Z`。
 5. 每条需求提交一次 git，并在 `需求池.md` 里把它标成已完成，同时写上版本号。
 6. 安装或升级到 Claude Code，步骤见下一节。
 

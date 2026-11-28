@@ -10,18 +10,22 @@ from schemas import CURRENT_VERSION,VIA_VALUES
 from retrieval_service import methods,read_method,search
 
 def doctor(path):
-    from local_library import connection_status, status as library_status
-    root,config,s=workspace(path)
-    failures=[]
-    files={}
+    import knowledge_source
+    # doctor always re-reads the whole snapshot chain and every referenced file, whatever the verification note says.
+    root,config,s=workspace(path,full=True)
+    failures=[];files={}
     for m in methods():
         try:read_method(m['id'],m,files)
         except (ValueError,OSError):failures.append(m['id'])
     probe=child(root,'receipts/doctor-'+uid('PROBE')+'.json')
     write_json(probe,dict(checked_at=now(),revision=s['revision']),True)
     require(read_json(probe)['revision']==s['revision'],'存储读回失败',5)
-    local=library_status();remote=connection_status(path)
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition='local',storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail',library=local),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=str(probe),local_ok=not failures and not local['failures'])
+    # The probe only proves a write can be read back; it is removed so doctor runs leave nothing behind.
+    probe.unlink()
+    remote,library,library_failed=knowledge_source.doctor_fields(path)
+    knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail')
+    if library is not None:knowledge['library']=library
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition=knowledge_source.EDITION,storage='pass',schema='pass',knowledge=knowledge,host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures and not library_failed)
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
@@ -40,6 +44,7 @@ def parser():
         if name=='migrate':
             c.add_argument('--to',default=CURRENT_VERSION,choices=[CURRENT_VERSION]);c.add_argument('--apply',action='store_true');c.add_argument('--dry-run',action='store_true');c.add_argument('--rollback',action='store_true');c.add_argument('--confirm',action='store_true')
     c=cmd('commit',mutating=True);c.add_argument('--input',required=True)
+    c=cmd('batch');c.add_argument('--input',required=True,help='{"calls":[["status"],["inbox","list","--status","pending"]]}：只读命令，不写--workspace')
     c=sub.add_parser('read-method');c.add_argument('id')
     c=sub.add_parser('search');c.add_argument('--workspace');c.add_argument('--task',required=True);c.add_argument('--platform',default='');c.add_argument('--query',default='');c.add_argument('--limit',type=int,default=5)
     groups={}
@@ -78,11 +83,11 @@ def parser():
     c=cmd('show',groups['flow']);c.add_argument('--id',required=True);c.add_argument('--all-versions',action='store_true')
     c=cmd('save',groups['candidates'],True);c.add_argument('--flow',required=True);c.add_argument('--station',type=int,help='第几站；不写就是当前站');c.add_argument('--input',required=True);c.add_argument('--replaces',help='这一组替代同一站的哪一组旧候选')
     c=cmd('show',groups['candidates']);c.add_argument('--id',required=True)
-    c=cmd('select',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',help='本人选定的候选或额外选项的ID');c.add_argument('--delegate',action='store_true',help='本人交给天机挑');c.add_argument('--none',action='store_true',help='本人说这一组都不要')
+    c=cmd('select',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',action='append',help='本人选定的候选或额外选项的ID；可以多选的组（multiple）可写几次');c.add_argument('--delegate',action='store_true',help='本人交给天机挑');c.add_argument('--none',action='store_true',help='本人说这一组都不要')
     c.add_argument('--quote',help='本人做出这个选择的原话；网页点选不带时由引擎写一句固定的话');via(c)
     c=cmd('keep',groups['candidates']);c.add_argument('--group',required=True);c.add_argument('--item',required=True);c.add_argument('--remove',action='store_true')
     c=cmd('reopen',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--quote');via(c)
-    c=cmd('merge',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',help='本人交给天机挑时，写明实际用的是哪个候选');c.add_argument('--version-id',dest='version_id')
+    c=cmd('merge',groups['candidates'],True);c.add_argument('--group',required=True);c.add_argument('--item',action='append',help='本人交给天机挑时，写明实际用的是哪个候选；多选的组只合其中一部分时逐个写明');c.add_argument('--version-id',dest='version_id')
     c=cmd('add',groups['preference'],True);c.add_argument('--rule');c.add_argument('--quote');c.add_argument('--platform',action='append');c.add_argument('--purpose',action='append')
     c.add_argument('--replaces');c.add_argument('--no-personalization',action='store_true');c.add_argument('--no-public',action='store_true');c.add_argument('--input');via(c)
     c=cmd('list',groups['preference']);c.add_argument('--all',action='store_true')
@@ -96,7 +101,8 @@ def parser():
         if name in ('options','select'):c.add_argument('--stage',required=True)
         if name=='select':c.add_argument('--option-id',required=True);c.add_argument('--confirmation-event')
         if name=='review':c.add_argument('--version-id',required=True)
-    for name in ('index','search','register','read','ingest','bundle','sync','sync-status','library-status'):
+    import knowledge_source
+    for name in ('index','search','register','read','ingest','bundle','sync','sync-status')+(('library-status',) if knowledge_source.LOCAL else ()):
         c=cmd(name,groups['knowledge'],name in ('register','read','ingest'))
         if name in ('register','ingest'):c.add_argument('--input',required=True)
         if name=='sync':c.add_argument('--max-documents',type=int,default=20);c.add_argument('--refresh',action='store_true');c.add_argument('--consent-ref')
@@ -124,8 +130,8 @@ def run(a):
         root,config,state=workspace(a.workspace);return dict(workspace=str(root),config=config,state=state)
     if a.command=='doctor':return doctor(a.workspace)
     if a.command=='connection':
-        from local_library import connection_status
-        return connection_status(a.workspace)
+        import knowledge_source
+        return knowledge_source.connection(a.action,a.workspace,getattr(a,'evidence_id',None))
     if a.command=='commit':return save(a.workspace,read_json(a.input),a.expected)
     if a.command=='read-method':return read_method(a.id)
     if a.command=='search':return search(a.task,a.platform,a.query,a.limit,a.workspace)
@@ -219,9 +225,8 @@ def run(a):
     if a.command=='knowledge':
         import retrieval_service as m
         if a.action in ('sync','sync-status','library-status'):
-            from local_library import status
-            require(a.action!='sync','本地版不连接飞书；用 build_release.py --knowledge-dir <新版导出目录> 构建新资料快照',4)
-            return status()
+            import knowledge_source
+            return knowledge_source.sync(a.action,a.workspace,getattr(a,'max_documents',20),getattr(a,'refresh',False),getattr(a,'consent_ref',None))
         if a.action=='index':return m.index(a.workspace)
         if a.action=='search':return m.search(a.task_type,a.platform,a.query,a.limit,a.workspace)
         if a.action=='read':return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
@@ -252,23 +257,50 @@ def run(a):
         if a.action=='hotspots':return m.hotspot_cards(workspace(a.workspace)[2],**data)
     raise WorkbenchError('未知命令')
 
+def failure(e):
+    """The JSON error a command prints, with its exit code."""
+    if isinstance(e,WorkbenchError):return dict(ok=False,error=str(e),exit_code=e.code)
+    if isinstance(e,(KeyError,TypeError,AttributeError,UnicodeError)):return dict(ok=False,error='输入字段缺失或类型不正确；请查看schemas与命令示例',exit_code=2)
+    if isinstance(e,ValueError):return dict(ok=False,error='输入格式或日期不正确',exit_code=2)
+    return dict(ok=False,error='文件操作失败；未报告保存成功。请status或repair核对',exit_code=5)
+
+# Commands a batch may run: they only read (a read may refresh the rebuildable verification note, nothing else).
+READ_ONLY={('status',None),('context',None),('consent','show'),('preference','list'),('inbox','list'),('saves','list'),('saves','show'),
+           ('platform','list'),('platform','show'),('platform','init'),('flow','list'),('flow','show'),('candidates','show'),('modules','list'),
+           ('learning','list'),('artifact','validate'),('knowledge','sync-status'),('knowledge','library-status'),('connection','status'),('tools','title'),('tools','duration')}
+
+def batch(workspace,path):
+    """Run several read-only commands in one process: the workspace is loaded and checked once. Each call is an argument list without --workspace; each result stands alone, so one failing call does not hide the others."""
+    import state_service
+    calls=read_json(path).get('calls')
+    require(isinstance(calls,list) and 0<len(calls)<=50 and all(isinstance(c,list) and c and all(isinstance(x,str) for x in c) for c in calls),'batch 输入是 {"calls":[["status"],["inbox","list","--status","pending"],...]}，1到50条，每条是参数字符串列表')
+    results=[];state_service._MEMO={}
+    try:
+        for argv in calls:
+            require('--workspace' not in argv,'batch 里的命令不写 --workspace，统一用 batch 的 --workspace')
+            try:
+                try:args=parser().parse_args([*argv,'--workspace',workspace] if argv[0] not in ('tools',) else argv)
+                except SystemExit:raise WorkbenchError('参数不对：'+' '.join(argv),2) from None
+                key=(args.command,getattr(args,'action',None))
+                require(key in READ_ONLY,'batch 只能跑只读命令：'+' '.join(argv[:2]),2)
+                results.append(dict(ok=True,result=run(args)))
+            except (WorkbenchError,KeyError,TypeError,AttributeError,UnicodeError,ValueError,OSError) as e:
+                results.append(failure(e))
+    finally:
+        state_service._MEMO=None
+    return dict(results=results)
+
 def main():
     args=parser().parse_args([x for x in sys.argv[1:] if x!='--json'])
     try:
-        result=run(args)
-        if args.command=='doctor' and not result['local_ok']:
+        result=batch(args.workspace,args.input) if args.command=='batch' else run(args)
+        if args.command=='doctor' and not result['local_ok'] and result.get('edition')=='local':
             print(json.dumps(result,ensure_ascii=False,indent=2),file=sys.stderr);return 5
         if args.command=='connection' and args.action=='check' and result.get('mode')!='bundled_local' and not result['connected']:
             result['exit_code']=4
             print(json.dumps(result,ensure_ascii=False,indent=2),file=sys.stderr);return 4
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0
-    except WorkbenchError as e:
-        print(json.dumps(dict(ok=False,error=str(e),exit_code=e.code),ensure_ascii=False),file=sys.stderr);return e.code
-    except (KeyError,TypeError,AttributeError,UnicodeError):
-        print(json.dumps(dict(ok=False,error='输入字段缺失或类型不正确；请查看schemas与命令示例',exit_code=2),ensure_ascii=False),file=sys.stderr);return 2
-    except ValueError:
-        print(json.dumps(dict(ok=False,error='输入格式或日期不正确',exit_code=2),ensure_ascii=False),file=sys.stderr);return 2
-    except OSError:
-        print(json.dumps(dict(ok=False,error='文件操作失败；未报告保存成功。请status或repair核对',exit_code=5),ensure_ascii=False),file=sys.stderr);return 5
+    except (WorkbenchError,KeyError,TypeError,AttributeError,UnicodeError,ValueError,OSError) as e:
+        out=failure(e);print(json.dumps(out,ensure_ascii=False),file=sys.stderr);return out['exit_code']
 
 if __name__=='__main__':sys.exit(main())

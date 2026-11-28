@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from test_acceptance import Fixture,covers,permission,SKILL
+from test_acceptance import Fixture,covers,permission,SKILL,LOCAL
 from common import *
 import state_service as st
 import profile_service as pf
@@ -162,17 +162,23 @@ class Edges(unittest.TestCase):
 
     @covers('R021')
     def test_context_returns_method_cards_and_bundle_hint(self):
-        """context lists title-and-id method cards for the task type and platform, marks them unread, and names the knowledge bundle step; without a task type it asks for one."""
+        """context lists title-and-id method cards for the task type and platform (in the local edition, bundled LKB- segments too when the query hits them), marks them unread, and names the knowledge bundle step; without a task type it asks for one."""
         routes=read_json(SKILL/'knowledge/routes.json')
         c=rt.context(self.f.path,'xhs','trust',task_type='writing',query='开头')
         self.assertTrue(c['method_cards']);self.assertLessEqual(len(c['method_cards']),rt.CARD_LIMIT)
-        self.assertTrue(all(card['read'] is False and 'body' not in card and card['document_id'] in routes['writing']['documents'] for card in c['method_cards']))
+        self.assertTrue(all(card['read'] is False and 'body' not in card and (card['document_id'] in routes['writing']['documents'] or card['source_id'].startswith('LKB-')) for card in c['method_cards']))
+        if LOCAL:
+            self.assertTrue(all('行' in card['locator'] for card in c['method_cards'] if card['source_id'].startswith('LKB-')))
+            self.assertTrue(any(card['source_id'].startswith('LKB-') for card in c['method_cards']))
+        else:self.assertFalse(any(card['source_id'].startswith('LKB-') for card in c['method_cards']))
         self.assertEqual(c['method_cards'][0]['applicability'],'matched')
         self.assertEqual(c['knowledge']['task_type'],'writing');self.assertEqual(c['knowledge']['status'],'matched')
         self.assertIn('knowledge bundle --task-type writing --platform xhs --purpose trust',c['knowledge']['next_action']);self.assertIn('knowledge read',c['knowledge']['next_action'])
         t,_,_,_=self.f.chain()
         by_task=rt.context(self.f.path,'douyin','trust',t['id'])
         self.assertEqual(by_task['knowledge']['task_type'],t['task_type']);self.assertTrue(by_task['method_cards'])
+        # No query: only routed package methods, never bundled segments (same rule as knowledge search).
+        self.assertTrue(all(card['document_id'] in routes[t['task_type']]['documents'] for card in by_task['method_cards']))
         bare=rt.context(self.f.path,'douyin','trust')
         self.assertIsNone(bare['knowledge']['task_type']);self.assertIn('--task-type',bare['knowledge']['next_action']);self.assertTrue(bare['method_cards'])
         with self.assertRaises(WorkbenchError):rt.context(self.f.path,'douyin','trust',task_type='not-a-module')

@@ -49,6 +49,9 @@ workbench.py candidates save --workspace <W> --flow <FLOW-ID> [--station <第几
   - `extras`：不属于任何一法的选项，例如`[{"id":"keep","label":"保留原题","note":"…"}]`。
   - `allow_delegate`：这一组能不能交给天机挑，默认false。方法不允许代选的（例如Vlog选套）就写false。
   - `expect`：可选的自查声明，例如`{"sections":16,"items_per_section":3,"total":48}`。声明了引擎就按它校验，少一个都拒绝并说明差在哪。引擎自己不知道哪种方法该出几个，所以要出满的候选请声明。
+  - `expect.split_evenly`：候选由几套方法各出一半时声明，例如钩子的`["tianji","sixteen"]`；每个候选要写`method_set`标明用的是哪套，引擎校验每个都标了、各套数量相等。什么时候声明见[钩子](hooks.md)。方法套在`assets/workflow-registry.json`的`method_sets`里登记。
+  - 候选的`method_set`：可选，这个候选用的是哪套方法；`candidates show`在候选上原样返回，组上的`method_sets`给出这一组用到的套和中文名，网页按它标注。
+  - `multiple`：可选，写`true`表示本人可以一次选几个（例如内容升华“采用哪些”）；`max_select`可选，最多选几个（2以上）。不写就和以前一样只能选一个。
 - 候选和额外选项的id不写时由引擎生成（`OPT-`开头），自己写的话组内不能重复。回执的`options`按输入顺序给出每个section里候选的id，之后记选择、标合稿用的就是这些id。
 - 只能存到已经到了的站。`step`流程里存在当前站的候选，会把流程标成在等本人。
 - 候选组存下以后内容不能改。要换一批（本人说“这一法再出三个”“都不满意”），另存一组并用`--replaces`指明替代哪一组：旧的一组从网页这一站撤下，不能再选。
@@ -64,6 +67,7 @@ workbench.py candidates select --workspace <W> --group <CAND-ID> --delegate --qu
 workbench.py candidates select --workspace <W> --group <CAND-ID> --none --quote "<本人说都不要的原话>" --expected-revision <N>
 ```
   没有原话拒绝（退出码6）。宿主不能替本人选，不能替本人说“你决定”，对话里也不用`--via workbench`。
+- 可以多选的组（`multiple: true`）：`--item`写几次就选几个，例如`candidates select --group <CAND-ID> --item <ID1> --item <ID2> --quote "<本人原话>"`；只能多选候选，额外选项只能单独选；超过`max_select`拒绝。读回的`selected_items`列出选了哪些（`selected`是其中第一个），`label`是这几项的称呼连起来。合稿时`candidates merge`默认把本人选的几个都记为合进去；只用了其中一部分时用`--item`逐个写明，只能是本人选的。没声明多选的组写两个`--item`会被拒绝。
 - 一组只能选一次。已经选过再选会被拒绝；本人想换，要么本人明确说重开（`candidates reopen --group <CAND-ID> --quote "<本人原话>"`，之前的选择留在记录里），要么宿主另存一组（`--replaces`）。已经合稿的组不能重开，只能另存一组。
 - 本人回到对话说“接着做”时：
   1. `context`的`flows`栏会写明哪一组已经选了、选的是什么；或`candidates show --id <CAND-ID>`读`selected`、`delegated`、`declined`。
@@ -106,9 +110,9 @@ workbench.py candidates show --workspace <W> --id <CAND-ID>
 - 不能没有本人原话就开`once`流程，不能替本人选候选，不能替本人说“你决定”，不能把自己代拟的话当成本人说的。
 - 不能在本人没选的时候把候选组标成已合稿，也不能合一个本人没选的候选。
 - 不能改写或删除已经存下的成果和候选；要改就再存一版、另存一组。
-- 候选和流程成果都是宿主生成的草稿：不能登记成本人原话、本人证据或本人事实，选候选的那句确认也不能当本人事实的来源。为了表达设计出来的故事、人物、情境不写回档案；当真实证明用的效果、案例、数据仍然要有依据。
+- 候选和流程成果都是宿主生成的草稿：不能登记成本人原话、本人证据或本人事实，选候选的那句确认也不能当本人事实的来源。为了表达设计出来的故事、人物、情境不写回档案；当真实证明用的效果、案例、数据仍然要有依据。道具、情境、升华、Vlog 的稿件存进对应任务类型（`prop_design`、`situation_design`、`content_uplift`、`vlog_design`），档案里没有的经历由引擎列成提醒（`experience_reminders`），不拦截。
 - 不能把没核验过的链接写进url。
-- 不能凭印象编方法步骤：这一版引擎只存流程和候选，方法正文要按知识库流程实际读到才算用过。
+- 不能凭印象编方法步骤：引擎只存流程和候选，方法正文要按知识库流程实际读到才算用过。道具设计、情境设计、内容升华、Vlog设计、开头十六法的正文在知识库 M07 至 M11，用法见各自的模块手册（[道具设计](prop-design.md)、[情境设计](situation-design.md)、[内容升华](content-uplift.md)、[Vlog设计](vlog-design.md)、[钩子](hooks.md)）。
 
 ## 清除
 `privacy purge --object-id <FLOW-ID 或 CAND-ID>`先预览。清除流程会连同它每一站的成果、它的候选组、选候选的确认原话、“留下来比”的标记和指向它的留言一起清除（预览的`flows_removed`、`candidate_groups_removed`）。只清除一组候选时，所在的流程保留。清除任务时，关联它的流程保留，只是关联清空（`flows_unlinked`）。流程成果或候选里原样引用了被清除的原话、事实时，整条流程或整组候选一起清除。

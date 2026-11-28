@@ -1,0 +1,16 @@
+{
+  "name": "vv-content-workbench-local",
+  "version": "0.3.0",
+  "description": "天机本地知识库版：随包资料、采访建档、选题文案与个人任务续接",
+  "author": {"name": "VV"},
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "天机 · VV 内容工作台（本地知识库版）",
+    "shortDescription": "无需飞书授权，直接检索随包知识库并持续创作",
+    "longDescription": "由同版本原版生成的本地版，工作区格式和原版相同，加入本地导出全文分段、图片及可核验引用。知识库读取无需网络，模型生成由宿主提供。",
+    "developerName": "VV",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["使用本地知识库开始创作", "先采访我，建立个人资料"]
+  }
+}

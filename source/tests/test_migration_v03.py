@@ -9,7 +9,7 @@ from unittest.mock import patch
 from test_acceptance import SOURCE,SKILL,Fixture,covers,st,sc,iv,migration,privacy,permission,WorkbenchError
 from common import read_json,digest
 
-FIXTURE=SOURCE/'tests/fixtures/v0.2.6-workspace.json'
+FIXTURE=Path(__file__).resolve().parent/'fixtures/v0.2.6-workspace.json'
 V02_FOLDERS=('records','raw','evidence','artifacts','profile','outputs','knowledge-local','indexes','receipts','.transactions','backups')
 
 def old_workspace(path):

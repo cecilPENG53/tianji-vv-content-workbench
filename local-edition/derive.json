@@ -1,0 +1,28 @@
+{
+  "note": "derive.py 按这份清单从原版 source/ 生成本地版 source/。原版改了就重跑 derive.py；本地版自己的东西只放 overlay/，不直接改 source/ 里生成出来的文件。",
+  "original_name": "vv-content-workbench",
+  "name": "vv-content-workbench-local",
+  "exclude_from_skill": [
+    "knowledge/remote-library.json",
+    "references/connection-onboarding.md",
+    "references/feishu.md",
+    "scripts/connection_service.py",
+    "scripts/library_sync.py"
+  ],
+  "root_files": [
+    "Install-Claude.ps1",
+    "Install-Codex.ps1",
+    "install.py",
+    "双击安装.bat"
+  ],
+  "keep": [
+    "codex/vv-content-workbench-local/skills/vv-content-workbench-local/knowledge/library/",
+    "codex/vv-content-workbench-local/skills/vv-content-workbench-local/knowledge/library-index.json",
+    "validation/"
+  ],
+  "test_exclude": [
+    "test_connection.py",
+    "test_distribution.py",
+    "test_library_sync.py"
+  ]
+}

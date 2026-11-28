@@ -1,0 +1,184 @@
+{
+ "note": "本地版对原版文档的改动。每条 old 必须在原版当前文件里原样出现且只出现一次，否则 derive.py 停下报错：原版改了这段，要人看过再改这里。regex 条目按行匹配，也必须恰好命中一次。",
+ "patches": [
+  {
+   "file": "SKILL.md",
+   "old": [
+    "name: vv-content-workbench",
+    "description: 在本人选定的个人内容工作台中采访建档、确认IP定位、策划选题与钩子、撰写文案脚本、拆解和改编参考、制作起号计划并保存可续接版本。使用本人获准资料、实际读取的方法及宿主模型完成持续创作。"
+   ],
+   "new": [
+    "name: vv-content-workbench-local",
+    "description: 天机本地知识库版，在个人内容工作台中采访建档、确认IP定位、策划选题钩子、撰写和改编文案脚本并保存续接记录。直接检索随包Markdown知识库，无需飞书账号；用户选择本地版或飞书不可用时使用。"
+   ]
+  },
+  {
+   "file": "SKILL.md",
+   "regex": "^# VV 个人内容工作台 v(\\S+)$",
+   "replace": "# 天机 · VV 个人内容工作台 v{version} 本地知识库版",
+   "why": "标题：版本号跟原版，标明本地知识库版"
+  },
+  {
+   "file": "SKILL.md",
+   "old": [
+    "调用方式随宿主：Codex 里输入 `$vv-content-workbench`，Claude Code 里输入 `/vv-content-workbench`。两个宿主装的是同一份技能，指向同一个工作区时共用同一份资料；向用户提到调用方式时按当前宿主来写。"
+   ],
+   "new": [
+    "调用方式随宿主：Codex 里输入 `$vv-content-workbench-local`，Claude Code 里输入 `/vv-content-workbench-local`。两个宿主装的是同一份技能，指向同一个工作区时共用同一份资料；向用户提到调用方式时按当前宿主来写。"
+   ]
+  },
+  {
+   "file": "SKILL.md",
+   "old": [
+    "2. 命令入口：`python -B -X utf8 \"<实际Skill路径>/scripts/workbench.py\"`。在创建目录或写诊断回执前，先读[连接流程](references/connection-onboarding.md)，运行只读`connection diagnose --workspace \"<工作区>\"`。返回`execution_context_required`时，通过宿主正常审批在当前Windows本人账号环境重跑后续命令；不需要管理员权限，不在隔离账号里重新登录。再`init`、`connection setup`和`doctor`（均带`--workspace`）；重复初始化保留已有资料，只在工作区说明`AGENTS.md`（Codex读）、`CLAUDE.md`（Claude Code读）不存在时补写，不覆盖已有的。仅显式`connection check`或`knowledge sync`通过本机lark-cli只读联网，不付费调用模型。"
+   ],
+   "new": [
+    "2. 命令入口：`python -B -X utf8 \"<实际Skill路径>/scripts/workbench.py\"`。先读[本地知识库](references/local-library.md)，新工作区运行`init`、`doctor`（均带`--workspace`）；已有工作区先`status`再`doctor`。重复初始化保留已有资料，只在工作区说明`AGENTS.md`（Codex读）、`CLAUDE.md`（Claude Code读）不存在时补写，不覆盖已有的。无需飞书账号、OAuth、lark-cli或首次下载。文件访问不足按实际宿主文件权限处理，不将其解释成飞书授权问题。"
+   ]
+  },
+  {
+   "file": "SKILL.md",
+   "old": [
+    "4. 首次必须读取[能力与连接](references/connection-onboarding.md)，默认连接包内固定的“VV_短视频时代知识库”，不让新用户重新找链接。`doctor.remote.onboarding_required`为true时先进行连接检查、必要授权及入口正文验证，再进入依赖远程资料的创作；用户明确暂缓则`connection defer`并本地继续。安装、URL保存、登录成功或读到目录均不能单独算正文已读通；按实际结果说明。已暂缓不每轮催授权，重新连接用`connection check`。",
+    "5. 入口读通后，按[连接流程](references/connection-onboarding.md)完成用户选择的知识库正文同步。`connection check`只代表入口，不能据此宣称全库可用。查看`knowledge sync-status`并分批`knowledge sync`至完成或明确报告失败；首次同步引用用户实际请求原话，后续续传不重复询问。`knowledge search/read/bundle`把已同步方法纳入实际创作，不只检索安装包内的方法。`context`获取获准个人材料，私人原文不进入公开上下文；它同时返回与`--task-type`（或`--task`所属任务）和平台相关的方法卡`method_cards`，只有标题和ID、正文未读，不是证据。写稿、润色、改写前必须按`knowledge.next_action`运行`knowledge bundle`并实际`knowledge read`需要的卡；确实没有适用方法要向用户说明，不能跳过知识库直接写。"
+   ],
+   "new": [
+    "4. 默认库位于Skill的`knowledge/library/`，分段索引在`knowledge/library-index.json`，保留原版全部方法（M01—M11）。`doctor.knowledge.library`给出实际资料数量、完整性和快照指纹；若文件损坏或缺失，明确说明并重新安装完整包，不把目录存在当作正文可用。",
+    "5. 用具体主题执行`knowledge search/read/bundle`。`LKB-`开头是本地导出正文分段，候选含实际文件和行号；搜索不等于已读，用`knowledge read`保存实际片段和回执后再`bundle`。本地verified_local只证明读到了当前文件，不证明内容事实正确或云端最新。`context`获取获准个人材料，私人原文不进入公开上下文；它同时返回与`--task-type`（或`--task`所属任务）和平台相关的方法卡`method_cards`，只有标题和ID、正文未读，不是证据（`LKB-`卡带文件与行号locator）。写稿、润色、改写前必须按`knowledge.next_action`运行`knowledge bundle`并实际`knowledge read`需要的卡；确实没有适用方法要向用户说明，不能跳过知识库直接写。图片随包保留，未做OCR；需要图内信息时由宿主实际看图并说明依据。"
+   ]
+  },
+  {
+   "file": "SKILL.md",
+   "old": [
+    "详情：[模块手册](references/workflows.md) · [采访题池](references/interview.md) · [检索](references/retrieval.md) · [迁移和恢复](references/storage.md) · [连续演示](references/demo.md)。"
+   ],
+   "new": [
+    "用户问“能做什么”“怎么用”时，按安装包《02_使用手册.md》的功能清单和示例说明；Codex 里用 `$vv-content-workbench-local` 调用，Claude Code 里用 `/vv-content-workbench-local`。",
+    "",
+    "详情：[模块手册](references/workflows.md) · [采访题池](references/interview.md) · [本地知识库](references/local-library.md) · [检索](references/retrieval.md) · [迁移和恢复](references/storage.md)。"
+   ]
+  },
+  {
+   "file": "agents/openai.yaml",
+   "old": [
+    "  display_name: \"VV 个人内容工作台\"",
+    "  short_description: \"采访建档、定位与选题钩子、证据可追溯的文案创作和任务续接\"",
+    "  default_prompt: \"请使用 $vv-content-workbench 检查我的工作台并从当前需求继续。\""
+   ],
+   "new": [
+    "  display_name: \"天机 · VV 内容工作台（本地知识库版）\"",
+    "  short_description: \"无需飞书授权，直接使用本地知识库完成采访定位、文案创作与任务续接\"",
+    "  default_prompt: \"请使用 $vv-content-workbench-local 检查本地知识库并从我的当前内容需求继续。\""
+   ]
+  },
+  {
+   "file": "assets/workspace-AGENTS.md",
+   "old": [
+    "# VV 内容工作台的工作区说明"
+   ],
+   "new": [
+    "# 天机 · VV 内容工作台（本地知识库版）的工作区说明"
+   ]
+  },
+  {
+   "file": "assets/workspace-AGENTS.md",
+   "old": [
+    "只有用户明确选择使用 VV 内容工作台时（Codex 里输入 `$vv-content-workbench`）才加载该技能并按其流程工作。本目录中的其他代码、文件或普通任务不由工作台接管。"
+   ],
+   "new": [
+    "只有用户明确选择使用 VV 内容工作台时（Codex 里输入 `$vv-content-workbench-local`）才加载该技能并按其流程工作。本目录中的其他代码、文件或普通任务不由工作台接管。"
+   ]
+  },
+  {
+   "file": "assets/workspace-CLAUDE.md",
+   "old": [
+    "# VV 内容工作台的工作区说明（Claude Code）"
+   ],
+   "new": [
+    "# 天机 · VV 内容工作台（本地知识库版）的工作区说明（Claude Code）"
+   ]
+  },
+  {
+   "file": "assets/workspace-CLAUDE.md",
+   "old": [
+    "只有用户明确选择使用 VV 内容工作台时（输入 `/vv-content-workbench`，或明确说要用工作台做内容）才加载该技能并按其流程工作。本目录中的其他代码、文件或普通任务不由工作台接管。"
+   ],
+   "new": [
+    "只有用户明确选择使用 VV 内容工作台时（输入 `/vv-content-workbench-local`，或明确说要用工作台做内容）才加载该技能并按其流程工作。本目录中的其他代码、文件或普通任务不由工作台接管。"
+   ]
+  },
+  {
+   "file": "references/architecture.md",
+   "old": [
+    "connection_service负责默认知识库首次连接及持久状态。`.vv-external-library.json`绑定工作区身份和固定入口，采用同一工作区写锁、原子写入与读回，独立于事实快照。安装只setup；显式check通过本机lark-cli以用户身份解析节点并读入口正文。探针只保存哈希、时间和范围，不缓存正文、凭证或个人资料。正文证据仍通过retrieval_service登记，旧版本来源证明规则保持。"
+   ],
+   "new": [
+    "local_library负责随包资料的相对路径、完整性状态与编译索引；retrieval_service统一检索原版全部方法（M01—M11）、本地导出段落及获准个人知识源。原版全部方法（M01—M11）按模块和平台路由取，`LKB-`本地导出分段不属于任何模块或平台路由，只在查询词实际命中时作为route=bundled候选加入。连接与远程同步实现未随包分发。兼容connection命令只返回not_required，不创建或修改旧工作区的飞书状态。工作区kind仍为vv-content-workbench，数据格式0.3，和同版本原版的工作区互通；0.2工作区按迁移流程升级。安装Skill ID为vv-content-workbench-local，避免覆盖原版。"
+   ]
+  },
+  {
+   "file": "references/demo.md",
+   "old": [
+    "外层tools/run_demo.py运行标准库端到端演练，输出模块示例、CLI回执与可检查工作区；默认在指定新目录，不读取真实学员。固定S01留学服务、S02强隐私、S03跨行业与515字/65秒反例；另含摄影、建筑、创业知识和无商业产品创作者。"
+   ],
+   "new": [
+    "本地版的合成业务回归与专项验证结果在完整安装包外层`validation/automated-tests.json`，测试源码在项目`local-edition/tests/`。资料读写测试使用独立临时工作区，不读取真实学员档案。需要现场演练时新建独立目录并运行`init --synthetic`，按模块手册提供合成输入。"
+   ]
+  },
+  {
+   "file": "references/retrieval.md",
+   "old": [
+    "先调用context取相关获准个人材料。`context --task-type <模块>`（给了`--task`则按任务自带的task_type）同时返回`method_cards`：与该模块和平台相关的方法卡，最多5张，只有source_id、heading、document_id、score，read=false，不含正文；`knowledge.status`为matched/generic_fallback/no_match，`knowledge.next_action`写明下一步的knowledge bundle命令。方法卡是待读候选，不是证据，不能直接引用或照着写；没给task_type时按全部模块给卡并提示补上。再用knowledge search查当前task_type和platform，结果为matched/generic_fallback/no_match。"
+   ],
+   "new": [
+    "本地版随包导出正文使用`LKB-`方法ID，具体入口、快照与图像边界见[本地知识库](local-library.md)。原版Mxx方法ID继续有效；不用飞书连接或下载。库内长文已经分段，读取后的证据类型为method。`verified_local`证明文件读取和哈希一致，不证明第三方案例事实。"
+   ]
+  },
+  {
+   "file": "references/retrieval.md",
+   "old": [
+    "方法按平台路由取（方法卡、knowledge search、knowledge bundle同一套）：小红书走02，抖音走04和05，视频号借用抖音的04和05，朋友圈走06，X没有方法文档；01和03不属于任何平台，各平台都可用。每张卡和每个候选带route：platform（该平台自己的文档）、borrowed（借用别的平台）、general（各平台通用）、module_fallback（该平台路由下这个模块没有方法，退回模块的通用方法）、local（本人登记或同步的知识源）；同分时平台自己的排在通用的前面。`knowledge.platform_route`（search结果里是`platform_route`）给出平台、文档、borrowed_from和note：视频号的note是“借用抖音方法，受众不同”，X的note是“X没有方法文档，靠本人确认和收藏箱积累”，转述时要告诉本人。平台有本人确认的档案时，路由取档案里的knowledge_route（source=platform_profile）。平台名先归一，`xhs`和`小红书`是同一个；五个平台以外的平台没有路由，仍按“该平台或通用”的方法给。"
+   ],
+   "new": [
+    "先调用context取相关获准个人材料。`context --task-type <模块>`（给了`--task`则按任务自带的task_type）同时返回`method_cards`：与该模块和平台相关的方法卡，最多5张，只有source_id、heading、document_id、score（`LKB-`卡另带文件和行号locator），read=false，不含正文；包内通用方法（M01—M11）按模块和平台路由给卡，`LKB-`本地导出分段只在查询词实际命中时入卡（与knowledge search一致，空查询不列）；`knowledge.status`为matched/generic_fallback/no_match，`knowledge.next_action`写明下一步的knowledge bundle命令。方法卡是待读候选，不是证据，不能直接引用或照着写；没给task_type时按全部模块给卡并提示补上。再用knowledge search查当前task_type和platform，结果为matched/generic_fallback/no_match。",
+    "",
+    "通用方法按平台路由取（方法卡、knowledge search、knowledge bundle同一套）：小红书走02，抖音走04和05，视频号借用抖音的04和05，朋友圈走06，X没有方法文档；01和03不属于任何平台，各平台都可用。每张卡和每个候选带route：platform（该平台自己的文档）、borrowed（借用别的平台）、general（各平台通用）、module_fallback（该平台路由下这个模块没有方法，退回模块的通用方法）、bundled（随包本地导出分段，按查询词命中，不分平台）、local（本人登记的知识源）；同分时平台自己的排在通用的前面。`knowledge.platform_route`（search结果里是`platform_route`）给出平台、文档、borrowed_from和note：视频号的note是“借用抖音方法，受众不同”，X的note是“X没有方法文档，靠本人确认和收藏箱积累”，转述时要告诉本人。平台有本人确认的档案时，路由取档案里的knowledge_route（source=platform_profile）。平台名先归一，`xhs`和`小红书`是同一个；五个平台以外的平台没有路由，仍按“该平台或通用”的方法给。"
+   ]
+  },
+  {
+   "file": "references/storage.md",
+   "old": [
+    "个人业务记录变更使用`--expected-revision`（兼容`--expected`），来自最近status。低层record_store CLI不能提交。普通commit同样运行schema、来源文件验证和深度不可变规则，不能跳过业务保护。连接状态是独立运行配置，使用同一工作区锁和原子写入/读回，不改变个人快照revision。"
+   ],
+   "new": [
+    "个人业务记录变更使用`--expected-revision`（兼容`--expected`），来自最近status。低层record_store CLI不能提交。普通commit同样运行schema、来源文件验证和深度不可变规则，不能跳过业务保护。本地知识库完整性状态来自包内索引与文件核验，不创建飞书连接状态。"
+   ]
+  },
+  {
+   "file": "references/storage.md",
+   "old": [
+    "workbench.py connection setup --workspace <W>",
+    "workbench.py connection diagnose --workspace <W>",
+    "workbench.py connection status --workspace <W>",
+    "workbench.py connection check --workspace <W>",
+    "workbench.py connection defer --workspace <W>",
+    "workbench.py connection verify-evidence --workspace <W> --evidence-id <E>",
+    "workbench.py knowledge sync --workspace <W> --consent-ref <TURN> --max-documents 20",
+    "workbench.py knowledge sync-status --workspace <W>"
+   ],
+   "new": [
+    "workbench.py doctor --workspace <W>",
+    "workbench.py knowledge library-status --workspace <W>"
+   ]
+  },
+  {
+   "file": "references/storage.md",
+   "old": [
+    "确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile、save_item、flow_once、select_candidate、reopen_candidates；target_id精确对应对象。`preference add`、`consent update`、`platform save`、`saves add`、`flow start --rhythm once`、`candidates select`和`candidates reopen`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。完整可运行合成输入见assets/demo-fixtures以及外层tests/与tools/run_demo.py。"
+   ],
+   "new": [
+    "确认原话为kind=review_confirmation，confirmation={action,target_id}。action分别为positioning、preference、interview_report、select_topic/select_hook/select_brief、approve_version、save_learning、consent_update、platform_profile、save_item、flow_once、select_candidate、reopen_candidates；target_id精确对应对象。`preference add`、`consent update`、`platform save`、`saves add`、`flow start --rhythm once`、`candidates select`和`candidates reopen`会自己把本人原话写成确认原话和raw文件，不需要先append-turn；其余确认仍然先用interview append-turn追加确认原话，再运行对应命令。不得根据模型猜测伪造用户确认。合成输入示例见assets/demo-fixtures；原版同一数据格式（0.3）的工作区可以直接续接，0.2的工作区按下面的迁移流程升级，初始化不会覆盖已有的AGENTS.md、CLAUDE.md或资料。"
+   ]
+  }
+ ]
+}

@@ -73,7 +73,7 @@ $src = '<用户给的路径>'; $d = "$env:USERPROFILE\Downloads\tianji-install";
 |---|---|
 | `README.md` | 本文件：拖进 AI 安装的说明 |
 | `双击安装.bat` | 备用：不用 AI 时双击安装 |
-| `Install-Codex.ps1` / `install.py` | 安装器（环境自检 + 安装到 Codex / Claude Code） |
+| `Install-Codex.ps1` / `install.py` | 安装器（环境自检 + 安装到 Codex / Claude Code）；`Install-Claude.ps1` 只装到 Claude Code |
 | `00_安装与开始使用.md` | 安装细节与命令行参数 |
 | `01_与飞书原版的区别.md` | 本地版和飞书版的区别 |
 | `02_使用手册.md` | 能做什么、怎么用、示例 |

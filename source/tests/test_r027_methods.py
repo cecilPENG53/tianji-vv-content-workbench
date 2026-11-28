@@ -18,6 +18,11 @@ ORIGINAL={'M01','M02','M03','M04','M05','M06'}
 
 def body(doc):return (SKILL/NEW_DOCS[doc][0]).read_text(encoding='utf-8')
 
+def whitelist():
+    """The package's file lists: release-files.json in the original; the derived local edition lists its skill files in package-manifest.json and its root files in distribution-files.json."""
+    if (SOURCE/'release-files.json').exists():return read_json(SOURCE/'release-files.json')
+    return dict(files=[r['path'] for r in read_json(SKILL/'package-manifest.json')['files']],root_files=read_json(SOURCE/'distribution-files.json')['files'])
+
 class R027Methods(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(prefix='vv-r027m-');self.addCleanup(self.tmp.cleanup)
@@ -26,7 +31,7 @@ class R027Methods(unittest.TestCase):
     @covers('R27M01','R027')
     def test_new_documents_are_indexed_whitelisted_and_credited(self):
         """M07-M11 are indexed section by section with whole-file hashes that match, every section resolves and stays small enough for the bundle, each document opens with an overview that names its sections, the files are on the release whitelist, and their ownership rows credit VVAI."""
-        index=read_json(SKILL/'knowledge/index.json')['methods'];allow=set(read_json(SOURCE/'release-files.json')['files'])
+        index=read_json(SKILL/'knowledge/index.json')['methods'];allow=set(whitelist()['files'])
         own={r['file']:r for r in read_json(SKILL/'knowledge/source-ownership.json')['local_methods']}
         for doc,(file,task) in NEW_DOCS.items():
             rows=[m for m in index if m['document_id']==doc]
@@ -86,7 +91,7 @@ class R027Methods(unittest.TestCase):
         hooks=rt.context(self.f.path,'douyin','trust',task_type='hooks')['method_cards']
         self.assertEqual([c['source_id'] for c in hooks[:3]],['M11-01','M03-08','M04-04']);self.assertEqual(len(hooks),rt.CARD_LIMIT)
         self.assertTrue({c['document_id'] for c in hooks}>={'M11','M03','M04'})
-        found=rt.search('hooks','douyin','反常',5,self.f.path)['candidates'];self.assertEqual(found[0]['source_id'],'M11-03')
+        found=[c for c in rt.search('hooks','douyin','反常',5,self.f.path,_all=True)['candidates'] if not c['source_id'].startswith('LKB-')];self.assertEqual(found[0]['source_id'],'M11-03')
 
     @covers('R27M04','R021','R027')
     def test_existing_modules_keep_the_cards_they_had(self):
@@ -114,7 +119,7 @@ class R027Methods(unittest.TestCase):
             if author in text or ids.search(text):hits.append(str(path.relative_to(SOURCE)))
         self.assertEqual(hits,[])
         self.assertEqual(ms.listing()['credit'],'VVAI 调整整理')
-        allow=read_json(SOURCE/'release-files.json');listed=allow['files']+allow['root_files']
+        allow=whitelist();listed=allow['files']+allow['root_files']
         self.assertFalse(any('内部' in x or 'docs/' in x for x in listed))
         internal=SOURCE.parent/'docs'/'内部'/'方法来源对照.md'
         if (SOURCE.parent/'需求池.md').exists():

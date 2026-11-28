@@ -11,8 +11,9 @@ import unittest
 from datetime import datetime,timezone
 from pathlib import Path
 sys.dont_write_bytecode=True
-ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'source' if (ROOT/'source').exists() else ROOT
+# Run from the package (source/tests) or through the repository's tests/run_tests.py, which sets VV_REPO_ROOT. VV_SOURCE picks another package to test (the derived local edition); otherwise the one this file sits in.
+ROOT=Path(os.environ.get('VV_REPO_ROOT') or Path(__file__).resolve().parents[1])
+SOURCE=Path(os.environ.get('VV_SOURCE') or (ROOT/'source' if (ROOT/'source').exists() else ROOT))
 os.environ['VV_SOURCE']=str(SOURCE)
 sys.path.insert(0,str(Path(__file__).parent))
 

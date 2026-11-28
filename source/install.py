@@ -1,4 +1,4 @@
-"""VV portable installer: verified whitelist, staged switch, Codex and Claude Code targets, safe data upgrade."""
+"""VV portable installer: environment check, verified whitelist, staged switch, Codex and Claude Code targets, safe data upgrade. One copy serves both editions; the package's version.json says which (its name, and edition "local" for the local knowledge edition)."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -15,20 +15,27 @@ from pathlib import Path
 sys.dont_write_bytecode=True
 if sys.version_info<(3,10):
     sys.stderr.write(json.dumps(dict(installed=False,error='需要 Python 3.10 或更高版本，当前是 '+sys.version.split()[0]+'；什么都没有安装'),ensure_ascii=False)+'\n');sys.exit(4)
-NAME='vv-content-workbench'
 ROOT=Path(__file__).resolve().parent
+PACKAGE=json.loads((ROOT/'version.json').read_text(encoding='utf-8-sig'))
+NAME=PACKAGE['name']
+# The local edition always works on a workspace (the one named, else DEFAULT_WORKSPACE) and installs to every detected host by default; the original touches a workspace only when one is named.
+LOCAL=PACKAGE.get('edition')=='local'
 SOURCE=ROOT/'codex'/NAME/'skills'/NAME
 sys.path.insert(0,str(SOURCE/'scripts'))
 from common import require,child,no_links,write_json,read_json,WorkbenchError
 
 # Each host keeps personal skills in its own folder. Backups and staging stay outside skills so the host never loads a second copy.
 HOSTS={'codex':dict(label='Codex',skills='.agents/skills',backups='.agents/vv-content-workbench-backups',
-                    markers=('.codex','.agents'),commands=('codex',),invoke='$'+NAME,restart='完全退出并重新打开 Codex'),
+                    markers=('.codex','.agents'),commands=('codex',),invoke='$'+NAME,restart='完全退出并重新打开 Codex',
+                    download='https://developers.openai.com/codex'),
        'claude':dict(label='Claude Code',skills='.claude/skills',backups='.claude/vv-content-workbench-backups',
-                     markers=('.claude',),commands=('claude',),invoke='/'+NAME,restart='在 Claude Code 里新开一个会话')}
+                     markers=('.claude',),commands=('claude',),invoke='/'+NAME,restart='在 Claude Code 里新开一个会话',
+                     download='https://claude.com/download')}
 KEEP_BACKUPS=2
 PREVIOUS=NAME+'.previous-'
 LEGACY_DEFAULT_WORKSPACE='Documents/VV-Content-Workbench'
+DEFAULT_WORKSPACE='Documents/VV-Content-Workbench-Local'
+NEED_FREE_BYTES=300*1024*1024
 COLLECTION_NAMES={'consent_events':'授权变更记录','platform_profiles':'平台档案','saves':'收藏箱','flows':'创作流程','candidate_groups':'候选'}
 
 def detect_hosts(profile):
@@ -47,6 +54,40 @@ def verified_files(source):
     for row in entries:
         p=child(source,row['path']);require(hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256'],'文件校验失败：'+row['path'],5)
     return manifest
+
+def writable(folder):
+    """Can this folder be created and written? Probes the nearest folder that already exists, so a check creates nothing."""
+    try:
+        existing=next(p for p in (folder,*folder.parents) if p.exists())
+        if not existing.is_dir():return False
+        probe=existing/('.vv-write-test-'+uuid.uuid4().hex[:8]);probe.write_bytes(b'ok');probe.unlink();return True
+    except (OSError,StopIteration):return False
+
+def environment(profile,workspace,hosts):
+    """Pre-install check: Python, package integrity, disk, path length, each host's skills folder, an AI app, and the workspace when there is one. The double-click script checks Python itself before this runs."""
+    found,_=detect_hosts(profile);checks=[]
+    def add(key,label,ok,detail,fix=None):checks.append(dict(key=key,label=label,ok=bool(ok),detail=detail,fix=fix))
+    add('python','Python 3.10+',sys.version_info>=(3,10),sys.executable+' '+sys.version.split()[0])
+    try:manifest=verified_files(SOURCE);add('package','安装包完整',True,f"{len(manifest['files'])} 个文件校验通过")
+    except WorkbenchError as e:add('package','安装包完整',False,str(e),'重新完整解压安装包后再双击安装')
+    existing=next(p for p in (profile,*profile.parents) if p.exists())
+    free=shutil.disk_usage(existing).free
+    add('disk','磁盘空间',free>=NEED_FREE_BYTES,f'可用 {free//1024//1024} MB，需要约 {NEED_FREE_BYTES//1024//1024} MB','清理磁盘后重试')
+    longest=max((len(str(profile/HOSTS[h]['skills']/NAME/p.relative_to(SOURCE))) for h in hosts for p in SOURCE.rglob('*') if p.is_file()),default=0)
+    add('path','安装路径长度',longest<250,f'最长 {longest} 字符（Windows 上限约 260）','把安装位置改到更短的路径')
+    for key,h in HOSTS.items():
+        state='已检测到' if found[key] else '未检测到'
+        if key in hosts:
+            folder=child(profile,h['skills']);ok=writable(folder)
+            add('host_'+key,h['label'],ok,f"{state}；安装到 {folder}",None if ok else '关闭杀毒软件拦截或检查用户目录权限后重试')
+        else:add('host_'+key,h['label'],True,state+'；本次不安装')
+    if not any(found.values()):
+        add('ai_app','AI 工具',False,'没有检测到 Codex 或 Claude Code；技能会同时放进两边的目录，装好任意一个就能用',
+            '安装 Codex（'+HOSTS['codex']['download']+'）或 Claude Code（'+HOSTS['claude']['download']+'）并登录账号')
+    if workspace is not None:
+        workspace=Path(workspace)
+        add('workspace','资料工作区',not workspace.is_relative_to(SOURCE) and writable(workspace),str(workspace),'换一个普通文件夹作为资料工作区')
+    return dict(ok=all(c['ok'] for c in checks if c['key']!='ai_app'),checks=checks,hosts_found=found)
 
 def copy_verified(source,destination):
     manifest=verified_files(source);destination.mkdir(parents=True)
@@ -136,8 +177,9 @@ def describe_migration(preview,backup):
             "原有的原话、事实、偏好、稿件和授权一个字都没改。")
 
 def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=None,hosts=('codex',)):
-    """Install to every host or to none. A workspace is touched only when the caller names one."""
+    """Install to every host or to none. The original touches a workspace only when the caller names one; the local edition uses the named one, else DEFAULT_WORKSPACE under the profile, creating it when missing and upgrading it (after a backup) when its format is older."""
     profile=no_links(Path(profile).expanduser()).resolve()
+    if workspace is None and LOCAL:workspace=profile/DEFAULT_WORKSPACE
     hosts=list(dict.fromkeys(hosts));require(hosts and all(h in HOSTS for h in hosts),'安装目标只能是 codex 或 claude',4)
     if workspace is not None:
         workspace=no_links(Path(workspace).expanduser()).resolve()
@@ -156,7 +198,7 @@ def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=No
                 raise WorkbenchError(f"{HOSTS[h]['label']} 里已安装的旧版本和它自己的清单对不上（{target}）：{e}。可能被手工改过，或多了 __pycache__ 之类的文件。安装器没有动它；确认里面没有要保留的改动后，把这个文件夹移走再重新安装",e.code) from None
             require(same or upgrade,f"{HOSTS[h]['label']} 里已有不同版本；使用--upgrade显式升级，个人资料独立保留",6)
         plans.append(dict(host=h,target=target,same=same,stage=None,backup=None,old_moved=False,new_moved=False))
-    notes=[];made=[];finished=False;migration=None;records_backup=None;before=None;migration_applied=False;init=connection=None;created_workspace=False
+    notes=[];made=[];finished=False;migration=None;records_backup=None;before=None;migration_applied=False;init=connection=None;created_workspace=False;knowledge=None
     try:
         for p in plans:
             if not p['same']:
@@ -182,7 +224,8 @@ def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=No
             else:created_workspace=True
             init=run_cli(engine,['init','--workspace',str(workspace)])
             connection=run_cli(engine,['connection','setup','--workspace',str(workspace)])
-            require(run_cli(engine,['doctor','--workspace',str(workspace)])['local_ok'],'新版本本地doctor未通过',5)
+            check=run_cli(engine,['doctor','--workspace',str(workspace)]);knowledge=check['knowledge']
+            require(check['local_ok'],'新版本本地doctor未通过',5)
         for p in plans:
             if p['same']:continue
             h=HOSTS[p['host']]
@@ -252,26 +295,31 @@ def install(profile,workspace=None,upgrade=False,apply_migration=True,fail_at=No
     notes.append('下一步：'+invoke+'。打开的文件夹要是你的资料工作区，不是安装包。')
     first=targets[0]
     return dict(installed=True,version=manifest['version'],skill_path=first['skill_path'],existing_preserved=all(t['existing_preserved'] for t in targets),targets=targets,
-                workspace=str(workspace) if workspace is not None else None,workspace_processed=workspace is not None,initialization=init,external_library=connection,
+                workspace=str(workspace) if workspace is not None else None,workspace_processed=workspace is not None,edition=PACKAGE.get('edition','original'),knowledge=knowledge,initialization=init,external_library=connection,
                 previous_install=first['previous_install'],migration=migration,records_backup=str(records_backup) if records_backup else None,messages=notes,
-                next_action=invoke+'。首次使用先完成固定飞书知识库授权和正文验证，也可明确暂缓。本地安装完成不代表远程已连接。WorkBuddy请导入独立技能ZIP')
+                next_action=invoke+('。知识库已随包安装，无需飞书授权；先knowledge search/read，再bundle。使用说明见安装包里的《02_使用手册》。WorkBuddy请导入独立技能ZIP' if LOCAL else '。首次使用先完成固定飞书知识库授权和正文验证，也可明确暂缓。本地安装完成不代表远程已连接。WorkBuddy请导入独立技能ZIP'))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--profile-root',default=str(Path.home()),help='用户主目录；默认当前用户')
-    p.add_argument('--workspace',help='资料工作区。只有明确给出时才检查、升级或新建；不给就只装技能，不碰任何资料')
-    p.add_argument('--host',action='append',choices=['codex','claude','auto'],help='安装目标，可重复；默认 codex。auto：检测到哪个装哪个，两个都有就都装，都没检测到也两个都装')
+    p.add_argument('--workspace',help='资料工作区；不给就用 文档/VV-Content-Workbench-Local。不存在会新建，旧格式会先备份再升级，失败自动还原' if LOCAL else '资料工作区。只有明确给出时才检查、升级或新建；不给就只装技能，不碰任何资料')
+    p.add_argument('--host',action='append',choices=['codex','claude','auto'],help='安装目标，可重复；默认auto：检测到哪个装哪个，都没检测到就两个都装' if LOCAL else '安装目标，可重复；默认 codex。auto：检测到哪个装哪个，两个都有就都装，都没检测到也两个都装')
+    p.add_argument('--check-only',action='store_true',help='只做安装前环境自检，不安装')
     p.add_argument('--upgrade',action='store_true',help='已装有不同版本时替换它；旧版本移到备份目录，只保留最近 2 份')
     switch=p.add_mutually_exclusive_group()
     switch.add_argument('--no-migrate',action='store_true',help='关闭自动升级资料格式：需要升级时只给预览，什么都不改，退出码 6')
     switch.add_argument('--apply-migration',action='store_true',help='兼容旧写法；自动升级资料格式现在是默认行为')
     a=p.parse_args()
-    profile=Path(a.profile_root).expanduser().resolve();requested=a.host or ['codex'];found=None
+    profile=Path(a.profile_root).expanduser().resolve();requested=a.host or (['auto'] if LOCAL else ['codex']);found=None
+    workspace=Path(a.workspace or profile/DEFAULT_WORKSPACE).expanduser().resolve() if (a.workspace or LOCAL) else None
     hosts=[h for h in requested if h!='auto']
     if 'auto' in requested:
         found,chosen=detect_hosts(profile);hosts+=[h for h in chosen if h not in hosts]
     try:
-        result=install(profile,a.workspace,a.upgrade,not a.no_migrate,hosts=hosts)
+        env=environment(profile,workspace,hosts)
+        if a.check_only or not env['ok']:
+            print(json.dumps(dict(installed=False,environment=env),ensure_ascii=False,indent=2));return 0 if env['ok'] else 4
+        result=install(profile,workspace,a.upgrade,not a.no_migrate,hosts=hosts);result['environment']=env
         if found is not None:
             result['hosts_detected']=found
             if result.get('installed') and not any(found.values()):result['messages'].insert(0,'没有检测到 Codex 或 Claude Code，所以两边的技能目录都放了一份，装好任意一个就能用。')

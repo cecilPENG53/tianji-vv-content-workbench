@@ -10,7 +10,9 @@ def validate_sessions(state):
     for s in state['interview_sessions']:
         turns=[find(state['raw_turns'],i) for i in s['turn_refs']]
         require(all(t['session_id']==s['id'] for t in turns),'采访事件会话不一致')
-        require([t['sequence'] for t in turns]==list(range(len(turns))),'采访事件序号不连续')
+        # Strictly rising, from 0. Gaps are allowed: purging one turn takes it out without renumbering the person's other words.
+        sequence=[t['sequence'] for t in turns]
+        require(all(type(n) is int and n>=0 for n in sequence) and all(a<b for a,b in zip(sequence,sequence[1:])),'采访事件序号必须从0起递增')
         questions=[]
         for t in turns:
             if t['kind']=='assistant_question':
@@ -58,7 +60,7 @@ def append_turn(path,expected,data,via=None):
         if turn['session_id']:
             session=find(s['interview_sessions'],turn['session_id'])
             require(session['state'] in ('interviewing','review_pending'),'请恢复采访或创建补充会话')
-            turn['sequence']=len(session['turn_refs'])
+            turn['sequence']=max((find(s['raw_turns'],i)['sequence'] for i in session['turn_refs']),default=-1)+1
             session['turn_refs'].append(turn['id'])
         s['raw_turns'].append(turn)
         from schemas import check,TURN

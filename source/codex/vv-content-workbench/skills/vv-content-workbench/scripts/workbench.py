@@ -10,21 +10,22 @@ from schemas import CURRENT_VERSION,VIA_VALUES
 from retrieval_service import methods,read_method,search
 
 def doctor(path):
-    from connection_service import status as connection_status
-    from library_sync import status as sync_status
+    import knowledge_source
     # doctor always re-reads the whole snapshot chain and every referenced file, whatever the verification note says.
     root,config,s=workspace(path,full=True)
-    failures=[]
+    failures=[];files={}
     for m in methods():
-        try:read_method(m['id'])
+        try:read_method(m['id'],m,files)
         except (ValueError,OSError):failures.append(m['id'])
     probe=child(root,'receipts/doctor-'+uid('PROBE')+'.json')
     write_json(probe,dict(checked_at=now(),revision=s['revision']),True)
     require(read_json(probe)['revision']==s['revision'],'存储读回失败',5)
     # The probe only proves a write can be read back; it is removed so doctor runs leave nothing behind.
     probe.unlink()
-    remote=connection_status(path);remote['library_sync']=sync_status(path)
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail'),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures)
+    remote,library,library_failed=knowledge_source.doctor_fields(path)
+    knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail')
+    if library is not None:knowledge['library']=library
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],edition=knowledge_source.EDITION,storage='pass',schema='pass',knowledge=knowledge,host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures and not library_failed)
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
@@ -100,7 +101,8 @@ def parser():
         if name in ('options','select'):c.add_argument('--stage',required=True)
         if name=='select':c.add_argument('--option-id',required=True);c.add_argument('--confirmation-event')
         if name=='review':c.add_argument('--version-id',required=True)
-    for name in ('index','search','register','read','ingest','bundle','sync','sync-status'):
+    import knowledge_source
+    for name in ('index','search','register','read','ingest','bundle','sync','sync-status')+(('library-status',) if knowledge_source.LOCAL else ()):
         c=cmd(name,groups['knowledge'],name in ('register','read','ingest'))
         if name in ('register','ingest'):c.add_argument('--input',required=True)
         if name=='sync':c.add_argument('--max-documents',type=int,default=20);c.add_argument('--refresh',action='store_true');c.add_argument('--consent-ref')
@@ -128,9 +130,8 @@ def run(a):
         root,config,state=workspace(a.workspace);return dict(workspace=str(root),config=config,state=state)
     if a.command=='doctor':return doctor(a.workspace)
     if a.command=='connection':
-        import connection_service as m
-        if a.action=='verify-evidence':return m.verify_evidence(a.workspace,a.evidence_id)
-        return getattr(m,a.action)(a.workspace)
+        import knowledge_source
+        return knowledge_source.connection(a.action,a.workspace,getattr(a,'evidence_id',None))
     if a.command=='commit':return save(a.workspace,read_json(a.input),a.expected)
     if a.command=='read-method':return read_method(a.id)
     if a.command=='search':return search(a.task,a.platform,a.query,a.limit,a.workspace)
@@ -223,9 +224,9 @@ def run(a):
         if a.action=='review':return m.review(a.workspace,a.expected,a.task_id,a.version_id,read_json(a.input))
     if a.command=='knowledge':
         import retrieval_service as m
-        if a.action in ('sync','sync-status'):
-            import library_sync
-            return library_sync.sync(a.workspace,a.max_documents,a.refresh,a.consent_ref) if a.action=='sync' else library_sync.status(a.workspace)
+        if a.action in ('sync','sync-status','library-status'):
+            import knowledge_source
+            return knowledge_source.sync(a.action,a.workspace,getattr(a,'max_documents',20),getattr(a,'refresh',False),getattr(a,'consent_ref',None))
         if a.action=='index':return m.index(a.workspace)
         if a.action=='search':return m.search(a.task_type,a.platform,a.query,a.limit,a.workspace)
         if a.action=='read':return m.read(a.workspace,a.expected,a.source_id,a.locator,a.used_for)
@@ -266,7 +267,7 @@ def failure(e):
 # Commands a batch may run: they only read (a read may refresh the rebuildable verification note, nothing else).
 READ_ONLY={('status',None),('context',None),('consent','show'),('preference','list'),('inbox','list'),('saves','list'),('saves','show'),
            ('platform','list'),('platform','show'),('platform','init'),('flow','list'),('flow','show'),('candidates','show'),('modules','list'),
-           ('learning','list'),('artifact','validate'),('knowledge','sync-status'),('connection','status'),('tools','title'),('tools','duration')}
+           ('learning','list'),('artifact','validate'),('knowledge','sync-status'),('knowledge','library-status'),('connection','status'),('tools','title'),('tools','duration')}
 
 def batch(workspace,path):
     """Run several read-only commands in one process: the workspace is loaded and checked once. Each call is an argument list without --workspace; each result stands alone, so one failing call does not hide the others."""
@@ -293,7 +294,9 @@ def main():
     args=parser().parse_args([x for x in sys.argv[1:] if x!='--json'])
     try:
         result=batch(args.workspace,args.input) if args.command=='batch' else run(args)
-        if args.command=='connection' and args.action=='check' and not result['connected']:
+        if args.command=='doctor' and not result['local_ok'] and result.get('edition')=='local':
+            print(json.dumps(result,ensure_ascii=False,indent=2),file=sys.stderr);return 5
+        if args.command=='connection' and args.action=='check' and result.get('mode')!='bundled_local' and not result['connected']:
             result['exit_code']=4
             print(json.dumps(result,ensure_ascii=False,indent=2),file=sys.stderr);return 4
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0

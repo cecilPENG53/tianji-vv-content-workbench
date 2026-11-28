@@ -15,9 +15,12 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT=Path(__file__).resolve().parents[1]
+# VV_REPO_ROOT: the development repository (tests/run_tests.py there sets it), so the v0.1.2 baseline under inputs/ is used; else the package root.
+ROOT=Path(os.environ.get('VV_REPO_ROOT') or Path(__file__).resolve().parents[1])
+# VV_SOURCE: the package to test (the original source, or the local edition derived from it); its version.json names the skill.
 SOURCE=Path(os.environ.get('VV_SOURCE',str(ROOT/'source')))
-SKILL=SOURCE/'codex/vv-content-workbench/skills/vv-content-workbench'
+NAME=json.loads((SOURCE/'version.json').read_text(encoding='utf-8-sig'))['name']
+SKILL=SOURCE/'codex'/NAME/'skills'/NAME
 sys.path.insert(0,str(SKILL/'scripts'));sys.dont_write_bytecode=True
 from common import *
 import schemas as sc
@@ -28,6 +31,7 @@ import retrieval_service as rt
 import workflow_service as wf
 import quality_service as qa
 import duration
+from knowledge_source import LOCAL
 import privacy
 import migration
 import repair
@@ -84,7 +88,7 @@ class Acceptance(unittest.TestCase):
     @covers('A04')
     def test_all_original_methods(self):
         """All 63 original method IDs are still there (the five R-027 documents only add M07-M11), and every method resolves with a matching whole-file hash."""
-        ms=rt.methods();original=[m for m in ms if m['document_id'] in ('M01','M02','M03','M04','M05','M06')];self.assertEqual(len(original),63)
+        ms=rt.packaged_methods();original=[m for m in ms if m['document_id'] in ('M01','M02','M03','M04','M05','M06')];self.assertEqual(len(original),63)
         self.assertEqual({m['document_id'] for m in ms}-{m['document_id'] for m in original},{'M07','M08','M09','M10','M11'})
         for m in ms:self.assertTrue(rt.read_method(m['id'])['body'])
 
@@ -322,7 +326,8 @@ class Acceptance(unittest.TestCase):
     def test_external_provenance_and_remote_scope(self):
         """Hand-edited connected and search snippets never become verified readbacks."""
         marker=read_json(self.f.path/'.vv-workbench.json');marker['knowledge_access']={'onboarding_status':'connected'};write_json(self.f.path/'.vv-workbench.json',marker)
-        self.assertEqual(workbench.doctor(self.f.path)['remote']['status'],'not_checked')
+        # The local edition never connects, so its remote block is always not_required.
+        self.assertEqual(workbench.doctor(self.f.path)['remote']['status'],'not_required' if LOCAL else 'not_checked')
         data=dict(source_id='https://example.invalid/not-read',body='摘要',source_type='external_fact',locator='搜索摘要',used_for='新闻',access_mode='host_reported',permitted_uses=['analysis'],read_scope='snippet',store_allowed=True)
         self.rejected(lambda:rt.ingest(self.f.path,self.f.rev,data),4)
         data.update(body='合成正文：这是测试数据，不是现场新闻。',read_scope='body',locator='合成原文第1段')

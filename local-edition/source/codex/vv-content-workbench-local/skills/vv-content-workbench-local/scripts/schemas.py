@@ -41,7 +41,9 @@ BRIEF = obj(dict(id=ID,created_at=TIME,parent_id=nullable(ID),fields=BRIEF_FIELD
 SEGMENT = obj(dict(id=ID,text=S))
 SHOT = obj(dict(segment_id=ID,start=N,end=N,visual=S,camera=S,subtitle_segment_id=ID,material_source=S,alternative=S))
 CLAIM = obj(dict(id=ID,version_id=ID,text_span=S,claim_type=enum('personal_fact','external_fact','interpretation','advice','creative'),evidence_refs=IDS,support_status=enum('unreviewed','supported','unsupported','uncertain'),review_note=TXT))
-VALIDATION_RECEIPT = obj(dict(status=enum('blocked','needs_semantic_review'),blockers=arr(S),checked_at=TIME,text_hash=S,semantic_checked=enum(False)))
+# reminders: only on versions of task types whose registry entry says experience_check=remind (R-027): personal-experience claims the profile has no record of, listed for the person to glance at; never a blocker, never written back as facts.
+REMINDER = obj(dict(claim_id=ID,text_span=S))
+VALIDATION_RECEIPT = obj(dict(status=enum('blocked','needs_semantic_review'),blockers=arr(S),checked_at=TIME,text_hash=S,semantic_checked=enum(False),reminders=arr(REMINDER)),optional=('reminders',))
 VERSION = obj(dict(id=ID,created_at=TIME,parent_version_id=nullable(ID),text=S,text_ref=S,artifact_refs=IDS,claim_refs=IDS,claims=arr(CLAIM),evidence_refs=IDS,preference_ids=IDS,task_override=ANY,validation_receipt=nullable(VALIDATION_RECEIPT),segments=arr(SEGMENT),shots=arr(SHOT),brief_id=nullable(ID),selected_refs=ANY,extensions=ANY,save_refs=IDS),optional=('save_refs',))
 CURRENT_VERSION = '0.3'
 # One consent change: null keeps that dimension as it was. Storage consent is not changed here; withdrawing it means privacy purge.
@@ -111,14 +113,18 @@ FLOW = obj(dict(id=FLOW_ID,module=SLUG,title=S,rhythm=enum(*RHYTHMS),rhythm_ref=
 CANDIDATE_CONFIRMATION = 'select_candidate'
 REOPEN_CONFIRMATION = 'reopen_candidates'
 LEAD = arr(obj(dict(label=TXT,text=S),optional=('label',)))
-CAND_ITEM = obj(dict(id=ID,fields=ANY,name=TXT,lead=LEAD,rows=arr(arr(TXT))),optional=('name','lead','rows'))
+# method_set: which method set produced this candidate (for example tianji or sixteen for openings); the sets are listed in the workflow registry (method_sets).
+CAND_ITEM = obj(dict(id=ID,fields=ANY,name=TXT,lead=LEAD,rows=arr(arr(TXT)),method_set=SLUG),optional=('name','lead','rows','method_set'))
 CAND_SECTION = obj(dict(n=POS,name=TXT,category=TXT,lead=LEAD,items=arr(CAND_ITEM)),optional=('category','lead'))
 CAND_EXTRA = obj(dict(id=ID,label=S,note=TXT),optional=('note',))
 # Optional self-check the host declares, e.g. 16 sections of 3: when declared it is enforced; the engine itself knows no method's numbers.
-CAND_EXPECT = obj(dict(sections=POS,items_per_section=POS,total=POS),optional=('sections','items_per_section','total'))
-CAND_EVENT = obj(dict(action=enum('select','reopen'),item_id=nullable(ID),delegated=B,declined=B,confirmation_ref=ID,created_at=TIME))
-CAND_MERGE = obj(dict(item_id=ID,version_id=nullable(ID),merged_at=TIME))
-CANDIDATE_GROUP = obj(dict(id=GROUP_ID,flow_id=FLOW_ID,station=POS,kind=SLUG,title=S,columns=arr(obj(dict(key=SLUG,label=S))),row_columns=arr(S),sections=arr(CAND_SECTION),extras=arr(CAND_EXTRA),allow_delegate=B,expect=nullable(CAND_EXPECT),replaces=nullable(GROUP_ID),history=arr(CAND_EVENT),merged=nullable(CAND_MERGE),drafted_by=enum('host'),created_at=TIME,extensions=ANY))
+# split_evenly: the candidates come from these method sets in equal shares, every candidate naming its set in method_set (R-027 "each set half").
+CAND_EXPECT = obj(dict(sections=POS,items_per_section=POS,total=POS,split_evenly=arr(SLUG)),optional=('sections','items_per_section','total','split_evenly'))
+# item_ids: only in groups that allow several picks (multiple); item_id is then the first of them.
+CAND_EVENT = obj(dict(action=enum('select','reopen'),item_id=nullable(ID),delegated=B,declined=B,confirmation_ref=ID,created_at=TIME,item_ids=IDS),optional=('item_ids',))
+CAND_MERGE = obj(dict(item_id=ID,version_id=nullable(ID),merged_at=TIME,item_ids=IDS),optional=('item_ids',))
+# multiple / max_select: optional. A group that declares multiple lets the person pick several candidates at once (at most max_select when given); a group without it keeps one choice. Old groups need no migration.
+CANDIDATE_GROUP = obj(dict(id=GROUP_ID,flow_id=FLOW_ID,station=POS,kind=SLUG,title=S,columns=arr(obj(dict(key=SLUG,label=S))),row_columns=arr(S),sections=arr(CAND_SECTION),extras=arr(CAND_EXTRA),allow_delegate=B,expect=nullable(CAND_EXPECT),replaces=nullable(GROUP_ID),history=arr(CAND_EVENT),merged=nullable(CAND_MERGE),drafted_by=enum('host'),created_at=TIME,extensions=ANY,multiple=enum(True),max_select=dict(type='integer',minimum=2)),optional=('multiple','max_select'))
 GROUP_LIMITS = dict(title=120,columns=6,column=20,sections=40,section_name=60,category=40,items=30,field=4000,name=80,lead=6,lead_label=40,lead_text=600,rows=200,cell=600,extras=6,extra_label=40,extra_note=200)
 # "Kept to compare" marks live one file per group under marks/, outside the records chain (like inbox notes), so ticking them on the page never moves the revision.
 KEEP_MARKS = obj(dict(group_id=GROUP_ID,kept=IDS,updated_at=TIME))
@@ -252,9 +258,10 @@ def validate(state):
         require(selections,'生效定位缺少确认事件',6)
         confirmation(state,selections[-1]['confirmation_ref'],'positioning',state['active_positioning_id'])
     for r in state['profile_reports']: refs(r['source_refs']); refs(r['positioning_ids'],{p['id'] for p in state['positionings']})
+    # The registry ships with the skill; read it once per validation, not once per task.
+    from common import read_json,SKILL
+    registry=read_json(SKILL/'assets/workflow-registry.json')['modules'] if state['tasks'] else []
     for t in state['tasks']:
-        from common import read_json,SKILL
-        registry=read_json(SKILL/'assets/workflow-registry.json')['modules']
         require(any(r['task_type']==t['task_type'] and r['mode']==t['mode'] for r in registry),'任务类型或模式未注册')
         if t['positioning_id']: find(state['positionings'],t['positioning_id'])
         inherited(t.get('platform_profile_id'),t)
@@ -406,6 +413,32 @@ def open_groups(state, flow_id, station):
 def option_ids(group):
     return [i['id'] for s in group['sections'] for i in s['items']]+[e['id'] for e in group['extras']]
 
+def item_ids(group):
+    """Candidates in the sections only (extras such as "keep the original" are not candidates)."""
+    return [i['id'] for s in group['sections'] for i in s['items']]
+
+def picked(entry):
+    """The candidates one select entry chose: several in a multiple group, else the single item; empty when handed over or declined."""
+    if 'item_ids' in entry:return list(entry['item_ids'])
+    return [entry['item_id']] if entry['item_id'] else []
+
+def method_sets():
+    """Method sets a candidate can be labelled with, from the workflow registry: id -> name."""
+    from common import read_json,SKILL
+    return {m['id']:m['name'] for r in read_json(SKILL/'assets/workflow-registry.json')['modules'] for m in r.get('method_sets',[])}
+
+def check_split(labels, sets, where):
+    """Each declared method set gives the same number of candidates and every candidate names one of them. labels holds each candidate's method_set (None when missing)."""
+    known=method_sets()
+    require(isinstance(sets,list) and 2<=len(sets)<=4 and len(set(sets))==len(sets),f'{where} 的 split_evenly 要写2到4个不重复的方法套，例如 ["tianji","sixteen"]')
+    unknown=[x for x in sets if x not in known]
+    require(not unknown,f"{where} 的 split_evenly 里 {'、'.join(unknown)} 不是登记过的方法套；现有："+'、'.join(f'{k}（{v}）' for k,v in known.items()))
+    missing=sum(1 for x in labels if x is None);stray=sorted({x for x in labels if x is not None and x not in sets})
+    require(not missing,f'{where} 声明了各套各出一半（split_evenly），但有{missing}个候选没写 method_set；每个候选都要标明用的是哪套方法')
+    require(not stray,f"{where} 的候选用了没声明的方法套 {'、'.join(stray)}")
+    counts={x:labels.count(x) for x in sets}
+    require(len(set(counts.values()))==1,f'{where} 声明各套各出一半，实际'+'、'.join(f'{known[x]}{n}个' for x,n in counts.items())+'，数量要相等')
+
 def check_group_content(g, where='候选组'):
     """Generic structure of a candidate group: unique option ids, fields named by the columns, sizes the page can show, and the expected structure when the host declared one."""
     L=GROUP_LIMITS;short=lambda value,key:len(value or '')<=L[key]
@@ -433,6 +466,12 @@ def check_group_content(g, where='候选组'):
     require(len(g['extras'])<=L['extras'] and all(short(e['label'],'extra_label') and short(e.get('note'),'extra_note') for e in g['extras']),f"{where} 的 extras 最多{L['extras']}个，label 最长{L['extra_label']}字、note 最长{L['extra_note']}字")
     ids=option_ids(g)
     require(len(set(ids))==len(ids),where+' 里候选和额外选项的 id 必须互不相同')
+    labels=[i.get('method_set') for s in g['sections'] for i in s['items']]
+    if any(x is not None for x in labels):
+        known=method_sets();stray=sorted({x for x in labels if x is not None and x not in known})
+        require(not stray,f"{where} 的候选 method_set 写了没登记的方法套 {'、'.join(stray)}；现有："+'、'.join(known))
+    require('max_select' not in g or g.get('multiple') is True,where+' 写了 max_select（最多选几个）就要同时写 multiple: true')
+    if 'max_select' in g:require(g['max_select']<=len(item_ids(g)),f"{where} 的 max_select（{g['max_select']}）超过了候选总数（{len(item_ids(g))}）")
     expect=g['expect'] or {};counts=[len(s['items']) for s in g['sections']];problems=[]
     if 'sections' in expect and len(counts)!=expect['sections']: problems.append(f"声明{expect['sections']}组，实际{len(counts)}组")
     if 'items_per_section' in expect:
@@ -440,6 +479,7 @@ def check_group_content(g, where='候选组'):
         if off: problems.append(f"声明每组{expect['items_per_section']}个，第{'、'.join(off)}组不是")
     if 'total' in expect and sum(counts)!=expect['total']: problems.append(f"声明共{expect['total']}个，实际{sum(counts)}个")
     require(not problems,where+' 和它声明的期望结构（expect）不符：'+'；'.join(problems))
+    if 'split_evenly' in expect:check_split(labels,expect['split_evenly'],where)
     return g
 
 def validate_groups(state):
@@ -458,8 +498,15 @@ def validate_groups(state):
             ref=e['confirmation_ref']
             if e['action']=='select':
                 require(status=='open',where+' 已经选过了：选择只能做一次，想换要本人明确说重开（candidates reopen）或由宿主另存一组',6)
-                require((e['item_id'] is not None)+e['delegated']+e['declined']==1,where+' 的一次选择只能是三者之一：选定一个、交给天机挑、都不要')
+                require((e['item_id'] is not None)+e['delegated']+e['declined']==1,where+' 的一次选择只能是三者之一：选定（一个或几个）、交给天机挑、都不要')
                 require(e['item_id'] is None or e['item_id'] in options,where+' 选定的候选不在这一组里')
+                if 'item_ids' in e:
+                    ids=e['item_ids']
+                    require(g.get('multiple') is True,where+' 不是可以多选的组（multiple），一次只能选一个')
+                    require(bool(ids) and e['item_id']==ids[0] and len(set(ids))==len(ids) and set(ids)<=options,where+' 多选记录的 item_ids 不能为空、不能重复、要在这一组里，item_id 要等于其中第一个')
+                    require(len(ids)==1 or set(ids)<=set(item_ids(g)),where+' 一次选几个时只能选候选，额外选项只能单独选')
+                    require(len(ids)<=g.get('max_select',len(ids)),f"{where} 最多选{g.get('max_select')}个")
+                else:require(g.get('multiple') is not True or e['item_id'] is None,where+' 是可以多选的组，选择记录要写 item_ids')
                 require(not e['delegated'] or g['allow_delegate'],where+' 不允许交给天机挑，要本人自己选',6)
                 # In a once flow the person's words asking for one go also cover "you pick"; every other choice needs its own confirmation.
                 if not (e['delegated'] and flow['rhythm']=='once' and ref==flow['rhythm_ref']):
@@ -476,5 +523,8 @@ def validate_groups(state):
             require(status=='selected',where+'：合稿（merged）之前必须有本人的选择或委托；还没选、或本人说都不要的候选组不能标成已合稿',6)
             last=g['history'][-1];merged=g['merged']
             require(merged['item_id'] in options,where+' 合稿要写明实际用的是这一组里的哪个候选')
-            require(last['delegated'] or merged['item_id']==last['item_id'],where+' 合稿用的必须是本人选定的那个；本人没有交给天机挑，宿主不能换',6)
+            used=merged.get('item_ids',[merged['item_id']])
+            require('item_ids' not in merged or (g.get('multiple') is True and bool(used) and used[0]==merged['item_id'] and len(set(used))==len(used) and set(used)<=options and len(used)<=g.get('max_select',len(used))),where+' 合稿的 item_ids 只有可以多选的组才有，第一个要等于 item_id，不能重复')
+            require(g.get('multiple') is not True or 'item_ids' in merged,where+' 是可以多选的组，合稿要写 item_ids')
+            require(last['delegated'] or set(used)<=set(picked(last)),where+' 合稿用的必须是本人选定的；本人没有交给天机挑，宿主不能换',6)
             require(merged['version_id'] is None or merged['version_id'] in versions,where+' 合稿关联的稿件版本不存在')

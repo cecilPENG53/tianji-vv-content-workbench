@@ -6,13 +6,28 @@ from common import *
 from state_service import workspace,mutate,active,effective_scope,effective_permissions,effective_uses,scope_matches,platform_profile
 from schemas import PLATFORMS,canonical_platform,platform_name
 
-def methods(): return read_json(SKILL/'knowledge/index.json')['methods']
+import knowledge_source
 
-def read_method(mid):
-    row=next((x for x in methods() if x['id']==mid),None)
+def packaged_methods():
+    """Methods from knowledge/index.json; they follow module and platform routes."""
+    return read_json(SKILL/'knowledge/index.json')['methods']
+
+def methods():
+    """Packaged methods, plus in the local edition the bundled export segments (LKB-, see knowledge_source)."""
+    return packaged_methods()+knowledge_source.sections()
+
+def read_method(mid,_row=None,_files=None):
+    """One method body, checked against the index hash. _row skips the lookup and _files caches file bytes, for callers that read many methods (doctor, search)."""
+    row=_row or next((x for x in methods() if x['id']==mid),None)
     require(row is not None,'方法ID不存在')
-    data=child(SKILL,row['file']).read_bytes()
+    cache=_files if _files is not None else {}
+    if row['file'] not in cache:cache[row['file']]=child(SKILL,row['file']).read_bytes()
+    data=cache[row['file']]
     require(digest(data)==row['sha256'],'方法正文与索引哈希不符；请重新构建版本',5)
+    if row.get('source_type')=='bundled_local_export':
+        text=data.decode('utf-8-sig')
+        require(0<=row['start']<row['end']<=len(text),'本地分段索引越界',5)
+        return {**row,'body':text[row['start']:row['end']].strip(),'locator':row['file']+f"：第{row['line_start']}—{row['line_end']}行"}
     parts=re.split(r'(?=^## )',data.decode('utf-8-sig'),flags=re.MULTILINE)
     body=next((s for s in parts if s.splitlines() and s.splitlines()[0]=='## '+row['heading']),None)
     require(body is not None,'方法章节不存在',5)
@@ -31,7 +46,11 @@ def weights(preset='general'):
     require(preset in config['presets'],'未知权重preset')
     return config['presets'][preset]
 
-ROUTE_RANK=dict(platform=0,borrowed=0,any=0,general=1,module_fallback=2)
+ROUTE_RANK=dict(platform=0,borrowed=0,any=0,general=1,bundled=1,module_fallback=2)
+
+def phrase_bonus(query,body):
+    """Local edition: a body that contains the whole query gets 8 extra points, so an exact phrase in a long export segment ranks above scattered single characters."""
+    return 8 if knowledge_source.LOCAL and query.strip() and query.strip().lower() in body.lower() else 0
 
 def featured(task_type):
     """Rank of a method on its route's featured list (routes.json, optional): method ID -> position. Featured methods come first among equal scores, so a route that spans several documents (hooks: the opening formulas and the sixteen methods) shows its key cards within the card limit. Routes without the list keep the plain order."""
@@ -57,7 +76,7 @@ def routed_methods(task_type,platform,state=None):
     route=platform_route(state,platform) if platform else None
     owned={d for row in PLATFORMS.values() for d in row['documents']}
     chosen=[];fallback=[]
-    for m in methods():
+    for m in packaged_methods():
         if wanted is not None and m['document_id'] not in wanted: continue
         if not platform: chosen.append((m,'any'))
         elif route is None:
@@ -109,14 +128,14 @@ def search(task,platform='',query='',limit=5,path=None,_all=False):
     require(type(limit) is int and 1<=limit<=30,'limit范围1—30')
     routes=read_json(SKILL/'knowledge/routes.json')
     require(task in routes,'任务未注册')
-    terms=tokens(query); ranked=[]
+    terms=tokens(query); ranked=[]; files={}
     root,s=workspace(path)[::2] if path else (None,None)
     routed,route=routed_methods(task,platform,s)
-    for m,label in routed:
-        data=read_method(m['id']); body=data['body']; matched=terms & tokens(m['heading']+' '+ ' '.join(m['keywords'])+' '+body)
-        score=len(matched)+2*len(terms & tokens(m['heading']))
+    for m,label in routed+[(m,'bundled') for m in knowledge_source.query_sections(terms)]:
+        data=read_method(m['id'],m,files); body=data['body']; matched=terms & tokens(m['heading']+' '+ ' '.join(m['keywords'])+' '+body)
+        score=len(matched)+2*len(terms & tokens(m['heading']))+phrase_bonus(query,body)
         if score or not terms:
-            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=m['heading'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=['analysis','public_content','personalization'],read=False,route=label))
+            ranked.append(dict(source_id=m['id'],source_version=m['version'],heading=m['heading'],document_id=m['document_id'],score=score,locator=data.get('locator',m['heading']),source_file=m['file'],match_reason=sorted(matched),applicability='matched' if score else 'generic_fallback',permitted_uses=['analysis','public_content','personalization'],read=False,route=label))
     if path:
         # Candidates only need analysis/personalization consent; public reuse is decided per use via permitted_uses.
         for r,body in local_sources(root,s,public=False):
@@ -126,9 +145,9 @@ def search(task,platform='',query='',limit=5,path=None,_all=False):
     first=featured(task);last=len(first)
     ranked.sort(key=lambda x:(-x['score'],first.get(x['source_id'],last),ROUTE_RANK.get(x['route'],1),x['source_id']))
     status='matched' if any(x['score'] for x in ranked) else ('generic_fallback' if ranked else 'no_match')
-    remote=read_json(SKILL/'knowledge/remote-library.json')
-    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=digest(read_json(SKILL/'knowledge/index.json')),returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
-    return dict(status=status,candidates=ranked if _all else ranked[:limit],platform_route=route,retrieval_receipt=receipt,retrieval_plan=dict(library_id=remote['id'],url=remote['url'],status='not_read',next_action='宿主发现并调用获准正文工具；链接不能充当证据'),read_ids=[],degraded=not ranked,note='正文词项检索，不是向量语义检索；候选仍需实际读取和判断适用性')
+    corpus,fields=knowledge_source.search_fields(terms,tokens)
+    receipt=dict(id=uid('RETRIEVAL'),query=query,filters=dict(task_type=task,platform=platform,public_only=False),corpus_version=corpus,returned_ids=[r['source_id'] for r in ranked[:limit]],read_ids=[],excluded_reasons=['未启用、已停用、未获准个性化使用或不匹配平台的源不入候选','无公开授权的源可入候选但permitted_uses不含public_content，不能逐字进入公开稿'],degraded=not ranked,created_at=now())
+    return dict(status=status,candidates=ranked if _all else ranked[:limit],platform_route=route,retrieval_receipt=receipt,read_ids=[],degraded=not ranked,**fields)
 
 def materialize(root,state,source_id,body,source_type,locator,used_for,mode,permitted_uses,version,origin=None,published_at=None):
     require(body.strip() and locator.strip() and used_for.strip(),'正文、定位与用途不能为空')
@@ -147,8 +166,9 @@ def read(path,expected,source_id,locator,used_for):
         m=next((m for m in methods() if m['id']==source_id),None)
         if m:
             data=read_method(source_id)
-            require(locator in ('全文',data['heading']),'方法定位不匹配')
-            return materialize(root,s,source_id,data['body'],'method',data['heading'],used_for,'local',['analysis','public_content','personalization'],data['version'])
+            require(locator in ('全文',data['heading'],data.get('locator')),'方法定位不匹配')
+            # The local edition records which packaged file the excerpt came from; the original keeps origin empty as before.
+            return materialize(root,s,source_id,data['body'],'method',data.get('locator',data['heading']),used_for,'local',['analysis','public_content','personalization'],data['version'],data['file'] if knowledge_source.LOCAL else None)
         raw=next((r for r in s['raw_turns'] if r['id']==source_id),None)
         if raw:
             require(raw['kind']!='assistant_question','问题不属于本人证据')
@@ -252,13 +272,17 @@ def compact_position(position):
 CARD_LIMIT=5
 
 def method_cards(root,state,task_type,platform,query='',limit=CARD_LIMIT):
-    """Title-and-id cards of methods that apply to the task type and platform, following the platform's knowledge route (see routed_methods). Bodies are not returned: a card is a pointer to knowledge read, never evidence."""
-    terms=tokens(query);cards=[]
-    for m,label in routed_methods(task_type,platform,state)[0]:
-        if not task_type and not m['tasks']: continue
-        body=read_method(m['id'])['body'];matched=terms & tokens(m['heading']+' '+' '.join(m['keywords'])+' '+body)
-        score=len(matched)+2*len(terms & tokens(m['heading']))
-        if score or not terms: cards.append(dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],score=score,applicability='matched' if score else 'generic_fallback',read=False,route=label))
+    """Title-and-id cards of methods that apply to the task type and platform, following the platform's knowledge route (see routed_methods). Bodies are not returned: a card is a pointer to knowledge read, never evidence. Bundled export segments (local edition) join only for real query words, and carry the locator knowledge read needs."""
+    terms=tokens(query);cards=[];files={}
+    for m,label in routed_methods(task_type,platform,state)[0]+[(m,'bundled') for m in knowledge_source.query_sections(terms)]:
+        if label!='bundled' and not task_type and not m['tasks']: continue
+        data=read_method(m['id'],m,files);body=data['body'];matched=terms & tokens(m['heading']+' '+' '.join(m['keywords'])+' '+body)
+        score=len(matched)+2*len(terms & tokens(m['heading']))+phrase_bonus(query,body)
+        if score or (not terms and label!='bundled'):
+            card=dict(source_id=m['id'],heading=m['heading'],document_id=m['document_id'],score=score,applicability='matched' if score else 'generic_fallback',read=False,route=label)
+            # Bundled export segments (local edition) need a file and line range for knowledge read --locator; a packaged method's locator is its heading.
+            if 'locator' in data:card['locator']=data['locator']
+            cards.append(card)
     for r,body in local_sources(root,state,public=False):
         if platform and not scope_matches(r['platform'],platform,True): continue
         matched=terms & tokens(body)
@@ -279,7 +303,7 @@ def context(path,platform,purpose,task_id=None,query='',budget=None,task_type=No
     cards=method_cards(root,s,task_type,platform,query)
     status='matched' if any(c['score'] for c in cards) else ('generic_fallback' if cards else 'no_match')
     bundle_cmd=f"knowledge bundle --task-type {task_type or '<任务类型>'} --platform {platform} --purpose {purpose}"+(f' --query "{query}"' if query else '')
-    knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,platform_route=platform_route(s,platform),next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
+    knowledge=dict(task_type=task_type,status=status,cards_are_evidence=False,platform_route=platform_route(s,platform),next_action=('方法卡只有标题和ID，正文未读。写稿前先运行 '+bundle_cmd+'，需要的卡用 knowledge read 实际读取'+('（LKB-开头的卡用其locator）' if knowledge_source.LOCAL else '')+'；确实没有适用方法时向用户说明原因，不能跳过知识库直接写' if task_type else '未指定任务类型，方法卡按全部模块给出。请带 --task-type <writing/rewrite/hooks/...> 重跑 context，或直接运行 '+bundle_cmd))
     profile=platform_service.context_view(s,platform,task);materials=platform_service.materials(root,s,platform);flows=flow_service.context_view(s)
     extra=len(json.dumps(dict(method_cards=cards,knowledge=knowledge,inbox=inbox,platform_profile=profile,platform_materials=materials,flows=flows),ensure_ascii=False))+2
     output=personal_context(s,platform,purpose,task_id,query,budget-min(extra,max(0,budget-1024)))
@@ -342,7 +366,7 @@ def bundle(path,task_type,platform,purpose,query='',task_id=None,budget=8000):
         seen.add(e['source_id'])
         row={k:e[k] for k in ('evidence_id','source_id','locator','excerpt','content_hash','verification_state','used_for')}
         row['usage']='citable' if 'public_content' in effective_uses(s,e) else 'guidance_only'
-        if e['source_id'].startswith('REF-FEISHU-'):
+        if e['source_id'].startswith(knowledge_source.LIBRARY_PREFIXES):
             # Keep an actually-read contiguous excerpt that fits the retrieval budget.
             text=e['excerpt'];term=next((q for q in sorted(tokens(query),key=len,reverse=True) if q in text),'')
             start=max(0,text.find(term)-150) if term else 0

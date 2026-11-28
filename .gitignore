@@ -20,3 +20,4 @@ __pycache__/
 .pytest_cache/
 .env
 !/.gitattributes
+安装体检结果.txt
