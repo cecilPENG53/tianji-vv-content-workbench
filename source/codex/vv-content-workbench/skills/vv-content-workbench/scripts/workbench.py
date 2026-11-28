@@ -20,8 +20,10 @@ def doctor(path):
     probe=child(root,'receipts/doctor-'+uid('PROBE')+'.json')
     write_json(probe,dict(checked_at=now(),revision=s['revision']),True)
     require(read_json(probe)['revision']==s['revision'],'存储读回失败',5)
+    # The probe only proves a write can be read back; it is removed so doctor runs leave nothing behind.
+    probe.unlink()
     remote=connection_status(path);remote['library_sync']=sync_status(path)
-    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail'),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=str(probe),local_ok=not failures)
+    return dict(package_version=read_json(SKILL/'package-manifest.json')['version'],storage='pass',schema='pass',knowledge=dict(method_count=len(methods()),failures=failures,status='pass' if not failures else 'fail'),host=dict(local_mode='full_local_tools',native_client='NOT_TESTED',declared=s['capabilities']),remote=remote,migration=CURRENT_VERSION,write_readback=True,receipt=dict(path=str(probe),removed_after_readback=True),local_ok=not failures)
 
 def parser():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)

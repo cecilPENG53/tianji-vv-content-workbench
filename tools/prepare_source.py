@@ -1,4 +1,6 @@
-"""Maintainer-only preparation of authored documentation/configuration."""
+"""Retired: one-off generator from v0.2.0. Running it would overwrite source/ with v0.2.0 documents, so it refuses to run (R-033)."""
+import sys
+sys.exit('已停用：这是 v0.2.0 的一次性生成脚本，运行会用旧版手册和配置覆盖 source/。现在直接在 source/ 里改文件。')
 import json
 import sys
 from pathlib import Path
