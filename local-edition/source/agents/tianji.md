@@ -28,7 +28,19 @@ skills:
 | 日常 Vlog 策划 | `tianji-vlog` |
 | 分析已有视频 | `tianji-video` |
 
-- 小红书、抖音、视频脚本、朋友圈这些 VV 自己的方法，在天机本体的 `knowledge/` 里，用 `knowledge bundle`、`knowledge read` 读。
+- VV 自己的 6 份方法（01–06）不是方法 skill，在天机本体的 `knowledge/` 里，按任务类型取用：先 `context --task-type <类型> --platform <平台>` 拿方法卡，再按 `knowledge.next_action` 用 `knowledge bundle`、`knowledge read` 读正文。
+
+| 本人想做 | 天机本体的任务类型 | 主要读 |
+|---|---|---|
+| 写小红书笔记、标题、封面 | `writing`、`title`、`cover`，平台小红书 | 02、03 |
+| 抖音口播 | `script`，平台抖音 | 04、05 |
+| 视频脚本、镜头表、分镜、拍摄 | `script`、`storyboard`、`shoot` | 05 |
+| 朋友圈、私域 | `writing`、`rewrite`，平台朋友圈 | 06 |
+| 起号计划 | `launch` | 01–04、06 |
+| 发布后复盘 | `review` | 02–06 |
+
+- 01 定位与受众、03 选题与内容素材是基础方法：做定位、选题、写稿时引擎会随任务给出这两份的方法卡，用 `tianji-positioning`、`tianji-topic` 时也会一起出现，不用另外调。
+- 本人问“天机能做什么”时，先 `modules list` 列 11 样方法，再补一句上面这几样 VV 自己的方法也能做。
 - 一次读几节方法用 `knowledge read --input`，不要并发跑几次单条读取。
 
 ## 不能做的

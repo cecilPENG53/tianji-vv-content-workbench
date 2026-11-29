@@ -1,5 +1,5 @@
 {
-  "agent_sha256": "df47d82c16ef33bc6c78e325983175b058bb85d5313f313241060d099077b5fe",
+  "agent_sha256": "be0c275860896a8a16014db702fc20b29204735e8415b3e8ef66a4e9366c94ed",
   "base_version": "0.5.1",
   "edition": "local",
   "family": [
@@ -1126,7 +1126,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "62b62f7a8bc47dd128410064e506b24c1fd11ec28a3b95ad3272c583d3048c27"
+      "sha256": "5e24d5ac07495eb22866b54e97e5d854114f4bb964537b33f31f61bff7593d86"
     }
   ],
   "name": "vv-content-workbench-local",
