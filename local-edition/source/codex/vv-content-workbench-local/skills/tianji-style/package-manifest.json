@@ -1,5 +1,5 @@
 {
-  "base_version": "0.5.1",
+  "base_version": "0.6.0",
   "edition": "local",
   "files": [
     {
@@ -85,5 +85,5 @@
   ],
   "name": "tianji-style",
   "schema_version": "0.3",
-  "version": "0.5.1"
+  "version": "0.6.0"
 }

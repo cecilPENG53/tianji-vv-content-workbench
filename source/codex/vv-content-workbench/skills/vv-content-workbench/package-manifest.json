@@ -1,5 +1,5 @@
 {
-  "agent_sha256": "df47d82c16ef33bc6c78e325983175b058bb85d5313f313241060d099077b5fe",
+  "agent_sha256": "be0c275860896a8a16014db702fc20b29204735e8415b3e8ef66a4e9366c94ed",
   "family": [
     "tianji-ip",
     "tianji-marketing",
@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "c8239200caa46b119b88dea644f523f0d074da35b29a7cb86114c8b17fd4f9e8"
+      "sha256": "1faf1ab759419e54495b00917c59909a66ea055270efaa49a3e1480404c2ccfe"
     },
     {
       "path": "agents/openai.yaml",
@@ -349,5 +349,5 @@
   ],
   "name": "vv-content-workbench",
   "schema_version": "0.3",
-  "version": "0.5.1"
+  "version": "0.6.0"
 }
