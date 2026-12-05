@@ -4,115 +4,99 @@
   "files": [
     {
       "path": "agents/openai.yaml",
-      "sha256": "f521d47cf5a8fa146ad34e0b401801c69a211227e31c883429ee4a4ac9a8d7bf"
+      "sha256": "c3d80afd6b59219117ea61a17fe711133885d55aec7472fb010a957b74eff80f"
     },
     {
-      "path": "orig/agents/openai.original.yaml",
-      "sha256": "1983f821731f355809412c5540d58116edd3b6716c7d3867c825f84a9d45032f"
-    },
-    {
-      "path": "orig/assets/选题日报模板.md",
+      "path": "assets/选题日报模板.md",
       "sha256": "96d7892e4381e685a5656cf5e833621415f1998aff95a1414ccd81cc8b8c08ae"
     },
     {
-      "path": "orig/METHOD.md",
-      "sha256": "2d3ed1f8cafdbac644b1790cbae88ecd7af8fe32a661bc81008c8ba8279e0402"
-    },
-    {
-      "path": "orig/references/creative-fidelity.md",
+      "path": "references/creative-fidelity.md",
       "sha256": "75b692656b72d3b967ed852300ddfba58071aa2601c7cb53a27ad255094a36bc"
     },
     {
-      "path": "orig/references/editorial-stance.md",
+      "path": "references/editorial-stance.md",
       "sha256": "dcb8aa5ca7d5b04edfd26d90962f9d60203bdf15bb301a6744fc6a198c8d2785"
     },
     {
-      "path": "orig/references/hotspot-input.md",
+      "path": "references/hotspot-input.md",
       "sha256": "abca5cb6b8903be37dd4dd76ea15b97e0bbbc006ecdaa303b781bc9245388b7c"
     },
     {
-      "path": "orig/references/language-style-handoff.md",
+      "path": "references/language-style-handoff.md",
       "sha256": "76e9859606944745ca0ac60f8e986cd42f01d844199682b88c6572384a3c71e3"
     },
     {
-      "path": "orig/references/methods/content-supply-and-origin-topic.md",
+      "path": "references/methods/content-supply-and-origin-topic.md",
       "sha256": "51410fb9722411828363b83e5483461b7ec6748160ccef66d7846f5c26f4f811"
     },
     {
-      "path": "orig/references/methods/mars-differentiation-strengthening/instructions.md",
+      "path": "references/methods/mars-differentiation-strengthening/instructions.md",
       "sha256": "b6a60b3fdfb8efdfb1f4cd25ce7746192a87be230428dc78213535fc7e252c6a"
     },
     {
-      "path": "orig/references/methods/mars-differentiation-strengthening/references/knowledge.md",
+      "path": "references/methods/mars-differentiation-strengthening/references/knowledge.md",
       "sha256": "9e3b3e5268184a458c61921f1e8462627b183ee047964a8d886bbe40929b9d94"
     },
     {
-      "path": "orig/references/methods/mother-cores.md",
+      "path": "references/methods/mother-cores.md",
       "sha256": "e2a2810a7ce16fb707b1fb2a3ed5d5b8c5aa9a858179ce41e4c64833c7de8ce5"
     },
     {
-      "path": "orig/references/methods/needs-and-interests.md",
+      "path": "references/methods/needs-and-interests.md",
       "sha256": "81e0f3151696d4d817ea3554accc53b6c7006462a238e1d4fc59cc0b818bc021"
     },
     {
-      "path": "orig/references/methods/topic-coherence.md",
+      "path": "references/methods/topic-coherence.md",
       "sha256": "21523944d2fc25c9399e5d19c8280cde82962516349bb2be6a37fb21b8c1e8ba"
     },
     {
-      "path": "orig/references/methods/video-stakes.md",
+      "path": "references/methods/video-stakes.md",
       "sha256": "8eb87166842f9d188995863b87de61f1d4656ffcf0c5fbcdeefcf107c1dcb827"
     },
     {
-      "path": "orig/references/positioning-handoff.md",
+      "path": "references/positioning-handoff.md",
       "sha256": "b193921198d32de8405927e7bde1391f395cf22a322359235405503c309598f0"
     },
     {
-      "path": "orig/references/positioning-report-views.md",
+      "path": "references/positioning-report-views.md",
       "sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
     },
     {
-      "path": "orig/references/profile-updates.md",
+      "path": "references/profile-updates.md",
       "sha256": "9f91ec653070549ae1c9af2f829f07e0938adfc0cc5800fef779afd0bbfd851e"
     },
     {
-      "path": "orig/references/source-map.json",
+      "path": "references/source-map.json",
       "sha256": "509616dfd0d3a6c497352340692a982bcc7133ca17075794582d421a98a41cad"
     },
     {
-      "path": "orig/references/source-map.md",
+      "path": "references/source-map.md",
       "sha256": "04ab8081d0f865cfdfd70befbf52e2a9ee77d0dfed198b27af78edbea5f6810d"
     },
     {
-      "path": "orig/references/source-presets.md",
+      "path": "references/source-presets.md",
       "sha256": "495db444134e3896ab008459fcdce32799079be700c6d3b0a8a0b5f2c50843f9"
     },
     {
-      "path": "orig/references/timely-demand-pool.md",
+      "path": "references/timely-demand-pool.md",
       "sha256": "45e1d732b3e645a6cd3255e458356302a91ab17ef2d07529f4d9798bc13bf2ab"
     },
     {
-      "path": "orig/references/topic-workflow.md",
-      "sha256": "2dba808d4f02794595e6afc7dc28cf35e66d3aed1cd896e5193bfffb2a1bc6c0"
+      "path": "references/topic-workflow.md",
+      "sha256": "4ed56b600b4cfc0860ef3fa1c356d93f352d4781d2d31f71eecb0f3677454f79"
     },
     {
-      "path": "orig/references/validation.md",
+      "path": "references/validation.md",
       "sha256": "630726cc558234598a13d45fb792d0a638890568107e51d6e0182d5c3dd90bd3"
     },
     {
-      "path": "orig/scripts/positioning_context.py",
-      "sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4"
-    },
-    {
-      "path": "orig/user_meta.json",
-      "sha256": "be408441d64bcedd5c61626ca7b7aeed780ffe2f552c33fb7a17e73f2e1447c6"
-    },
-    {
-      "path": "orig/使用说明.md",
-      "sha256": "cec99e9337e298abcb5d48ec44bdbdc41ab5c3dc228ecf41232f1596c92e8162"
-    },
-    {
       "path": "SKILL.md",
-      "sha256": "99d875b6f044b3e94b5be385246719f127a82407415027c9ee75634ad58b7cbf"
+      "sha256": "473c2974827c6c76d9adca6a7d3e68384604e89ae675858311555cbd78aec48a"
+    },
+    {
+      "path": "使用说明.md",
+      "sha256": "cec99e9337e298abcb5d48ec44bdbdc41ab5c3dc228ecf41232f1596c92e8162"
     }
   ],
   "name": "tianji-topic",

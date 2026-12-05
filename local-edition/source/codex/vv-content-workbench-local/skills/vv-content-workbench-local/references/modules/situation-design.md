@@ -1,7 +1,7 @@
 # 情境设计
 
 ## 解决什么
-定下谁在哪、为什么此刻开口、对谁说、谁在拍。默认交4个完整情境：2个直接对镜头、对观众说，2个和现场的人或事互动、由第三方记录；每案配一段能直接用的开头，最后比较各自吸引谁、优缺点；本人选定后全文情境化，交完整融合稿。方法正文是老师原包，在方法 skill `tianji-situation` 的 `orig/` 里。
+定下谁在哪、为什么此刻开口、对谁说、谁在拍。默认交4个完整情境：2个直接对镜头、对观众说，2个和现场的人或事互动、由第三方记录；每案配一段能直接用的开头，最后比较各自吸引谁、优缺点；本人选定后全文情境化，交完整融合稿。方法正文在方法 skill `tianji-situation` 里。
 
 ## 什么时候用
 - 本人说“把这段口播放进情境里”“帮我设计情境”“看看这是不是只有背景”“帮我找黄金情境”，或网页“创作”页发来情境设计的留言。
@@ -12,7 +12,7 @@
 
 ## 先读方法
 1. `context --workspace <W> --platform <平台> --purpose <使命> --task-type situation_design`：取定位材料（情境设计读定位的完整内容，从中用受众、身份、关系、素材、场地和表达边界）和方法卡。
-2. 方法正文以老师原包为准：读方法 skill `tianji-situation` 的 `orig/METHOD.md`（原包入口），再按它的指引读需要的文件。要登记成证据就用`knowledge bundle --task-type situation_design ...`和`knowledge read`读方法卡上的 `A-situation-…` 节（一次读几节用`knowledge read --input`）。方法卡没读不算用过；原包里的示例只学写法，不照搬。
+2. 方法正文读方法 skill `tianji-situation` 的 `SKILL.md`，再按它的指引读需要的文件；它和天机做法不一样的地方，按那份 `SKILL.md` 里“和天机做法不一样的地方”一节处理。要登记成证据就用`knowledge bundle --task-type situation_design ...`和`knowledge read`读方法卡上的 `A-situation-…` 节（一次读几节用`knowledge read --input`）。方法卡没读不算用过；方法里的示例只学写法，不照搬。
 3. 发布用的台词（开头文案、融合稿）按`context`里本人已确认的偏好写；方案说明和比较不模仿口头禅。
 
 ## 交什么、在哪里等本人
@@ -32,7 +32,7 @@
 
 ## 选定后怎么存
 1. `workflow start --input {"task_type":"situation_design","mode":null,"platform":"<平台>","purpose":"<使命>"}`（不需要简报），`flow link --id <FLOW-ID> --task-id <任务ID>`。
-2. 按原包的全文情境化要求写完整融合稿：保留原稿全部信息、数字、条件、例子、观点和情绪力度，让开头进入关系、整篇留在关系里。`workflow add-version`保存；为情境设计的人物经历、过往故事写成`claims`里的`personal_fact`、不带证据，引擎列进`experience_reminders`。
+2. 按方法的全文情境化要求写完整融合稿：保留原稿全部信息、数字、条件、例子、观点和情绪力度，让开头进入关系、整篇留在关系里。`workflow add-version`保存；为情境设计的人物经历、过往故事写成`claims`里的`personal_fact`、不带证据，引擎列进`experience_reminders`。
 3. `candidates merge --group <CAND-ID> --version-id <版本ID>`，`flow advance`，存一句完成说明，`flow link --version-id <版本ID>`，`flow end`。
 
 ## 经历提醒

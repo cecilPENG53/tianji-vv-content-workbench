@@ -1,7 +1,7 @@
 # 内容升华
 
 ## 解决什么
-给写好的文案补金句和理论拔高：按原文位置列出可以补的话（理性位置给理性金句和理论拔高，感性位置给感性金句，多用有递进的排比），问本人采用哪些、修改哪些，确认后融进原文交完整稿。方法正文是老师原包，在方法 skill `tianji-uplift` 的 `orig/` 里。
+给写好的文案补金句和理论拔高：按原文位置列出可以补的话（理性位置给理性金句和理论拔高，感性位置给感性金句，多用有递进的排比），问本人采用哪些、修改哪些，确认后融进原文交完整稿。方法正文在方法 skill `tianji-uplift` 里。
 
 ## 什么时候用
 本人说“帮我升华一下”“补几句金句”“加深一下观点”“哪里可以补”，或网页“创作”页发来内容升华的留言。收到文案就处理，不展示模式菜单，不先问受众、数量或风格；当前没有文案时只请本人发来。
@@ -11,7 +11,7 @@
 
 ## 先读方法
 1. `context --workspace <W> --platform <平台> --purpose <使命> --task-type content_uplift`；只用定位里和观众有关的部分。不读语言风格偏好，新增的金句、理论段和整合稿都不套个人口吻；本人本轮明确的语气要求照用。
-2. 方法正文以老师原包为准：读方法 skill `tianji-uplift` 的 `orig/METHOD.md`（原包入口），再按它的指引读需要的文件。要登记成证据就用`knowledge bundle --task-type content_uplift ...`和`knowledge read`读方法卡上的 `A-uplift-…` 节（一次读几节用`knowledge read --input`）。方法卡没读不算用过；原包里的示例只学写法，不照搬。
+2. 方法正文读方法 skill `tianji-uplift` 的 `SKILL.md`，再按它的指引读需要的文件；它和天机做法不一样的地方，按那份 `SKILL.md` 里“和天机做法不一样的地方”一节处理。要登记成证据就用`knowledge bundle --task-type content_uplift ...`和`knowledge read`读方法卡上的 `A-uplift-…` 节（一次读几节用`knowledge read --input`）。方法卡没读不算用过；方法里的示例只学写法，不照搬。
 
 ## 交什么、在哪里等本人
 1. `flow start --module uplift --title "<这篇稿>" --station "补充建议" --station "整合后的完整稿"`。

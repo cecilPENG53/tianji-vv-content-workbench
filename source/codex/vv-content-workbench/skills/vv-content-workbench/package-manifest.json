@@ -1,5 +1,5 @@
 {
-  "agent_sha256": "be0c275860896a8a16014db702fc20b29204735e8415b3e8ef66a4e9366c94ed",
+  "agent_sha256": "8803bbaacb0f11dedd487b7f0f46c45eecf1ddf16a3c925466ca3be99ff88276",
   "family": [
     "tianji-ip",
     "tianji-marketing",
@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "1faf1ab759419e54495b00917c59909a66ea055270efaa49a3e1480404c2ccfe"
+      "sha256": "dec091c11adee45bfb6a4996343ae938e25ae6108d0b8218b903952b4dfb4aa8"
     },
     {
       "path": "agents/openai.yaml",
@@ -40,7 +40,7 @@
     },
     {
       "path": "assets/module-catalog.json",
-      "sha256": "79410bfb3f333859850ad3717708075442dc2c27e904770b0addd91f1d29cba5"
+      "sha256": "5300dead78d9f606ae34d56441ad0369ffd87601830c5af53c7dd3fa8dc4bde2"
     },
     {
       "path": "assets/source-weights.json",
@@ -52,11 +52,11 @@
     },
     {
       "path": "assets/workspace-AGENTS.md",
-      "sha256": "ee249162e8d6b64fd0fa5fa1cccdb3c4acf0b9b5537ba206652927e8ecef40e1"
+      "sha256": "253b4caa08625ebc4e17e66a56747894db0a54d953b40c804a1c970213250a02"
     },
     {
       "path": "assets/workspace-CLAUDE.md",
-      "sha256": "d4aa8af051cf46b4cb2b9ca00c9485d0264da2c01f5e211111f6c6b7426f367e"
+      "sha256": "bf583178e89b35d1f00916815dca77a9ede29e07ce83ac2e1363ae4bf428f8f3"
     },
     {
       "path": "knowledge/00_阅读导航.md",
@@ -88,7 +88,7 @@
     },
     {
       "path": "knowledge/family.json",
-      "sha256": "1f1cb30702133c20c5496040aacecf32c4502164b32402a93fdf1158070080dd"
+      "sha256": "eac7b501aeb7eb599125577999eacfa8d81e0ecca17c8b41a62ff380e123618c"
     },
     {
       "path": "knowledge/index.json",
@@ -140,15 +140,15 @@
     },
     {
       "path": "references/modules/content-uplift.md",
-      "sha256": "4835325923047e1fa8044e6165b5f92e169e4647f254907f2cd279fd724b6cc5"
+      "sha256": "8226ec604bb98cfa600af608e2721c0309e85f2cf99bb9ca8f263f0369f48a92"
     },
     {
       "path": "references/modules/creation-flow.md",
-      "sha256": "e95d64cacff5ddc39ab1b8959b481f09ce1e94980d0874e2c4e6f13aebe38086"
+      "sha256": "90bf6c726a7269f962f937d53ee57d653da573bd4ae0ba90e444c3d5b74260d3"
     },
     {
       "path": "references/modules/hooks.md",
-      "sha256": "db41c99e4e78ef34dd2163933f13d8ac6d4a697228ecb82e0c24c94a8192a668"
+      "sha256": "2ed8c7beb53b33d0e097e44d268afa0dca8afa1624f1ceb5d33435824e698cff"
     },
     {
       "path": "references/modules/hotspots.md",
@@ -184,7 +184,7 @@
     },
     {
       "path": "references/modules/prop-design.md",
-      "sha256": "4baa7fd6ba2e927a9e8caab8bfc3cb3d878b987c76feb9b38ecc293643cd96a4"
+      "sha256": "182fede85440c110d8cbf916ccbc362c983cf851618a7d924ffa5c60c6f10c0f"
     },
     {
       "path": "references/modules/quality.md",
@@ -208,7 +208,7 @@
     },
     {
       "path": "references/modules/situation-design.md",
-      "sha256": "ffadb42716dcd96eb72b3b66ce3e886013d9f23ebd66b5c6c6341b8b1eab7e67"
+      "sha256": "24d621a1b960610aa73ef1995b5c2f4b849875e2d814b110e5e66de98c5345b1"
     },
     {
       "path": "references/modules/storyboard.md",
@@ -220,7 +220,7 @@
     },
     {
       "path": "references/modules/vlog-design.md",
-      "sha256": "0fafd9914424b902d4a86789041034108f89d867d52b37ccbdbf79c99aae187f"
+      "sha256": "4af0a53726ff6b91e21f3e37db2fb15d3d4a2212e4c5ed2d982284d116a9c5bf"
     },
     {
       "path": "references/modules/writing.md",
@@ -240,7 +240,7 @@
     },
     {
       "path": "references/方法总规则.md",
-      "sha256": "14f16656bd1218a81ab50b49ef63fb8fb0fb12a2caf36c49c0f993f06da07b4d"
+      "sha256": "573b799930fa9916262619b1b3387b604e9f949d21f59ccc2c5d01347012b6c1"
     },
     {
       "path": "schemas/record.schema.json",
@@ -264,7 +264,7 @@
     },
     {
       "path": "scripts/family.py",
-      "sha256": "a072ff3cab647651d0786042689fcc65ba4c1fd391e3577c4622f7600baa6119"
+      "sha256": "b0b7fac5a96f6ba86d25452949f88686a31e72c0f57b82c8e0a94f0832e563f3"
     },
     {
       "path": "scripts/flow_service.py",

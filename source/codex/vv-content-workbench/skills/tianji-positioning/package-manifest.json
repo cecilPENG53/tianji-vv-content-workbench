@@ -2,90 +2,70 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "dbd82b36a97b03355e466ac4768dbfdcbc40715e849ed9025c7860a123240224"
+      "sha256": "7862beb87031a7b494c9a0098cac162302ef7619912dd18721d597bece980098"
     },
     {
       "path": "agents/openai.yaml",
-      "sha256": "26bc6d45ad74c85e4c148611763fb2253dbdb4fd1f78c73f6acca0f0190215ca"
+      "sha256": "4c3a30926420c8a57228d0d175d8293e6979767881e4c4e12128a325c9eb8323"
     },
     {
-      "path": "orig/METHOD.md",
-      "sha256": "6e2266e43c64129ce6b938f9ec6fc4f3aeae705a42a04ac284e7d74c690979d3"
-    },
-    {
-      "path": "orig/agents/openai.original.yaml",
-      "sha256": "3aa1b4e20a99b6364c3d8e01831dec445f2161ba74d4699f027f3cabfbd2394c"
-    },
-    {
-      "path": "orig/assets/定位报告模板.md",
+      "path": "assets/定位报告模板.md",
       "sha256": "d6aec3855c9ac75a6526e32aa44e231ed7705c26a6cad3f6a14d31c8478b9406"
     },
     {
-      "path": "orig/references/audience-and-public-strategy.md",
+      "path": "references/audience-and-public-strategy.md",
       "sha256": "a2162a1e9f0a8514b48f72e4d02b565b436ece810cde1eefe084631f69fd26f5"
     },
     {
-      "path": "orig/references/consultation.md",
+      "path": "references/consultation.md",
       "sha256": "18e27fae1d29e3ac1c7c01ad2b85ffc7db54bb09cd54987c220140057e1192ae"
     },
     {
-      "path": "orig/references/continuity.md",
-      "sha256": "9006d8868ef5f87a6e6755ae918dccb4c983e81a172ebaf7a7eb92bb341fcf18"
+      "path": "references/continuity.md",
+      "sha256": "95e88c2b4c046078e7e4886e7d71826423124d402cc258b2114d950de64a9e73"
     },
     {
-      "path": "orig/references/creative-fidelity.md",
+      "path": "references/creative-fidelity.md",
       "sha256": "2d991033c1129e92f4371f28e44137833c8babc486260dd9de9d9edeeea924d0"
     },
     {
-      "path": "orig/references/entry-flow.md",
+      "path": "references/entry-flow.md",
       "sha256": "8020b9c3babd8f514f53e4e67d0cedc46617755035c94b833970e45aa6c816c5"
     },
     {
-      "path": "orig/references/positioning-handoff.md",
+      "path": "references/positioning-handoff.md",
       "sha256": "30b7a63daee2206139ccc4b1159b09b5929a3c5cad8a9971a7ffba6f2b0bda72"
     },
     {
-      "path": "orig/references/positioning-report-views.md",
+      "path": "references/positioning-report-views.md",
       "sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
     },
     {
-      "path": "orig/references/positioning-subject-contracts.md",
+      "path": "references/positioning-subject-contracts.md",
       "sha256": "34d9504ced0ba250b707e354bfd0f4ab9ad3e2e2b88dad49fb457ed6c9db82fe"
     },
     {
-      "path": "orig/references/profile-updates.md",
+      "path": "references/profile-updates.md",
       "sha256": "49fb6d9ebcc6b6cd08c1e06b55333bfc8f35e56e09e970904019be1b7f6be615"
     },
     {
-      "path": "orig/references/session-template.json",
+      "path": "references/session-template.json",
       "sha256": "1d901b9e36f87abef80291d3773cfe5504980f15504bc921075b0c33fe900234"
     },
     {
-      "path": "orig/references/source-map.json",
+      "path": "references/source-map.json",
       "sha256": "f4836fe7b0a2646beababd5dbb51841f5d4cffb4f75c2bf2bdc3caaac223c8e1"
     },
     {
-      "path": "orig/references/source-map.md",
-      "sha256": "896b7ca31a4fb407b3ddddcf8febbcec5341fad982bc3a60a5cf7ccfc6044f5d"
+      "path": "references/source-map.md",
+      "sha256": "b9d4d299991cf7076658e1c1b5bbc8ee97ba139f4efd58cc749f4504c94bab6a"
     },
     {
-      "path": "orig/references/validation.md",
+      "path": "references/validation.md",
       "sha256": "dd8882e09df290574b75c1acea2801d2f15554666c88aad324fcfbf5f7e0dfeb"
     },
     {
-      "path": "orig/scripts/positioning_context.py",
-      "sha256": "f684a126c6e80013a17ac4e5371f6bd25bce28daa99d87878974a2561c790eb4"
-    },
-    {
-      "path": "orig/scripts/session_store.py",
-      "sha256": "19edd92b768756fc9acc025f0025f201662d5d8a095ba21108ae937b5cd2046b"
-    },
-    {
-      "path": "orig/user_meta.json",
-      "sha256": "fb21a4f1b07185ebdf692931b1658dd353e03a9e13ea83a000fe89e05c3b44a9"
-    },
-    {
-      "path": "orig/使用说明.md",
+      "path": "使用说明.md",
       "sha256": "c35819a35dab254a0e47ef701367d760c523fe59ed8a0c9214b4ad2a93f668d7"
     }
   ],

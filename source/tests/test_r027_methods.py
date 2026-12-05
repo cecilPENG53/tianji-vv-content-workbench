@@ -88,7 +88,7 @@ class R027Methods(unittest.TestCase):
         allow=whitelist();listed=allow['files']+allow['root_files']+[f for files in allow.get('family',{}).values() for f in files]
         self.assertFalse(any('内部' in x or 'docs/' in x for x in listed))
         if (SOURCE.parent/'需求池.md').exists():
-            self.assertTrue((SOURCE.parent/'docs/内部/方法来源对照.md').exists());self.assertTrue((SOURCE.parent/'docs/内部/原包锁定.json').exists())
+            self.assertTrue((SOURCE.parent/'docs/内部/方法来源对照.md').exists())
 
     @covers('R27M06','R027','R028','R040')
     def test_registry_and_catalog_wire_the_modules(self):

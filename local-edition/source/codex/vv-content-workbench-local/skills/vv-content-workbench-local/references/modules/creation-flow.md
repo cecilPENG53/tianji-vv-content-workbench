@@ -113,7 +113,7 @@ workbench.py candidates show --workspace <W> --id <CAND-ID>
 - 不能改写或删除已经存下的成果和候选；要改就再存一版、另存一组。
 - 候选和流程成果都是宿主生成的草稿：不能登记成本人原话、本人证据或本人事实，选候选的那句确认也不能当本人事实的来源。为了表达设计出来的故事、人物、情境不写回档案；当真实证明用的效果、案例、数据仍然要有依据。道具、情境、升华、Vlog 的稿件存进对应任务类型（`prop_design`、`situation_design`、`content_uplift`、`vlog_design`），档案里没有的经历由引擎列成提醒（`experience_reminders`），不拦截。
 - 不能把没核验过的链接写进url。
-- 不能凭印象编方法步骤：引擎只存流程和候选，方法正文要按知识库流程实际读到才算用过。道具设计、情境设计、内容升华、Vlog设计、开头十六法以及两条主线的正文是老师原包，在对应的方法 skill（`tianji-prop`、`tianji-situation`、`tianji-uplift`、`tianji-vlog`、`tianji-opening`、`tianji-ip`、`tianji-marketing`）的 `orig/` 里，用法见各自的模块手册（[道具设计](prop-design.md)、[情境设计](situation-design.md)、[内容升华](content-uplift.md)、[Vlog设计](vlog-design.md)、[钩子](hooks.md)）。
+- 不能凭印象编方法步骤：引擎只存流程和候选，方法正文要按知识库流程实际读到才算用过。道具设计、情境设计、内容升华、Vlog设计、开头十六法以及两条主线的正文在对应的方法 skill（`tianji-prop`、`tianji-situation`、`tianji-uplift`、`tianji-vlog`、`tianji-opening`、`tianji-ip`、`tianji-marketing`）里，用法见各自的模块手册（[道具设计](prop-design.md)、[情境设计](situation-design.md)、[内容升华](content-uplift.md)、[Vlog设计](vlog-design.md)、[钩子](hooks.md)）。
 
 ## 清除
 `privacy purge --object-id <FLOW-ID 或 CAND-ID>`先预览。清除流程会连同它每一站的成果、它的候选组、选候选的确认原话、“留下来比”的标记和指向它的留言一起清除（预览的`flows_removed`、`candidate_groups_removed`）。只清除一组候选时，所在的流程保留。清除任务时，关联它的流程保留，只是关联清空（`flows_unlinked`）。流程成果或候选里原样引用了被清除的原话、事实时，整条流程或整组候选一起清除。

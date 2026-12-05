@@ -21,7 +21,7 @@ sys.path.insert(0,str(SKILL/'scripts'))
 from common import child,read_json,write_json,require,no_links
 
 # C1: the one non-text file the family ships. It must stay exactly this file: no script, no event handler, no link out.
-HTML_EXCEPTION={'tianji-vlog':{'orig/assets/storyboard-realistic.html'}}
+HTML_EXCEPTION={'tianji-vlog':{'assets/storyboard-realistic.html'}}
 TYPES=('.py','.md','.json','.yaml')
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -49,12 +49,12 @@ def check_files(folder,allow,extra_types=()):
         require(not re.search(rb'sk-[A-Za-z0-9_-]{20,}',path.read_bytes()),'疑似密钥不得分发')
 
 def family_plan(release):
-    """What family.json registers for each member: its module from the catalog, the task types that module runs, its display name and the original package's version."""
+    """What family.json registers for each member: its module from the catalog, the task types that module runs, its display name and the method's version (metadata.version in its SKILL.md, R-044)."""
     catalog={m['skill']:m for m in read_json(SKILL/'assets/module-catalog.json')['modules'] if m.get('skill')}
     plan={}
     for name in sorted(release.get('family',{})):
         require(name in catalog,f'{name} 没有对应的方法目录模块（module-catalog.json 的 skill）')
-        m=catalog[name];head=(SKILLS/name/'orig/METHOD.md').read_text(encoding='utf-8')
+        m=catalog[name];head=(SKILLS/name/'SKILL.md').read_text(encoding='utf-8')
         version=re.search(r'^\s*version:\s*([0-9][0-9.]*)',head,re.M)
         plan[name]=dict(module=m['id'],display_name=m['name'],task_types=list(m.get('uses_modules',[])),version=version.group(1) if version else 'unknown')
     return plan

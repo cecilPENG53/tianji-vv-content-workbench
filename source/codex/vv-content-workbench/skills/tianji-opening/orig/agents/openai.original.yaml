@@ -1,4 +1,0 @@
-interface:
-  display_name: "开头处理"
-  short_description: "同一十六法各三案；支持独立开头、主流程分步选择和一次完成"
-  default_prompt: "请用 $tianji-opening，围绕我提供的主题、正文核心和素材，按固定顺序为十六种方法各设计三个开头，每法一张文案与画面两列表格；画面只写场景、氛围和灯光。"

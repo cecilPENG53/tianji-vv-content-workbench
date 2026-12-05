@@ -1,8 +1,7 @@
-"""R-040: the method family. Eleven tianji-* method skills sit beside the core skill, each with a teacher's package copied whole into orig/.
-These tests check the copy against the lock file (no edits beyond the agreed mechanical ones), the thin entries, the index of the original text, the family: path guard, the retired M07-M11 IDs, and the example-copy gate."""
+"""R-040 and R-044: the method family. Eleven tianji-* method skills sit beside the core skill.
+R-044 made each one VV's own version in one piece: the method text is in SKILL.md and the files beside it, there is no orig/ copy, no lock file and no archive stubs.
+These tests check that shape, the index of the method text, the family: path guard, the retired M07-M11 IDs, and the example-copy gate."""
 import hashlib
-import json
-import os
 import re
 import tempfile
 import unittest
@@ -14,19 +13,17 @@ import quality_service as qa
 import modules_service
 
 SKILLS=SKILL.parent
-LOCK=ROOT/'docs/内部/原包锁定.json'
 MEMBERS=sorted(family.members())
-# Where the teacher's packages sit on the developer's machine: VV_ORIGINALS, else what the import tool noted in the lock (outside source/). Absent: the re-import half is NOT_TESTED.
-ORIGINALS=Path(os.environ.get('VV_ORIGINALS') or (read_json(LOCK).get('source_dir') if LOCK.exists() else '') or '.missing-originals')
+STUBS=('session_store.py','style_store.py','project_state.py','positioning_context.py')
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 class Family(unittest.TestCase):
     def setUp(self):self.tmp=tempfile.TemporaryDirectory(prefix='vv-family-');self.addCleanup(self.tmp.cleanup);self.f=Fixture(Path(self.tmp.name)/'家族 合成工作区')
 
-    @covers('R040')
+    @covers('R040','R044')
     def test_eleven_members_registered_and_present(self):
-        """family.json registers the eleven method skills, each on a module of the catalog; every member folder has the thin entry, an openai.yaml that keeps it out of Codex's implicit list, and orig/METHOD.md."""
+        """family.json registers the eleven method skills, each on a module of the catalog; every member's SKILL.md carries the method and the 天机 wiring in one piece, and its openai.yaml keeps it out of Codex's implicit list."""
         self.assertEqual(MEMBERS,['tianji-ip','tianji-marketing','tianji-opening','tianji-positioning','tianji-prop','tianji-situation','tianji-style','tianji-topic','tianji-uplift','tianji-video','tianji-vlog'])
         modules={m['id']:m for m in modules_service.catalog()['modules']}
         for name,info in family.members().items():
@@ -35,54 +32,58 @@ class Family(unittest.TestCase):
             entry=(folder/'SKILL.md').read_text(encoding='utf-8')
             self.assertTrue(entry.startswith('---\nname: '+name+'\n'),name)
             description=re.search(r'^description: (.+)$',entry,re.M).group(1);self.assertLessEqual(len(description),80,name)
-            for needle in ('orig/METHOD.md','.vv-workbench.json','无档案模式','拦截桩','不逐字照搬','workbench.py'):self.assertIn(needle,entry,name)
-            self.assertIn('allow_implicit_invocation: false',(folder/'agents/openai.yaml').read_text(encoding='utf-8'))
-            self.assertTrue((folder/'orig/METHOD.md').is_file());self.assertFalse((folder/'orig/SKILL.md').exists());self.assertFalse((folder/'orig/agents/openai.yaml').exists())
+            for needle in ('.vv-workbench.json','无档案模式','## 天机档案','## 和天机做法不一样的地方','## 规矩','不逐字照搬','workbench.py',f'模块 `{info["module"]}`'):self.assertIn(needle,entry,name)
+            self.assertNotIn('（待补：逐条写出本方法和天机本体做法不一样的地方。）',entry,name)
+            self.assertEqual(re.search(r'^  version: (.+)$',entry,re.M).group(1),info['version'],name)
+            yaml=(folder/'agents/openai.yaml').read_text(encoding='utf-8')
+            self.assertIn('allow_implicit_invocation: false',yaml)
+            for text in (entry,yaml):self.assertNotIn('原包原样',text,name)
 
-    @covers('R040')
-    def test_originals_match_the_lock(self):
-        """Every file under orig/ is listed in the lock with the hash it had after import, and nothing else is there. When the teacher's packages are on this machine, the import is re-run and must give the same bytes; otherwise that half is NOT_TESTED."""
-        lock=read_json(LOCK)
-        for p in lock['packages']:
-            listed={f['target']:f['target_sha256'] for f in p['files']}
-            actual={x.relative_to(SKILLS/p['skill']).as_posix() for x in (SKILLS/p['skill']/'orig').rglob('*') if x.is_file()}
-            self.assertEqual(actual,set(listed),p['skill'])
-            for rel,digest in listed.items():self.assertEqual(sha(SKILLS/p['skill']/rel),digest,rel)
-            for f in p['files']:
-                self.assertTrue(set(f['transforms'])<={'watermark_name','rename_entry','archive_stub','author','skill_ids','entry_link','rules_link','old_rules_notice'},f)
-                if not f['transforms']:self.assertEqual(f['source_sha256'],f['target_sha256'],f['target'])
-        self.assertEqual(sha(SKILL/'references/方法总规则.md'),lock['rules']['target_sha256'])
-        if not ORIGINALS.is_dir():self.performance=dict(reimport='NOT_TESTED：本机没有原包原材料');return
-        import subprocess,sys
-        done=subprocess.run([sys.executable,'-B','-X','utf8',str(ROOT/'tools/import_originals.py'),'--source',str(ORIGINALS),'--check'],capture_output=True,encoding='utf-8')
-        self.assertEqual(done.returncode,0,done.stdout+done.stderr)
+    @covers('R044')
+    def test_method_skills_are_one_piece(self):
+        """No member keeps an orig/ copy, a METHOD.md, the import metadata or an archive stub; the method body sits in SKILL.md after its front matter. The release list names exactly the files on disk, and the lock file and import tool are gone."""
+        # The original lists member files in release-files.json; the derived local edition only has each member's package-manifest.json.
+        if (SOURCE/'release-files.json').exists():allow=read_json(SOURCE/'release-files.json')['family']
+        else:allow={name:[r['path'] for r in read_json(SKILLS/name/'package-manifest.json')['files']] for name in MEMBERS}
+        self.assertEqual(sorted(allow),MEMBERS)
+        for name in MEMBERS:
+            folder=SKILLS/name
+            for gone in ('orig','METHOD.md','user_meta.json','agents/openai.original.yaml'):self.assertFalse((folder/gone).exists(),f'{name}/{gone}')
+            self.assertFalse([p.name for p in folder.rglob('*.py') if p.name in STUBS],name)
+            entry=(folder/'SKILL.md').read_text(encoding='utf-8')
+            body=entry.split('\n---\n',1)[1]
+            self.assertRegex(body.lstrip(),r'^# ',name)
+            self.assertLess(body.index('## 天机档案'),body.index('## 和天机做法不一样的地方'),name)
+            self.assertLess(body.index('## 和天机做法不一样的地方'),body.index('## 规矩'),name)
+            on_disk=sorted(p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file() and p.name!='package-manifest.json')
+            self.assertEqual(sorted(allow[name]),on_disk,name)
+        self.assertTrue((SKILLS/'tianji-video/scripts/prepare_video.py').is_file())
+        self.assertFalse((ROOT/'docs/内部/原包锁定.json').exists());self.assertFalse((ROOT/'tools/import_originals.py').exists())
 
     @covers('R040')
     def test_no_author_name_old_ids_or_watermarks(self):
-        """After import no file names the teacher, the old an-* skill IDs or the resource-site watermark, in its text or its path; archive scripts are stubs that refuse to run."""
+        """No member file names the teacher, the old an-* skill IDs or the resource-site watermark, in its text or its path."""
         bad=re.compile('安'+'先生|qi'+'cok|海量'+'资源|'+r'(?<![A-Za-z0-9_])a'+r'n-(?:deep-positioning|language-style|topic-recommendation|personal-ip|marketing|opening-design|prop-design|situation-design|content-uplift|vlog-design|video-analysis|positioning-report|style-version)(?![A-Za-z0-9_])')
         for name in MEMBERS:
             for p in (SKILLS/name).rglob('*'):
                 if not p.is_file():continue
                 self.assertIsNone(bad.search(p.relative_to(SKILLS).as_posix()),p)
                 self.assertIsNone(bad.search(p.read_bytes().decode('utf-8','replace')),p)
-            for stub in (SKILLS/name/'orig/scripts').glob('*.py') if (SKILLS/name/'orig/scripts').exists() else []:
-                if stub.name in ('session_store.py','style_store.py','project_state.py','positioning_context.py'):
-                    import subprocess,sys
-                    done=subprocess.run([sys.executable,'-B','-X','utf8',str(stub),'--help'],capture_output=True,encoding='utf-8',cwd=self.tmp.name)
-                    self.assertEqual(done.returncode,4,stub);self.assertIn('workbench.py',json.loads(done.stdout)['error'])
-                    self.assertEqual(list(Path(self.tmp.name).iterdir()),[Path(self.tmp.name)/'家族 合成工作区'])
 
-    @covers('R040')
+    @covers('R040','R044')
     def test_index_covers_every_original_and_stays_in_budget(self):
-        """The family index has sections for every member, none longer than the paragraph limit allows by much, files with no ## heading included; duplicate shared files are indexed once; every section reads back with its hash."""
+        """The family index has sections for every member, none longer than the paragraph limit allows by much, files with no ## heading included; duplicate shared files are indexed once; every section reads back with its hash.
+        R-044: paths have no orig/, the core sections are SKILL.md, and a section's version is the method version plus its file's hash, so editing a file retires the old readings of that file."""
         rows=family.sections();by={}
         for r in rows:by.setdefault(r['member'],[]).append(r)
         self.assertEqual(sorted(by),MEMBERS)
-        self.assertTrue(all(r['id'].startswith('A-') and r['file'].startswith('family:'+r['member']+'/orig/') for r in rows))
+        self.assertTrue(all(r['id'].startswith('A-') and r['file'].startswith('family:'+r['member']+'/') and '/orig/' not in r['file'] for r in rows))
+        for r in rows:
+            self.assertEqual(r['version'],family.members()[r['member']]['version']+'-'+sha(family.family_file(r['file']))[:12],r['id'])
+            self.assertEqual(r['core'],r['file']=='family:'+r['member']+'/SKILL.md',r['id'])
         self.assertTrue(family.registry()['duplicates'])
         indexed={r['file'] for r in rows};self.assertTrue(set(family.registry()['duplicates']).isdisjoint(indexed))
-        self.assertIn('family:tianji-opening/orig/METHOD.md',indexed)
+        self.assertIn('family:tianji-opening/SKILL.md',indexed)
         files={}
         for r in rows:
             body=rt.read_method(r['id'],r,files)['body'];self.assertTrue(body,r['id'])
@@ -92,8 +93,8 @@ class Family(unittest.TestCase):
     @covers('R040')
     def test_family_paths_cannot_escape(self):
         """family: paths resolve only into registered member folders: an unknown member, .., a drive, a colon or an absolute path is refused."""
-        self.assertEqual(family.family_file('family:tianji-prop/orig/METHOD.md'),(SKILLS/'tianji-prop/orig/METHOD.md').resolve())
-        for spec in ('family:tianji-nope/orig/METHOD.md','family:tianji-prop/../vv-content-workbench/SKILL.md','family:../x/y','family:tianji-prop/C:/x','family:tianji-prop//etc/passwd','family:vv-content-workbench/SKILL.md','tianji-prop/orig/METHOD.md','family:tianji-prop'):
+        self.assertEqual(family.family_file('family:tianji-prop/SKILL.md'),(SKILLS/'tianji-prop/SKILL.md').resolve())
+        for spec in ('family:tianji-nope/SKILL.md','family:tianji-prop/../vv-content-workbench/SKILL.md','family:../x/y','family:tianji-prop/C:/x','family:tianji-prop//etc/passwd','family:vv-content-workbench/SKILL.md','tianji-prop/SKILL.md','family:tianji-prop'):
             with self.assertRaises(WorkbenchError,msg=spec):family.family_file(spec)
 
     @covers('R040')

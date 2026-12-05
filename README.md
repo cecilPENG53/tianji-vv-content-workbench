@@ -76,7 +76,7 @@ flowchart LR
         OUT["outputs<br/>定稿"]
     end
 
-    K["📚 方法库<br/>VV 01–06 + 方法原包"]
+    K["📚 方法库<br/>VV 01–06 + 11 个方法"]
 
     U -- 对话 --> A
     A --> B
@@ -95,7 +95,7 @@ flowchart LR
 |---|---|---|
 | **天机 Agent** | 你对话的对象。记得你，管你的档案，按你的需求挑方法 | `~/.claude/agents/tianji.md`（只有 Claude Code 有） |
 | **天机本体** `vv-content-workbench` | 引擎 `workbench.py`、方法库、VV 自己的方法 01–06 | `~/.claude/skills/`（Codex 是 `~/.agents/skills/`） |
-| **11 个方法 skill** `tianji-*` | 每个方法都能单独跑；老师原包整包放在各自的 `orig/` 里，示例不改 | 和天机本体放在同一个 skills 文件夹 |
+| **11 个方法 skill** `tianji-*` | 每个方法都能单独跑。方法正文和天机接线写在同一个 `SKILL.md` 里，是 VV 自己的版本，可以直接改 | 和天机本体放在同一个 skills 文件夹 |
 | **天机工作台** | 本机网页，六页：今天、创作、稿件、收藏箱、你的档案、平台 | 目前在本仓库 `tianji-workbench/`，还没进安装包 |
 | **资料文件夹** | 你的档案、原话、稿件。升级、重装、卸载技能都不会动它 | 你自己选的位置 |
 
@@ -419,7 +419,7 @@ flowchart LR
 ├── source/                  原版 skill 的规范源码（主要开发对象）
 │   ├── codex/vv-content-workbench/skills/
 │   │   ├── vv-content-workbench/   天机本体：SKILL.md、references、knowledge、scripts
-│   │   └── tianji-*/               11 个方法 skill：短入口 + orig/ 老师原包（不手改）
+│   │   └── tianji-*/               11 个方法 skill：SKILL.md（方法 + 天机接线）+ references/
 │   ├── agents/tianji.md     Claude Code 的天机 Agent
 │   ├── tests/               测试本体
 │   ├── release-files.json   打包白名单

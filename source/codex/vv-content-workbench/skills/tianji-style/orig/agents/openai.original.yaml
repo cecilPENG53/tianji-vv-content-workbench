@@ -1,5 +1,0 @@
-interface:
-  display_name: "语言风格"
-  short_description: "理解生活与知识背景，以本人样文和改稿校准措辞，让新内容自然表达"
-policy:
-  allow_implicit_invocation: true

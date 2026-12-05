@@ -1,0 +1,907 @@
+{
+  "subject": "天机工作台（tianji-workbench）· 你的档案页",
+  "engine_under_test": "C:\\Users\\Cecil Peng\\Documents\\ChatGPT\\天机\\source\\codex\\vv-content-workbench\\skills\\vv-content-workbench\\scripts\\workbench.py",
+  "engine_version": "0.6.0",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "executable": "C:\\Users\\Cecil Peng\\AppData\\Roaming\\uv\\python\\cpython-3.12.14-windows-x86_64-none\\python.exe"
+  },
+  "executed_at": "2026-12-05T22:21:08.587025+00:00",
+  "command": "python -B -X utf8 tianji-workbench/tests/run_tests.py --output <report>",
+  "passed": 127,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "test": "test_create.Demo.test_ask_stays_out_of_real_inbox",
+      "status": "PASS",
+      "expected": "针对示例流程的留言只放在示例里，不进真的留言箱。",
+      "actual": "所有断言通过",
+      "seconds": 23.315
+    },
+    {
+      "test": "test_create.Demo.test_delegate_and_extras",
+      "status": "PASS",
+      "expected": "可以交给天机挑；不让代挑的组（三套 Vlog）会拒绝；“保留原题”这类额外选项也能选。",
+      "actual": "所有断言通过",
+      "seconds": 1.726
+    },
+    {
+      "test": "test_create.Demo.test_flow_resolves_only_the_viewed_station",
+      "status": "PASS",
+      "expected": "打开一条流程默认看当前这一站；只有正在看的这一站才去取候选组。",
+      "actual": "所有断言通过",
+      "seconds": 2.392
+    },
+    {
+      "test": "test_create.Demo.test_home_lists_demo_flows",
+      "status": "PASS",
+      "expected": null,
+      "actual": "所有断言通过",
+      "seconds": 1.756
+    },
+    {
+      "test": "test_create.Demo.test_keep_toggles",
+      "status": "PASS",
+      "expected": "留下、拿掉：示例里记在内存，读回来跟着变。",
+      "actual": "所有断言通过",
+      "seconds": 2.174
+    },
+    {
+      "test": "test_create.Demo.test_pick_once_then_locked",
+      "status": "PASS",
+      "expected": "选一个开头：记下来、这一站不再等你；想换另一个被拒绝；同一个再点一次不报错。",
+      "actual": "所有断言通过",
+      "seconds": 2.077
+    },
+    {
+      "test": "test_create.Demo.test_vlog_blocks",
+      "status": "PASS",
+      "expected": "Vlog 第 3 步：分镜一场一张四列表，另有 10 首参考音乐。",
+      "actual": "所有断言通过",
+      "seconds": 1.679
+    },
+    {
+      "test": "test_create.EngineCatalog.test_engine_modules_replace_builtin",
+      "status": "PASS",
+      "expected": null,
+      "actual": "所有断言通过",
+      "seconds": 2.189
+    },
+    {
+      "test": "test_create.Mismatch.test_shape_mismatch_hides_select",
+      "status": "PASS",
+      "expected": "命令在、但参数和网页认得的不一样：候选能看，点选这一项不出现，也不会去写。",
+      "actual": "所有断言通过",
+      "seconds": 2.592
+    },
+    {
+      "test": "test_create.OldEngine.test_flow_and_writes_are_refused_not_faked",
+      "status": "PASS",
+      "expected": "没有命令时：流程读不了、选择写不了，都明说，什么都不写。",
+      "actual": "所有断言通过",
+      "seconds": 1.876
+    },
+    {
+      "test": "test_create.OldEngine.test_home_works_without_new_commands",
+      "status": "PASS",
+      "expected": "首页不等引擎：11 样本事来自内置目录；流程这一块如实说在等引擎更新。",
+      "actual": "所有断言通过",
+      "seconds": 1.726
+    },
+    {
+      "test": "test_create.Pages.test_page_and_static_files",
+      "status": "PASS",
+      "expected": "/create 能打开，带令牌和安全头；别的页的导航里都有“创作”。",
+      "actual": "所有断言通过",
+      "seconds": 1.411
+    },
+    {
+      "test": "test_create.Pages.test_writes_need_token",
+      "status": "PASS",
+      "expected": null,
+      "actual": "所有断言通过",
+      "seconds": 1.409
+    },
+    {
+      "test": "test_create.RealEngine.test_ask_is_tied_to_the_flow",
+      "status": "PASS",
+      "expected": "针对一条流程的留言带着流程编号进留言箱，流程页读得回来。",
+      "actual": "所有断言通过",
+      "seconds": 2.783
+    },
+    {
+      "test": "test_create.RealEngine.test_candidates_are_real",
+      "status": "PASS",
+      "expected": "候选组：引擎存一组，流程页画出来；网页上留下、选定都经引擎写入并读回；选过就锁住。",
+      "actual": "所有断言通过",
+      "seconds": 5.604
+    },
+    {
+      "test": "test_create.RealEngine.test_candidates_delegate_rules",
+      "status": "PASS",
+      "expected": "不让交给天机挑的一组，网页也不让；让的一组，交给天机挑经引擎写入。",
+      "actual": "所有断言通过",
+      "seconds": 3.278
+    },
+    {
+      "test": "test_create.RealEngine.test_catalog_comes_from_engine",
+      "status": "PASS",
+      "expected": "方法目录从引擎读：11 样本事、六组、两条主线的站点，和内置的一致。",
+      "actual": "所有断言通过",
+      "seconds": 1.924
+    },
+    {
+      "test": "test_create.RealEngine.test_draft_reminders_do_not_block",
+      "status": "PASS",
+      "expected": "为表达设计的经历：稿件页列成提醒，不算拦下；当真实证明用的照样拦。",
+      "actual": "所有断言通过",
+      "seconds": 2.985
+    },
+    {
+      "test": "test_create.RealEngine.test_ended_flow",
+      "status": "PASS",
+      "expected": "结束的流程不在“做到一半的”里，打开它不再显示在等你。",
+      "actual": "所有断言通过",
+      "seconds": 3.635
+    },
+    {
+      "test": "test_create.RealEngine.test_extra_alone_and_single_pick_in_multiple_group",
+      "status": "PASS",
+      "expected": "可以多选的组里也能只选一项，或者单独选额外选项。",
+      "actual": "所有断言通过",
+      "seconds": 4.807
+    },
+    {
+      "test": "test_create.RealEngine.test_flow_progress_is_real",
+      "status": "PASS",
+      "expected": "引擎里开一条流程、存第 1 站的成果、标成等本人：首页列出来，流程页照引擎读回的样子画。",
+      "actual": "所有断言通过",
+      "seconds": 3.692
+    },
+    {
+      "test": "test_create.RealEngine.test_multiple_pick_is_real",
+      "status": "PASS",
+      "expected": "可以多选的组（内容升华）：一次选两项，经引擎写入，记下的原话是按钮上那句；额外选项不能和候选一起选；超过上限被拒。",
+      "actual": "所有断言通过",
+      "seconds": 6.612
+    },
+    {
+      "test": "test_create.RealEngine.test_start_goes_to_the_real_inbox",
+      "status": "PASS",
+      "expected": "发起一件事就是把那句话存进留言箱：真写进引擎，再读得回来。",
+      "actual": "所有断言通过",
+      "seconds": 2.984
+    },
+    {
+      "test": "test_create.RealEngine.test_two_method_sets_are_labelled",
+      "status": "PASS",
+      "expected": "两套方法各出一半：每个候选标明用的哪套，组上说明两套各半，按钮那句话带上方法套的名字。",
+      "actual": "所有断言通过",
+      "seconds": 3.495
+    },
+    {
+      "test": "test_create.Shapes.test_builtin_catalog_is_structure_only",
+      "status": "PASS",
+      "expected": "内置目录是 11 样本事，只有名字和一两句说明，没有方法正文。",
+      "actual": "所有断言通过",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_create.Shapes.test_demo_seed_counts",
+      "status": "PASS",
+      "expected": "示例数据：十六法各 3 案共 48 个开头，十九法 19 个新题，三套各 15 场。",
+      "actual": "所有断言通过",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_create.Shapes.test_engine_catalog_wins_when_usable",
+      "status": "PASS",
+      "expected": "引擎给了能用的目录就用引擎的；残缺的条目丢掉，全都不能用就退回内置的。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_create.Shapes.test_flow_view_accepts_wrapped_and_fills_hints",
+      "status": "PASS",
+      "expected": "flow show 顶层或包在 result 里都认；每一站带上目录里“交什么、你要做什么”。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_create.Shapes.test_group_view_drops_what_it_cannot_read",
+      "status": "PASS",
+      "expected": "候选组里读不懂的东西一律丢掉，选中的编号不在组里就当没选。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_create.Shapes.test_home_view_marks_stops_for_both_rhythms",
+      "status": "PASS",
+      "expected": "首页每一站都带两种节奏下的标记：一步步时哪里等你，一口气时只有最后一站交终稿。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_create.Shapes.test_selected_label",
+      "status": "PASS",
+      "expected": "选中的那个能说成一句人话。",
+      "actual": "所有断言通过",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_create.WithEngine.test_ask_goes_to_inbox_with_target",
+      "status": "PASS",
+      "expected": "针对一条流程的留言带着它的编号进留言箱，流程页读得回来。",
+      "actual": "所有断言通过",
+      "seconds": 3.419
+    },
+    {
+      "test": "test_create.WithEngine.test_keep_is_written_and_read_back",
+      "status": "PASS",
+      "expected": null,
+      "actual": "所有断言通过",
+      "seconds": 2.35
+    },
+    {
+      "test": "test_create.WithEngine.test_reads_from_engine",
+      "status": "PASS",
+      "expected": null,
+      "actual": "所有断言通过",
+      "seconds": 3.319
+    },
+    {
+      "test": "test_create.WithEngine.test_select_is_written_and_read_back",
+      "status": "PASS",
+      "expected": null,
+      "actual": "所有断言通过",
+      "seconds": 3.274
+    },
+    {
+      "test": "test_library.LibraryOnOldEngine.test_pages_degrade_without_the_commands",
+      "status": "PASS",
+      "expected": "旧引擎没有收藏箱和平台档案：两页只有一句说明，不摆空壳，硬要调用也拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 2.34
+    },
+    {
+      "test": "test_library.Platforms.test_ask_tianji_to_build_a_profile",
+      "status": "PASS",
+      "expected": "“帮我建某平台的档案”这句话可以存进留言箱，由对话里的天机来问。",
+      "actual": "所有断言通过",
+      "seconds": 1.715
+    },
+    {
+      "test": "test_library.Platforms.test_five_platforms",
+      "status": "PASS",
+      "expected": "五个平台都列出来，建了档的写第几版，没建的写还没建。",
+      "actual": "所有断言通过",
+      "seconds": 1.415
+    },
+    {
+      "test": "test_library.Platforms.test_platform_without_profile_lists_the_questions",
+      "status": "PASS",
+      "expected": "没建档的平台：列出建档要问的 6 个问题和天机准备的起点，每个起点写明来自哪里；不替你答。",
+      "actual": "所有断言通过",
+      "seconds": 2.347
+    },
+    {
+      "test": "test_library.Platforms.test_profile_with_history",
+      "status": "PASS",
+      "expected": "建了档的平台：现在用的版本和历史版本都能看，每版带你确认时说的话。",
+      "actual": "所有断言通过",
+      "seconds": 1.864
+    },
+    {
+      "test": "test_library.Platforms.test_unknown_platform",
+      "status": "PASS",
+      "expected": "不认识的平台：把引擎的原话告诉你，不编一份档案。",
+      "actual": "所有断言通过",
+      "seconds": 1.722
+    },
+    {
+      "test": "test_library.Saves.test_browse",
+      "status": "PASS",
+      "expected": "浏览：在用的收藏，最近存的在前；每条有要点、标签、平台、出处、怎么来的、用过几次。",
+      "actual": "所有断言通过",
+      "seconds": 1.382
+    },
+    {
+      "test": "test_library.Saves.test_find_by_word_tag_and_platform",
+      "status": "PASS",
+      "expected": "按词、按标签、按平台找，条件可以叠加；查找是引擎做的，网页只把条件递过去。",
+      "actual": "所有断言通过",
+      "seconds": 3.481
+    },
+    {
+      "test": "test_library.Saves.test_read_the_original",
+      "status": "PASS",
+      "expected": "看原文：当时存下的全文一字不差，带上你点头的那句话。",
+      "actual": "所有断言通过",
+      "seconds": 2.035
+    },
+    {
+      "test": "test_library.Saves.test_search_rejects_bad_conditions",
+      "status": "PASS",
+      "expected": "查找条件格式不对：拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 1.387
+    },
+    {
+      "test": "test_library.Saves.test_stop_a_save",
+      "status": "PASS",
+      "expected": "停用一条收藏：写进引擎并读回；之后不再列出，也不再建议升格。",
+      "actual": "所有断言通过",
+      "seconds": 3.236
+    },
+    {
+      "test": "test_library.Saves.test_stopped_saves_only_when_asked",
+      "status": "PASS",
+      "expected": "已停用的平时不列，勾了“连已停用的一起看”才出现，并标明已停用。",
+      "actual": "所有断言通过",
+      "seconds": 1.926
+    },
+    {
+      "test": "test_library.Saves.test_used_save_can_be_promoted",
+      "status": "PASS",
+      "expected": "用进过稿子的收藏标出“可以升格为学习条目”，并写明用在哪篇的第几版。",
+      "actual": "所有断言通过",
+      "seconds": 1.931
+    },
+    {
+      "test": "test_library.Shapes.test_route_words",
+      "status": "PASS",
+      "expected": "方法从哪来，三种情况各一句大白话。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_library.Shapes.test_save_row_reads_engine_fields",
+      "status": "PASS",
+      "expected": "收藏的一条：标签拆成类型和内容，转述的写明实际看到多少，稿子找不到时不编名字。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Plain.test_known_reasons_are_translated_unknown_kept",
+      "status": "PASS",
+      "expected": "引擎给的拦截原因：认得的翻成大白话，不认得的原样显示，不吞掉。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Plain.test_validation_view",
+      "status": "PASS",
+      "expected": "检查结果：有拦截原因就是被拦下；没有也说明还要逐句核对，不说成“通过审核”。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Shapes.test_compare_with_previous_version",
+      "status": "PASS",
+      "expected": "和上一版比：段落编号相同的逐段比；编号全换了但段数一样就按位置比；新加的段标成新加。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Shapes.test_home_on_empty_workspace",
+      "status": "PASS",
+      "expected": "刚建好的空工作区：首页每块都是空的，不报错。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Shapes.test_missing_follows_task_state",
+      "status": "PASS",
+      "expected": "“还差什么”按任务实际走到哪一步说。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Shapes.test_timeline_skips_what_it_cannot_explain",
+      "status": "PASS",
+      "expected": "动态里只写说得清的事：认不出的改动记录不显示，也不报错。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pages.Shapes.test_titles_prefer_what_the_version_recorded",
+      "status": "PASS",
+      "expected": "版本上记了标题就显示标题；没记才用选题方向。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_server.Degraded.test_future_actions_are_refused_and_nothing_is_written",
+      "status": "PASS",
+      "expected": "新增偏好、改授权、留言、画像操作在当前引擎上一律返回“还没有”，工作区一个字不变。",
+      "actual": "所有断言通过",
+      "seconds": 1.91
+    },
+    {
+      "test": "test_server.Degraded.test_probe_reports_missing_commands",
+      "status": "PASS",
+      "expected": "启动时逐条探测：旧引擎上十条新命令都不存在。",
+      "actual": "所有断言通过",
+      "seconds": 1.634
+    },
+    {
+      "test": "test_server.Degraded.test_without_demo_no_fake_data",
+      "status": "PASS",
+      "expected": "不带 --demo：引擎没有画像和留言箱时，页面拿到的是空，外加一句大白话说明，绝不给假数据。",
+      "actual": "所有断言通过",
+      "seconds": 1.585
+    },
+    {
+      "test": "test_server.Demo.test_demo_does_not_unlock_real_writes",
+      "status": "PASS",
+      "expected": "示例模式不会让“新增偏好”“改授权”变得能用。",
+      "actual": "所有断言通过",
+      "seconds": 1.569
+    },
+    {
+      "test": "test_server.Demo.test_demo_is_labelled_and_never_touches_workspace",
+      "status": "PASS",
+      "expected": "--demo：画像和留言箱显示内置的虚构示例并明确标注；点任何按钮都不写进工作区。",
+      "actual": "所有断言通过",
+      "seconds": 3.073
+    },
+    {
+      "test": "test_server.Demo.test_demo_validates_input",
+      "status": "PASS",
+      "expected": "示例模式下同样校验：空留言、过长、编号不存在都拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 1.564
+    },
+    {
+      "test": "test_server.FutureEngine.test_features_become_ready",
+      "status": "PASS",
+      "expected": "探测到命令存在且参数对得上，功能就亮起来；有真命令时不再用示例数据。",
+      "actual": "所有断言通过",
+      "seconds": 2.479
+    },
+    {
+      "test": "test_server.FutureEngine.test_portrait_four_actions_read_back",
+      "status": "PASS",
+      "expected": "画像的说得对、不太对、改一下、删掉：每一步都调命令并读回一致（画像命令目前由替身提供）。",
+      "actual": "所有断言通过",
+      "seconds": 8.177
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_consent_prepare_rejects_bad_requests",
+      "status": "PASS",
+      "expected": "改授权的请求不完整、编号不对、凭条是编的：一律拒绝，不写入。",
+      "actual": "所有断言通过",
+      "seconds": 2.052
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_consent_needs_confirmation_of_the_shown_sentence",
+      "status": "PASS",
+      "expected": "真引擎：改授权分两步。第一步只给出要确认的那句话，不写入；点确认后，引擎记下的本人原话就是显示过的那一句。",
+      "actual": "所有断言通过",
+      "seconds": 5.042
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_consent_on_statement_flows_to_page",
+      "status": "PASS",
+      "expected": "真引擎：收回一段原话的公开授权后，原话和由它得来的事实在页面上都变成不公开；提问不能改。",
+      "actual": "所有断言通过",
+      "seconds": 3.31
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_inbox_add",
+      "status": "PASS",
+      "expected": "真引擎：留言存进留言箱，直接问引擎也列得出来；以 -- 开头的文字原样保存；留言不改档案的快照编号。",
+      "actual": "所有断言通过",
+      "seconds": 3.507
+    },
+    {
+      "test": "test_server.NewEngineCommands.test_real_preference_add",
+      "status": "PASS",
+      "expected": "真引擎：网页新增一条偏好也要先确认一句话；引擎里多出这条在用的偏好，确认原话就是显示过的那一句。",
+      "actual": "所有断言通过",
+      "seconds": 3.431
+    },
+    {
+      "test": "test_server.Pages.test_foreign_host_is_refused",
+      "status": "PASS",
+      "expected": "别的域名解析到本机（DNS 重绑定）时拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 1.434
+    },
+    {
+      "test": "test_server.Pages.test_health",
+      "status": "PASS",
+      "expected": "健康检查接口。",
+      "actual": "所有断言通过",
+      "seconds": 1.635
+    },
+    {
+      "test": "test_server.Pages.test_nav_has_no_dead_entries",
+      "status": "PASS",
+      "expected": "导航里只放做好的页面：六页互相都能点到，每页只有自己那一项亮着，页内链接都指向存在的板块。",
+      "actual": "所有断言通过",
+      "seconds": 1.459
+    },
+    {
+      "test": "test_server.Pages.test_only_listens_on_loopback",
+      "status": "PASS",
+      "expected": "服务只绑在 127.0.0.1，端口是自动选的空闲端口。",
+      "actual": "所有断言通过",
+      "seconds": 1.413
+    },
+    {
+      "test": "test_server.Pages.test_pages_are_served_with_token_and_strict_headers",
+      "status": "PASS",
+      "expected": "六个页面都能打开，带本次启动的口令，不让浏览器留缓存，不许加载站外资源。",
+      "actual": "所有断言通过",
+      "seconds": 1.427
+    },
+    {
+      "test": "test_server.Pages.test_static_files_are_offline_only",
+      "status": "PASS",
+      "expected": "页面、样式、脚本里没有任何站外地址（CDN、在线字体），也不用浏览器本地存储。",
+      "actual": "所有断言通过",
+      "seconds": 2.131
+    },
+    {
+      "test": "test_server.Pages.test_static_whitelist",
+      "status": "PASS",
+      "expected": "静态文件只给白名单里的，不能顺着路径读到别的文件。",
+      "actual": "所有断言通过",
+      "seconds": 1.433
+    },
+    {
+      "test": "test_server.ProfileRead.test_fact_shows_source_and_three_permissions",
+      "status": "PASS",
+      "expected": "每条事实带来源（哪次采访第几问，或哪份资料）和三维授权。",
+      "actual": "所有断言通过",
+      "seconds": 1.417
+    },
+    {
+      "test": "test_server.ProfileRead.test_interview_rounds_with_consent",
+      "status": "PASS",
+      "expected": "采访原话按轮次排，每段原话带它自己的授权。",
+      "actual": "所有断言通过",
+      "seconds": 1.401
+    },
+    {
+      "test": "test_server.ProfileRead.test_positioning_is_read_only_with_confirmation",
+      "status": "PASS",
+      "expected": "定位只读展示，注明哪次确认；使命、题型、钩子、语气、形式取自最近的创作简报。",
+      "actual": "所有断言通过",
+      "seconds": 1.767
+    },
+    {
+      "test": "test_server.ProfileRead.test_preferences_show_scope_and_state",
+      "status": "PASS",
+      "expected": "每条偏好带适用范围、是否在用；已停用和待确认的分得清。",
+      "actual": "所有断言通过",
+      "seconds": 1.434
+    },
+    {
+      "test": "test_server.ProfileRead.test_profile_matches_engine",
+      "status": "PASS",
+      "expected": "档案页的数据就是引擎里的数据：事实、偏好、定位、原话的条数和内容都对得上。",
+      "actual": "所有断言通过",
+      "seconds": 1.425
+    },
+    {
+      "test": "test_server.Retry.test_revision_conflict_retries_once",
+      "status": "PASS",
+      "expected": "写入时撞上别处刚保存（快照编号变了）：重读编号再试一次；连撞两次才报错。",
+      "actual": "所有断言通过",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_server.ShapeMismatch.test_unexpected_arguments_degrade_honestly",
+      "status": "PASS",
+      "expected": "引擎有这条命令但参数和网页预期的不一样：这块不显示操作，并说明原因，不硬调。",
+      "actual": "所有断言通过",
+      "seconds": 2.621
+    },
+    {
+      "test": "test_server.Startup.test_batch_reads_in_one_process",
+      "status": "PASS",
+      "expected": "引擎有 batch 时，档案页的几条只读命令在一个引擎进程里跑完，结果和一条条跑一样。",
+      "actual": "所有断言通过",
+      "seconds": 1.258
+    },
+    {
+      "test": "test_server.Startup.test_engine_lookup",
+      "status": "PASS",
+      "expected": "--engine 指定的文件不存在时报错；不指定时按顺序找已安装的（Claude Code、Codex 的原版，再是本地知识库版），都没有才用仓库里的。",
+      "actual": "所有断言通过",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_server.Startup.test_one_command_starts_the_site",
+      "status": "PASS",
+      "expected": "一条命令启动：打印本机地址，页面和档案接口都能访问。",
+      "actual": "所有断言通过",
+      "seconds": 1.363
+    },
+    {
+      "test": "test_server.Startup.test_refuses_folder_that_is_not_a_workspace",
+      "status": "PASS",
+      "expected": "指到一个不是天机资料文件夹的目录：不启动，说明原因。",
+      "actual": "所有断言通过",
+      "seconds": 1.211
+    },
+    {
+      "test": "test_server.Writes.test_busy_workspace_gives_plain_message",
+      "status": "PASS",
+      "expected": "对话里的天机正在保存时（工作区被锁），网页给一句大白话，不写入。",
+      "actual": "所有断言通过",
+      "seconds": 1.403
+    },
+    {
+      "test": "test_server.Writes.test_disable_fact",
+      "status": "PASS",
+      "expected": "停用一条事实：写进引擎，事实挪到“已停用”里。",
+      "actual": "所有断言通过",
+      "seconds": 2.462
+    },
+    {
+      "test": "test_server.Writes.test_disable_preference_writes_and_reads_back",
+      "status": "PASS",
+      "expected": "停用一条偏好：真的写进引擎，绕开网页直接问引擎也是已停用。",
+      "actual": "所有断言通过",
+      "seconds": 2.72
+    },
+    {
+      "test": "test_server.Writes.test_disable_rejects_unknown_and_malformed_ids",
+      "status": "PASS",
+      "expected": "编号不存在或格式不对：拒绝，什么都不写。",
+      "actual": "所有断言通过",
+      "seconds": 1.908
+    },
+    {
+      "test": "test_server.Writes.test_disable_twice_is_harmless",
+      "status": "PASS",
+      "expected": "同一条点两次停用：第二次不再写入，也不报错。",
+      "actual": "所有断言通过",
+      "seconds": 3.09
+    },
+    {
+      "test": "test_server.Writes.test_write_needs_token_origin_and_json",
+      "status": "PASS",
+      "expected": "修改类请求必须来自这个页面：没口令、别的来源、不是 JSON 都拒绝，且不写入。",
+      "actual": "所有断言通过",
+      "seconds": 2.752
+    },
+    {
+      "test": "test_views.AgainstEngine.test_consent_targets_are_facts_and_statements_only",
+      "status": "PASS",
+      "expected": "能改授权的只有事实和本人陈述的原话，提问和确认回复不在内。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.AgainstEngine.test_effective_consent_overrides_recorded_scope",
+      "status": "PASS",
+      "expected": "引擎给了“现在生效的授权”时，页面显示它；没给的条目显示登记时的授权。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.AgainstEngine.test_effective_status_matches_engine_rule",
+      "status": "PASS",
+      "expected": "“在用还是已停用”的算法和引擎自己的 effective_status 逐条一致。",
+      "actual": "所有断言通过",
+      "seconds": 0.015
+    },
+    {
+      "test": "test_views.AgainstEngine.test_every_source_points_to_a_real_turn",
+      "status": "PASS",
+      "expected": "事实和偏好上的每个来源都能落到一段真实存在的原话上。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.AgainstEngine.test_superseded_rows_leave_the_in_use_list",
+      "status": "PASS",
+      "expected": "被新说法替代的事实、被新规则替代的偏好不算在用。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_empty_workspace",
+      "status": "PASS",
+      "expected": "刚建好的空工作区：每个板块都是空的，不报错。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_file_name",
+      "status": "PASS",
+      "expected": "来源资料只显示文件名，不显示整条路径。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_inbox_view",
+      "status": "PASS",
+      "expected": "留言按时间倒序，数出等处理的条数。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_portrait_view_is_tolerant",
+      "status": "PASS",
+      "expected": "画像数据缺字段、维度没见过、包在 result 里，都能整理出来。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_views.Pure.test_scope_labels",
+      "status": "PASS",
+      "expected": "适用范围写成人话。",
+      "actual": "所有断言通过",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_work.Drafts.test_check_result_is_live_and_plain",
+      "status": "PASS",
+      "expected": "检查结果是引擎现在对这一版的检查，用大白话写。",
+      "actual": "所有断言通过",
+      "seconds": 2.819
+    },
+    {
+      "test": "test_work.Drafts.test_draft_without_text",
+      "status": "PASS",
+      "expected": "还没有正文的稿：不摆空段落，说明还差什么，标题位置列出候选选题。",
+      "actual": "所有断言通过",
+      "seconds": 1.422
+    },
+    {
+      "test": "test_work.Drafts.test_list",
+      "status": "PASS",
+      "expected": "稿件列表：平台、状态、版本号、保存时间；最近动过的在前。",
+      "actual": "所有断言通过",
+      "seconds": 1.385
+    },
+    {
+      "test": "test_work.Drafts.test_older_version_is_viewable",
+      "status": "PASS",
+      "expected": "可以回头看旧版本；第 1 版没有上一版可比。",
+      "actual": "所有断言通过",
+      "seconds": 1.383
+    },
+    {
+      "test": "test_work.Drafts.test_single_draft_paragraphs_and_basis",
+      "status": "PASS",
+      "expected": "单篇：正文按段；能从引擎拿到依据的段落下面标依据，拿不到的不标。",
+      "actual": "所有断言通过",
+      "seconds": 1.94
+    },
+    {
+      "test": "test_work.Drafts.test_title_count_comes_from_engine",
+      "status": "PASS",
+      "expected": "标题字数由引擎的 tools title 数；超过 20 个字的标出来。",
+      "actual": "所有断言通过",
+      "seconds": 2.274
+    },
+    {
+      "test": "test_work.Drafts.test_unknown_or_malformed_draft",
+      "status": "PASS",
+      "expected": "稿子不存在或编号不对：明确报错。",
+      "actual": "所有断言通过",
+      "seconds": 1.583
+    },
+    {
+      "test": "test_work.Drafts.test_used_materials_come_from_engine_records",
+      "status": "PASS",
+      "expected": "这一版用了什么：只列引擎记在版本和简报上的原话、事实、方法卡、偏好。",
+      "actual": "所有断言通过",
+      "seconds": 1.447
+    },
+    {
+      "test": "test_work.Home.test_confirm_a_guessed_preference",
+      "status": "PASS",
+      "expected": "天机猜的偏好点“以后都这样”：先给出要确认的那句话，确认后引擎里多一条在用的偏好，顶替原来那条猜测。",
+      "actual": "所有断言通过",
+      "seconds": 3.157
+    },
+    {
+      "test": "test_work.Home.test_decline_a_guessed_preference",
+      "status": "PASS",
+      "expected": "天机猜的偏好点“不用记”：停用它，等你点头里就没有了。",
+      "actual": "所有断言通过",
+      "seconds": 2.147
+    },
+    {
+      "test": "test_work.Home.test_home_inbox_is_the_real_inbox",
+      "status": "PASS",
+      "expected": "首页的留言箱就是引擎的留言箱；页面说“不用顺带回档案”时，回应里就不带整页档案。",
+      "actual": "所有断言通过",
+      "seconds": 2.812
+    },
+    {
+      "test": "test_work.Home.test_home_shows_flows_waiting_for_a_choice",
+      "status": "PASS",
+      "expected": "R-038：流程停在一站等你选候选时，首页的“等你点头”“上次停在哪”“最近动态”都看得到这条流程。",
+      "actual": "所有断言通过",
+      "seconds": 2.219
+    },
+    {
+      "test": "test_work.Home.test_last_stop_is_the_draft_with_text",
+      "status": "PASS",
+      "expected": "上次停在哪：最近存过正文的那篇，带最新版本号、保存时间、还差什么。",
+      "actual": "所有断言通过",
+      "seconds": 1.419
+    },
+    {
+      "test": "test_work.Home.test_pick_a_topic",
+      "status": "PASS",
+      "expected": "在候选里点一个选题：写进引擎，读回一致；已经选过的不能在网页上换。",
+      "actual": "所有断言通过",
+      "seconds": 3.571
+    },
+    {
+      "test": "test_work.Home.test_timeline_is_plain_language_newest_first",
+      "status": "PASS",
+      "expected": "最近动态：引擎记的改动翻成大白话，新的在前，不出现内部编号和字段名。",
+      "actual": "所有断言通过",
+      "seconds": 1.412
+    },
+    {
+      "test": "test_work.Home.test_timeline_shows_notes_and_consent_changes",
+      "status": "PASS",
+      "expected": "留言和授权变更也进动态。",
+      "actual": "所有断言通过",
+      "seconds": 2.993
+    },
+    {
+      "test": "test_work.Home.test_waiting_lists_only_real_pending_things",
+      "status": "PASS",
+      "expected": "等你点头：只列引擎里确实在等确认的东西（天机猜的偏好、等你看的稿、没选的选题）。",
+      "actual": "所有断言通过",
+      "seconds": 1.404
+    },
+    {
+      "test": "test_work.HomeOnOldEngine.test_home_degrades_without_new_commands",
+      "status": "PASS",
+      "expected": "旧引擎上首页照样能看：留言箱只有一句说明，猜的偏好没有“以后都这样”按钮，硬要调用也拒绝。",
+      "actual": "所有断言通过",
+      "seconds": 1.971
+    },
+    {
+      "test": "test_work.SaveVersion.test_ask_tianji_to_change_a_paragraph",
+      "status": "PASS",
+      "expected": "让天机改这段：留言存进留言箱，带上这篇稿的版本编号；稿件页只列针对这篇的留言。",
+      "actual": "所有断言通过",
+      "seconds": 2.99
+    },
+    {
+      "test": "test_work.SaveVersion.test_blocked_version_says_why_in_plain_words",
+      "status": "PASS",
+      "expected": "改掉了选定的开头：版本照样存下，但引擎拦下它，原因用大白话显示。",
+      "actual": "所有断言通过",
+      "seconds": 2.63
+    },
+    {
+      "test": "test_work.SaveVersion.test_changed_sentence_loses_its_check_record",
+      "status": "PASS",
+      "expected": "把核对过的那句话改掉了：那条逐句核对记录不带到新版本，并明说。",
+      "actual": "所有断言通过",
+      "seconds": 2.406
+    },
+    {
+      "test": "test_work.SaveVersion.test_edit_one_paragraph_and_save",
+      "status": "PASS",
+      "expected": "自己改一段，存成新版本：走引擎的保存命令，读回一致；依据和逐句核对记录跟着带过去。",
+      "actual": "所有断言通过",
+      "seconds": 2.624
+    },
+    {
+      "test": "test_work.SaveVersion.test_save_rejects_stale_or_malformed_requests",
+      "status": "PASS",
+      "expected": "在旧版本上改、段落对不上、没改动、空段落、稿子不存在：都拒绝，不写入。",
+      "actual": "所有断言通过",
+      "seconds": 3.906
+    }
+  ],
+  "scope": "离线测试，工作区全部是临时合成数据。FutureEngine 和 ShapeMismatch 两组用测试替身 fake_engine.py 模拟引擎尚未加入的命令，证明的是网页调用层的行为，不代表真引擎已有这些命令。浏览器里的点击和截图另见 shoot.py 的输出。"
+}

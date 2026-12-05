@@ -1,7 +1,7 @@
 # 道具设计
 
 ## 解决什么
-把一句观点、一段文案、一个知识点或卖点，变成观众看得见的道具：比喻型、载体型、准备型各3个，共9个构思，逐个说优缺点；本人选定后把道具关系写进原稿，交完整融合稿。方法正文是老师原包，在方法 skill `tianji-prop` 的 `orig/` 里；本手册只讲在天机里怎么存、在哪里等本人。
+把一句观点、一段文案、一个知识点或卖点，变成观众看得见的道具：比喻型、载体型、准备型各3个，共9个构思，逐个说优缺点；本人选定后把道具关系写进原稿，交完整融合稿。方法正文在方法 skill `tianji-prop` 里；本手册只讲在天机里怎么存、在哪里等本人。
 
 ## 什么时候用
 - 本人说“给这篇想道具”“这个观点怎么拍得看得见”“用道具设计”，或天机工作台“创作”页发来道具设计的留言。
@@ -11,8 +11,8 @@
 观点、文案、知识点或卖点之一（可以混合）。有受众、预算、场地、现成物品的限制一起给。没有拍摄条件时默认普通人容易取得、一个人能操作的道具，不发问卷。只有观点没有原稿也能先出方案，选定后再请本人给原稿。
 
 ## 先读方法
-1. `context --workspace <W> --platform <平台> --purpose <使命> --task-type prop_design`：拿获准的受众材料和方法卡（原包入口的 `A-prop-…` 节，只有标题）。
-2. 方法正文以老师原包为准：读方法 skill `tianji-prop` 的 `orig/METHOD.md`（原包入口），再按它的指引读需要的文件。要登记成证据就用`knowledge bundle --task-type prop_design ...`和`knowledge read`读方法卡上的 `A-prop-…` 节（一次读几节用`knowledge read --input`）。方法卡没读不算用过；原包里的示例只学写法，不照搬。
+1. `context --workspace <W> --platform <平台> --purpose <使命> --task-type prop_design`：拿获准的受众材料和方法卡（方法 skill 入口的 `A-prop-…` 节，只有标题）。
+2. 方法正文读方法 skill `tianji-prop` 的 `SKILL.md`，再按它的指引读需要的文件；它和天机做法不一样的地方，按那份 `SKILL.md` 里“和天机做法不一样的地方”一节处理。要登记成证据就用`knowledge bundle --task-type prop_design ...`和`knowledge read`读方法卡上的 `A-prop-…` 节（一次读几节用`knowledge read --input`）。方法卡没读不算用过；方法里的示例只学写法，不照搬。
 3. 只用定位里和观众有关的部分；不读语言风格偏好，不借这次设计改定位或偏好。
 
 ## 交什么、在哪里等本人
@@ -31,7 +31,7 @@
 
 ## 选定后怎么存
 1. 建任务：`workflow start --input {"task_type":"prop_design","mode":null,"platform":"<平台>","purpose":"<使命>"}`（这个模块不需要简报），再`flow link --id <FLOW-ID> --task-id <任务ID>`。
-2. 按原包的融合要求写完整融合稿，`workflow add-version --task-id <任务ID> --input <version.json>`。为表达设计的物品来历、人物经历写成`claims`里的`personal_fact`，`evidence_refs`留空，引擎会把它列进`validation.experience_reminders`（经历提醒）。
+2. 按方法的融合要求写完整融合稿，`workflow add-version --task-id <任务ID> --input <version.json>`。为表达设计的物品来历、人物经历写成`claims`里的`personal_fact`，`evidence_refs`留空，引擎会把它列进`validation.experience_reminders`（经历提醒）。
 3. `candidates merge --group <CAND-ID> --version-id <版本ID>`，`flow advance`到第2站，`flow save-station`存一句“已交完整融合稿”，`flow link --version-id <版本ID>`，`flow end`。
 
 ## 经历提醒

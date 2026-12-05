@@ -4,43 +4,31 @@
   "files": [
     {
       "path": "agents/openai.yaml",
-      "sha256": "c591d15b874740b1533314a7a6084d2c5dcc245c29c3b56b2dd64eac6aee9dc5"
+      "sha256": "d22c2d9878b2761c34311637788ef89cb8e46b6bcc971dabf17e8e787a131c3b"
     },
     {
-      "path": "orig/agents/openai.original.yaml",
-      "sha256": "c53e7620926fe5d584ecfc9da9ce0f12f9c6ffd8bc9c75cb3b236313407e5f96"
-    },
-    {
-      "path": "orig/METHOD.md",
-      "sha256": "4e6c7c182adfe084ccb04ebebe669d30493c9f3badd2b07e13474a3e1cd755b0"
-    },
-    {
-      "path": "orig/references/audience-context.md",
+      "path": "references/audience-context.md",
       "sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
     },
     {
-      "path": "orig/references/source-map.json",
+      "path": "references/source-map.json",
       "sha256": "48c1e137f4068de9557fe926672b54f265bf9f0ec51e268e6694fac3641245ba"
     },
     {
-      "path": "orig/references/道具设计方法.md",
+      "path": "references/道具设计方法.md",
       "sha256": "ec271a809ddd230e2c904eecca59c26c948fc8cceec3337337254d67cdaee19c"
     },
     {
-      "path": "orig/user_meta.json",
-      "sha256": "5813bb90c439176714ac6fd6dcf4b48272ca49d56c7c54b6fccbf9bf760f217e"
+      "path": "SKILL.md",
+      "sha256": "2b5e017cb787a0e4b19824d70ff4f05d3200fd215c8c18c0919c04090e397d0a"
     },
     {
-      "path": "orig/使用说明.md",
+      "path": "使用说明.md",
       "sha256": "f16d3e363efa87ce894c3627624e5edf0cf2c015738c9c9d5c72a93cb9825ec0"
     },
     {
-      "path": "orig/示例.md",
+      "path": "示例.md",
       "sha256": "9bd5cfaae2e527452677d2b811199ea960b2059a779d5693ebebae2c06fcc7ac"
-    },
-    {
-      "path": "SKILL.md",
-      "sha256": "181d322ecba360fd090d08f010c672f63f20e0f5ca18223c6a2a8165079001c5"
     }
   ],
   "name": "tianji-prop",

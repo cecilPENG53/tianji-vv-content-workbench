@@ -1,6 +1,6 @@
 interface:
   display_name: "道具设计（天机）"
-  short_description: "道具设计：比喻型、载体型、准备型各三案，选定后融进原稿。天机方法，老师原包原样。"
+  short_description: "道具设计：比喻型、载体型、准备型各三案，选定后融进原稿。"
   default_prompt: "请用 $tianji-prop 按天机的方法帮我做道具设计。"
 policy:
   allow_implicit_invocation: false

@@ -2,78 +2,66 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "4a1ebce3f7fbc2455d631376dbe3bfd7aaf494b2b401f7dd22ffaf66653fdc6d"
+      "sha256": "c5040a276661a461d5e6bcc54588236ae75a945403cd85379e4bd09a1c12a7f5"
     },
     {
       "path": "agents/openai.yaml",
-      "sha256": "0671196db61329ea6f3ec95f91511f96465fad36471af694ffe22b92cbbdc58e"
+      "sha256": "65222d7855266568242decd7b148b0185e2f35dded5cfa3998807a90a3233762"
     },
     {
-      "path": "orig/METHOD.md",
-      "sha256": "004b0b5a77f62f6f1b56035df8a03f349c8afc357a689189fda84140fc316100"
-    },
-    {
-      "path": "orig/agents/openai.original.yaml",
-      "sha256": "a583dc8397857d28b0d924af0851eacd523c7f79fd8108dbf135457636566bed"
-    },
-    {
-      "path": "orig/assets/storyboard-realistic.html",
+      "path": "assets/storyboard-realistic.html",
       "sha256": "56118a411e45ec2aecd36a66f41ab856b0e275957911eaa6e532df4017589c18"
     },
     {
-      "path": "orig/references/acceptance.md",
+      "path": "references/acceptance.md",
       "sha256": "645945b36152f3ac9fdd42f1eef72263e1f89a23b68720d245779acbf4d4f402"
     },
     {
-      "path": "orig/references/creative-fidelity.md",
+      "path": "references/creative-fidelity.md",
       "sha256": "f5c48c2f1a7843009451286ac2466b22fe4981032f84b9c28751f25e85a63054"
     },
     {
-      "path": "orig/references/event-planning.md",
+      "path": "references/event-planning.md",
       "sha256": "c80ebd91d10988774a0262810abb6069f314783da82c71fbdec2891116e42cbb"
     },
     {
-      "path": "orig/references/filming-review.md",
+      "path": "references/filming-review.md",
       "sha256": "95559fa57de2bf9318c9d2c8c59b0e732fa4fe11c1321b021fc689d3a5a275ef"
     },
     {
-      "path": "orig/references/music-reference.md",
+      "path": "references/music-reference.md",
       "sha256": "1aeadb62e3a09f661ca82d259fe7a2acb88abc70852aad4cea4cb9dde07fc7d5"
     },
     {
-      "path": "orig/references/principles.md",
+      "path": "references/principles.md",
       "sha256": "e0da23e60483506383fb67a14323a901e8e71c70a8d09ccd6a6209d2ed820745"
     },
     {
-      "path": "orig/references/source-map.json",
+      "path": "references/source-map.json",
       "sha256": "687aad3f2007f8c9a4f41dfba93e410f41b54c3042b03d6f564cace8f8bb8b2b"
     },
     {
-      "path": "orig/references/sources.md",
+      "path": "references/sources.md",
       "sha256": "1c85473ffc6a7b084684979a55849384f4e851a6c75d66f5109cf9b80e1a1fe0"
     },
     {
-      "path": "orig/references/storyboard.md",
+      "path": "references/storyboard.md",
       "sha256": "ddd55184a63342176b09196479c760adae6acba3b3b3e1e5d62a85e655b0df20"
     },
     {
-      "path": "orig/references/student-project.md",
+      "path": "references/student-project.md",
       "sha256": "b82e39263a55fb72e09fd08577dbf1e12952ee35d9696bb1eae29200c52aa8a4"
     },
     {
-      "path": "orig/references/timeliness-option.md",
+      "path": "references/timeliness-option.md",
       "sha256": "250f9ad8c0e6d4a302f93564250d6002fffdef24b5a6db3a2bba6fc935b17796"
     },
     {
-      "path": "orig/references/worked-example.md",
+      "path": "references/worked-example.md",
       "sha256": "42475f5c2523afa3d21158d3bafd235fcbcf6af99051b39e700304516936ebbc"
     },
     {
-      "path": "orig/user_meta.json",
-      "sha256": "c4bcf54abf568a85b299b7ba4caead73791d2277788eb0ce733b0a833c205fd5"
-    },
-    {
-      "path": "orig/使用说明.md",
+      "path": "使用说明.md",
       "sha256": "d4d1551488b0cbcc7ea3c63efeaf51bdc07640c6a115a4682323f6df43ab6e76"
     }
   ],

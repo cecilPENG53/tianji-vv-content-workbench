@@ -2,46 +2,34 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "f33bad77d8019f3a2168a6dee45fa797405a8d5c290c6ac519687eebce68b136"
+      "sha256": "9a452010a22ef5492fc11b422ad4041a8041cf042d5a309664e0f4bbb9174679"
     },
     {
       "path": "agents/openai.yaml",
-      "sha256": "7621a414241b02438989240361b26c37097e54656c0e25e6d9b0ea87a746e845"
+      "sha256": "900f1893da936b6ade4f1a4a21830989745c5725cd5c65d4591fa94735738166"
     },
     {
-      "path": "orig/METHOD.md",
-      "sha256": "834a5c63e743837337e517b7d706a0db5d0305ea10105f024605efaab121c4a8"
-    },
-    {
-      "path": "orig/agents/openai.original.yaml",
-      "sha256": "fd2eb36144f92d670b3ff38f4d46866fc2faeaaf55c3817aafb566d8b229f27f"
-    },
-    {
-      "path": "orig/references/audience-context.md",
+      "path": "references/audience-context.md",
       "sha256": "d27bc5262c318cd554b2b14a791ef2a89055692bb813805b6ca0730f78199748"
     },
     {
-      "path": "orig/references/full-workflow-handoff.md",
+      "path": "references/full-workflow-handoff.md",
       "sha256": "46f7c05f42267607576aaa378a3aaa5595c096c296b2b53ffe9926c8c9f91975"
     },
     {
-      "path": "orig/references/source-map.json",
+      "path": "references/source-map.json",
       "sha256": "817ea3bdcd5059de44843485be99ca38212ae5aa5e6cfa761aad84f5fbe0b5e3"
     },
     {
-      "path": "orig/references/开头处理方法.md",
+      "path": "references/开头处理方法.md",
       "sha256": "2629181752c7f3a923dcb69297ae1addf73dd6dfcb5481ace654114020a6e811"
     },
     {
-      "path": "orig/references/开头执行规则.md",
+      "path": "references/开头执行规则.md",
       "sha256": "75423db97a281a25bc7839636b2fb3c9adad31896f96bb707d7b22f260a963e1"
     },
     {
-      "path": "orig/user_meta.json",
-      "sha256": "a773f4a31ec147272d5390fd5a01f3492ad4e199e707e10dacc8fda10e7684ab"
-    },
-    {
-      "path": "orig/使用说明.md",
+      "path": "使用说明.md",
       "sha256": "4dde9fcf118be802fa100a4f1f18d0f5b9538d1475f44492a38b636dbbaf1665"
     }
   ],

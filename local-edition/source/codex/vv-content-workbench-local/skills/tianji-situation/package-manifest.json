@@ -4,67 +4,55 @@
   "files": [
     {
       "path": "agents/openai.yaml",
-      "sha256": "52bbb45d8593f84b8e364d15bad602ac40e85f54228fbb7f0dc4c99fb65d1a1c"
+      "sha256": "51b9c852555247d701801a8477ca263a561aa33f2b6d869a75c06ed7120739f5"
     },
     {
-      "path": "orig/agents/openai.original.yaml",
-      "sha256": "c64a41fa32a402268ce427e0daffce0146b73e2461d941af5e82de7aafcdb600"
-    },
-    {
-      "path": "orig/METHOD.md",
-      "sha256": "121df4e69b15139ac76a5bb055b498836ca24d4813a920da1cc7cc951825709a"
-    },
-    {
-      "path": "orig/references/four-situations.md",
+      "path": "references/four-situations.md",
       "sha256": "69c57cf019f7cab40812d40f15b224f2ca7ecb9570b0df7f09a10c1856e5b992"
     },
     {
-      "path": "orig/references/language-style-handoff.md",
+      "path": "references/language-style-handoff.md",
       "sha256": "76e9859606944745ca0ac60f8e986cd42f01d844199682b88c6572384a3c71e3"
     },
     {
-      "path": "orig/references/positioning-report-views.md",
+      "path": "references/positioning-report-views.md",
       "sha256": "8bcc213b2428450033b337fb3219af7f51074db43e0ff3d8857e62114283d299"
     },
     {
-      "path": "orig/references/profile-updates.md",
+      "path": "references/profile-updates.md",
       "sha256": "9f91ec653070549ae1c9af2f829f07e0938adfc0cc5800fef779afd0bbfd851e"
     },
     {
-      "path": "orig/references/situation-card.md",
+      "path": "references/situation-card.md",
       "sha256": "1543111a6c17e138fbe3a9e44ee20c32912c9251a66bcec0017f0a6acb97b3ab"
     },
     {
-      "path": "orig/references/source-map.json",
+      "path": "references/source-map.json",
       "sha256": "5cb27bcab5e309d346a2d97d368c09a11a8806e8b3a64b2bdaf422d64dac8775"
     },
     {
-      "path": "orig/references/sources.md",
+      "path": "references/sources.md",
       "sha256": "6d0ab3729b42499d15a8fc43bf3825a198ad1701072dcbd5a201b5249f3cd002"
     },
     {
-      "path": "orig/references/student-project.md",
+      "path": "references/student-project.md",
       "sha256": "450825b60977846b727524400deb31119d96998e3ea30df1f6a4a86eaa7eb237"
     },
     {
-      "path": "orig/references/validation.md",
+      "path": "references/validation.md",
       "sha256": "dcc1cb7484bd21d023b4f6b7d95eb965f0c2148b6e038392c697c97ac250d6b5"
     },
     {
-      "path": "orig/references/情境设计方法.md",
+      "path": "references/情境设计方法.md",
       "sha256": "0eaa195ace541664872eac3a4b8db17312637429ffa61a19df2082884f96f268"
     },
     {
-      "path": "orig/user_meta.json",
-      "sha256": "bbbae5bf1e3a4fe83c6655f255acb79f883ce923817ba9af327f3c4a4e162ec8"
-    },
-    {
-      "path": "orig/使用说明.md",
-      "sha256": "b4ff7d0aa7ae27ca3718e38da225867ecdb1eed7bd482e26f8406514544bc3b0"
-    },
-    {
       "path": "SKILL.md",
-      "sha256": "aa444437a2d4b97b1554e25950179db51c649d28e31255cfedb93cf0d7a0cf05"
+      "sha256": "40ba486973cf96514a8f2142297eee98fdc5e8670ba03a0333d9b6b13d8897af"
+    },
+    {
+      "path": "使用说明.md",
+      "sha256": "b4ff7d0aa7ae27ca3718e38da225867ecdb1eed7bd482e26f8406514544bc3b0"
     }
   ],
   "name": "tianji-situation",

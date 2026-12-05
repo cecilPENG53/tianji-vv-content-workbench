@@ -1,9 +1,11 @@
-"""R-040 天机方法家族：天机本体旁边的 tianji-* 方法 skill，和它们原包正文的分节索引。
+"""R-040 天机方法家族：天机本体旁边的 tianji-* 方法 skill，和它们方法正文的分节索引。
 
-knowledge/family.json 登记成员（谁、对应哪个模块、原包版本），并带原包正文的分节索引（build 生成）。
-索引条目的 file 写成 family:<成员>/orig/<文件>，只能解析到登记过的兄弟 skill 文件夹里，跳不出去。
+knowledge/family.json 登记成员（谁、对应哪个模块、方法版本），并带方法正文的分节索引（build 生成）。
+R-044 起方法 skill 就是 VV 自己的版本，没有 orig/ 这一层：索引整个 skill 文件夹里的 .md，入口是 SKILL.md。
+索引条目的 file 写成 family:<成员>/<文件>，只能解析到登记过的兄弟 skill 文件夹里，跳不出去。
 分节按字符位置记（start/end），和本地版的导出分段一样，不靠 ## 标题回查：没有 ## 的文件整篇一节，太长的节再按 ### 或段落切开。
-内容相同的公共文件（几个原包各带一份的）只收第一份。示例和案例文件标 example：读到的证据只能当写法参考，不带公开授权。
+每节的版本是“方法版本-文件哈希前 12 位”：改了哪个文件，那个文件各节的旧读取就自动作废，不用手动改版本号。
+内容相同的公共文件（几个方法 skill 各带一份的）只收第一份。示例和案例文件标 example：读到的证据只能当写法参考，不带公开授权。
 """
 from __future__ import annotations
 import hashlib
@@ -85,9 +87,10 @@ def _headings(text):
 
 
 def _paragraph_cuts(text, start, end, limit):
-    """Cut [start,end) at blank lines into pieces of at most limit characters (a single longer paragraph stays whole)."""
+    """Cut [start,end) at blank lines, or before a top-level list item, into pieces of at most limit characters (a single longer paragraph stays whole).
+    R-044: a long bullet list has no blank lines, so list items are cut points too."""
     cuts, piece = [start], start
-    for m in re.finditer(r'\n[ \t]*\n', text[start:end]):
+    for m in re.finditer(r'\n[ \t]*\n|\n(?=(?:[-*+]|\d+[.)]) )', text[start:end]):
         at = start + m.end()
         if at - piece > limit and at != cuts[-1]:
             pass
@@ -156,17 +159,17 @@ def build_index(skills_root, plan):
     skills_root = Path(skills_root)
     rows, seen, duplicates = [], {}, {}
     for member, info in plan.items():
-        orig = member_dir(member, skills_root) / 'orig'
-        require(orig.is_dir(), f'{member} 缺少 orig/ 原包目录', 5)
-        # core: the package's entry. Method cards show these; the rest of the package joins a search by its words or by the module's task types.
-        core = {'METHOD.md'}
+        folder = member_dir(member, skills_root)
+        require((folder / 'SKILL.md').is_file(), f'{member} 缺少 SKILL.md', 5)
+        # core: the skill's entry. Method cards show these; the rest of the skill joins a search by its words or by the module's task types.
+        core = {'SKILL.md'}
         short = member[len('tianji-'):]
         n = 0
-        for path in sorted(orig.rglob('*.md'), key=lambda p: p.relative_to(orig).as_posix()):
-            rel = path.relative_to(orig).as_posix()
+        for path in sorted(folder.rglob('*.md'), key=lambda p: p.relative_to(folder).as_posix()):
+            rel = path.relative_to(folder).as_posix()
             data = path.read_bytes()
             digest = hashlib.sha256(data).hexdigest()
-            spec = f'{PREFIX}{member}/orig/{rel}'
+            spec = f'{PREFIX}{member}/{rel}'
             if digest in seen:
                 duplicates[spec] = seen[digest]
                 continue
@@ -177,6 +180,6 @@ def build_index(skills_root, plan):
                 n += 1
                 rows.append(dict(id=f'A-{short}-{n:03d}', document_id=f'A-{short}', member=member, module=info['module'], file=spec, heading=heading[:120],
                                  start=start, end=end, line_start=text.count('\n', 0, start) + 1, line_end=text.count('\n', 0, max(start, end - 1)) + 1,
-                                 sha256=digest, version=info['version'], platform='*', tasks=list(info['task_types']), keywords=[],
+                                 sha256=digest, version=f"{info['version']}-{digest[:12]}", platform='*', tasks=list(info['task_types']), keywords=[],
                                  source_type='example' if example_file or EXAMPLE.search(heading) else 'original_package', core=rel in core))
     return dict(members=plan, sections=rows, duplicates=duplicates)

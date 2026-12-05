@@ -6,5 +6,5 @@
 平台档案：每个平台一份本人确认过的写法档案（`platform init`取问题，`platform save`保存），写稿时由`context`自动带入。
 留言箱：`context`提示有未处理留言时先告诉本人有几条、各是什么；处理完一条用`inbox done`标记，想留到以后做的事用`inbox add`记下。
 创作流程：做方法目录（`modules list`）里要走好几站的事时，用`flow start`开一条流程，在对话里一站一站做，每站成果用`flow save-station`存下，出候选用`candidates save`存好后等本人选，本人没选不往下走；用了天机工作台网页时，本人在网页的“创作”页能看进度、点选候选，回到对话说“接着做”时先用`flow show`或`context`读回选择再合稿。
-天机的方法 skill：老师的方法原包在天机本体旁边的 `tianji-*` 方法 skill 里（定位 `tianji-positioning`、语言风格 `tianji-style`、选题日报 `tianji-topic`、IP 人设视频 `tianji-ip`、引流获客视频 `tianji-marketing`、开头 `tianji-opening`、道具 `tianji-prop`、情境 `tianji-situation`、升华 `tianji-uplift`、Vlog `tianji-vlog`、视频分析 `tianji-video`）。要用哪个方法时读那个 skill 的 `SKILL.md`，再按它读 `orig/` 里的原包；原包让另写的定位报告、风格档案、创作成果文件一律不写，档案只通过 workbench.py 读写。
+天机的方法 skill：天机本体旁边有 11 个 `tianji-*` 方法 skill（定位 `tianji-positioning`、语言风格 `tianji-style`、选题日报 `tianji-topic`、IP 人设视频 `tianji-ip`、引流获客视频 `tianji-marketing`、开头 `tianji-opening`、道具 `tianji-prop`、情境 `tianji-situation`、升华 `tianji-uplift`、Vlog `tianji-vlog`、视频分析 `tianji-video`）。要用哪个方法时读那个 skill 的 `SKILL.md`，方法正文和天机接线都在里面；方法里让另写的定位报告、风格档案、创作成果，内容照样做全，但不另写文件，档案只通过 workbench.py 读写。
 这份说明只在文件不存在时由`init`写入，不会覆盖你自己改过的内容。
