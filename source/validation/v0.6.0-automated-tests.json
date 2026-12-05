@@ -1,0 +1,2832 @@
+{
+  "package_version": "0.6.0",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "executable": "C:\\Users\\Cecil Peng\\AppData\\Roaming\\uv\\python\\cpython-3.12.14-windows-x86_64-none\\python.exe",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "powershell_version": "5.1.26100.9818"
+  },
+  "executed_at": "2026-11-29T11:25:43.484527+00:00",
+  "command": "python -B tests/run_tests.py --output <report>",
+  "passed": 205,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "test": "test_acceptance.Acceptance.test_all_original_methods",
+      "acceptance_ids": [
+        "A04"
+      ],
+      "status": "PASS",
+      "expected": "All 63 original method IDs are still there and are the whole packaged index (the rewritten M07-M11 were retired by R-040; the teacher's packages are indexed in knowledge/family.json), and every method resolves with a matching whole-file hash.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.213416,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_all_write_paths_and_types",
+      "acceptance_ids": [
+        "A29",
+        "A32"
+      ],
+      "status": "PASS",
+      "expected": "Lower API and CLI cannot bypass history; malformed inputs return JSON errors.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.640806,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_brief_and_segments",
+      "acceptance_ids": [
+        "A46",
+        "A48"
+      ],
+      "status": "PASS",
+      "expected": "Mission and constraints survive reread; subtitle/timing errors block export.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.805373,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_cas_and_identity",
+      "acceptance_ids": [
+        "A05",
+        "A06"
+      ],
+      "status": "PASS",
+      "expected": "A second stale writer, another learner and synthetic flip are rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.351683,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_claim_and_hook_gates",
+      "acceptance_ids": [
+        "A20",
+        "A40",
+        "A45"
+      ],
+      "status": "PASS",
+      "expected": "Unsupported personal success/unread URL/hook replacement cannot approve.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.242038,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_context_budget_at_scale",
+      "acceptance_ids": [
+        "A35"
+      ],
+      "status": "PASS",
+      "expected": "1000 facts stay under total serialized context budget and prioritize product.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.12933,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": {
+        "facts": 1000,
+        "save_seconds": 0.2589956000010716,
+        "context_seconds": 0.6346322999961558,
+        "context_characters": 3871
+      },
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_corruption_and_filename",
+      "acceptance_ids": [
+        "A09",
+        "A26"
+      ],
+      "status": "PASS",
+      "expected": "Corrupt newest JSON and renamed revision both fail visibly.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.21315,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_entire_version_immutable",
+      "acceptance_ids": [
+        "A07",
+        "A30"
+      ],
+      "status": "PASS",
+      "expected": "Deep version fields and nested extensions cannot mutate; append works.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.153282,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_external_provenance_and_remote_scope",
+      "acceptance_ids": [
+        "A40",
+        "A41",
+        "A56"
+      ],
+      "status": "PASS",
+      "expected": "Hand-edited connected and search snippets never become verified readbacks.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.254452,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_fact_correction_and_invalidation",
+      "acceptance_ids": [
+        "A19",
+        "A34"
+      ],
+      "status": "PASS",
+      "expected": "Same fact ID cannot change source/text; new correction invalidates tasks.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.283846,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_hotspot_dates_and_reposts",
+      "acceptance_ids": [
+        "A54",
+        "A55",
+        "A56"
+      ],
+      "status": "PASS",
+      "expected": "Event/publication/retrieval dates separate; common origin is single_source.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.444581,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_init_fault_recovery",
+      "acceptance_ids": [
+        "A28"
+      ],
+      "status": "PASS",
+      "expected": "Fault before/after marker resumes same identity without empty overwrite.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.47472,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_injection_and_secret_input",
+      "acceptance_ids": [
+        "A24"
+      ],
+      "status": "PASS",
+      "expected": "Source instructions stay inert text; obvious secret input is not stored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.292818,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_interview_history",
+      "acceptance_ids": [
+        "A11",
+        "A12",
+        "A13",
+        "A17"
+      ],
+      "status": "PASS",
+      "expected": "Empty completed rejected; raw wording/count retained across supplement.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.769668,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_launch_and_metric_boundaries",
+      "acceptance_ids": [
+        "A57",
+        "A58"
+      ],
+      "status": "PASS",
+      "expected": "Two weekly sessions cap plan; unknown/zero denominator produces null rate.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.168596,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_live_and_dead_locks",
+      "acceptance_ids": [
+        "A27"
+      ],
+      "status": "PASS",
+      "expected": "Active PID cannot be released; known dead PID plus exact token can.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.312861,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_migration_rollback",
+      "acceptance_ids": [
+        "A59",
+        "A61"
+      ],
+      "status": "PASS",
+      "expected": "Dry-run unchanged; legacy fields preserved; faults restore readable old chain.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.833767,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_paths",
+      "acceptance_ids": [
+        "A10",
+        "A25"
+      ],
+      "status": "PASS",
+      "expected": "Skill-contained workspace, traversal, absolute paths and links rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.207202,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_personal_knowledge_lifecycle",
+      "acceptance_ids": [
+        "A36",
+        "A37",
+        "A39"
+      ],
+      "status": "PASS",
+      "expected": "Only enabled authorized body text searchable; frozen evidence survives edits.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.04266,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_position_confirm_atomic",
+      "acceptance_ids": [
+        "A33"
+      ],
+      "status": "PASS",
+      "expected": "Candidate doesn't activate; matching user confirmation activates atomically.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.794612,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_preference_confirmation_and_override",
+      "acceptance_ids": [
+        "A08",
+        "A21"
+      ],
+      "status": "PASS",
+      "expected": "Inferred preference cannot be active; explicit scoped preference can.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.097026,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_privacy_purge",
+      "acceptance_ids": [
+        "A22",
+        "A23",
+        "A31"
+      ],
+      "status": "PASS",
+      "expected": "Private raw text excluded, disable works, purge clears snapshots/backups.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.789612,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_question_limit",
+      "acceptance_ids": [
+        "A14"
+      ],
+      "status": "PASS",
+      "expected": "Two question IDs count twice; the 30th question is reserved for review.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.864452,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_real_approval_and_export",
+      "acceptance_ids": [
+        "A45",
+        "A46"
+      ],
+      "status": "PASS",
+      "expected": "Approved export requires exact-version confirmation and fresh semantic review.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.272811,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_repeat_init",
+      "acceptance_ids": [
+        "A03"
+      ],
+      "status": "PASS",
+      "expected": "Repeated init preserves identity, original text and the latest revision.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.354917,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_routes_and_weights",
+      "acceptance_ids": [
+        "A38",
+        "A42"
+      ],
+      "status": "PASS",
+      "expected": "Douyin cover/writing and every module have routes; weights validate.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.332887,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_acceptance.Acceptance.test_timing_counterexample",
+      "acceptance_ids": [
+        "A47"
+      ],
+      "status": "PASS",
+      "expected": "Original 515 Chinese characters at 65 seconds require compression/longer brief.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.130696,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_candidates_are_host_drafts_not_the_persons_words",
+      "acceptance_ids": [
+        "CAND09",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "Candidate text is a host draft: the group, its options and the confirmation that chose among them cannot be the source of a personal fact, cannot be registered as the person's evidence, and no commit path can relabel a group as written by the person.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.709744,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_changing_a_choice_takes_the_persons_words_or_a_new_group",
+      "acceptance_ids": [
+        "CAND07",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A choice is changed only by reopening the group with the person's own words (the earlier choice stays in the history) or by saving a new group in its place; a replaced group drops off the station and can no longer be chosen from.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.610852,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_command_line",
+      "acceptance_ids": [
+        "CAND15",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "The whole path from the command line with the flags the workbench page uses: save, show, keep (no revision), select with --via workbench, merge, the inbox note on the group, and --help for every command the page probes.",
+      "actual": "所有行为断言通过",
+      "seconds": 4.408866,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_context_carries_flows_in_progress_within_budget",
+      "acceptance_ids": [
+        "CAND12",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "context lists the flows in progress with where each stands, whether it waits for the person and what the host does next; a choice made on the page shows up as something to merge; closed flows are left out; the total budget still holds and the count stays.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.146076,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_delegating_and_declining",
+      "acceptance_ids": [
+        "CAND04",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "\"You pick\" is only recorded when the group allows it and the person said so; \"none of these\" is recorded the same way and is not a selection.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.009211,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_inbox_notes_can_point_at_flows_and_groups",
+      "acceptance_ids": [
+        "CAND11",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "inbox add accepts a flow ID or a candidate group ID as its target and inbox list returns it unchanged; an unknown one is refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.647104,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_keep_marks_do_not_move_the_revision",
+      "acceptance_ids": [
+        "CAND05",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "candidates keep ticks or unticks a candidate as kept to compare; it reads back on the item, is stored beside the records so the revision does not move, refuses unknown options, and is closed once the group is chosen.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.07789,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_merge_only_what_the_person_chose",
+      "acceptance_ids": [
+        "CAND06",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "The host reads the choice back and marks the group merged: refused before any choice, only with the option the person chose, and with the option actually used when the person handed the choice over; a merged group is final.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.34409,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_promote_rules_and_reopen_marks_the_task",
+      "acceptance_ids": [
+        "R038"
+      ],
+      "status": "PASS",
+      "expected": "R-038: only what the person chose can be promoted (a handed-over group names the one used); replacing a selection the task already has needs the person's words; reopening a group in a flow tied to a task marks that task for review; flow end reminds when a main line never promoted its topic and opening.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.138787,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_promoted_opening_closes_the_gate",
+      "acceptance_ids": [
+        "R038"
+      ],
+      "status": "PASS",
+      "expected": "R-038: the opening the person chose in a flow becomes the task's selected hook (copied, with where it came from); a draft without it is blocked, the draft saved before it was bound no longer matches, and a draft that opens with it passes the gate.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.900491,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_purge_takes_flows_and_groups_and_leaves_what_only_pointed_at_them",
+      "acceptance_ids": [
+        "CAND13",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "privacy purge of a group removes it, the confirmations that chose in it, its keep marks and the notes about it, and its flow stays; purging a task only clears the flow's link; purging a flow removes all of it; purging words a flow quotes removes that flow; the preview says which.",
+      "actual": "所有行为断言通过",
+      "seconds": 8.748225,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_save_and_show_have_the_agreed_shape",
+      "acceptance_ids": [
+        "CAND01",
+        "R027",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "candidates save stores a group of 48 placeholder openings on the flow's current station, gives every option an ID, marks the step flow as waiting, and the group appears on that station in flow show; candidates show returns the agreed fields with nothing selected yet and marks the group as a host draft.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.070963,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_schema_guards_every_commit_path",
+      "acceptance_ids": [
+        "CAND10",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A direct commit cannot change or delete a saved group, rewrite the choice history, record a choice without the person's confirmation for that group, choose twice, mark a group merged without a choice or with another option, or detach a group from its flow.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.229756,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_selection_is_the_persons_confirmation_and_happens_once",
+      "acceptance_ids": [
+        "CAND03",
+        "R025",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "candidates select records the person's choice as a confirmation turn: a click on the workbench page (via workbench, the click itself is the words) or their words in the conversation; without either it is refused; the group reads back as selected, the flow stops waiting, and a second choice is refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.092915,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_step_flows_wait_for_the_choice_and_once_flows_do_not",
+      "acceptance_ids": [
+        "CAND08",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A step flow cannot advance or be closed as done while its current station has candidates the person has not chosen from (it can be abandoned); a once flow keeps going, and \"you pick\" there rests on the words that asked for one go.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.542152,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_structure_rules_are_generic_and_declared_expectations_are_enforced",
+      "acceptance_ids": [
+        "CAND02",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "The engine checks structure only (unique option IDs, fields named by the columns, sizes); it knows no method's numbers, but a declared expectation such as 16 sections of 3 is enforced; selection, status and keep marks cannot be written by the host; nothing is written on refusal.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.235862,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_candidates.Candidates.test_workspace_written_before_candidates_gains_them_by_migrate",
+      "acceptance_ids": [
+        "CAND14",
+        "R010"
+      ],
+      "status": "PASS",
+      "expected": "A 0.3 workspace written before candidate groups existed is refused with the missing collection named; migrate adds it empty, and the packaged template and schema carry it.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.790526,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_auth_resource_and_transport_failures_clear_old_success",
+      "acceptance_ids": [
+        "CON03"
+      ],
+      "status": "PASS",
+      "expected": "Missing login, expired token, resource denial and unavailable tool remain distinct.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.570862,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_cli_json_envelopes_and_timeout",
+      "acceptance_ids": [
+        "CON08"
+      ],
+      "status": "PASS",
+      "expected": "Runner reads success stdout/error stderr and fails closed on timeouts or inconsistent envelopes.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.125302,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_cross_workspace_or_manual_connected_marker_rejected",
+      "acceptance_ids": [
+        "CON07"
+      ],
+      "status": "PASS",
+      "expected": "Copying another workspace connection or hand-writing success cannot bypass the receipt.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.208116,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_exact_page_body_and_doctor",
+      "acceptance_ids": [
+        "CON02"
+      ],
+      "status": "PASS",
+      "expected": "Real-format successful CLI envelopes require both node and matching nonempty document.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.741729,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_first_use_and_defer_survive_setup",
+      "acceptance_ids": [
+        "CON01"
+      ],
+      "status": "PASS",
+      "expected": "Setup pins supplied link without network; repeated setup preserves explicit defer and data.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.293621,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_host_body_receipt_is_bound_to_fixed_entry",
+      "acceptance_ids": [
+        "CON06"
+      ],
+      "status": "PASS",
+      "expected": "Host fallback rejects user-pasted and unrelated evidence, accepts an actual registered body.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.009953,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_isolated_process_does_not_erase_success_or_request_login",
+      "acceptance_ids": [
+        "CON09"
+      ],
+      "status": "PASS",
+      "expected": "Codex isolated identity fails before network/lock, preserving prior real-user verification.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.211097,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_metadata_wrong_identity_wrong_document_cannot_connect",
+      "acceptance_ids": [
+        "CON04"
+      ],
+      "status": "PASS",
+      "expected": "Node metadata, title-only body, bot access or unrelated page cannot pass verification.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.360242,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_preflight_before_workspace_exists",
+      "acceptance_ids": [
+        "CON10"
+      ],
+      "status": "PASS",
+      "expected": "First-run preflight works without creating the proposed workspace.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.135728,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.Connection.test_verification_expires_without_claiming_oauth_expiry",
+      "acceptance_ids": [
+        "CON05"
+      ],
+      "status": "PASS",
+      "expected": "An old successful sample is not displayed as a currently verified connection.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.183284,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_connection.ExecutionContext.test_only_codex_sandbox_accounts_count_as_isolated",
+      "acceptance_ids": [
+        "CON11"
+      ],
+      "status": "PASS",
+      "expected": "A normal Windows account, which is what Claude Code was observed to run commands as, is not treated as isolated: diagnose answers ready_to_check or tool_unavailable and creates nothing.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.014439,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_consent.Consent.test_command_line",
+      "acceptance_ids": [
+        "CNS05",
+        "R024"
+      ],
+      "status": "PASS",
+      "expected": "consent update / consent show run from the command line and answer in JSON; a missing quote is refused with exit code 6.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.899648,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_consent.Consent.test_evidence_reads_follow_current_consent",
+      "acceptance_ids": [
+        "CNS04",
+        "R024"
+      ],
+      "status": "PASS",
+      "expected": "A raw turn read as evidence carries public use only while consent stands; with-facts widens facts drawn from the named turns.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.222308,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_consent.Consent.test_later_all_fine_unblocks_the_statement_without_rewriting_it",
+      "acceptance_ids": [
+        "CNS01",
+        "R024"
+      ],
+      "status": "PASS",
+      "expected": "Storage-only at the start, \"都可以\" a few turns later: after consent update the final draft may reuse that statement, the raw turn is untouched and the trail is readable.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.421609,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_consent.Consent.test_purge_keeps_other_targets_and_reports_reverted_consent",
+      "acceptance_ids": [
+        "CNS06",
+        "R024"
+      ],
+      "status": "PASS",
+      "expected": "Purging one target leaves the change in force for the others; purging the confirming words removes the change and the preview says whose consent reverts.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.916521,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_consent.Consent.test_schema_enforces_confirmation_targets_and_history",
+      "acceptance_ids": [
+        "CNS03",
+        "R024"
+      ],
+      "status": "PASS",
+      "expected": "A consent change needs the person's words, may only name their statements or facts, cannot touch storage, and cannot be forged or edited through commit.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.452875,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_consent.Consent.test_withdrawal_takes_effect_everywhere",
+      "acceptance_ids": [
+        "CNS02",
+        "R024"
+      ],
+      "status": "PASS",
+      "expected": "Withdrawing public consent blocks new drafts and draft export, drops derived facts from public context, and outlives an earlier direct grant.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.620046,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_actual_v01_upgrade_failure_and_retry",
+      "acceptance_ids": [
+        "A59",
+        "A61",
+        "A63:PowerShell"
+      ],
+      "status": "PASS",
+      "expected": "Original 0.1.2 code/data survive failed upgrade, then successfully retry.",
+      "actual": "所有行为断言通过",
+      "seconds": 40.295692,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_auto_installs_detected_hosts_all_or_nothing",
+      "acceptance_ids": [
+        "HOST03"
+      ],
+      "status": "PASS",
+      "expected": "auto installs to the hosts the profile has (both when both or neither are found); if one host fails, every host is put back.",
+      "actual": "所有行为断言通过",
+      "seconds": 130.90679,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_claude_install_repeat_and_upgrade",
+      "acceptance_ids": [
+        "HOST01"
+      ],
+      "status": "PASS",
+      "expected": "--host claude installs to .claude/skills in a fake home with Chinese and spaces; repeat keeps it; upgrade moves the old copy outside skills.",
+      "actual": "所有行为断言通过",
+      "seconds": 46.541161,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_claude_switch_failure_restores_old_copy",
+      "acceptance_ids": [
+        "HOST02"
+      ],
+      "status": "PASS",
+      "expected": "A failure while switching the Claude Code copy puts the exact old copy back and leaves no staging or backup folder.",
+      "actual": "所有行为断言通过",
+      "seconds": 49.172475,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_current_format_missing_collections_is_filled_in",
+      "acceptance_ids": [
+        "UPG03"
+      ],
+      "status": "PASS",
+      "expected": "A workspace already on the current format but written before a collection existed is detected by the engine's dry run, not by its version number.",
+      "actual": "所有行为断言通过",
+      "seconds": 19.318641,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_failed_migration_restores_records_and_skill",
+      "acceptance_ids": [
+        "UPG04"
+      ],
+      "status": "PASS",
+      "expected": "When the migration fails, the engine rolls back, the workspace is byte-for-byte what it was, the old skill stays, and the message says so.",
+      "actual": "所有行为断言通过",
+      "seconds": 68.129101,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_group_install_upgrade_and_conflicts",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "A host gets the core, the eleven method skills and (Claude Code) the tianji agent file together. A tianji-* folder the installer did not put there, or a tianji agent that is someone else's or was edited, stops the install before anything changes. A member the old core registered and the new one does not goes into the backup; another edition of the core needs --switch-edition and then goes into the backup too.",
+      "actual": "所有行为断言通过",
+      "seconds": 71.763652,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_group_switch_failure_part_way_restores_every_member",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "A failure after some of the twelve folders were switched puts every old folder and the agent file back exactly, and leaves no staging or backup folder.",
+      "actual": "所有行为断言通过",
+      "seconds": 28.383203,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_identical_and_reproducible",
+      "acceptance_ids": [
+        "A02",
+        "A62"
+      ],
+      "status": "PASS",
+      "expected": "Two distributions match canonical bytes and repeat build archive hashes.",
+      "actual": "所有行为断言通过",
+      "seconds": 11.08547,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_install_repeat",
+      "acceptance_ids": [
+        "A03"
+      ],
+      "status": "PASS",
+      "expected": "Python installs in fake home with Chinese spaces; repeat preserves state.",
+      "actual": "所有行为断言通过",
+      "seconds": 28.209447,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_install_switch_rollback",
+      "acceptance_ids": [
+        "A61"
+      ],
+      "status": "PASS",
+      "expected": "Failure after moving prior install restores exact old code and identity.",
+      "actual": "所有行为断言通过",
+      "seconds": 45.611926,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_linked_agents_folder_is_skipped_not_written_through",
+      "acceptance_ids": [
+        "R042"
+      ],
+      "status": "PASS",
+      "expected": "R-042: when ~/.claude/agents is a junction (shared with another project), the skills install as usual, tianji.md is not written into the linked folder, and the result says so and how to place it by hand.",
+      "actual": "所有行为断言通过",
+      "seconds": 18.235732,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_manifest_rejects_changes_and_extras",
+      "acceptance_ids": [
+        "A01",
+        "A60"
+      ],
+      "status": "PASS",
+      "expected": "Hash tamper and unlisted sentinel fail both installation and builds.",
+      "actual": "所有行为断言通过",
+      "seconds": 9.390314,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_no_migrate_previews_and_changes_nothing",
+      "acceptance_ids": [
+        "UPG06"
+      ],
+      "status": "PASS",
+      "expected": "With automatic migration switched off, a workspace that needs it gets a preview and a plain explanation; skill and records stay exactly as they were.",
+      "actual": "所有行为断言通过",
+      "seconds": 52.340577,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_no_workspace_installs_skill_only",
+      "acceptance_ids": [
+        "UPG01"
+      ],
+      "status": "PASS",
+      "expected": "Without an explicit workspace the installer installs the skill, touches no records, and says the first open will offer the upgrade.",
+      "actual": "所有行为断言通过",
+      "seconds": 33.708405,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_old_skill_backups_keep_latest_two",
+      "acceptance_ids": [
+        "UPG07"
+      ],
+      "status": "PASS",
+      "expected": "Each upgrade leaves the old copy in the host's backup folder; only the two newest installer-made copies survive, anything else there is untouched.",
+      "actual": "所有行为断言通过",
+      "seconds": 42.499031,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_package_paths_fit_a_default_double_extraction",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "Inside the package the skills sit under skills/<name>/; with the folder a default Windows \"extract all\" adds twice (about 80 characters) the longest path stays within Install-Codex.ps1's 240.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.081816,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_powershell_claude_and_auto_targets",
+      "acceptance_ids": [
+        "HOST05",
+        "A63:PowerShell"
+      ],
+      "status": "PASS",
+      "expected": "Install-Claude.ps1 installs to .claude/skills only; Install-Codex.ps1 -Target auto installs to every detected host; both report in Chinese.",
+      "actual": "所有行为断言通过",
+      "seconds": 66.636046,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_powershell_install_and_upgrade",
+      "acceptance_ids": [
+        "A63:PowerShell"
+      ],
+      "status": "PASS",
+      "expected": "Native PowerShell forwards spaced Unicode paths and supports repeat/upgrade.",
+      "actual": "所有行为断言通过",
+      "seconds": 43.936387,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": {
+        "shells": [
+          "powershell"
+        ]
+      },
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_powershell_scripts_readable_by_windows_powershell",
+      "acceptance_ids": [
+        "A63:PowerShell-5.1"
+      ],
+      "status": "PASS",
+      "expected": "Non-ASCII .ps1 files carry a UTF-8 BOM so stock Windows PowerShell 5.1 does not misread them; the double-click launcher stays plain ASCII.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.000942,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_powershell_upgrades_and_migrates_by_default",
+      "acceptance_ids": [
+        "UPG08",
+        "A63:PowerShell"
+      ],
+      "status": "PASS",
+      "expected": "The PowerShell entry upgrades and migrates a named old workspace with no extra switches, explains it in Chinese, and -NoMigration only previews.",
+      "actual": "所有行为断言通过",
+      "seconds": 41.624028,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_switch_failure_after_migration_undoes_both",
+      "acceptance_ids": [
+        "UPG05"
+      ],
+      "status": "PASS",
+      "expected": "If replacing the skill fails after the records were migrated, the migration is rolled back too: old snapshots and marker are identical, the old skill is back.",
+      "actual": "所有行为断言通过",
+      "seconds": 40.22094,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_upgrade_migrates_old_workspace_automatically",
+      "acceptance_ids": [
+        "UPG02"
+      ],
+      "status": "PASS",
+      "expected": "Upgrading with a named 0.2 workspace backs up records, migrates to the current format, keeps every old file byte for byte and reports it in plain Chinese.",
+      "actual": "所有行为断言通过",
+      "seconds": 32.335966,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_distribution.Distribution.test_workspace_instructions_for_both_hosts",
+      "acceptance_ids": [
+        "HOST04"
+      ],
+      "status": "PASS",
+      "expected": "init writes AGENTS.md and CLAUDE.md, adds a missing one to an existing workspace, never overwrites, and both name the new capabilities and the right way to call the skill.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.697395,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_commit_cannot_clear_revalidation",
+      "acceptance_ids": [
+        "A29",
+        "A34"
+      ],
+      "status": "PASS",
+      "expected": "Full-state commit cannot fake approved state or clear stale profile flag.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.956107,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_context_returns_method_cards_and_bundle_hint",
+      "acceptance_ids": [
+        "R021"
+      ],
+      "status": "PASS",
+      "expected": "context lists title-and-id method cards for the task type and platform (in the local edition, bundled LKB- segments too when the query hits them), marks them unread, and names the knowledge bundle step; without a task type it asks for one.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.31881,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_forged_local_read_and_quality_receipt",
+      "acceptance_ids": [
+        "A29",
+        "A40"
+      ],
+      "status": "PASS",
+      "expected": "A fabricated local evidence receipt and claimed quality pass are rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.790609,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_legacy_duplicate_and_nonascii_ids",
+      "acceptance_ids": [
+        "A59"
+      ],
+      "status": "PASS",
+      "expected": "Legacy IDs preserved when valid, incompatible IDs mapped without data loss.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.11073,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_position_commit_failure_is_atomic",
+      "acceptance_ids": [
+        "A33"
+      ],
+      "status": "PASS",
+      "expected": "Failure before snapshot commit leaves positioning pointer/profile unchanged.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.60477,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_private_export_and_impossible_shot_timing",
+      "acceptance_ids": [
+        "A22",
+        "A48"
+      ],
+      "status": "PASS",
+      "expected": "Draft export still blocks private text; timecodes cannot hide fast narration.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.90857,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_purge_evidence_upstream_and_resume",
+      "acceptance_ids": [
+        "A23",
+        "A31"
+      ],
+      "status": "PASS",
+      "expected": "Purge traverses an evidence-backed paraphrase to raw source and resumes fault.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.694974,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_read_several_sources_in_one_commit",
+      "acceptance_ids": [
+        "R037"
+      ],
+      "status": "PASS",
+      "expected": "R-037: knowledge read --input reads several method sections in one commit (one revision step, one receipt each); a bad entry writes nothing; the CLI takes either the single-source flags or --input, not both.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.743846,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_reference_cannot_support_my_experience",
+      "acceptance_ids": [
+        "A51"
+      ],
+      "status": "PASS",
+      "expected": "Reference-content evidence cannot prove the creator's first-person results.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.714335,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_reworded_private_quote_is_still_blocked",
+      "acceptance_ids": [
+        "R039"
+      ],
+      "status": "PASS",
+      "expected": "R-039: a long private statement with a changed comma or a few characters cut off still blocks the draft and the export; a near-copy of a private fact does too.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.175068,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_schema_parity_and_module_start",
+      "acceptance_ids": [
+        "A32",
+        "A38"
+      ],
+      "status": "PASS",
+      "expected": "Emitted JSON schema equals runtime structure; every declared mode starts.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.150812,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_short_private_fact_does_not_wipe_context",
+      "acceptance_ids": [
+        "R039"
+      ],
+      "status": "PASS",
+      "expected": "R-039: a private fact as short as a city name no longer removes the positioning from context or blocks a draft that happens to contain it; a claim citing the words it came from is still blocked, and anything context holds back is named with a reason.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.058738,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_short_private_reply_does_not_block_draft",
+      "acceptance_ids": [
+        "R006"
+      ],
+      "status": "PASS",
+      "expected": "A confirmation reply like '6' or a two-character private answer no longer blocks a draft that contains the same characters; a real private statement still does.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.271801,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_title_length_counts_only_letters_and_digits",
+      "acceptance_ids": [
+        "TTL01"
+      ],
+      "status": "PASS",
+      "expected": "Titles: CJK, letters and digits count one; punctuation, emoji and spaces do not; over 20 fails.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.237803,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_title_rule_in_skill_and_methods",
+      "acceptance_ids": [
+        "TTL02"
+      ],
+      "status": "PASS",
+      "expected": "SKILL.md requires the title check; Xiaohongshu method no longer defers title length to the platform.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.116149,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_edge_cases.Edges.test_weighted_retrieval_budget",
+      "acceptance_ids": [
+        "A42"
+      ],
+      "status": "PASS",
+      "expected": "Weighted bundle uses only actually read evidence and reports empty buckets.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.675399,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_cards_and_search_reach_the_originals",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "A module's method cards include its original package's entry sections; a query finds original text by its words.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.621773,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_eleven_members_registered_and_present",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "family.json registers the eleven method skills, each on a module of the catalog; every member folder has the thin entry, an openai.yaml that keeps it out of Codex's implicit list, and orig/METHOD.md.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.117493,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_example_is_guidance_only_and_copying_it_blocks",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "Evidence read from an original package's example carries no public use; a draft that copies 24 characters of it in a row is blocked, and citing it as version evidence is refused by the gate.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.829659,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_family_paths_cannot_escape",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "family: paths resolve only into registered member folders: an unknown member, .., a drive, a colon or an absolute path is refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.122303,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_index_covers_every_original_and_stays_in_budget",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "The family index has sections for every member, none longer than the paragraph limit allows by much, files with no ## heading included; duplicate shared files are indexed once; every section reads back with its hash.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.423783,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_no_author_name_old_ids_or_watermarks",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "After import no file names the teacher, the old an-* skill IDs or the resource-site watermark, in its text or its path; archive scripts are stubs that refuse to run.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.777991,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_originals_match_the_lock",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "Every file under orig/ is listed in the lock with the hash it had after import, and nothing else is there. When the teacher's packages are on this machine, the import is re-run and must give the same bytes; otherwise that half is NOT_TESTED.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.725765,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_retired_first_batch_points_to_originals",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "M07-M11 (the rewritten first batch) are gone from the index; their old IDs read the new original section with retired_from, and the old knowledge files are not shipped.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.229382,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_family.Family.test_workspace_cannot_live_in_a_method_skill",
+      "acceptance_ids": [
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "A workspace inside any registered method skill folder is refused, like one inside the core skill.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.107841,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_fast_load.FastLoad.test_a_commit_extends_the_note",
+      "acceptance_ids": [
+        "R34F02",
+        "R034"
+      ],
+      "status": "PASS",
+      "expected": "A write checks only its new files and moves the note to the new snapshot, so the next read still skips the chain.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.020754,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_fast_load.FastLoad.test_a_damaged_note_means_a_full_check",
+      "acceptance_ids": [
+        "R34F05",
+        "R034"
+      ],
+      "status": "PASS",
+      "expected": "A broken or foreign note is ignored: the read does the full check and writes a fresh note.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.028963,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_fast_load.FastLoad.test_batch_runs_reads_with_one_load",
+      "acceptance_ids": [
+        "R34F06",
+        "R034"
+      ],
+      "status": "PASS",
+      "expected": "batch runs several read-only commands, loads the workspace once, keeps a failing call to itself and refuses writes.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.009062,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_fast_load.FastLoad.test_changed_or_missing_files_are_still_caught",
+      "acceptance_ids": [
+        "R34F03",
+        "R034"
+      ],
+      "status": "PASS",
+      "expected": "A changed original-words file, a missing draft text and a changed old snapshot are each caught on the next normal read.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.041679,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_fast_load.FastLoad.test_note_lets_a_read_skip_old_snapshots",
+      "acceptance_ids": [
+        "R34F01",
+        "R034"
+      ],
+      "status": "PASS",
+      "expected": "After a load the note vouches for the newest snapshot; the next load reads only that one snapshot and no referenced file again.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.906914,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_fast_load.FastLoad.test_only_doctor_sees_an_edit_that_keeps_size_and_time",
+      "acceptance_ids": [
+        "R34F04",
+        "R034"
+      ],
+      "status": "PASS",
+      "expected": "The documented limit: an old snapshot edited in place with its size and modification time restored passes a normal read; doctor (full check) still catches it.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.958339,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_advance_wait_and_end",
+      "acceptance_ids": [
+        "FLOW04",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "flow advance moves to the next or a named station and clears the waiting mark; flow wait marks the current station as waiting for the person; flow end closes the flow as done or abandoned and a closed flow cannot be changed.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.769087,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_command_line",
+      "acceptance_ids": [
+        "FLOW09",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "flow start / save-station / advance / wait / link / end / list / show from the command line, with the flags the workbench page probes for.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.677641,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_flow_can_point_at_a_task_and_its_drafts",
+      "acceptance_ids": [
+        "FLOW06",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A flow may be tied to an existing task at start or later, and to draft versions of that task; the links are optional, only added, and must resolve.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.456887,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_list_and_show_have_the_agreed_shape",
+      "acceptance_ids": [
+        "FLOW05",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "flow list returns id, module, title, rhythm, current, total, waiting and updated_at for flows in progress, newest first (--all adds closed ones); flow show returns every station with n, name, state, waiting and blocks, and stations not yet reached have no blocks.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.862184,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_once_needs_the_persons_own_words",
+      "acceptance_ids": [
+        "FLOW02",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A once flow is only opened with the person's words asking for it, recorded as a confirmation; without them nothing is written; step flows carry no quote; a capability without a one-go version cannot be once; the words cannot be used as a personal fact.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.967164,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_schema_guards_every_commit_path",
+      "acceptance_ids": [
+        "FLOW07",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A direct commit cannot rewrite or delete a saved result, change a flow's identity, rhythm or stations, reopen a closed flow, skip a version number, point past the last station or store a malformed block.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.90107,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_start_takes_stations_from_the_catalog",
+      "acceptance_ids": [
+        "FLOW01",
+        "R027",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "flow start opens a step flow on a catalog capability: the main line gets its seven stations by name, a capability without stations gets one station or the host's own names; unknown capabilities, empty titles and custom stations on a main line are refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.004742,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_station_results_are_blocks_saved_as_versions",
+      "acceptance_ids": [
+        "FLOW03",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "flow save-station stores the four block types for a station that has been reached; saving again adds a version and the earlier one stays; the result is marked as a host draft; a station not yet reached and malformed or oversized blocks are refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.00796,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_flow.CreationFlow.test_workspace_written_before_flows_gains_them_by_migrate",
+      "acceptance_ids": [
+        "FLOW08",
+        "R010"
+      ],
+      "status": "PASS",
+      "expected": "A 0.3 workspace written before flows existed is refused with the missing collection named; migrate adds it empty and keeps every record; new blank records and the packaged template carry it.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.632327,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_inbox.Inbox.test_add_and_list",
+      "acceptance_ids": [
+        "INBOX01",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "inbox add stores one checked note file and answers {id,status}; the records revision does not move; list returns the five fields, oldest first; a target must be an existing task or version.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.851898,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_inbox.Inbox.test_command_line",
+      "acceptance_ids": [
+        "INBOX06",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "inbox add / list / done from the command line return exactly the documented JSON.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.254262,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_inbox.Inbox.test_context_reports_pending_notes",
+      "acceptance_ids": [
+        "INBOX04",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "context carries the pending count and the oldest three notes, shortened, with what to do next; handled notes drop out; the budget still holds.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.369535,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_inbox.Inbox.test_done_and_status_filter",
+      "acceptance_ids": [
+        "INBOX02",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "inbox done marks one note handled; pending, done and all filters agree; done twice is harmless; unknown or malformed IDs are refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.339057,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_inbox.Inbox.test_notes_are_schema_checked",
+      "acceptance_ids": [
+        "INBOX03",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "A hand-edited note with an unknown field, a bad status or a mismatched ID is reported by file name; context still answers and carries the error.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.550258,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_inbox.Inbox.test_privacy_purge_removes_notes",
+      "acceptance_ids": [
+        "INBOX05",
+        "R025"
+      ],
+      "status": "PASS",
+      "expected": "Purging a note deletes only that file; purging a task or a private fact also removes the notes that point at it or quote it.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.038267,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_bundle_brings_relevant_learnings_as_guidance",
+      "acceptance_ids": [
+        "LRN03"
+      ],
+      "status": "PASS",
+      "expected": "Bundle includes matching confirmed learnings (at most 3, within budget) with usage labels and the work boundary.",
+      "actual": "所有行为断言通过",
+      "seconds": 3.061662,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_disable_and_purge",
+      "acceptance_ids": [
+        "LRN04"
+      ],
+      "status": "PASS",
+      "expected": "Disabled learnings leave the bundle; purge removes the note file, transcript evidence and reference.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.861306,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_honest_inputs",
+      "acceptance_ids": [
+        "LRN02"
+      ],
+      "status": "PASS",
+      "expected": "Host-watched video must state what was actually seen; link-only, unknown kind or task type are refused.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.378068,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_learning_tag_cannot_bypass_confirmation",
+      "acceptance_ids": [
+        "LRN06"
+      ],
+      "status": "PASS",
+      "expected": "A reference tagged as a learning without its save_learning confirmation is rejected on any commit path.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.237294,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_quality_gate_blocks_verbatim_copy_of_guidance_sources",
+      "acceptance_ids": [
+        "LRN05"
+      ],
+      "status": "PASS",
+      "expected": "A draft repeating 24+ consecutive characters of a non-public source is blocked; a paraphrase is not.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.920225,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_learning.Learning.test_save_requires_matching_confirmation_and_keeps_note_and_source",
+      "acceptance_ids": [
+        "LRN01"
+      ],
+      "status": "PASS",
+      "expected": "Saving needs the user's own save_learning confirmation for this exact ID; note, transcript and consent are stored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.539689,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_catalog_incomplete_or_outside_subtree_is_not_success",
+      "acceptance_ids": [
+        "SYNC04"
+      ],
+      "status": "PASS",
+      "expected": "Failed child enumeration is explicitly incomplete; foreign subtree injection is rejected.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.39969,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_landing_page_and_sibling_collections",
+      "acceptance_ids": [
+        "SYNC05"
+      ],
+      "status": "PASS",
+      "expected": "A childless landing page still syncs explicitly pinned sibling collections in the same space.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.387028,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_non_public_sync_is_searchable_with_honest_uses",
+      "acceptance_ids": [
+        "SYNC06"
+      ],
+      "status": "PASS",
+      "expected": "A library synced without public consent is searchable, labelled non-public, and enters the bundle as guidance only.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.131546,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_partial_permissions_never_report_full_sync",
+      "acceptance_ids": [
+        "SYNC02"
+      ],
+      "status": "PASS",
+      "expected": "One inaccessible descendant is counted as pending and retried after access is restored.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.587505,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_refresh_resumes_without_overwriting_history",
+      "acceptance_ids": [
+        "SYNC03"
+      ],
+      "status": "PASS",
+      "expected": "Refresh creates immutable versions and subsequent batches finish the remaining pages.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.829802,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_library_sync.LibrarySync.test_resume_and_actual_remote_methods_are_retrievable",
+      "acceptance_ids": [
+        "SYNC01"
+      ],
+      "status": "PASS",
+      "expected": "Batches resume, full child bodies enter local search and a real read enters bounded context.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.848425,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_apply_keeps_every_old_record_and_hash",
+      "acceptance_ids": [
+        "MIG02"
+      ],
+      "status": "PASS",
+      "expected": "Apply appends one 0.3 snapshot; old snapshot files, raw files, record content and hashes stay identical, and the workspace works again.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.518415,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_dry_run_reports_plan_and_changes_nothing",
+      "acceptance_ids": [
+        "MIG01"
+      ],
+      "status": "PASS",
+      "expected": "A 0.2 workspace is refused until migrated; dry run names what will be added and kept, and writes nothing.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.377115,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_failed_apply_rolls_back_to_the_exact_prior_state",
+      "acceptance_ids": [
+        "MIG03"
+      ],
+      "status": "PASS",
+      "expected": "A fault at any step of apply restores the pre-migration tree byte for byte and says so; a retry then succeeds.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.641886,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_framework_takes_collections_added_later",
+      "acceptance_ids": [
+        "MIG05"
+      ],
+      "status": "PASS",
+      "expected": "A collection registered after a workspace was written is reported, added empty by migrate, and present in new blank records; 0.1 records convert straight to the current format.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.839486,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_manual_rollback_restores_old_chain_once",
+      "acceptance_ids": [
+        "MIG04"
+      ],
+      "status": "PASS",
+      "expected": "migrate --rollback --confirm puts the 0.2 chain back, keeps the 0.3 snapshots aside, and does not roll back twice.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.982891,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_migration_v03.MigrationV03.test_purge_after_migration_rewrites_old_format_snapshots",
+      "acceptance_ids": [
+        "MIG06"
+      ],
+      "status": "PASS",
+      "expected": "Privacy purge still works across the 0.2 snapshots kept in the chain, and the migration backup cannot bring purged data back.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.124118,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_catalog_holds_structure_only_and_is_checked",
+      "acceptance_ids": [
+        "MOD04",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "The packaged catalog has no method body and no source name other than the VVAI credit; a wrong credit, duplicate id, unknown module, over-long text, broken station numbering or a main line without stations is refused, and a damaged file is reported instead of half-used.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.005971,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_catalog_maps_onto_existing_modules_without_changing_them",
+      "acceptance_ids": [
+        "MOD03",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "Every capability says which workflow module it corresponds to or calls; the names resolve in the registry. R-027 batch 1 added four task types to the registry for the four new modules, and the catalog maps each new module onto its own task type.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.002046,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_command_line",
+      "acceptance_ids": [
+        "MOD05",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "modules list from the command line prints the catalog as JSON, with or without --workspace, and answers --help so a shell can probe for it.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.507106,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_list_returns_the_eleven_capabilities",
+      "acceptance_ids": [
+        "MOD01",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "modules list returns eleven entries in the agreed shape: id, name, group, one-line use, deliverable, what you give and get, where it waits, what it reads and the sentence to copy; the two main lines also carry the one-go sentence.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.003616,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_modules.ModuleCatalog.test_stations_only_for_the_main_lines_and_vlog",
+      "acceptance_ids": [
+        "MOD02",
+        "R028"
+      ],
+      "status": "PASS",
+      "expected": "Only the two main lines and Vlog list stations: seven, eight and four, numbered from 1, each with a name, what it hands over, what the person does and a stop kind.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.001897,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_command_line",
+      "acceptance_ids": [
+        "PLAT09",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "platform list / init / save / show from the command line, and context before and after the profile exists.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.439746,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_context_carries_profile_or_says_it_is_missing",
+      "acceptance_ids": [
+        "PLAT05",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "context names the missing profile and the platform init step; once confirmed it carries the profile and pointers to what was filed under that platform; a private fact does not ride along in the profile.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.19093,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_init_asks_and_suggests_without_writing",
+      "acceptance_ids": [],
+      "status": "PASS",
+      "expected": "platform init writes nothing: it returns the questions to ask, starting values traced to the positioning or the platform's method document, and what still has no answer; 视频号 says its methods are borrowed, X says it has none.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.759653,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_init_reads_a_long_positioning_whole",
+      "acceptance_ids": [
+        "PLAT02",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "R-041: a confirmed positioning longer than the context budget still gives platform init its starting values (feasibility included) instead of a KeyError; nothing is written.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.781736,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_method_cards_follow_the_platform_route",
+      "acceptance_ids": [
+        "PLAT06",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "小红书 reads 02, 抖音 04 and 05, 视频号 borrows 04 and 05 and says so, 朋友圈 reads 06, X has no method document and says so; search and bundle use the same route; a confirmed profile's own route wins. (The teacher's packages, A-, join by task type on every platform and are left out of the route comparison.)",
+      "actual": "所有行为断言通过",
+      "seconds": 1.246507,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_platform_names_have_one_spelling",
+      "acceptance_ids": [
+        "PLAT01",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "xhs, 小红书 and xiaohongshu are one platform, 推特 and twitter are X; the five platforms are listed; a preference filed under one spelling is read under the others; an unknown platform gets no profile.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.695117,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_purge_removes_a_version_without_taking_tasks",
+      "acceptance_ids": [
+        "PLAT08",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "Purging a profile version removes it, later versions and its confirming words; tasks that inherited it stay and lose only the pointer; the earlier version is current again.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.361195,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_save_needs_own_words_and_keeps_versions",
+      "acceptance_ids": [
+        "PLAT03",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "platform save needs the person's confirming words and every field; it records the confirmation and version 1; saving again appends version 2 and leaves version 1 as it was.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.625585,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_schema_guards_every_commit_path",
+      "acceptance_ids": [
+        "PLAT04",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "A profile row cannot be committed without its own confirmation, under a non-canonical or unknown platform name, with a version gap or a route to a document that does not exist; an earlier version cannot be rewritten.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.373511,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_platform.PlatformProfile.test_tasks_inherit_a_version_and_are_rechecked_when_it_changes",
+      "acceptance_ids": [
+        "PLAT07",
+        "R016"
+      ],
+      "status": "PASS",
+      "expected": "A task and its brief record the profile version they inherit; a new version marks that platform's tasks in progress for revalidation and leaves others alone; review binds the task to the current version; a brief can list this piece's exceptions.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.939679,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_preference.Preference.test_command_line",
+      "acceptance_ids": [
+        "PREF05",
+        "R022"
+      ],
+      "status": "PASS",
+      "expected": "preference add / preference list from the command line, with repeated --purpose and a replacement.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.102255,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_preference.Preference.test_missing_raw_file_error_names_file_and_command",
+      "acceptance_ids": [
+        "PREF04",
+        "R022"
+      ],
+      "status": "PASS",
+      "expected": "Committing a snapshot whose confirming words were never written says which raw file is missing and which command writes it, instead of pointing at repair.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.35404,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_preference.Preference.test_needs_own_words_and_respects_permission_flags",
+      "acceptance_ids": [
+        "PREF03",
+        "R022"
+      ],
+      "status": "PASS",
+      "expected": "No quote or no rule is refused and nothing is written; a preference saved without public use is stored but not handed to context, and the receipt says so.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.34595,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_preference.Preference.test_one_step_writes_confirmation_raw_file_and_preference",
+      "acceptance_ids": [
+        "PREF01",
+        "R022"
+      ],
+      "status": "PASS",
+      "expected": "preference add alone records the confirming words, their raw file and an active preference, and returns a readback receipt; context reads it for each purpose it lists.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.551345,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_preference.Preference.test_replacing_an_old_preference",
+      "acceptance_ids": [
+        "PREF02",
+        "R022"
+      ],
+      "status": "PASS",
+      "expected": "--replaces supersedes the named preference in the same step; a missing or already replaced ID is refused with a message that names it.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.489436,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_preference.Preference.test_scope_matching_reads_existing_combined_purposes",
+      "acceptance_ids": [
+        "PREF06",
+        "R022"
+      ],
+      "status": "PASS",
+      "expected": "A preference stored earlier with purpose “口播稿／Vlog、短视频” is read by context for any one of them; unrelated purposes and platforms still miss.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.513441,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_purge_scope.PurgeScope.test_completed_interview_loses_its_check",
+      "acceptance_ids": [
+        "R31P03",
+        "R031"
+      ],
+      "status": "PASS",
+      "expected": "When the checked report of a completed interview is purged, the interview stays and counts as ended without a check.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.112672,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_purge_scope.PurgeScope.test_extensions_survive_an_unrelated_purge",
+      "acceptance_ids": [
+        "R31P04",
+        "R031"
+      ],
+      "status": "PASS",
+      "expected": "Titles, method sets and other extension entries stay through a purge of something else (the old purge emptied every extensions field).",
+      "actual": "所有行为断言通过",
+      "seconds": 1.225698,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_purge_scope.PurgeScope.test_one_interview_fact_leaves_the_interview_standing",
+      "acceptance_ids": [
+        "R31P01",
+        "R031"
+      ],
+      "status": "PASS",
+      "expected": "Purging one fact from an interview takes that fact and its own answer only; the session, its other turns and facts stay, and the interview can go on.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.264253,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_purge_scope.PurgeScope.test_purging_a_question_keeps_the_answer",
+      "acceptance_ids": [
+        "R31P02",
+        "R031"
+      ],
+      "status": "PASS",
+      "expected": "A purged question leaves the person's answer in place; the answer only loses the pointer to that question.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.601113,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_purge_scope.PurgeScope.test_short_words_seed_no_text_cascade",
+      "acceptance_ids": [
+        "R31P05",
+        "R031"
+      ],
+      "status": "PASS",
+      "expected": "Purging “好” or a short reply takes only that object; a long private sentence still takes a draft that quotes it.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.670218,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_a_group_can_let_the_person_pick_several",
+      "acceptance_ids": [
+        "R27E03",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A group saved with multiple lets the person pick several candidates in one confirmation; the readback lists them, the label names them all, context offers them for merging; merge takes all of them by default or a part of them, never one they did not pick; over max_select, extras mixed in, or two picks in an ordinary group are refused; ordinary groups read back as before.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.422151,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_command_line_takes_several_items",
+      "acceptance_ids": [
+        "R27E07",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "From the command line --item can be repeated on candidates select and merge for a group that allows several picks; candidates show reads them back.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.058889,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_commits_cannot_forge_multiple_choices",
+      "acceptance_ids": [
+        "R27E04",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "No commit path can give an ordinary group several picks, record a multiple group's pick without item_ids, exceed max_select, or merge a candidate the person did not pick.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.090497,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_designed_experience_reminds_in_the_four_modules_and_proof_still_blocks",
+      "acceptance_ids": [
+        "R27E05",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "The same unsupported personal experience is blocked in a writing task but only listed as a reminder in a props or situation task (stored on the version's receipt, not a blocker); an unsupported result or number blocks in both; the four new task types need no brief; a version can never be the source of a fact.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.419075,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_hook_options_can_declare_the_split_too",
+      "acceptance_ids": [
+        "R27E02",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "workflow options for hooks accepts {\"rows\":[...],\"split_evenly\":[...]}: every row names its set in extensions.method_set and the sets are equal, otherwise nothing is saved; a plain list of options works as before.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.792641,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_new_fields_are_optional_and_emitted",
+      "acceptance_ids": [
+        "R27E06",
+        "R027",
+        "R010"
+      ],
+      "status": "PASS",
+      "expected": "The new fields (multiple, max_select, item_ids, method_set, split_evenly, receipt reminders) are optional: a 0.3 state without them validates unchanged, and the emitted record schema carries them, so old workspaces need no migration.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.308608,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_engine.R027Engine.test_two_method_sets_in_equal_shares_are_checked_when_declared",
+      "acceptance_ids": [
+        "R27E01",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "A group that declares split_evenly must label every candidate with a registered method set and give each set the same number; the labels read back on the items and the group names the sets; a missing label, an unequal split, an undeclared or unregistered set is refused with nothing written; without the declaration only the labels are checked, and the full 48 of the sixteen methods still go through with sections 16 x 3.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.739254,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_methods.R027Methods.test_context_and_bundle_bring_the_original_methods_within_budget",
+      "acceptance_ids": [
+        "R27M03",
+        "R021",
+        "R027",
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "context --task-type for each of the four modules returns cards from its own original package, the entry first, unread and within the total budget even at 1024 characters; knowledge bundle carries the sections the host actually read and never exceeds its budget; the hooks route shows the sixteen methods' entry next to the existing opening formulas.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.574863,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_methods.R027Methods.test_existing_modules_keep_the_cards_they_had",
+      "acceptance_ids": [
+        "R27M04",
+        "R021",
+        "R027",
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "The original packages do not push any module's existing cards out: for every task type other than the four modules and hooks, on every platform and query tried, the cards computed from the original 63 methods still come first and in the same order; package cards only fill places left over.",
+      "actual": "所有行为断言通过",
+      "seconds": 44.270764,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_methods.R027Methods.test_registry_and_catalog_wire_the_modules",
+      "acceptance_ids": [
+        "R27M06",
+        "R027",
+        "R028",
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "The four task types are registered without a brief requirement and with experience reminders instead of blocks; the hooks module lists its two method sets; the catalog maps every module to its method skill, and prop, situation, uplift and vlog onto their task types.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.114245,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_methods.R027Methods.test_rewritten_documents_are_retired",
+      "acceptance_ids": [
+        "R27M01",
+        "R027",
+        "R040"
+      ],
+      "status": "PASS",
+      "expected": "The rewritten first batch is gone from the package and the index; the four module routes no longer name a document (their original packages join by task type), the hooks route keeps the opening formulas and features the sixteen methods' entry.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.115495,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_r027_methods.R027Methods.test_source_names_no_original_author_or_skill_ids",
+      "acceptance_ids": [
+        "R27M05",
+        "R027"
+      ],
+      "status": "PASS",
+      "expected": "No file under source/ carries the original author's name or the original skill identifiers (the method skills included); the credit is VVAI everywhere it is given; the internal source map and the import lock live outside source/ and outside the package whitelist.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.24884,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_retrieval_budget.RetrievalBudget.test_bundle_keeps_each_method_once_at_its_current_version",
+      "acceptance_ids": [
+        "R32B02",
+        "R032"
+      ],
+      "status": "PASS",
+      "expected": "A method read twice appears once (the latest reading); a reading of an older version of a packaged method is left out.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.959283,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_retrieval_budget.RetrievalBudget.test_facts_survive_a_long_brief",
+      "acceptance_ids": [
+        "R32B01",
+        "R032"
+      ],
+      "status": "PASS",
+      "expected": "With a positioning and a full brief that together nearly fill the personal budget, facts still come through; the long parts fall back to short views and say so.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.209716,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_retrieval_budget.RetrievalBudget.test_search_all_is_not_cut_at_the_limit",
+      "acceptance_ids": [
+        "R32B03",
+        "R032"
+      ],
+      "status": "PASS",
+      "expected": "bundle matches readings against every candidate, not only the first 30.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.456027,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_retrieval_budget.RetrievalBudget.test_topic_ranking_uses_the_task_type_preset",
+      "acceptance_ids": [
+        "R32B04",
+        "R032"
+      ],
+      "status": "PASS",
+      "expected": "Topics rank by the preset the task type registers; hooks always by the hooks preset.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.542699,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_bundle_brings_a_few_relevant_saves_as_guidance",
+      "acceptance_ids": [
+        "SAVE05",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "knowledge bundle brings at most three saves chosen by platform, tags and word overlap, names each save, marks them guidance only and keeps them inside their share of the knowledge budget alongside learnings and methods.",
+      "actual": "所有行为断言通过",
+      "seconds": 4.856708,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_command_line",
+      "acceptance_ids": [
+        "SAVE10",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "saves add / list / show from the command line, the bundle that brings the save in, the version that records using it, and the promotion hint.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.75009,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_copy_gate_covers_saved_originals",
+      "acceptance_ids": [
+        "SAVE06",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "A draft that repeats 24 or more consecutive characters of a saved original is blocked like any guidance-only source; borrowing the idea in one's own words is not.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.850698,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_list_and_show_answer_what_was_saved",
+      "acceptance_ids": [
+        "SAVE04",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "saves list finds entries by words, tags and platform (any spelling), newest first or best match first; saves show returns the original text and the nod that saved it.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.887639,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_no_nod_no_content_or_thin_labels_are_refused",
+      "acceptance_ids": [
+        "SAVE02",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "Without the person's nod nothing is saved; a link with no content, a host account with no stated scope, a missing gist, fewer than 3 or more than 5 tags, untyped tags and secrets are refused; nothing is written.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.719355,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_purge_deletes_the_original_and_keeps_the_drafts",
+      "acceptance_ids": [
+        "SAVE08",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "privacy purge of a save removes its row, original text, nod and any learning entry made from it from every file; drafts that drew on it stay and only lose the pointer.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.813956,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_schema_guards_every_commit_path",
+      "acceptance_ids": [
+        "SAVE03",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "A save row cannot be committed without its own nod, as public, with thin tags or a foreign original; saves are append-only; someone else's content and the nod that saved it cannot become the person's own fact.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.742958,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_three_light_ways_in_each_with_a_nod",
+      "acceptance_ids": [
+        "SAVE01",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "A pasted text, a link with text, and the host's account of a screenshot can each be saved with a gist, 3 to 5 tags and a short nod; the nod is recorded as a confirmation, the original is kept, and the save is personal use only.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.680406,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_used_saves_are_counted_and_proposed_for_the_learning_library",
+      "acceptance_ids": [
+        "SAVE07",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "A saved version records the saves it drew on; a save used at least once is marked suggest_promote in saves list and bundle with the learning save step; promotion still needs the breakdown and the person's own confirmation.",
+      "actual": "所有行为断言通过",
+      "seconds": 2.03438,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_saves.SaveBox.test_workspace_written_before_the_save_box_gains_it_by_migrate",
+      "acceptance_ids": [
+        "SAVE09",
+        "R013"
+      ],
+      "status": "PASS",
+      "expected": "A 0.3 workspace written before the save box existed is refused with the missing collections named; migrate adds them empty, keeps every record, and saving then works.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.69435,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_command_line",
+      "acceptance_ids": [
+        "VIA04"
+      ],
+      "status": "PASS",
+      "expected": "--via on preference add, consent update and interview append-turn; the default is chat and an unknown value is refused before anything is written.",
+      "actual": "所有行为断言通过",
+      "seconds": 1.403708,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_confirming_commands_record_where_the_words_were_given",
+      "acceptance_ids": [
+        "VIA01"
+      ],
+      "status": "PASS",
+      "expected": "preference add and consent update write via on the confirmation turn and its raw file: chat unless told otherwise, workbench when the page button gave the words; receipts and listings read it back.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.678844,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_prepared_confirmations_and_older_records",
+      "acceptance_ids": [
+        "VIA03"
+      ],
+      "status": "PASS",
+      "expected": "A confirmation appended for commands that cite a prepared turn (positioning confirm and the like) can be marked with append-turn --via; a confirmation recorded without via reads as chat.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.834623,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    },
+    {
+      "test": "test_via.ConfirmationVia.test_schema_refuses_other_values_on_every_path",
+      "acceptance_ids": [
+        "VIA02"
+      ],
+      "status": "PASS",
+      "expected": "A via outside chat/workbench is refused by the commands, by append-turn and by a direct commit, and nothing is written; via on a turn that is not a confirmation is refused too.",
+      "actual": "所有行为断言通过",
+      "seconds": 0.5944,
+      "input_fixture": "temporary synthetic workspace",
+      "performance": null,
+      "retries": 0
+    }
+  ],
+  "scope": "Offline deterministic tests; host output quality and real remote reads are separate",
+  "reviewer": "unittest runner",
+  "retries": 0
+}

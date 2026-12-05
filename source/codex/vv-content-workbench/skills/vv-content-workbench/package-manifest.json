@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "dec091c11adee45bfb6a4996343ae938e25ae6108d0b8218b903952b4dfb4aa8"
+      "sha256": "8650972b054cf47a6024e8a9be44c0e35f3f63dc0616c3e90d0f1e72f3798a9f"
     },
     {
       "path": "agents/openai.yaml",
@@ -349,5 +349,5 @@
   ],
   "name": "vv-content-workbench",
   "schema_version": "0.3",
-  "version": "0.6.0"
+  "version": "0.7.0"
 }
